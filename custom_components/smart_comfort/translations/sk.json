@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilátory a čističky prejdú na plný výkon pri otvorení okna alebo dverí len medzi týmito časmi. Obe prázdne: celý deň.",
           "manual_override": "Minúty, počas ktorých sa ručne zmenené zariadenie nechá na pokoji. 0: nikdy sa nepozastaví.",
-          "suppress_when_handled": "Žiadne upozornenie na problém, ktorý na príkaz Smart Comfort rieši zariadenie: príliš teplo (klimatizácia alebo ventilátor), znečistený vzduch (čistička), vlhkosť a kondenzácia (odvlhčovač), príliš chladno (kúrenie).",
+          "suppress_when_handled": "Žiadne upozornenie na problém, ktorý na príkaz Smart Comfort rieši zariadenie: príliš teplo (klimatizácia, ventilátor alebo rolety zatiahnuté pred slnkom), znečistený vzduch (čistička), vlhkosť a kondenzácia (odvlhčovač), príliš chladno (kúrenie).",
           "night_start": "Medzi týmito časmi používajú zariadenia nočné nastavenia (tichšia rýchlosť, predvoľba alebo režim ventilátora) a nemajú posilnenie pri okne.",
           "display": "Vypne sa v hodinách „Displeje vypnuté“ na karte Plán a počas zdriemnutí v miestnosti, potom sa znova zapne.",
           "reset_at": "V tomto čase sa zariadenie vráti do normálneho stavu, aj po ručnej zmene (čistička späť na auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Okná a dvere zatvorené (min)",
               "off_on_open": "Vypnúť pri otvorení na (min)",
               "min_outdoor": "Min. vonkajšia teplota",
-              "night_fan_mode": "Režim ventilátora v noci"
+              "night_fan_mode": "Režim ventilátora v noci",
+              "wait_covers": "Počkať na rolety (min)"
             },
             "data_description": {
-              "min_outdoor": "Bez chladenia, kým je vonku chladnejšie: radšej otvorte okná. Prázdne: vždy."
+              "min_outdoor": "Bez chladenia, kým je vonku chladnejšie: radšej otvorte okná. Prázdne: vždy.",
+              "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Rýchlosť v noci",
               "night_preset": "Predvoľba v noci",
               "shower_percentage": "Rýchlosť po sprche",
-              "shower_preset": "Predvoľba po sprche"
+              "shower_preset": "Predvoľba po sprche",
+              "wait_covers": "Počkať na rolety (min)"
             },
-            "description": "Nechajte „Zapnúť od“ a „Vypnúť pod“ prázdne pre ventilátory riadené len oknami."
+            "description": "Nechajte „Zapnúť od“ a „Vypnúť pod“ prázdne pre ventilátory riadené len oknami.",
+            "data_description": {
+              "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať."
+            }
           },
           "purifiers": {
             "name": "Čističky vzduchu",
@@ -255,6 +261,35 @@
               "tempo": "Snímač farby EDF Tempo: teploty znížené v červené (a biele) dni, mierne zvýšené v nízkej tarife pred červeným dňom.",
               "backup": "Zostáva na eko, kým kúri peletová pec a v červené dni Tempo, pokiaľ miestnosť neklesne pod komfort o rezervu.",
               "fault_after": "Kúrenie, ktoré tak dlho neohreje miestnosť, vyvolá upozornenie."
+            }
+          },
+          "covers": {
+            "name": "Rolety",
+            "data": {
+              "position": "Ochranná poloha",
+              "open_position": "Poloha, okno otvorené",
+              "facing": "Fasáda",
+              "openings": "Otvory za ňou",
+              "close_above": "Zatiahnuť od (vonku)",
+              "open_below": "Vytiahnuť pod (vonku)",
+              "room_above": "Zatiahnuť od (miestnosť)",
+              "delay": "Oneskorenie (min)",
+              "min_elevation": "Slnko vyššie ako",
+              "illuminance": "Snímač osvetlenia",
+              "min_illuminance": "Svetlejšie ako",
+              "wind": "Snímač vetra",
+              "max_wind": "Zasunúť od",
+              "presence": "Prítomnosť"
+            },
+            "data_description": {
+              "position": "0 % je zatiahnutá. Prázdne: zatiahnutá, markíza vysunutá.",
+              "open_position": "S otvoreným oknom za ňou nie nižšie ako toto. Prázdne: vtedy sa nehýbe.",
+              "facing": "Zaťahuje sa len, kým je slnko na tejto fasáde. Prázdne: nech je slnko kdekoľvek.",
+              "room_above": "Zaťahuje sa aj vtedy, keď miestnosť dosiahne túto teplotu. Prázdne: len vonkajší prah.",
+              "delay": "Minúty, počas ktorých musí podmienka trvať pred zatiahnutím či vytiahnutím.",
+              "illuminance": "Zaťahuje sa len, kým je svetlejšie ako prah (skutočné slnko, nie mraky).",
+              "wind": "Markíza sa zasúva od tejto rýchlosti vetra, až 15 min po jeho zoslabnutí, aj po ručnej zmene.",
+              "presence": "Nehýbe sa, kým je toto zapnuté (niekto v miestnosti). Ani počas tichej noci či zdriemnutí v miestnosti."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Ovládanie odvlhčovačov"
+      },
+      "control_covers": {
+        "name": "Ovládanie roliet"
       },
       "lighting": {
         "name": "Adaptívne osvetlenie"

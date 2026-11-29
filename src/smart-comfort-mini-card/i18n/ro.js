@@ -45,4 +45,5 @@ export default {
   theme_auto: "Automat (urmează tema)",
   theme_day: "Zi",
   theme_night: "Noapte",
+  fam_covers: "rulouri",
 };

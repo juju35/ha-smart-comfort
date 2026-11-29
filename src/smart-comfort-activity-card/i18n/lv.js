@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automātiski (pēc tēmas)",
   theme_day: "Diena",
   theme_night: "Nakts",
+  t_shade: "Aizvērta saules dēļ",
+  t_shade_open: "Daļēji aizvērta saules dēļ: logs ir atvērts",
+  t_restore: "Atpakaļ savā pozīcijā",
+  t_wind: "Ievilkta: vējš",
+  outdoors: "{t} °C ārā",
 };

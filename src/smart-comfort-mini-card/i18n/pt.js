@@ -44,4 +44,5 @@ export default {
   theme_auto: "Automático (segue o tema)",
   theme_day: "Dia",
   theme_night: "Noite",
+  fam_covers: "estores",
 };

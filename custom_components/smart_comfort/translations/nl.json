@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilatoren en luchtreinigers gaan alleen tussen deze tijden op volle snelheid als een opening opengaat. Beide leeg: de hele dag.",
           "manual_override": "Minuten dat een met de hand gewijzigd apparaat met rust wordt gelaten. 0: nooit gepauzeerd.",
-          "suppress_when_handled": "Geen melding voor een probleem dat een apparaat op bevel van Smart Comfort aanpakt: te warm (airco of ventilator), vervuilde lucht (luchtreiniger), vochtigheid en condensatie (ontvochtiger), te koud (verwarming).",
+          "suppress_when_handled": "Geen melding voor een probleem dat een apparaat op bevel van Smart Comfort aanpakt: te warm (airco, ventilator of rolluiken dicht tegen de zon), vervuilde lucht (luchtreiniger), vochtigheid en condensatie (ontvochtiger), te koud (verwarming).",
           "night_start": "Tussen deze tijden gebruiken de apparaten hun nachtinstellingen (stillere snelheid, voorinstelling of ventilatormodus) en is er voor hen geen raamboost.",
           "display": "Uitgeschakeld in de uren \"Displays uit\" van het tabblad Planning en tijdens de dutjes van de kamer, daarna weer aan.",
           "reset_at": "Op dit tijdstip gaat het apparaat terug naar zijn normale toestand, ook na een handmatige wijziging (een luchtreiniger terug op auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Openingen dicht sinds (min)",
               "off_on_open": "Uit als open sinds (min)",
               "min_outdoor": "Min. buitentemperatuur",
-              "night_fan_mode": "Ventilatormodus 's nachts"
+              "night_fan_mode": "Ventilatormodus 's nachts",
+              "wait_covers": "Wachten op de rolluiken (min)"
             },
             "data_description": {
-              "min_outdoor": "Niet koelen zolang het buiten koeler is dan dit: open liever de ramen. Leeg: altijd."
+              "min_outdoor": "Niet koelen zolang het buiten koeler is dan dit: open liever de ramen. Leeg: altijd.",
+              "wait_covers": "Voor het starten tegen de warmte zo lang wachten nadat de rolluiken van de kamer voor de zon sloten. 0: niet wachten."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Snelheid 's nachts",
               "night_preset": "Voorinstelling 's nachts",
               "shower_percentage": "Snelheid na een douche",
-              "shower_preset": "Voorinstelling na een douche"
+              "shower_preset": "Voorinstelling na een douche",
+              "wait_covers": "Wachten op de rolluiken (min)"
             },
-            "description": "Laat “Aan vanaf” en “Uit onder” leeg voor ventilatoren die alleen door de ramen worden aangestuurd."
+            "description": "Laat “Aan vanaf” en “Uit onder” leeg voor ventilatoren die alleen door de ramen worden aangestuurd.",
+            "data_description": {
+              "wait_covers": "Voor het starten tegen de warmte zo lang wachten nadat de rolluiken van de kamer voor de zon sloten. 0: niet wachten."
+            }
           },
           "purifiers": {
             "name": "Luchtreinigers",
@@ -255,6 +261,35 @@
               "tempo": "EDF Tempo-kleursensor: instelwaarden verlaagd op rode (en witte) dagen, iets verhoogd in de daluren voor een rode dag.",
               "backup": "Blijft op eco zolang een pelletkachel verwarmt en op rode Tempo-dagen, tenzij de ruimte de marge onder comfort zakt.",
               "fault_after": "Een verwarming die de ruimte zo lang niet opwarmt, geeft een melding."
+            }
+          },
+          "covers": {
+            "name": "Rolluiken",
+            "data": {
+              "position": "Beschermingsstand",
+              "open_position": "Stand, raam open",
+              "facing": "Gevel",
+              "openings": "Openingen erachter",
+              "close_above": "Sluiten vanaf (buiten)",
+              "open_below": "Openen onder (buiten)",
+              "room_above": "Sluiten vanaf (kamer)",
+              "delay": "Vertraging (min)",
+              "min_elevation": "Zon hoger dan",
+              "illuminance": "Lichtsensor",
+              "min_illuminance": "Lichter dan",
+              "wind": "Windsensor",
+              "max_wind": "Intrekken vanaf",
+              "presence": "Aanwezigheid"
+            },
+            "data_description": {
+              "position": "0 % is dicht. Leeg: dicht, of uitgerold voor een zonnescherm.",
+              "open_position": "Met een open raam erachter niet lager dan dit. Leeg: het beweegt dan niet.",
+              "facing": "Sluit alleen zolang de zon op deze gevel staat. Leeg: waar de zon ook staat.",
+              "room_above": "Sluit ook zodra de kamer zo warm is. Leeg: alleen de buitendrempel.",
+              "delay": "Minuten dat een voorwaarde moet aanhouden voor het sluit of weer opent.",
+              "illuminance": "Sluit alleen zolang het lichter is dan de drempel (echte zon, geen wolken).",
+              "wind": "Een zonnescherm wordt vanaf deze windsnelheid ingetrokken, tot 15 min nadat die zakt, ook na een wijziging met de hand.",
+              "presence": "Beweegt niet zolang dit aan is (iemand in de kamer). Ook niet tijdens de rustige nacht of de dutjes van de kamer."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Aansturing ontvochtigers"
+      },
+      "control_covers": {
+        "name": "Bediening van de rolluiken"
       },
       "lighting": {
         "name": "Adaptieve verlichting"

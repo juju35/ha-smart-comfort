@@ -44,4 +44,5 @@ export default {
   theme_auto: "Automatisk (følger temaet)",
   theme_day: "Dag",
   theme_night: "Nat",
+  fam_covers: "skodder",
 };

@@ -44,4 +44,5 @@ export default {
   theme_auto: "Automatikus (a témát követi)",
   theme_day: "Nappal",
   theme_night: "Éjszaka",
+  fam_covers: "redőnyök",
 };

@@ -58,8 +58,10 @@ CONF_DEHUMIDIFIERS: Final = "dehumidifiers"
 CONF_HEATING: Final = "heating"
 # Temperature of the coldest wall or window of a room (condensation risk); estimated from the outdoor one when unset.
 CONF_SURFACE_TEMPERATURE: Final = "surface_temperature"
+# Covers: roller shutters, blinds, curtains and awnings (cover entities), closed for solar protection.
+CONF_COVERS: Final = "covers"
 # Device families, each controlled or left alone with its own switch (under the device control one).
-FAMILIES: Final = ("climate", "fans", "purifiers", "dehumidifiers", "heating")
+FAMILIES: Final = ("climate", "fans", "purifiers", "dehumidifiers", "heating", "covers")
 CONF_ENTITY_ID: Final = "entity_id"
 CONF_AIR_QUALITY: Final = "air_quality"
 # Indoor air of a room: fine particles (µg/m³), from an air purifier or a monitor.
@@ -198,6 +200,39 @@ CONF_BACKUP: Final = "backup"
 CONF_BACKUP_MARGIN: Final = "backup_margin"
 # Heating that doesn't warm the room for fault_after minutes: a fault alert.
 CONF_FAULT_AFTER: Final = "fault_after"
+# Covers: the solar protection position (None: closed, deployed for an awning) and the one with an opening open behind
+# it (None: doesn't move then); the facade it faces (or an azimuth range) the sun must be in; outdoor thresholds to
+# close and reopen, an optional room one; sun elevation, illuminance (lux) and wind (an awning retracted) sensors;
+# a presence entity that holds it while someone is in the room.
+CONF_POSITION: Final = "position"
+CONF_OPEN_POSITION: Final = "open_position"
+CONF_FACING: Final = "facing"
+CONF_AZIMUTH: Final = "azimuth"
+CONF_CLOSE_ABOVE: Final = "close_above"
+CONF_OPEN_BELOW: Final = "open_below"
+CONF_ROOM_ABOVE: Final = "room_above"
+CONF_MIN_ELEVATION: Final = "min_elevation"
+CONF_ILLUMINANCE: Final = "illuminance"
+CONF_MIN_ILLUMINANCE: Final = "min_illuminance"
+CONF_WIND: Final = "wind"
+CONF_MAX_WIND: Final = "max_wind"
+# Air conditioners and fans: wait this long for the covers closing for the sun before starting.
+CONF_WAIT_COVERS: Final = "wait_covers"
+# Facades: the sun's azimuth (degrees) at their centre; a cover facing one shades while the sun is within
+# FACING_HALF_WIDTH of it.
+FACINGS: Final[dict[str, float]] = {
+    "north": 0.0,
+    "northeast": 45.0,
+    "east": 90.0,
+    "southeast": 135.0,
+    "south": 180.0,
+    "southwest": 225.0,
+    "west": 270.0,
+    "northwest": 315.0,
+}
+FACING_HALF_WIDTH: Final = 67.5
+# Cover device classes discovered and driven (garage doors, gates, doors, windows and dampers left out).
+COVER_CLASSES: Final = ("shutter", "blind", "curtain", "shade", "awning")
 
 # Alert kinds, in display order.
 KIND_TOO_HOT: Final = "too_hot"
@@ -461,6 +496,7 @@ DEFAULT_CONTROL: Final[dict] = {
         # No cooling while it is cooler than this outdoors (opening the windows does it): None, always.
         CONF_MIN_OUTDOOR: 18.0,
         CONF_NIGHT_FAN_MODE: None,
+        CONF_WAIT_COVERS: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
@@ -476,6 +512,7 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_NIGHT_PRESET: None,
         CONF_SHOWER_PERCENTAGE: None,
         CONF_SHOWER_PRESET: None,
+        CONF_WAIT_COVERS: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
@@ -544,6 +581,25 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
+    CONF_COVERS: {
+        CONF_POSITION: None,
+        CONF_OPEN_POSITION: 50,
+        CONF_FACING: None,
+        CONF_AZIMUTH: None,
+        CONF_OPENINGS: None,
+        # Closed from close_above outdoors, or room_above in the room (None: the outdoor one only); reopened once
+        # below open_below outdoors and below room_above minus the same gap in the room.
+        CONF_CLOSE_ABOVE: 24.0,
+        CONF_OPEN_BELOW: 23.0,
+        CONF_ROOM_ABOVE: None,
+        CONF_DELAY: 10,
+        CONF_MIN_ELEVATION: 10.0,
+        CONF_ILLUMINANCE: None,
+        CONF_MIN_ILLUMINANCE: 20000.0,
+        CONF_WIND: None,
+        CONF_MAX_WIND: 40.0,
+        CONF_PRESENCE: None,
+    },
 }
 
 # Brightness (%) by time of day: day (sun up), evening (sun down), night (quiet night hours, control
@@ -587,6 +643,8 @@ SHOWER_WINDOW: Final = 10
 HEAT_RATE_DEFAULT: Final = 1.0
 HEAT_RATE_MIN: Final = 0.2
 HEAT_RATE_MAX: Final = 6.0
+# Minutes an awning stays retracted after the wind dropped below max_wind.
+WIND_HOLD: Final = 15
 # Minutes after which an unavailable opening is left out of its room instead of blocking it.
 OPENING_UNAVAILABLE: Final = 10
 # Minutes before a failed device command is tried again, doubled at each new failure up to the maximum.

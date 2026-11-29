@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Fans and purifiers go to full speed when an opening opens only between these times. Both empty: all day.",
           "manual_override": "Minutes a device changed by hand is left alone. 0: never paused.",
-          "suppress_when_handled": "No alert for a problem a device is handling on Smart Comfort's command: too hot (air conditioner or fan), polluted air (purifier), humidity and condensation (dehumidifier), too cold (heater).",
+          "suppress_when_handled": "No alert for a problem a device is handling on Smart Comfort's command: too hot (air conditioner, fan or covers closed for the sun), polluted air (purifier), humidity and condensation (dehumidifier), too cold (heater).",
           "night_start": "Between these times the devices use their night settings (quieter speed, preset or fan mode) and there is no window boost for them.",
           "display": "Turned off in the \"Displays off\" hours of the Schedule tab and during the naps of the room, back on after.",
           "reset_at": "At this time the device goes back to its normal state, even after a change by hand (a purifier back to auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Openings closed for (min)",
               "off_on_open": "Off when open for (min)",
               "min_outdoor": "Min. outdoor temperature",
-              "night_fan_mode": "Fan mode at night"
+              "night_fan_mode": "Fan mode at night",
+              "wait_covers": "Wait for the covers (min)"
             },
             "data_description": {
-              "min_outdoor": "No cooling while it is cooler than this outdoors: open the windows instead. Empty: always."
+              "min_outdoor": "No cooling while it is cooler than this outdoors: open the windows instead. Empty: always.",
+              "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Speed at night",
               "night_preset": "Preset at night",
               "shower_percentage": "Speed after a shower",
-              "shower_preset": "Preset after a shower"
+              "shower_preset": "Preset after a shower",
+              "wait_covers": "Wait for the covers (min)"
             },
-            "description": "Leave “On from” and “Off below” empty for fans driven by the windows only."
+            "description": "Leave “On from” and “Off below” empty for fans driven by the windows only.",
+            "data_description": {
+              "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait."
+            }
           },
           "purifiers": {
             "name": "Air purifiers",
@@ -255,6 +261,35 @@
               "tempo": "EDF Tempo colour sensor: setpoints lowered on red (and white) days, raised a little in the off-peak hours before a red day.",
               "backup": "Kept at eco while a pellet stove heats and on red Tempo days, unless the room falls below comfort by the margin.",
               "fault_after": "Heating that doesn't warm the room for this long raises an alert."
+            }
+          },
+          "covers": {
+            "name": "Covers",
+            "data": {
+              "position": "Protection position",
+              "open_position": "Position, window open",
+              "facing": "Facing",
+              "openings": "Openings behind it",
+              "close_above": "Close from (outdoors)",
+              "open_below": "Reopen below (outdoors)",
+              "room_above": "Close from (room)",
+              "delay": "Delay (min)",
+              "min_elevation": "Sun higher than",
+              "illuminance": "Illuminance sensor",
+              "min_illuminance": "Brighter than",
+              "wind": "Wind sensor",
+              "max_wind": "Retract from",
+              "presence": "Presence"
+            },
+            "data_description": {
+              "position": "0 % is closed. Empty: closed, or deployed for an awning.",
+              "open_position": "With a window open behind it, no lower than this. Empty: it doesn't move then.",
+              "facing": "Closes only while the sun is on this facade. Empty: wherever the sun is.",
+              "room_above": "Also closes once the room is this warm. Empty: the outdoor threshold only.",
+              "delay": "Minutes a condition must hold before it closes or reopens.",
+              "illuminance": "Closes only while it is brighter than the threshold (real sun, not clouds).",
+              "wind": "An awning is retracted from this wind speed, until 15 min after it drops, even after a change by hand.",
+              "presence": "Doesn't move while this is on (someone in the room). Nor during the quiet night or the room's naps."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Dehumidifier control"
+      },
+      "control_covers": {
+        "name": "Cover control"
       },
       "lighting": {
         "name": "Adaptive lighting"

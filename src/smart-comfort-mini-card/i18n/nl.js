@@ -44,4 +44,5 @@ export default {
   theme_auto: "Automatisch (volgt het thema)",
   theme_day: "Dag",
   theme_night: "Nacht",
+  fam_covers: "rolluiken",
 };

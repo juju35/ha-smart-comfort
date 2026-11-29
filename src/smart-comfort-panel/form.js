@@ -47,6 +47,11 @@ export const PICK = {
   offpeak: [{ domain: "binary_sensor" }, sensor("enum"), ...ON_OFF],
   tank: [{ domain: "binary_sensor", device_class: "problem" }],
   dehumidifier: [{ domain: "humidifier", device_class: "dehumidifier" }, { domain: "switch" }],
+  // COVER_CLASSES of const.py: no garage door, gate, door, window nor damper.
+  cover: [{ domain: "cover", device_class: ["shutter", "blind", "curtain", "shade", "awning"] }],
+  illuminance: [sensor("illuminance")],
+  wind: [sensor("wind_speed")],
+  occupancy: [{ domain: "binary_sensor", device_class: ["occupancy", "presence", "motion"] }, { domain: "input_boolean" }],
 };
 export const pick = (kind, extra = {}) => ({ entity: { filter: PICK[kind], ...extra } });
 // Every device: its indicator light or display, and a time to go back to its normal state.

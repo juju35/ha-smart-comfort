@@ -38,6 +38,7 @@
       "control_purifiers": { "default": "mdi:air-purifier", "state": { "off": "mdi:air-purifier-off" } },
       "control_dehumidifiers": { "default": "mdi:air-humidifier", "state": { "off": "mdi:air-humidifier-off" } },
       "control_heating": { "default": "mdi:radiator", "state": { "off": "mdi:radiator-disabled" } },
+      "control_covers": { "default": "mdi:window-shutter", "state": { "off": "mdi:window-shutter-open" } },
       "lighting": { "default": "mdi:lightbulb-auto", "state": { "off": "mdi:lightbulb-off-outline" } }
     },
     "button": {

@@ -34,8 +34,9 @@ Comfort automations built with a cooldown keep notifying every couple of hours a
   - **air purifiers**: boost while a window is open during the day (preset, speed, or a mode select such as `manual`/`automatic`), back to normal when closed (the closed preset / mode, or else the state it had before the boost), **boosted while the room's air is polluted** (the same settings, at any hour; a purifier with night settings stays quiet at night) and back to the state it had before once the air is clean again, and optionally **kept on** (turned back on after a power cut)
   - **dehumidifiers** (a `humidifier` entity, or a `switch` plug): dry above a humidity, stop below another one, or while a **condensation risk** is under way (the coldest wall too close to the dew point); off when a window stays open, quieter or off at night, **left alone while their tank is full** (an alert says so), and **boosted after a shower** (a quick humidity rise), together with the fans that have a shower speed (an extractor). When the outdoor air is drier, they first **suggest opening the windows** and wait a while before drying
   - **heating** (thermostats, pilot wire radiators by their presets, pellet stoves): **comfort / eco (or frost protection) from a schedule** — a guest room heated only while its boolean is on —, away while nobody is home, **frost protection** in an annex and while a window stays open, off once it is warm outdoors and never while the room's air conditioner cools (nor cooling while it heats); **anticipation** from the room's learnt warm-up time, **EDF Tempo** (lower setpoints on red and white days, a little warmer in the off-peak hours before a red day), a **pellet stove as the main source** with backup radiators kept at eco while it heats, and a **heating fault** alert when a room doesn't warm up
+  - **covers** (roller shutters, blinds, curtains, awnings): **solar protection** — closed (or set to a position) while the sun is on their facade and it is warm, outdoors or in the room, then **back to the position they had before**; only partly closed with a window open behind them, never moved during the quiet night, a nap or while someone is in the room, an optional illuminance threshold (real sun, not clouds), and an awning **retracted in the wind**. The air conditioner and the fans wait for the covers a while before starting
   - commands are sent only when the target changes and the device isn't already in that state; a device changed **by hand** is left alone for an hour (configurable)
-  - a room whose air conditioner or fan Smart Comfort has turned on gets no "too hot" alert, one whose purifier it has boosted no "polluted air" alert, one whose dehumidifier dries no "high humidity" or "condensation risk" alert, and one whose heater heats no "too cold" alert (a device turned on by hand doesn't count)
+  - a room whose air conditioner or fan Smart Comfort has turned on gets no "too hot" alert, one whose purifier it has boosted no "polluted air" alert, one whose dehumidifier dries no "high humidity" or "condensation risk" alert, one whose heater heats no "too cold" alert, and one whose covers are closed for the sun no "too hot" alert (a device turned on by hand doesn't count)
   - **indicator lights and displays** of the devices (an on/off indicator light or switch, a display brightness, a brightness select such as bright / dim / off) turned off in their hours (the quiet night by default) and during the naps of their room, and back on after at the brightness or option they had; found by Discover
   - **back to normal at a set time**, per device (`reset_at`): the purifier back to its automatic mode at 20:40, even after a change by hand
   - **quiet night**: in the night hours (22:00–07:00 by default), devices with night settings run quieter — a fan at a lower speed or a sleep preset, a purifier in its sleep preset or mode, an air conditioner in its silent fan mode, a dehumidifier in its quiet mode or off — and get no window boost; the day settings (or the state before the night) come back in the morning
@@ -315,14 +316,14 @@ Each alert also takes `enabled`, `hysteresis` (how far back past the threshold t
 
 ### Device control
 
-The first rows (`enabled`, `start` / `end`, `manual_override`, `suppress_when_handled`, `night_start` / `night_end`, `display_off` / `display_on`, `shower_rise` / `shower_boost`) are global: set them under `control:` only. The `climate.*`, `fans.*`, `purifiers.*`, `dehumidifiers.*` and `heating.*` options are set under `control:` for every room, under `rooms[].control:` for one room, and on the device item itself for one device (without the prefix). A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities) and `heating` (`climate` entities; one that is also the room's air conditioner is left to it).
+The first rows (`enabled`, `start` / `end`, `manual_override`, `suppress_when_handled`, `night_start` / `night_end`, `display_off` / `display_on`, `shower_rise` / `shower_boost`) are global: set them under `control:` only. The `climate.*`, `fans.*`, `purifiers.*`, `dehumidifiers.*`, `heating.*` and `covers.*` options are set under `control:` for every room, under `rooms[].control:` for one room, and on the device item itself for one device (without the prefix). A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities) `heating` (`climate` entities; one that is also the room's air conditioner is left to it) and `covers` (`cover` entities).
 
 | Option | Default | Description |
 |---|---|---|
 | `enabled` | `true` | Control the devices (also the **Device control** switch) |
 | `start` / `end` | 09:00 / 21:00 | Window boost hours of the fans and purifiers. Both empty (or equal): all day |
 | `manual_override` | 60 min | A device changed by hand is left alone this long, then its target is applied again. 0: never paused |
-| `suppress_when_handled` | `true` | No alert for a problem a device is handling on Smart Comfort's command: "too hot" while the room's air conditioner or fan runs, "polluted air" while its purifier is boosted, "high humidity", "condensation risk" and "open the windows (drier outside)" while a dehumidifier dries, "too cold" while a heater heats |
+| `suppress_when_handled` | `true` | No alert for a problem a device is handling on Smart Comfort's command: "too hot" while the room's air conditioner or fan runs, "polluted air" while its purifier is boosted, "high humidity", "condensation risk" and "open the windows (drier outside)" while a dehumidifier dries, "too cold" while a heater heats, "too hot" while the room's covers are closed for the sun |
 | `night_start` / `night_end` | 22:00 / 07:00 | Quiet night hours: devices with night settings use them, and get no window boost |
 | `display_off` / `display_on` | the quiet night | Hours the indicator lights and displays of the devices are off (e.g. 20:00 / 10:00) |
 | `shower_rise` / `shower_boost` | 10 % / 30 min | A humidity rise of this many points within 10 minutes is a shower: the room's dehumidifiers and its fans that have a shower speed or preset are boosted this long (not at night for those with night settings). Empty: no shower detection |
@@ -333,6 +334,7 @@ The first rows (`enabled`, `start` / `end`, `manual_override`, `suppress_when_ha
 | `climate.closed_for` / `off_on_open` | 2 / 1 min | Openings closed for this long before cooling; off when one stays open this long |
 | `climate.min_outdoor` | 18 °C | No cooling while the outdoor temperature is below this (Smart Comfort's own cooling stops 1 °C lower; a device cooled by hand is left alone). Empty: whatever the outdoor temperature; unknown outdoor temperature: cools |
 | `climate.night_fan_mode` | none | Fan mode when cooling at night (e.g. `silent`) |
+| `climate.wait_covers` / `fans.wait_covers` | 15 min | Before starting for the heat, wait this long after the room's covers closed (or will close, after their `delay`) for the sun: they may be enough. 0: don't wait |
 | `fans.on_above` / `off_below` | 23 / 22 °C | On above, off below. Leave both empty for fans driven by the windows only |
 | `fans.percentage` / `preset` | 50 % / none | When on |
 | `fans.open_percentage` / `open_preset` | 100 % / none | While a window is open in the boost hours |
@@ -364,8 +366,21 @@ The first rows (`enabled`, `start` / `end`, `manual_override`, `suppress_when_ha
 | `heating.stove` / `pellets` | `false` / none | A pellet stove, its pellet level sensor (`pellets_low` alert) |
 | `heating.backup` / `backup_margin` | `false` / 1 °C | A backup heater: at eco while a stove of the home heats and on red Tempo days, unless the room is this far below comfort |
 | `heating.fault_after` | 90 min | Heating that doesn't warm the room this long: the `heating_fault` alert |
+| `covers.facing` / `azimuth` | none | The facade the cover faces (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`: the sun within 67.5° of it), or a sun azimuth range `[from, to]` in degrees (clockwise, may cross north). It shades only while the sun is there (`sun.sun`). Neither: wherever the sun is |
+| `covers.close_above` / `open_below` | 24 / 23 °C | Closes once it is this warm outdoors, reopens below `open_below` |
+| `covers.room_above` | none | Also closes once the room is this warm (the gap between the outdoor thresholds as hysteresis). Empty: the outdoor threshold only |
+| `covers.position` | none | Protection position (%, 0 closed). Empty: closed, or fully deployed for an awning (device class `awning`). A cover that takes no position is closed (opened from 50 %) |
+| `covers.open_position` | 50 % | With an opening open behind it (`openings`, else the room's), no lower than this. Empty: it doesn't move while one is open |
+| `covers.openings` | the room's | The openings behind the cover |
+| `covers.delay` | 10 min | A condition must hold this long before the cover closes or reopens (no flapping) |
+| `covers.min_elevation` | 10° | Sun elevation from which it shades (2° lower to reopen) |
+| `covers.illuminance` / `min_illuminance` | none / 20000 lx | An illuminance sensor: closes only while it is brighter than this (half of it to reopen) — real sun, not clouds |
+| `covers.wind` / `max_wind` | none / 40 | A wind speed sensor (in its own unit): an awning is retracted from `max_wind`, until 15 min after it drops — even after a change by hand; another cover closed for the sun goes back to its position |
+| `covers.presence` | none | An occupancy or presence entity: the cover doesn't move while it is on. No cover moves during the quiet night, nor during the naps of its room |
 
 An air conditioner in another mode than `cool` or `off` (heat, dry…) is left alone by the temperature control, but turned off when an opening stays open.
+
+A cover closed for the sun goes back, when the protection ends, to the position it had before (fully open, or retracted for an awning, when it reported none); a cover Smart Comfort didn't close is never opened. Moved by hand, it is left alone for `manual_override`. Discover adds the `cover` entities of the shutter, blind, curtain, shade and awning classes (no garage door, gate or door), with the outdoor illuminance sensor, the outdoor wind sensor for the awnings, and the occupancy sensor of a bedroom; set each one's `facing`.
 
 Presets and modes depend on each device: set them on the device item (Discover picks them from the device's own list), not under `control:`. The panel offers them per device only.
 
@@ -418,6 +433,32 @@ smart_comfort:
         - entity_id: climate.guest_radiator
           schedule: input_boolean.guests   # on: comfort
           schedule_off: frost              # otherwise frost protection
+```
+
+```yaml
+smart_comfort:
+  control:
+    covers:
+      close_above: 24                      # outdoors
+      open_below: 23
+      illuminance: sensor.garden_illuminance
+  rooms:
+    - name: Bedroom
+      covers:
+        - entity_id: cover.bedroom_shutter
+          facing: south
+          position: 20                     # protection at 20 %
+          presence: binary_sensor.bedroom_occupancy
+    - name: Office
+      covers:
+        - entity_id: cover.office_blind
+          azimuth: [200, 300]              # west, with the sun from 200° to 300°
+          room_above: 26
+    - name: Terrace
+      covers:
+        - entity_id: cover.terrace_awning
+          facing: southwest
+          wind: sensor.garden_wind_speed   # retracted from 40 km/h
 ```
 
 Thresholds, setpoints and messages are in °C; sensors in °F or K are converted, and the setpoints sent to the devices are converted to Home Assistant's unit. An opening unavailable for 10 minutes (dead battery…) is left out of its room instead of blocking its alerts and devices (`ignored_openings` attribute of the room sensor). The problems of a sensor removed from a room end.
@@ -583,6 +624,7 @@ The activity (the last 300 entries) is kept across restarts. It is also availabl
 | `switch.smart_comfort_purifier_control` | Control the air purifiers (same) |
 | `switch.smart_comfort_dehumidifier_control` | Control the dehumidifiers (same: those drying turned off) |
 | `switch.smart_comfort_heating_control` | Control the heating (same: the heaters it set back to comfort) |
+| `switch.smart_comfort_cover_control` | Control the covers (same: those it closed for the sun back to their position before) |
 | `switch.smart_comfort_adaptive_lighting` | Adapt the brightness of the lights |
 | `button.smart_comfort_notify_now` | Send every current problem now, ignoring quiet hours and the digest window |
 | `button.smart_comfort_cancel_snoozes` | Cancel every snooze |

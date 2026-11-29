@@ -319,6 +319,7 @@ export class SmartComfortPanelOverview {
       purifiers: ["mdi:air-purifier", "mdi:air-purifier-off"],
       dehumidifiers: ["mdi:air-humidifier", "mdi:air-humidifier-off"],
       heating: ["mdi:radiator", "mdi:radiator-disabled"],
+      covers: ["mdi:window-shutter", "mdi:window-shutter-open"],
     };
     pop.append(row(s.control_enabled, "mdi:air-conditioner", "mdi:hand-back-right-off", this._t("control_all"), "control"));
     for (const [family, on] of families) {
@@ -342,6 +343,7 @@ export class SmartComfortPanelOverview {
       control_purifiers: "switch.smart_comfort_purifier_control",
       control_dehumidifiers: "switch.smart_comfort_dehumidifier_control",
       control_heating: "switch.smart_comfort_heating_control",
+      control_covers: "switch.smart_comfort_cover_control",
       lighting: "switch.smart_comfort_adaptive_lighting",
     }[key] || "switch.smart_comfort_notifications";
   }

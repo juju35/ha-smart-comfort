@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilatorer og luftrensere går på fuld hastighed, når en åbning åbnes, kun mellem disse tidspunkter. Begge tomme: hele dagen.",
           "manual_override": "Minutter en enhed, der er ændret manuelt, lades i fred. 0: aldrig sat på pause.",
-          "suppress_when_handled": "Ingen advarsel for et problem, som en enhed tager sig af på Smart Comforts kommando: for varmt (aircondition eller ventilator), forurenet luft (luftrenser), fugt og kondens (affugter), for koldt (opvarmning).",
+          "suppress_when_handled": "Ingen advarsel for et problem, som en enhed tager sig af på Smart Comforts kommando: for varmt (aircondition, ventilator eller skodder lukket for solen), forurenet luft (luftrenser), fugt og kondens (affugter), for koldt (opvarmning).",
           "night_start": "Mellem disse tidspunkter bruger enhederne deres natindstillinger (roligere hastighed, forudindstilling eller ventilatortilstand), og der er ingen vinduesboost for dem.",
           "display": "Slukkes i timerne „Displays slukket“ på fanen Tidsplan og under rummets lure, tændes igen bagefter.",
           "reset_at": "På dette tidspunkt går enheden tilbage til sin normale tilstand, også efter en manuel ændring (en luftrenser tilbage på auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Åbninger lukket i (min)",
               "off_on_open": "Sluk når åben i (min)",
               "min_outdoor": "Min. udetemperatur",
-              "night_fan_mode": "Ventilatortilstand om natten"
+              "night_fan_mode": "Ventilatortilstand om natten",
+              "wait_covers": "Vent på skodderne (min)"
             },
             "data_description": {
-              "min_outdoor": "Ingen køling, så længe det er køligere udenfor: åbn hellere vinduerne. Tom: altid."
+              "min_outdoor": "Ingen køling, så længe det er køligere udenfor: åbn hellere vinduerne. Tom: altid.",
+              "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Hastighed om natten",
               "night_preset": "Forudindstilling om natten",
               "shower_percentage": "Hastighed efter bad",
-              "shower_preset": "Forudindstilling efter bad"
+              "shower_preset": "Forudindstilling efter bad",
+              "wait_covers": "Vent på skodderne (min)"
             },
-            "description": "Lad „Tænd fra“ og „Sluk under“ være tomme for ventilatorer, der kun styres af vinduerne."
+            "description": "Lad „Tænd fra“ og „Sluk under“ være tomme for ventilatorer, der kun styres af vinduerne.",
+            "data_description": {
+              "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke."
+            }
           },
           "purifiers": {
             "name": "Luftrensere",
@@ -255,6 +261,35 @@
               "tempo": "EDF Tempo-farvesensor: temperaturer sænket på røde (og hvide) dage, hævet lidt i lavlasttimerne før en rød dag.",
               "backup": "Holdes på øko, mens en pillebrændeovn varmer og på røde Tempo-dage, medmindre rummet falder margenen under komfort.",
               "fault_after": "En opvarmning, der ikke varmer rummet op så længe, giver en advarsel."
+            }
+          },
+          "covers": {
+            "name": "Skodder",
+            "data": {
+              "position": "Beskyttelsesposition",
+              "open_position": "Position, vindue åbent",
+              "facing": "Facade",
+              "openings": "Åbninger bagved",
+              "close_above": "Luk fra (ude)",
+              "open_below": "Åbn under (ude)",
+              "room_above": "Luk fra (rum)",
+              "delay": "Forsinkelse (min)",
+              "min_elevation": "Sol højere end",
+              "illuminance": "Lyssensor",
+              "min_illuminance": "Lysere end",
+              "wind": "Vindsensor",
+              "max_wind": "Trækkes ind fra",
+              "presence": "Tilstedeværelse"
+            },
+            "data_description": {
+              "position": "0 % er lukket. Tom: lukket, eller rullet ud for en markise.",
+              "open_position": "Med et åbent vindue bagved ikke lavere end dette. Tom: den bevæger sig så ikke.",
+              "facing": "Lukker kun, mens solen står på denne facade. Tom: uanset hvor solen står.",
+              "room_above": "Lukker også, når rummet bliver så varmt. Tom: kun udetærsklen.",
+              "delay": "Minutter en betingelse skal holde, før den lukker eller åbner igen.",
+              "illuminance": "Lukker kun, mens det er lysere end tærsklen (rigtig sol, ikke skyer).",
+              "wind": "En markise trækkes ind fra denne vindhastighed, indtil 15 min efter den falder, også efter en ændring i hånden.",
+              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Styring af affugtere"
+      },
+      "control_covers": {
+        "name": "Styring af skodder"
       },
       "lighting": {
         "name": "Adaptiv belysning"

@@ -23,11 +23,13 @@ from .const import (
     CONF_AREA,
     CONF_AWAY,
     CONF_AWAY_PRESET,
+    CONF_AZIMUTH,
     CONF_BACKUP,
     CONF_BACKUP_MARGIN,
     CONF_BOOST_MODE,
     CONF_CLEAR_WHEN_RESOLVED,
     CONF_CLIMATE,
+    CONF_CLOSE_ABOVE,
     CONF_CLOSED_FOR,
     CONF_CLOSED_MODE,
     CONF_CLOSED_PRESET,
@@ -36,6 +38,7 @@ from .const import (
     CONF_COMFORT_PRESET,
     CONF_CONTROL,
     CONF_COOL_ABOVE,
+    CONF_COVERS,
     CONF_CRITICAL_VOLUME,
     CONF_DAY,
     CONF_DAY_KELVIN,
@@ -54,6 +57,7 @@ from .const import (
     CONF_ESCALATION,
     CONF_EVENING,
     CONF_EVENING_KELVIN,
+    CONF_FACING,
     CONF_FAN_MODE,
     CONF_FANS,
     CONF_FAULT_AFTER,
@@ -62,6 +66,7 @@ from .const import (
     CONF_HEATING,
     CONF_HUMIDITY,
     CONF_HYSTERESIS,
+    CONF_ILLUMINANCE,
     CONF_KEEP_ON,
     CONF_LIGHTING,
     CONF_LIGHTS,
@@ -69,6 +74,9 @@ from .const import (
     CONF_MAX_AIR,
     CONF_MAX_NOISE,
     CONF_MAX_OUTDOOR,
+    CONF_MAX_WIND,
+    CONF_MIN_ELEVATION,
+    CONF_MIN_ILLUMINANCE,
     CONF_MIN_INDOOR,
     CONF_MIN_OUTDOOR,
     CONF_MODE,
@@ -99,8 +107,10 @@ from .const import (
     CONF_OFFPEAK_END,
     CONF_OFFPEAK_START,
     CONF_ON_ABOVE,
+    CONF_OPEN_BELOW,
     CONF_OPEN_MODE,
     CONF_OPEN_PERCENTAGE,
+    CONF_OPEN_POSITION,
     CONF_OPEN_PRESET,
     CONF_OPENINGS,
     CONF_OUTDOOR,
@@ -115,6 +125,7 @@ from .const import (
     CONF_PM10_HYSTERESIS,
     CONF_PM10_THRESHOLD,
     CONF_PM25,
+    CONF_POSITION,
     CONF_PREFER_AIRING,
     CONF_PREHEAT,
     CONF_PREHEAT_MAX,
@@ -127,6 +138,7 @@ from .const import (
     CONF_QUIET_START,
     CONF_REMINDER,
     CONF_RESET_AT,
+    CONF_ROOM_ABOVE,
     CONF_ROOMS,
     CONF_SCHEDULE,
     CONF_SCHEDULE_OFF,
@@ -155,7 +167,9 @@ from .const import (
     CONF_TRANSITION,
     CONF_TYPE,
     CONF_URL,
+    CONF_WAIT_COVERS,
     CONF_WARMTH,
+    CONF_WIND,
     DEFAULT_ALERTS,
     DEFAULT_ANNEX_ALERTS,
     DEFAULT_CONTROL,
@@ -166,6 +180,8 @@ from .const import (
     DEFAULT_SNOOZE,
     DEFAULT_STARTUP_GRACE,
     DEFAULT_TAG,
+    FACING_HALF_WIDTH,
+    FACINGS,
     KINDS,
     ROOM_TYPE_ANNEX,
     ROOM_TYPE_LIVING,
@@ -269,6 +285,8 @@ class ClimateDevice:
     display: str | None = None
     reset_at: time | None = None
     min_outdoor: float | None = None
+    # Minutes it waits, before cooling, for the room's covers closing for the sun.
+    wait_covers: int = 15
 
 
 @dataclass(frozen=True)
@@ -288,6 +306,8 @@ class FanDevice:
     # Speed or preset of a shower boost (a bathroom's extractor); neither: no shower boost.
     shower_percentage: int | None = None
     shower_preset: str | None = None
+    # Minutes it waits, before blowing for the heat, for the room's covers closing for the sun.
+    wait_covers: int = 15
 
     @property
     def quiet(self) -> bool:
@@ -345,6 +365,64 @@ class DehumidifierDevice:
     @property
     def quiet(self) -> bool:
         return self.night_off or bool(self.night_mode)
+
+
+@dataclass(frozen=True)
+class CoverDevice:
+    """A roller shutter, blind, curtain or awning (cover entity): closed (an awning deployed) for solar protection
+    while the sun is on its facade and it is warm, then back to the position it had before."""
+
+    entity_id: str
+    # Solar protection position (%, 0 closed); None: by its class, closed, or deployed (100) for an awning.
+    position: int | None = None
+    # With an opening open behind it: no lower than this (None: it doesn't move then).
+    open_position: int | None = 50
+    # Sun azimuth range (degrees, from → to clockwise, may cross north) it shades in; None: wherever the sun is.
+    azimuth: tuple[float, float] | None = None
+    # Openings behind it (the room's when none).
+    openings: tuple[str, ...] = ()
+    close_above: float | None = 24.0
+    open_below: float = 23.0
+    room_above: float | None = None
+    delay: int = 10
+    min_elevation: float = 10.0
+    illuminance: str | None = None
+    min_illuminance: float = 20000.0
+    wind: str | None = None
+    max_wind: float = 40.0
+    presence: str | None = None
+    display: str | None = None
+    reset_at: time | None = None
+
+    @property
+    def gap(self) -> float:
+        """Hysteresis of its temperature thresholds (°C)."""
+        if self.close_above is None:
+            return 1.0
+        return max(self.close_above - self.open_below, 0.5)
+
+    def faces(self, azimuth: float) -> bool:
+        """The sun at this azimuth is on its facade."""
+        if self.azimuth is None:
+            return True
+        start, end = self.azimuth[0] % 360, self.azimuth[1] % 360
+        azimuth %= 360
+        return start <= azimuth <= end if start <= end else azimuth >= start or azimuth <= end
+
+    @property
+    def entities(self) -> tuple[str, ...]:
+        """The entities it reads (illuminance, wind, presence)."""
+        return tuple(e for e in (self.illuminance, self.wind, self.presence) if e)
+
+
+def cover_azimuth(facing: Any, azimuth: Any) -> tuple[float, float] | None:
+    """The azimuth range of a cover: its own, else its facade's, else None (anywhere)."""
+    if isinstance(azimuth, (list, tuple)) and len(azimuth) == 2:
+        return float(azimuth[0]), float(azimuth[1])
+    if facing in FACINGS:
+        centre = FACINGS[facing]
+        return (centre - FACING_HALF_WIDTH) % 360, (centre + FACING_HALF_WIDTH) % 360
+    return None
 
 
 # A mode without its own preset, on a radiator driven by presets: the presets tried instead, in order.
@@ -477,7 +555,7 @@ def _int(value: Any) -> int | None:
     return None if value is None else int(value)
 
 
-Device = ClimateDevice | FanDevice | PurifierDevice | DehumidifierDevice | HeatingDevice
+Device = ClimateDevice | FanDevice | PurifierDevice | DehumidifierDevice | HeatingDevice | CoverDevice
 
 
 @dataclass(frozen=True)
@@ -500,6 +578,7 @@ class Room:
     purifiers: tuple[PurifierDevice, ...] = ()
     dehumidifiers: tuple[DehumidifierDevice, ...] = ()
     heating: tuple[HeatingDevice, ...] = ()
+    covers: tuple[CoverDevice, ...] = ()
     surface_temperature: str | None = None
     alerts: dict[str, AlertSettings] = field(default_factory=dict)
     lights: tuple[LightDevice, ...] = ()
@@ -528,6 +607,7 @@ class Room:
             + (list(self.purifiers) if on.get("purifiers", True) else [])
             + (list(self.dehumidifiers) if on.get("dehumidifiers", True) else [])
             + (list(self.heating) if on.get("heating", True) else [])
+            + (list(self.covers) if on.get("covers", True) else [])
         )
 
     @property
@@ -548,6 +628,7 @@ class Room:
             + [p.entity_id for p in self.purifiers]
             + [d.entity_id for d in self.dehumidifiers]
             + [h.entity_id for h in self.heating]
+            + [c.entity_id for c in self.covers]
         )
 
     @property
@@ -569,7 +650,16 @@ class Room:
     def sensors(self) -> list[str]:
         sensors = [e for e in (self.temperature, self.co2, self.humidity, self.noise, self.surface_temperature) if e]
         heating = [e for h in self.heating for e in h.entities]
-        return sensors + list(self.indoor_air) + list(self.openings) + list(self.tanks) + list(self.pellets) + heating
+        covers = [e for c in self.covers for e in (*c.entities, *c.openings)]
+        return (
+            sensors
+            + list(self.indoor_air)
+            + list(self.openings)
+            + list(self.tanks)
+            + list(self.pellets)
+            + heating
+            + list(dict.fromkeys(covers))
+        )
 
 
 @dataclass(frozen=True)
@@ -711,6 +801,7 @@ def _room(
             display=c[CONF_DISPLAY] or None,
             reset_at=parse_time(c[CONF_RESET_AT]),
             min_outdoor=_float(c.get(CONF_MIN_OUTDOOR)),
+            wait_covers=_wait(c[CONF_WAIT_COVERS]),
         )
     fans = []
     for entity_id, own in _device_items(raw.get(CONF_FANS)):
@@ -731,6 +822,7 @@ def _room(
                 reset_at=parse_time(f[CONF_RESET_AT]),
                 shower_percentage=_int(f[CONF_SHOWER_PERCENTAGE]),
                 shower_preset=f[CONF_SHOWER_PRESET] or None,
+                wait_covers=_wait(f[CONF_WAIT_COVERS]),
             )
         )
     purifiers = []
@@ -813,6 +905,28 @@ def _room(
                 reset_at=parse_time(h[CONF_RESET_AT]),
             )
         )
+    covers = []
+    for entity_id, own in _device_items(raw.get(CONF_COVERS)):
+        v = _merge(control[CONF_COVERS], room_control.get(CONF_COVERS), own)
+        covers.append(
+            CoverDevice(
+                entity_id=entity_id,
+                position=_int(v[CONF_POSITION]),
+                open_position=_int(v[CONF_OPEN_POSITION]),
+                azimuth=cover_azimuth(v[CONF_FACING], v[CONF_AZIMUTH]),
+                openings=_ids(v[CONF_OPENINGS]),
+                close_above=_float(v[CONF_CLOSE_ABOVE]),
+                open_below=float(v[CONF_OPEN_BELOW] if v[CONF_OPEN_BELOW] is not None else 23.0),
+                room_above=_float(v[CONF_ROOM_ABOVE]),
+                delay=int(v[CONF_DELAY] or 0),
+                min_elevation=float(v[CONF_MIN_ELEVATION] or 0),
+                illuminance=v[CONF_ILLUMINANCE] or None,
+                min_illuminance=float(v[CONF_MIN_ILLUMINANCE] or 0),
+                wind=v[CONF_WIND] or None,
+                max_wind=float(v[CONF_MAX_WIND] or 0),
+                presence=v[CONF_PRESENCE] or None,
+            )
+        )
     openings = raw.get(CONF_OPENINGS) or []
     return Room(
         id=room_id,
@@ -831,6 +945,7 @@ def _room(
         purifiers=tuple(purifiers),
         dehumidifiers=tuple(dehumidifiers),
         heating=tuple(heating),
+        covers=tuple(covers),
         surface_temperature=raw.get(CONF_SURFACE_TEMPERATURE) or None,
         lights=_lights(raw, lighting),
         naps=tuple(
@@ -846,6 +961,11 @@ def _room(
         presence_moved=bool(raw.get(CONF_PRESENCE_LIGHTS)),
         alerts={kind: AlertSettings.from_dict(_merge(alerts[kind], room_alerts.get(kind))) for kind in KINDS},
     )
+
+
+def _wait(value: Any) -> int:
+    """Minutes a device waits for the covers: empty is the default (15), 0 doesn't wait."""
+    return DEFAULT_CONTROL[CONF_CLIMATE][CONF_WAIT_COVERS] if value is None else int(value)
 
 
 def _ids(value: Any) -> tuple[str, ...]:
@@ -865,7 +985,7 @@ def build_settings(options: dict[str, Any]) -> Settings:
     }
     raw_control = options.get(CONF_CONTROL) or {}
     control = _merge(DEFAULT_CONTROL, raw_control)
-    for section in (CONF_CLIMATE, CONF_FANS, CONF_PURIFIERS, CONF_DEHUMIDIFIERS, CONF_HEATING):
+    for section in (CONF_CLIMATE, CONF_FANS, CONF_PURIFIERS, CONF_DEHUMIDIFIERS, CONF_HEATING, CONF_COVERS):
         control[section] = _merge(DEFAULT_CONTROL[section], raw_control.get(section))
     used: set[str] = set()
     lighting = _merge(DEFAULT_LIGHTING, options.get(CONF_LIGHTING))

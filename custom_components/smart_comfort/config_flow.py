@@ -123,7 +123,7 @@ def _opt(key: str, value: Any) -> vol.Optional:
 
 
 # Control settings the options flow doesn't show: left as they are when it saves.
-PANEL_ONLY = frozenset({k.CONF_DEHUMIDIFIERS, k.CONF_HEATING, k.CONF_SHOWER_RISE, k.CONF_SHOWER_BOOST})
+PANEL_ONLY = frozenset({k.CONF_DEHUMIDIFIERS, k.CONF_HEATING, k.CONF_COVERS, k.CONF_SHOWER_RISE, k.CONF_SHOWER_BOOST})
 
 
 def _clean(data: dict[str, Any], defaults: dict[str, Any] | None = None) -> dict[str, Any]:

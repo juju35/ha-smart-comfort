@@ -123,9 +123,12 @@ export class SmartComfortPanelActivity {
         ? "mdi:radiator"
         : ["dry", "dry_night", "off_night", "shower"].includes(entry.target)
           ? "mdi:air-humidifier"
-          : { climate: "mdi:air-conditioner", fan: "mdi:fan", humidifier: "mdi:air-humidifier" }[String(entry.entity_id).split(".")[0]] || icon;
+          : { climate: "mdi:air-conditioner", fan: "mdi:fan", humidifier: "mdi:air-humidifier", cover: "mdi:window-shutter" }[String(entry.entity_id).split(".")[0]] || icon;
       const setting = data.preset_mode ?? data.option ?? data.fan_mode;
       if (setting) text += ` · ${setting}`;
+      // A cover: its position, and the outdoor temperature it closed at.
+      if (data.position !== undefined) text += ` · ${data.position} %`;
+      if (typeof entry.info?.outdoor === "number") text += ` · ${this._t("a_outdoors", { t: entry.info.outdoor })}`;
     } else if (entry.kind === "lighting" || entry.kind === "presence_on") {
       text = this._t(`a_${entry.kind}`) + (pct === undefined ? "" : ` · ${pct} %`);
     } else if (entry.kind === "display") {

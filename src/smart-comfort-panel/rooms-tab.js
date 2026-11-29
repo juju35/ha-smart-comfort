@@ -175,6 +175,7 @@ export class SmartComfortPanelRooms {
       [list(room.purifiers).length, "purifiers"],
       [list(room.dehumidifiers).length, "dehumidifiers"],
       [list(room.heating).length, "heating"],
+      [list(room.covers).length, "covers"],
     ]
       .filter(([n]) => n)
       .map(([n, key]) => (n > 1 ? `${this._t(key)} (${n})` : this._t({ climate: "climate", heating: "heater" }[key] || key.slice(0, -1))));
@@ -430,6 +431,7 @@ export class SmartComfortPanelRooms {
         ["mdi:air-purifier", room.purifiers],
         ["mdi:air-humidifier", room.dehumidifiers],
         ["mdi:radiator", room.heating],
+        ["mdi:window-shutter", room.covers],
         ["mdi:lightbulb-outline", room.lights],
       ],
       found?.added.has(room.name),

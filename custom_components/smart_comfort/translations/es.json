@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventiladores y purificadores van al máximo al abrir solo entre estas horas. Ambas vacías: todo el día.",
           "manual_override": "Minutos que se deja en paz un aparato cambiado a mano. 0: nunca.",
-          "suppress_when_handled": "Sin alerta para un problema del que se ocupa un aparato por orden de Smart Comfort: demasiado calor (aire acondicionado o ventilador), aire contaminado (purificador), humedad y condensación (deshumidificador), demasiado frío (calefacción).",
+          "suppress_when_handled": "Sin alerta para un problema del que se ocupa un aparato por orden de Smart Comfort: demasiado calor (aire acondicionado, ventilador o persianas cerradas por el sol), aire contaminado (purificador), humedad y condensación (deshumidificador), demasiado frío (calefacción).",
           "night_start": "Entre estas horas los aparatos usan sus ajustes de noche (velocidad, modo o ventilación más silenciosos) y no hay impulso de ventana.",
           "display": "Apagado en las horas «Pantallas apagadas» de la pestaña Horarios y durante las siestas de la habitación, encendido después.",
           "reset_at": "A esta hora el aparato vuelve a su estado normal, incluso tras un cambio manual (un purificador de nuevo en auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Aberturas cerradas durante (min)",
               "off_on_open": "Apagar si abierta durante (min)",
               "min_outdoor": "Temperatura exterior mín.",
-              "night_fan_mode": "Modo del ventilador de noche"
+              "night_fan_mode": "Modo del ventilador de noche",
+              "wait_covers": "Esperar a las persianas (min)"
             },
             "data_description": {
-              "min_outdoor": "Sin refrigeración mientras fuera haga más fresco que esto: abra las ventanas. Vacío: siempre."
+              "min_outdoor": "Sin refrigeración mientras fuera haga más fresco que esto: abra las ventanas. Vacío: siempre.",
+              "wait_covers": "Antes de arrancar por el calor, esperar este tiempo tras cerrarse las persianas de la estancia por el sol. 0: no esperar."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Velocidad de noche",
               "night_preset": "Modo de noche",
               "shower_percentage": "Velocidad tras una ducha",
-              "shower_preset": "Preajuste tras una ducha"
+              "shower_preset": "Preajuste tras una ducha",
+              "wait_covers": "Esperar a las persianas (min)"
             },
-            "description": "Deje vacíos «Encender desde» y «Apagar por debajo de» para ventiladores controlados solo por las ventanas."
+            "description": "Deje vacíos «Encender desde» y «Apagar por debajo de» para ventiladores controlados solo por las ventanas.",
+            "data_description": {
+              "wait_covers": "Antes de arrancar por el calor, esperar este tiempo tras cerrarse las persianas de la estancia por el sol. 0: no esperar."
+            }
           },
           "purifiers": {
             "name": "Purificadores",
@@ -255,6 +261,35 @@
               "tempo": "Sensor de color EDF Tempo: consignas bajadas los días rojos (y blancos), algo subidas en horas valle antes de un día rojo.",
               "backup": "Se mantiene en eco mientras una estufa de pellets calienta y los días rojos Tempo, salvo si la habitación baja del confort en el margen.",
               "fault_after": "Una calefacción que no calienta la habitación durante este tiempo genera una alerta."
+            }
+          },
+          "covers": {
+            "name": "Persianas",
+            "data": {
+              "position": "Posición de protección",
+              "open_position": "Posición, ventana abierta",
+              "facing": "Fachada",
+              "openings": "Aberturas detrás",
+              "close_above": "Cerrar desde (fuera)",
+              "open_below": "Reabrir bajo (fuera)",
+              "room_above": "Cerrar desde (estancia)",
+              "delay": "Retardo (min)",
+              "min_elevation": "Sol más alto que",
+              "illuminance": "Sensor de luminosidad",
+              "min_illuminance": "Más luminoso que",
+              "wind": "Sensor de viento",
+              "max_wind": "Recoger desde",
+              "presence": "Presencia"
+            },
+            "data_description": {
+              "position": "0 % es cerrada. Vacío: cerrada, o desplegado para un toldo.",
+              "open_position": "Con una ventana abierta detrás, no más baja que esto. Vacío: no se mueve entonces.",
+              "facing": "Solo cierra mientras el sol está en esta fachada. Vacío: esté donde esté el sol.",
+              "room_above": "También cierra cuando la estancia alcanza esta temperatura. Vacío: solo el umbral exterior.",
+              "delay": "Minutos que debe durar una condición antes de cerrar o reabrir.",
+              "illuminance": "Solo cierra si hay más luz que el umbral (sol de verdad, no nubes).",
+              "wind": "Un toldo se recoge desde esta velocidad del viento, hasta 15 min después de que baje, incluso tras un cambio a mano.",
+              "presence": "No se mueve mientras esto está activo (alguien en la estancia). Tampoco durante la noche tranquila ni las siestas de la estancia."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Control de los deshumidificadores"
+      },
+      "control_covers": {
+        "name": "Control de las persianas"
       },
       "lighting": {
         "name": "Iluminación adaptativa"

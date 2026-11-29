@@ -1,4 +1,4 @@
-"""Device control: air conditioners, fans, air purifiers, dehumidifiers and heaters of each room.
+"""Device control: air conditioners, fans, air purifiers, dehumidifiers, heaters and covers of each room.
 
 Pure Python. Each device has a target (cool/off, on/boost/off, boost/normal) derived from the room
 reading, with a hysteresis band in which the previous target holds. Commands are sent only when
@@ -17,6 +17,7 @@ from typing import Any
 
 from .config import (
     ClimateDevice,
+    CoverDevice,
     DehumidifierDevice,
     FanDevice,
     HeatingDevice,
@@ -29,6 +30,7 @@ from .config import (
 from .const import (
     COMMAND_RETRY,
     COMMAND_RETRY_MAX,
+    FAMILIES,
     HEAT_RATE_DEFAULT,
     HEAT_RATE_MAX,
     HEAT_RATE_MIN,
@@ -38,6 +40,7 @@ from .const import (
     KIND_HUMIDITY,
     KIND_TOO_COLD,
     SHOWER_WINDOW,
+    WIND_HOLD,
 )
 
 TARGET_COOL = "cool"
@@ -62,6 +65,20 @@ COOLING = frozenset({TARGET_COOL, TARGET_COOL_NIGHT})
 BLOWING = frozenset({TARGET_ON, TARGET_ON_NIGHT, TARGET_BOOST})
 BOOSTING = frozenset({TARGET_BOOST, TARGET_PURIFY})
 DRYING = frozenset({TARGET_DRY, TARGET_DRY_NIGHT, TARGET_SHOWER})
+# Covers: closed (deployed) for solar protection, partly with an opening open behind, back to their position before,
+# retracted for the wind (an awning).
+TARGET_SHADE = "shade"
+TARGET_SHADE_OPEN = "shade_open"
+TARGET_RESTORE = "restore"
+TARGET_WIND = "wind"
+SHADING = frozenset({TARGET_SHADE, TARGET_SHADE_OPEN})
+# Sun elevation (degrees) under min_elevation, and illuminance ratio of min_illuminance, at which a cover shading
+# reopens: not to toggle around the thresholds.
+ELEVATION_HYSTERESIS = 2.0
+ILLUMINANCE_RATIO = 0.5
+# A cover reports a position this close to the one sent: it is there.
+POSITION_TOLERANCE = 3
+PRESENT_STATES = frozenset({"on", "home", "true", "detected", "occupied"})
 # Heaters: "heat:<mode>:<setpoint>", or "heat:off". Modes: comfort, eco, away, frost, and frost_open (an opening open).
 HEAT_PREFIX = "heat:"
 HEAT_OFF = "heat:off"
@@ -150,6 +167,15 @@ class DeviceState:
     target_humidity: float | None = None  # Dehumidifier target.
     setpoint: float | None = None  # Heater setpoint (temperature attribute).
     hvac_modes: tuple[str, ...] = ()  # Modes a climate entity offers.
+    # Cover: its position (%, 0 closed), state (open, closed, opening, closing), class and whether it takes a position.
+    position: int | None = None
+    cover_state: str | None = None
+    device_class: str | None = None
+    supports_position: bool = True
+
+    @property
+    def awning(self) -> bool:
+        return self.device_class == "awning"
 
 
 # How far below min_outdoor it must get outdoors for Smart Comfort's cooling to stop.
@@ -186,6 +212,13 @@ class RoomContext:
     heating: bool = False
     # Local date and time (off-peak hours).
     local: datetime | None = None
+    # Sun position (sun.sun), openings open now, states of the covers' entities (illuminance, wind, presence).
+    sun_elevation: float | None = None
+    sun_azimuth: float | None = None
+    open_entities: frozenset[str] = frozenset()
+    values: Mapping[str, str | None] = field(default_factory=dict)
+    # When the room's covers closed (or will close) for the sun: its air conditioner and fans wait for them a while.
+    covers_shading_at: datetime | None = None
 
 
 @dataclass
@@ -201,6 +234,8 @@ class Command:
     device: str | None = None
     # State before the boost that this command restores: kept for a retry when the command fails.
     restores: dict[str, Any] | None = None
+    # Why, for the activity log (not sent): the outdoor temperature a cover closed at.
+    info: dict[str, Any] | None = None
 
 
 def _fan_commands(entity_id: str, percentage: int | None, preset: str | None) -> list[Command]:
@@ -210,6 +245,34 @@ def _fan_commands(entity_id: str, percentage: int | None, preset: str | None) ->
     if percentage is not None:
         cmds.append(Command(entity_id, "fan", "set_percentage", {"percentage": percentage}))
     return cmds
+
+
+def _number(value: Any) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _cover_commands(
+    entity_id: str, position: int, state: DeviceState, restores: dict[str, Any] | None = None
+) -> list[Command]:
+    """To a position: set it when the cover takes one, else open (from 50 %) or close it."""
+    if state.supports_position:
+        cmd = Command(entity_id, "cover", "set_cover_position", {"position": position})
+    else:
+        cmd = Command(entity_id, "cover", "open_cover" if position >= 50 else "close_cover")
+    cmd.restores = restores
+    return [cmd]
+
+
+def _cover_at(position: int, state: DeviceState) -> bool:
+    """The cover is at that position (its state when it reports none, or doesn't take one)."""
+    if state.cover_state in ("opening", "closing"):
+        return False
+    if state.supports_position and state.position is not None:
+        return abs(state.position - position) <= POSITION_TOLERANCE
+    return (state.cover_state == "closed") == (position < 50)
 
 
 class Controller:
@@ -236,6 +299,9 @@ class Controller:
         self.heat_start: dict[str, tuple[datetime, float]] = {}
         # Rooms whose heating doesn't warm them: {room id: setpoint}.
         self.faults: dict[str, float] = {}
+        # Covers: (shade wanted or not, since when), the end of an awning's wind retraction.
+        self.cover_want: dict[str, tuple[bool, datetime]] = {}
+        self.wind_until: dict[str, datetime] = {}
 
     def update_settings(self, settings: Settings) -> None:
         self.settings = settings
@@ -246,6 +312,8 @@ class Controller:
         self.before_boost = {k: v for k, v in self.before_boost.items() if k in devices}
         self.retry = {k: v for k, v in self.retry.items() if k in devices}
         self.failures = {k: v for k, v in self.failures.items() if k in devices}
+        self.cover_want = {k: v for k, v in self.cover_want.items() if k in devices}
+        self.wind_until = {k: v for k, v in self.wind_until.items() if k in devices}
         rooms = {r.id for r in settings.rooms}
         for per_room in (
             self.humidity_log,
@@ -356,12 +424,17 @@ class Controller:
         """
         calm = RoomContext(temperature=None, any_open=False, closed_since=None, open_since=None, has_openings=False)
         cmds: list[Command] = []
-        on = dict.fromkeys(("climate", "fans", "purifiers", "dehumidifiers", "heating"), False) | {family: True}
+        on = dict.fromkeys(FAMILIES, False) | {family: True}
         for dev in room.controlled(on):
             current = self.targets.get(dev.entity_id)
             retry = self.retry.get(dev.entity_id)
             driven = current or (retry[0] if retry else None)
-            if isinstance(dev, DehumidifierDevice):
+            if isinstance(dev, CoverDevice):
+                # Closed for the sun: back to its position before. Retracted for the wind: left so.
+                if driven not in SHADING or (state := states.get(dev.entity_id)) is None:
+                    continue
+                decision = self._cover_restore(dev, state)
+            elif isinstance(dev, DehumidifierDevice):
                 if driven not in DRYING:
                     continue
                 decision = self._dehumidifier_decision(dev, TARGET_OFF)
@@ -412,7 +485,8 @@ class Controller:
         return False
 
     def handled(self, room: Room, states: dict[str, DeviceState]) -> bool:
-        """An air conditioner cools or a fan blows in the room, on Smart Comfort's command."""
+        """An air conditioner cools, a fan blows or a cover is closed for the sun in the room, on Smart Comfort's
+        command."""
         for entity_id in room.devices:
             target, state = self.targets.get(entity_id), states.get(entity_id)
             if state is None or not state.available:
@@ -421,6 +495,8 @@ class Controller:
                 return True
             if target in BLOWING and state.on and any(f.entity_id == entity_id for f in room.fans):
                 return True
+            if target in SHADING and state.cover_state != "open" and any(c.entity_id == entity_id for c in room.covers):
+                return True  # Closed for the sun: the room is kept from warming.
         return False
 
     def handled_keys(self, room: Room, states: dict[str, DeviceState]) -> set[str]:
@@ -555,6 +631,13 @@ class Controller:
         cmds: list[Command] = []
         shower = self.showering(room, now, ctx.humidity)
         ctx.heating = on.get("heating", True) and self.heats(room)
+        # The covers first: the air conditioner and the fans wait for those closing for the sun.
+        ctx.covers_shading_at = None
+        if on.get("covers", True):
+            napping = room.napping(ctx.local) if ctx.local is not None else False
+            for cover in room.covers:
+                cmds += self._cover_device(now, cover, room, ctx, states, night or napping)
+            ctx.covers_shading_at = self.covers_shading_at(room)
         if room.climate and on.get("climate", True):
             cmds += self._device(now, room.climate.entity_id, states, self._climate(room.climate, ctx, now, night))
         ctx.cooling = (
@@ -564,7 +647,7 @@ class Controller:
             # No window boost at night for a device that has night settings: it would be loud.
             boost = boost_hours and not (night and fan.quiet)
             cmds += self._device(
-                now, fan.entity_id, states, self._fan(fan, ctx, boost, night, shower and not (night and fan.quiet))
+                now, fan.entity_id, states, self._fan(fan, ctx, boost, night, shower and not (night and fan.quiet), now)
             )
         for purifier in room.purifiers if on.get("purifiers", True) else ():
             state = states.get(purifier.entity_id)
@@ -633,6 +716,8 @@ class Controller:
             if current not in COOLING:
                 return None
             target = TARGET_OFF
+        if target in COOLING and current not in COOLING and self._waits_for_covers(dev.wait_covers, ctx, now):
+            return None  # The covers closing for the sun may be enough: cooling waits for them.
         if target in COOLING:
             # Cooling, with the night fan mode in the night hours.
             target = TARGET_COOL_NIGHT if night and dev.night_fan_mode else TARGET_COOL
@@ -674,7 +759,13 @@ class Controller:
     # Fan: boost (opening open, in the hours) / on (warm) / off.
 
     def _fan(
-        self, dev: FanDevice, ctx: RoomContext, boost_hours: bool, night: bool = False, shower: bool = False
+        self,
+        dev: FanDevice,
+        ctx: RoomContext,
+        boost_hours: bool,
+        night: bool = False,
+        shower: bool = False,
+        now: datetime | None = None,
     ) -> Any:
         current = self.targets.get(dev.entity_id)
         retry = self.retry.get(dev.entity_id)
@@ -701,6 +792,13 @@ class Controller:
             target = TARGET_OFF
         else:
             target = current
+        if (
+            target == TARGET_ON
+            and current not in BLOWING
+            and now is not None
+            and self._waits_for_covers(dev.wait_covers, ctx, now)
+        ):
+            return None  # The covers closing for the sun may be enough: blowing waits for them.
         if target in (TARGET_ON, TARGET_ON_NIGHT):
             target = TARGET_ON_NIGHT if night and dev.quiet else TARGET_ON
         night_pct = dev.night_percentage if dev.night_percentage is not None else dev.percentage
@@ -1036,6 +1134,143 @@ class Controller:
             if preset:
                 return state.preset == preset
             return state.setpoint is not None and abs(state.setpoint - setpoint) < SETPOINT_TOLERANCE
+
+        return target, commands, satisfied
+
+    # Covers: shade (closed for the sun) / shade_open (an opening open behind) / restore (its position before) / wind.
+
+    def covers_shading_at(self, room: Room) -> datetime | None:
+        """When the room's covers that want to shade closed (or will close, after their delay); None: none wants."""
+        times = [
+            since + timedelta(minutes=cover.delay)
+            for cover in room.covers
+            if (want := self.cover_want.get(cover.entity_id)) is not None and want[0]
+            for since in (want[1],)
+        ]
+        return max(times, default=None)
+
+    @staticmethod
+    def _waits_for_covers(wait: int, ctx: RoomContext, now: datetime) -> bool:
+        """A device about to start for the heat waits `wait` minutes after the room's covers closed for the sun."""
+        return wait > 0 and ctx.covers_shading_at is not None and now < ctx.covers_shading_at + timedelta(minutes=wait)
+
+    def _cover_device(
+        self, now: datetime, dev: CoverDevice, room: Room, ctx: RoomContext, states: dict[str, DeviceState], held: bool
+    ) -> list[Command]:
+        state = states.get(dev.entity_id)
+        if state is None or not state.available:
+            return []
+        decision = self._cover(dev, room, ctx, now, state, held)
+        if decision is not None and decision[0] == TARGET_WIND:
+            # Retracted for the wind whatever was done by hand: an awning out in a gust is damaged.
+            self.overrides.pop(dev.entity_id, None)
+        return self._device(now, dev.entity_id, states, decision)
+
+    def _cover(
+        self, dev: CoverDevice, room: Room, ctx: RoomContext, now: datetime, state: DeviceState, held: bool
+    ) -> Any:
+        entity_id = dev.entity_id
+        retry = self.retry.get(entity_id)
+        # Closed by Smart Comfort, even when a command failed (target forgotten, held for a retry).
+        driven = self.targets.get(entity_id) or (retry[0] if retry else None)
+        shading = driven in SHADING
+        wind = _number(ctx.values.get(dev.wind)) if dev.wind else None
+        if wind is not None and wind >= dev.max_wind:
+            self.wind_until[entity_id] = now + timedelta(minutes=WIND_HOLD)
+        if (until := self.wind_until.get(entity_id)) is not None:
+            if now < until:
+                if state.awning:
+                    return self._cover_decision(entity_id, TARGET_WIND, 0)
+                return self._cover_restore(dev, state) if shading else None
+            del self.wind_until[entity_id]
+        # The quiet night, a nap, someone in the room: it doesn't move.
+        if held or (dev.presence and ctx.values.get(dev.presence) in PRESENT_STATES):
+            return None
+        want = self._wants_shade(dev, ctx, shading)
+        if want is None:
+            return None
+        mark = self.cover_want.get(entity_id)
+        if mark is None or mark[0] != want:
+            mark = self.cover_want[entity_id] = (want, now)
+        if now - mark[1] < timedelta(minutes=dev.delay):
+            return None
+        if not want:
+            if not shading:
+                self.before_boost.pop(entity_id, None)  # A position kept from before a manual change: stale.
+                return None
+            return self._cover_restore(dev, state)
+        protect = dev.position if dev.position is not None else (100 if state.awning else 0)
+        behind = dev.openings or room.openings
+        if not state.awning and any(e in ctx.open_entities for e in behind):
+            if dev.open_position is None:
+                return None  # Doesn't move while an opening is open behind it.
+            target, position = TARGET_SHADE_OPEN, max(protect, dev.open_position)
+        else:
+            target, position = TARGET_SHADE, protect
+        if not shading:
+            # Its position before the protection, put back when it ends (taken once: not by a change of target).
+            self.before_boost.setdefault(entity_id, {"position": state.position, "state": state.cover_state})
+        info = {"outdoor": round(ctx.outdoor, 1)} if ctx.outdoor is not None else None
+        return self._cover_decision(entity_id, target, position, info=info)
+
+    @staticmethod
+    def _wants_shade(dev: CoverDevice, ctx: RoomContext, shading: bool) -> bool | None:
+        """The cover should shade: the sun on its facade, bright (with an illuminance sensor) and warm, outdoors from
+        close_above or in the room from room_above; held until below open_below and room_above minus the gap.
+        None: not known."""
+        elevation, azimuth = ctx.sun_elevation, ctx.sun_azimuth
+        if elevation is None or (dev.azimuth is not None and azimuth is None):
+            return None
+        if elevation < dev.min_elevation - (ELEVATION_HYSTERESIS if shading else 0):
+            return False
+        if azimuth is not None and not dev.faces(azimuth):
+            return False
+        lux = _number(ctx.values.get(dev.illuminance)) if dev.illuminance else None
+        if lux is not None and lux < dev.min_illuminance * (ILLUMINANCE_RATIO if shading else 1):
+            return False
+        outdoor, room = ctx.outdoor, ctx.temperature
+        hot = []
+        if dev.close_above is not None and outdoor is not None:
+            hot.append(outdoor >= dev.open_below if shading else outdoor >= dev.close_above)
+        if dev.room_above is not None and room is not None:
+            hot.append(room >= dev.room_above - dev.gap if shading else room >= dev.room_above)
+        if not hot:
+            return None
+        return any(hot)
+
+    def _cover_restore(self, dev: CoverDevice, state: DeviceState) -> Any:
+        """Back to the position it had before the protection: open (retracted for an awning) when not known."""
+        saved = self.before_boost.get(dev.entity_id) or {}
+        position = saved.get("position")
+        if not isinstance(position, (int, float)):
+            closed = saved.get("state") == "closed"
+            position = 0 if closed or state.awning else 100
+        return self._cover_decision(dev.entity_id, TARGET_RESTORE, int(position), saved or None)
+
+    def _cover_decision(
+        self,
+        entity_id: str,
+        target: str,
+        position: int,
+        saved: dict[str, Any] | None = None,
+        info: dict[str, Any] | None = None,
+    ) -> Any:
+        """`saved`: the position before the protection that this restores (dropped once applied, kept for a retry)."""
+        restoring = target == TARGET_RESTORE
+
+        def commands(state: DeviceState) -> list[Command]:
+            if restoring:
+                self.before_boost.pop(entity_id, None)
+            cmds = _cover_commands(entity_id, position, state, saved)
+            for cmd in cmds:
+                cmd.info = info
+            return cmds
+
+        def satisfied(state: DeviceState) -> bool:
+            done = _cover_at(position, state)
+            if done and restoring:
+                self.before_boost.pop(entity_id, None)
+            return done
 
         return target, commands, satisfied
 

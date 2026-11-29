@@ -45,4 +45,5 @@ export default {
   theme_auto: "Automatski (prati temu)",
   theme_day: "Dan",
   theme_night: "Noć",
+  fam_covers: "roletne",
 };

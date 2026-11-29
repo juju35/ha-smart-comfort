@@ -11,7 +11,12 @@ export const ICONS = {
   reset: "mdi:clock-check-outline",
   failed: "mdi:alert-circle-outline",
 };
-export const DEVICE_ICONS = { climate: "mdi:air-conditioner", fan: "mdi:fan", humidifier: "mdi:air-humidifier" };
+export const DEVICE_ICONS = {
+  climate: "mdi:air-conditioner",
+  fan: "mdi:fan",
+  humidifier: "mdi:air-humidifier",
+  cover: "mdi:window-shutter",
+};
 // Targets of the heaters ("heat:<mode>:<setpoint>") and dehumidifiers: their own icon, whatever the entity domain.
 export const HEAT_ICON = "mdi:radiator";
 export const DRY_TARGETS = new Set(["dry", "dry_night", "off_night", "shower"]);

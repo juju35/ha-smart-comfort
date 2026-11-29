@@ -545,6 +545,7 @@ async def test_family_switch_restored_before_entities(hass: HomeAssistant, notif
         "purifiers": True,
         "dehumidifiers": True,
         "heating": True,
+        "covers": True,
     }
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

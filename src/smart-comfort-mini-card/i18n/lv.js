@@ -45,4 +45,5 @@ export default {
   theme_auto: "Automātiski (pēc tēmas)",
   theme_day: "Diena",
   theme_night: "Nakts",
+  fam_covers: "žalūzijas",
 };

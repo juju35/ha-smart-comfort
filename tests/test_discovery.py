@@ -790,3 +790,24 @@ async def test_dehumidifiers_and_heaters(hass: HomeAssistant) -> None:
         {"entity_id": "climate.radiateur", "comfort_preset": "comfort", "eco_preset": "eco", "frost_preset": "frost"},
     ]
     assert room["climate"] == "climate.clim"
+
+
+async def test_covers(hass: HomeAssistant) -> None:
+    """Shutters, blinds and awnings (garage doors and gates left out): the outdoor illuminance sensor on each, the wind
+    one on the awnings, the presence one in a bedroom."""
+    h = House(hass)
+    bedroom, terrace, garage = h.area("Bedroom"), h.area("Terrace"), h.area("Garage")
+    h.entity("sensor", "terrace_illuminance", "50000", area=terrace, device_class="illuminance")
+    h.entity("sensor", "terrace_wind", "12", area=terrace, device_class="wind_speed")
+    h.entity("cover", "bedroom_shutter", "open", area=bedroom, device_class="shutter")
+    h.entity("cover", "bedroom_awning", "closed", area=bedroom, device_class="awning")
+    h.entity("cover", "bedroom_damper", "open", area=bedroom, device_class="damper")
+    h.entity("binary_sensor", "bedroom_occupancy", "off", area=bedroom, device_class="occupancy")
+    h.entity("cover", "garage_door", "closed", area=garage, device_class="garage")
+    found = discover_rooms(hass)
+    assert [r["name"] for r in found.rooms] == ["Bedroom"]
+    lux, presence = "sensor.terrace_illuminance", "binary_sensor.bedroom_occupancy"
+    assert found.rooms[0]["covers"] == [
+        {"entity_id": "cover.bedroom_awning", "illuminance": lux, "wind": "sensor.terrace_wind", "presence": presence},
+        {"entity_id": "cover.bedroom_shutter", "illuminance": lux, "presence": presence},
+    ]

@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automatic (follows the theme)",
   theme_day: "Day",
   theme_night: "Night",
+  t_shade: "Closed for the sun",
+  t_shade_open: "Partly closed for the sun: a window is open",
+  t_restore: "Back to its position",
+  t_wind: "Retracted: wind",
+  outdoors: "{t} °C outdoors",
 };

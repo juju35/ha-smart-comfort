@@ -140,7 +140,7 @@
         "data_description": {
           "start": "A ventilátorok és légtisztítók csak ezen időpontok között kapcsolnak teljes sebességre, amikor egy nyílászáró kinyílik. Mindkettő üres: egész nap.",
           "manual_override": "Ennyi percig hagyja békén a kézzel módosított eszközt. 0: nincs szünet.",
-          "suppress_when_handled": "Nincs riasztás olyan problémáról, amellyel egy eszköz a Smart Comfort parancsára foglalkozik: túl meleg (klíma vagy ventilátor), szennyezett levegő (légtisztító), páratartalom és páralecsapódás (páramentesítő), túl hideg (fűtés).",
+          "suppress_when_handled": "Nincs riasztás olyan problémáról, amellyel egy eszköz a Smart Comfort parancsára foglalkozik: túl meleg (klíma, ventilátor vagy a nap miatt leengedett redőny), szennyezett levegő (légtisztító), páratartalom és páralecsapódás (páramentesítő), túl hideg (fűtés).",
           "night_start": "Ezen időpontok között az eszközök az éjszakai beállításaikat használják (halkabb sebesség, előbeállítás vagy ventilátormód), és nincs számukra ablakos rásegítés.",
           "display": "Kikapcsol az Ütemezés lap „Kijelzők kikapcsolva” óráiban és a helyiség szunyókálásai alatt, utána visszakapcsol.",
           "reset_at": "Ekkor az eszköz visszaáll a normál állapotába, kézi módosítás után is (egy légtisztító vissza automatára…).",
@@ -157,10 +157,12 @@
               "closed_for": "Nyílászárók zárva ennyi ideje (perc)",
               "off_on_open": "Kikapcsolás, ha nyitva ennyi ideje (perc)",
               "min_outdoor": "Min. külső hőmérséklet",
-              "night_fan_mode": "Ventilátormód éjjel"
+              "night_fan_mode": "Ventilátormód éjjel",
+              "wait_covers": "Várjon a redőnyökre (min)"
             },
             "data_description": {
-              "min_outdoor": "Nincs hűtés, amíg kint hűvösebb ennél: inkább nyissa ki az ablakot. Üres: mindig."
+              "min_outdoor": "Nincs hűtés, amíg kint hűvösebb ennél: inkább nyissa ki az ablakot. Üres: mindig.",
+              "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Sebesség éjjel",
               "night_preset": "Előbeállítás éjjel",
               "shower_percentage": "Sebesség zuhany után",
-              "shower_preset": "Előbeállítás zuhany után"
+              "shower_preset": "Előbeállítás zuhany után",
+              "wait_covers": "Várjon a redőnyökre (min)"
             },
-            "description": "Hagyja üresen a „Bekapcsolás ettől” és a „Kikapcsolás ez alatt” mezőt a csak az ablakok által vezérelt ventilátoroknál."
+            "description": "Hagyja üresen a „Bekapcsolás ettől” és a „Kikapcsolás ez alatt” mezőt a csak az ablakok által vezérelt ventilátoroknál.",
+            "data_description": {
+              "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár."
+            }
           },
           "purifiers": {
             "name": "Légtisztítók",
@@ -255,6 +261,35 @@
               "tempo": "EDF Tempo színérzékelő: a hőmérsékletek piros (és fehér) napokon csökkentve, piros nap előtti völgyidőszakban kissé emelve.",
               "backup": "Eco-n marad, amíg pelletkályha fűt és piros Tempo napokon, kivéve ha a helyiség a ráhagyással a komfort alá esik.",
               "fault_after": "Az a fűtés, amely ennyi ideig nem melegíti fel a helyiséget, riasztást ad."
+            }
+          },
+          "covers": {
+            "name": "Redőnyök",
+            "data": {
+              "position": "Védelmi helyzet",
+              "open_position": "Helyzet, nyitott ablak",
+              "facing": "Homlokzat",
+              "openings": "Mögötte lévő nyílások",
+              "close_above": "Leenged ettől (kint)",
+              "open_below": "Felhúz ez alatt (kint)",
+              "room_above": "Leenged ettől (szoba)",
+              "delay": "Késleltetés (min)",
+              "min_elevation": "Nap magasabban, mint",
+              "illuminance": "Fényérzékelő",
+              "min_illuminance": "Világosabb, mint",
+              "wind": "Szélérzékelő",
+              "max_wind": "Behúz ettől",
+              "presence": "Jelenlét"
+            },
+            "data_description": {
+              "position": "0 % a leengedett. Üres: leengedve, napellenzőnél kiengedve.",
+              "open_position": "Mögötte nyitott ablaknál nem lejjebb ennél. Üres: ilyenkor nem mozdul.",
+              "facing": "Csak addig enged le, amíg a nap ezen a homlokzaton van. Üres: bárhol is van a nap.",
+              "room_above": "Akkor is leenged, ha a szoba eléri ezt a hőmérsékletet. Üres: csak a külső küszöb.",
+              "delay": "Ennyi percig kell tartania egy feltételnek a leengedés vagy felhúzás előtt.",
+              "illuminance": "Csak addig enged le, amíg világosabb a küszöbnél (igazi napsütés, nem felhők).",
+              "wind": "A napellenzőt ettől a szélsebességtől behúzza, egészen 15 min-ig a csillapodás után, kézi változtatás után is.",
+              "presence": "Nem mozdul, amíg ez be van kapcsolva (valaki a szobában). A csendes éjszakán és a szoba szundikálásai alatt sem."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Páramentesítők vezérlése"
+      },
+      "control_covers": {
+        "name": "Redőnyvezérlés"
       },
       "lighting": {
         "name": "Adaptív világítás"
