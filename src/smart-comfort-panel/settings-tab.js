@@ -196,7 +196,8 @@ export class SmartComfortPanelSettings {
         ]),
         grid([
           { name: "wind", selector: pick("wind") },
-          { name: "max_wind", selector: num("km/h", { step: 1, min: 0, max: 300 }) },
+          // In the unit of the wind sensor set for every cover (km/h without one).
+          { name: "max_wind", selector: num(this._unitOf(this._draft.control?.covers?.wind) || "km/h", { step: 1, min: 0, max: 300 }) },
         ]),
       ]),
     ];

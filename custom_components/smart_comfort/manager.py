@@ -832,7 +832,7 @@ class SmartComfort:
                         commands += self.displays.evaluate(
                             dt_util.as_local(now), room, self.display_states(room), self.families
                         )
-                if self.controller.handled(room, states):
+                if self.controller.handled(room, states, readings[room.id].temperature):
                     handled.add(room.id)
                 if ctx.polluted and self.controller.purifying(room, states):
                     handled.add(f"{room.id}|{KIND_POLLUTED}")

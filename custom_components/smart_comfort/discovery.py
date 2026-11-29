@@ -1007,6 +1007,17 @@ def discover_rooms(hass: HomeAssistant) -> Found:
                     place[key] = sorted(e.entity_id for e in items)
             if len(place) > 2:  # Not without a sensor.
                 found.outdoors.append(place)
+            if covers := _covers(area, outdoor_lux, outdoor_wind):
+                # The awning or pergola blinds of a terrace: a room of their own (an annex: no comfort score, no
+                # comfort alert), since an outdoor place drives no device.
+                rooms.append(
+                    {
+                        k.CONF_NAME: area.name,
+                        k.CONF_AREA: area.area_id,
+                        k.CONF_TYPE: k.ROOM_TYPE_ANNEX,
+                        k.CONF_COVERS: covers,
+                    }
+                )
             continue
         indoor = [e for e in temps if not _has(e.name, OUTDOOR_WORDS) and not _has(e.entity_id, OUTDOOR_WORDS)]
         room: dict[str, Any] = {k.CONF_NAME: area.name, k.CONF_AREA: area.area_id}

@@ -811,3 +811,16 @@ async def test_covers(hass: HomeAssistant) -> None:
         {"entity_id": "cover.bedroom_awning", "illuminance": lux, "wind": "sensor.terrace_wind", "presence": presence},
         {"entity_id": "cover.bedroom_shutter", "illuminance": lux, "presence": presence},
     ]
+
+
+async def test_covers_of_an_outdoor_area(hass: HomeAssistant) -> None:
+    """An awning on a terrace: the outdoor place, and an annex room for the awning."""
+    h = House(hass)
+    terrace = h.area("Terrace")
+    h.entity("sensor", "terrace_temperature", "25", area=terrace, device_class="temperature")
+    h.entity("cover", "terrace_awning", "closed", area=terrace, device_class="awning")
+    found = discover_rooms(hass)
+    assert [p["name"] for p in found.outdoors] == ["Terrace"]
+    assert found.rooms == [
+        {"name": "Terrace", "area": terrace, "type": "annex", "covers": ["cover.terrace_awning"]},
+    ]

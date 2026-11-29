@@ -39,6 +39,7 @@ from .const import (
     KIND_CONDENSATION,
     KIND_HUMIDITY,
     KIND_TOO_COLD,
+    KIND_TOO_HOT,
     SHOWER_WINDOW,
     WIND_HOLD,
 )
@@ -79,6 +80,8 @@ ILLUMINANCE_RATIO = 0.5
 # A cover reports a position this close to the one sent: it is there.
 POSITION_TOLERANCE = 3
 PRESENT_STATES = frozenset({"on", "home", "true", "detected", "occupied"})
+# Mark of a cover's position before the protection whose restore is still to be done (its command failed or not sent).
+RESTORE_PENDING = "restore_pending"
 # Heaters: "heat:<mode>:<setpoint>", or "heat:off". Modes: comfort, eco, away, frost, and frost_open (an opening open).
 HEAT_PREFIX = "heat:"
 HEAT_OFF = "heat:off"
@@ -264,6 +267,26 @@ def _cover_commands(
         cmd = Command(entity_id, "cover", "open_cover" if position >= 50 else "close_cover")
     cmd.restores = restores
     return [cmd]
+
+
+def _no_higher(position: int, saved: Mapping[str, Any], awning: bool) -> int:
+    """The protection never opens a cover more than it was before it (an awning: never retracts it): a shutter closed by
+    hand stays closed, one that takes no position is not opened for a window open behind it."""
+    before = saved.get("position")
+    if not isinstance(before, (int, float)):
+        if saved.get("state") != "closed":
+            return position
+        before = 0
+    return max(position, int(before)) if awning else min(position, int(before))
+
+
+def _shading_now(state: DeviceState, awning: bool) -> bool:
+    """The cover is down (an awning out), at least partly: it keeps the sun out."""
+    if state.cover_state in ("opening", "closing"):
+        return True
+    if state.position is not None:
+        return state.position > 0 if awning else state.position < 100
+    return state.cover_state == ("open" if awning else "closed")
 
 
 def _cover_at(position: int, state: DeviceState) -> bool:
@@ -470,6 +493,8 @@ class Controller:
 
     def manual_change(self, entity_id: str, now: datetime) -> None:
         """A device was changed by someone else than Smart Comfort."""
+        if (self.before_boost.get(entity_id) or {}).get(RESTORE_PENDING):
+            del self.before_boost[entity_id]  # A cover set by hand instead: no restore of its position before.
         if self.settings.manual_override > 0:
             self.overrides[entity_id] = now + timedelta(minutes=self.settings.manual_override)
 
@@ -484,9 +509,17 @@ class Controller:
         self.targets.pop(entity_id, None)
         return False
 
-    def handled(self, room: Room, states: dict[str, DeviceState]) -> bool:
+    def handled(self, room: Room, states: dict[str, DeviceState], temperature: float | None = None) -> bool:
         """An air conditioner cools, a fan blows or a cover is closed for the sun in the room, on Smart Comfort's
-        command."""
+        command. The covers alone only up to the too hot threshold plus its escalation step (1 °C at least): a room that
+        keeps warming behind its closed covers is notified."""
+        too_hot = room.alerts.get(KIND_TOO_HOT)
+        covers_enough = (
+            temperature is None
+            or too_hot is None
+            or too_hot.threshold is None
+            or temperature < too_hot.threshold + max(too_hot.escalation, 1.0)
+        )
         for entity_id in room.devices:
             target, state = self.targets.get(entity_id), states.get(entity_id)
             if state is None or not state.available:
@@ -495,7 +528,7 @@ class Controller:
                 return True
             if target in BLOWING and state.on and any(f.entity_id == entity_id for f in room.fans):
                 return True
-            if target in SHADING and state.cover_state != "open" and any(c.entity_id == entity_id for c in room.covers):
+            if covers_enough and target in SHADING and _shading_now(state, state.awning):
                 return True  # Closed for the sun: the room is kept from warming.
         return False
 
@@ -1162,8 +1195,11 @@ class Controller:
             return []
         decision = self._cover(dev, room, ctx, now, state, held)
         if decision is not None and decision[0] == TARGET_WIND:
-            # Retracted for the wind whatever was done by hand: an awning out in a gust is damaged.
+            # Retracted for the wind whatever was done by hand, before or during the wind: an awning out in a gust is
+            # damaged. One deployed again since it was retracted gets the command again.
             self.overrides.pop(dev.entity_id, None)
+            if not _cover_at(0, state) and state.cover_state not in ("opening", "closing"):
+                self.targets.pop(dev.entity_id, None)
         return self._device(now, dev.entity_id, states, decision)
 
     def _cover(
@@ -1194,11 +1230,13 @@ class Controller:
             mark = self.cover_want[entity_id] = (want, now)
         if now - mark[1] < timedelta(minutes=dev.delay):
             return None
+        saved = self.before_boost.get(entity_id) or {}
         if not want:
-            if not shading:
-                self.before_boost.pop(entity_id, None)  # A position kept from before a manual change: stale.
-                return None
-            return self._cover_restore(dev, state)
+            if shading or saved.get(RESTORE_PENDING):
+                # Back to its position before; again when that command failed or could not be sent (its target lost).
+                return self._cover_restore(dev, state)
+            self.before_boost.pop(entity_id, None)  # A position kept from before a manual change: stale.
+            return None
         protect = dev.position if dev.position is not None else (100 if state.awning else 0)
         behind = dev.openings or room.openings
         if not state.awning and any(e in ctx.open_entities for e in behind):
@@ -1208,8 +1246,14 @@ class Controller:
         else:
             target, position = TARGET_SHADE, protect
         if not shading:
-            # Its position before the protection, put back when it ends (taken once: not by a change of target).
-            self.before_boost.setdefault(entity_id, {"position": state.position, "state": state.cover_state})
+            # Its position before the protection, put back when it ends (taken once: not by a change of target). A
+            # restore still pending is no longer: the cover shades again from where it is.
+            saved = {k: v for k, v in saved.items() if k != RESTORE_PENDING} or {
+                "position": state.position,
+                "state": state.cover_state,
+            }
+            self.before_boost[entity_id] = saved
+        position = _no_higher(position, saved, state.awning)
         info = {"outdoor": round(ctx.outdoor, 1)} if ctx.outdoor is not None else None
         return self._cover_decision(entity_id, target, position, info=info)
 
@@ -1245,7 +1289,8 @@ class Controller:
         if not isinstance(position, (int, float)):
             closed = saved.get("state") == "closed"
             position = 0 if closed or state.awning else 100
-        return self._cover_decision(dev.entity_id, TARGET_RESTORE, int(position), saved or None)
+        # Kept with the commands: put back if they fail or are not sent, so that the restore is tried again.
+        return self._cover_decision(dev.entity_id, TARGET_RESTORE, int(position), {**saved, RESTORE_PENDING: True})
 
     def _cover_decision(
         self,

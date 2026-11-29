@@ -597,6 +597,7 @@ async def test_options_flow_keeps_emptied_fields_empty(hass: HomeAssistant) -> N
     assert result["type"] == "create_entry"
     settings = build_settings(dict(entry.options))
     assert settings.control_start is None and settings.control_end is None
+    assert "wait_covers" not in entry.options["control"]["climate"]
     control = entry.options["control"]
     assert control["fans"]["on_above"] is None and control["fans"]["off_below"] is None
     assert control["purifiers"]["open_percentage"] is None
@@ -1547,3 +1548,87 @@ async def test_presence_from_a_calendar_and_several_entities(hass: HomeAssistant
     # A single entity (the option before 2.4) still works.
     entry2 = await _setup(hass, {**OPTIONS, "presence": "calendar.absences"})
     assert entry2.runtime_data.settings.presence == ("calendar.absences",)
+
+
+COVER_OPTIONS = {
+    "notify": ["notify.phone"],
+    "outdoor_temperature": ["sensor.out1"],
+    "digest_window": 0,
+    "startup_grace": 0,
+    "control": {"covers": {"delay": 0}},
+    "rooms": [{"name": "Bureau", "temperature": "sensor.t", "covers": [{"entity_id": "cover.s", "facing": "south"}]}],
+}
+
+
+async def _cover_setup(hass: HomeAssistant, features: int = 15):
+    hass.states.async_set("sensor.out1", "30")
+    hass.states.async_set("sensor.t", "25")
+    hass.states.async_set("sun.sun", "above_horizon", {"elevation": 50, "azimuth": 180})
+    attrs = {"current_position": 100, "device_class": "shutter", "supported_features": features}
+    hass.states.async_set("cover.s", "open", attrs)
+    calls = {s: async_mock_service(hass, "cover", s) for s in ("set_cover_position", "open_cover", "close_cover")}
+    entry = await _setup(hass, COVER_OPTIONS)
+    await _evaluate(hass, entry)
+    return entry, calls
+
+
+async def test_cover_closes_for_the_sun_and_its_moves_are_not_manual(hass: HomeAssistant, freezer) -> None:
+    entry, calls = await _cover_setup(hass)
+    controller = entry.runtime_data.controller
+    assert [c.data["position"] for c in calls["set_cover_position"]] == [0]
+    # A slow shutter: closing, then closed two minutes later, both answers to the command.
+    hass.states.async_set(
+        "cover.s", "closing", {"current_position": 60, "device_class": "shutter", "supported_features": 15}
+    )
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=2))
+    hass.states.async_set(
+        "cover.s", "closed", {"current_position": 0, "device_class": "shutter", "supported_features": 15}
+    )
+    await hass.async_block_till_done()
+    assert "cover.s" not in controller.overrides
+    await _evaluate(hass, entry)
+    assert entry.runtime_data.handled == {"bureau"}
+    # Raised by hand later: left alone.
+    freezer.tick(timedelta(minutes=10))
+    hass.states.async_set(
+        "cover.s", "opening", {"current_position": 30, "device_class": "shutter", "supported_features": 15}
+    )
+    await hass.async_block_till_done()
+    assert "cover.s" not in controller.overrides  # Still moving.
+    hass.states.async_set(
+        "cover.s", "open", {"current_position": 70, "device_class": "shutter", "supported_features": 15}
+    )
+    await hass.async_block_till_done()
+    assert "cover.s" in controller.overrides
+
+
+async def test_cover_without_position_is_closed(hass: HomeAssistant) -> None:
+    _entry, calls = await _cover_setup(hass, features=3)
+    assert len(calls["close_cover"]) == 1
+    assert not calls["set_cover_position"]
+
+
+async def test_options_flow_keeps_wait_covers(hass: HomeAssistant) -> None:
+    """Not in the options form: set in the YAML or the panel, kept when the form is saved."""
+    options = {"control": {"climate": {"wait_covers": 0}, "fans": {"wait_covers": 5}}}
+    entry = MockConfigEntry(domain=DOMAIN, title="Smart Comfort", data={}, options=options)
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "control"})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "enabled": True,
+            "manual_override": 60,
+            "suppress_when_handled": True,
+            "climate": {"cool_above": 23, "off_below": 21, "setpoint": 22, "closed_for": 2, "off_on_open": 1},
+            "fans": {},
+            "purifiers": {"keep_on": False},
+        },
+    )
+    assert result["type"] == "create_entry"
+    settings = build_settings(dict(entry.options))
+    assert entry.options["control"]["climate"]["wait_covers"] == 0
+    assert entry.options["control"]["fans"]["wait_covers"] == 5
+    assert settings.rooms == ()
