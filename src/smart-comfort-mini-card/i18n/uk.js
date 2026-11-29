@@ -46,4 +46,5 @@ export default {
   theme_auto: "Автоматично (за темою)",
   theme_day: "День",
   theme_night: "Ніч",
+  fam_covers: "ролети",
 };

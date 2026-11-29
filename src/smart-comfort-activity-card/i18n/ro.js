@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automat (urmează tema)",
   theme_day: "Zi",
   theme_night: "Noapte",
+  t_shade: "Închis din cauza soarelui",
+  t_shade_open: "Pe jumătate închis din cauza soarelui: o fereastră e deschisă",
+  t_restore: "Înapoi la poziția sa",
+  t_wind: "Retras: vânt",
+  outdoors: "{t} °C afară",
 };

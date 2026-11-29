@@ -46,4 +46,5 @@ export default {
   theme_auto: "Samodejno (sledi temi)",
   theme_day: "Dan",
   theme_night: "Noč",
+  fam_covers: "rolete",
 };

@@ -140,7 +140,7 @@
         "data_description": {
           "start": "As ventoinhas e os purificadores passam para a velocidade máxima quando uma abertura se abre só entre estas horas. Ambos vazios: todo o dia.",
           "manual_override": "Minutos durante os quais um dispositivo alterado à mão é deixado em paz. 0: nunca em pausa.",
-          "suppress_when_handled": "Sem alerta para um problema de que um aparelho trata por ordem do Smart Comfort: demasiado calor (ar condicionado ou ventoinha), ar poluído (purificador), humidade e condensação (desumidificador), demasiado frio (aquecimento).",
+          "suppress_when_handled": "Sem alerta para um problema de que um aparelho trata por ordem do Smart Comfort: demasiado calor (ar condicionado, ventoinha ou estores fechados por causa do sol), ar poluído (purificador), humidade e condensação (desumidificador), demasiado frio (aquecimento).",
           "night_start": "Entre estas horas os dispositivos usam as suas definições noturnas (velocidade mais silenciosa, predefinição ou modo de ventilação) e não há reforço de janela para eles.",
           "display": "Desligado nas horas \"Ecrãs desligados\" do separador Horário e durante as sestas da divisão, ligado de novo depois.",
           "reset_at": "A esta hora o dispositivo volta ao seu estado normal, mesmo após uma alteração à mão (um purificador de volta ao automático…).",
@@ -157,10 +157,12 @@
               "closed_for": "Aberturas fechadas há (min)",
               "off_on_open": "Desligado se aberto há (min)",
               "min_outdoor": "Temperatura exterior mín.",
-              "night_fan_mode": "Modo de ventilação à noite"
+              "night_fan_mode": "Modo de ventilação à noite",
+              "wait_covers": "Esperar pelos estores (min)"
             },
             "data_description": {
-              "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre."
+              "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre.",
+              "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Velocidade à noite",
               "night_preset": "Predefinição à noite",
               "shower_percentage": "Velocidade após um duche",
-              "shower_preset": "Predefinição após um duche"
+              "shower_preset": "Predefinição após um duche",
+              "wait_covers": "Esperar pelos estores (min)"
             },
-            "description": "Deixe “Ligada a partir de” e “Desligada abaixo de” vazios para as ventoinhas comandadas apenas pelas janelas."
+            "description": "Deixe “Ligada a partir de” e “Desligada abaixo de” vazios para as ventoinhas comandadas apenas pelas janelas.",
+            "data_description": {
+              "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar."
+            }
           },
           "purifiers": {
             "name": "Purificadores de ar",
@@ -255,6 +261,35 @@
               "tempo": "Sensor de cor EDF Tempo: temperaturas baixadas nos dias vermelhos (e brancos), um pouco subidas nas horas de vazio antes de um dia vermelho.",
               "backup": "Mantido em eco enquanto uma salamandra a pellets aquece e nos dias vermelhos Tempo, salvo se a divisão descer abaixo do conforto pela margem.",
               "fault_after": "Um aquecimento que não aquece a divisão durante este tempo gera um alerta."
+            }
+          },
+          "covers": {
+            "name": "Estores",
+            "data": {
+              "position": "Posição de proteção",
+              "open_position": "Posição, janela aberta",
+              "facing": "Fachada",
+              "openings": "Aberturas atrás",
+              "close_above": "Fechar a partir de (fora)",
+              "open_below": "Reabrir abaixo de (fora)",
+              "room_above": "Fechar a partir de (divisão)",
+              "delay": "Atraso (min)",
+              "min_elevation": "Sol mais alto que",
+              "illuminance": "Sensor de luminosidade",
+              "min_illuminance": "Mais luminoso que",
+              "wind": "Sensor de vento",
+              "max_wind": "Recolher a partir de",
+              "presence": "Presença"
+            },
+            "data_description": {
+              "position": "0 % é fechado. Vazio: fechado, ou aberto para um toldo.",
+              "open_position": "Com uma janela aberta atrás, não mais baixo que isto. Vazio: não se mexe então.",
+              "facing": "Só fecha enquanto o sol está nesta fachada. Vazio: esteja o sol onde estiver.",
+              "room_above": "Também fecha quando a divisão atinge esta temperatura. Vazio: só o limiar exterior.",
+              "delay": "Minutos que uma condição deve durar antes de fechar ou reabrir.",
+              "illuminance": "Só fecha enquanto houver mais luz que o limiar (sol a sério, não nuvens).",
+              "wind": "Um toldo é recolhido a partir desta velocidade do vento, até 15 min depois de baixar, mesmo após uma alteração à mão.",
+              "presence": "Não se mexe enquanto isto estiver ligado (alguém na divisão). Nem durante a noite calma ou as sestas da divisão."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Controlo dos desumidificadores"
+      },
+      "control_covers": {
+        "name": "Controlo dos estores"
       },
       "lighting": {
         "name": "Iluminação adaptativa"

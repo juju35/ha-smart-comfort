@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Lüfter und Luftreiniger laufen beim Öffnen nur zwischen diesen Zeiten auf voller Stufe. Beide leer: ganztägig.",
           "manual_override": "Minuten, die ein von Hand geändertes Gerät in Ruhe gelassen wird. 0: nie.",
-          "suppress_when_handled": "Keine Warnung für ein Problem, um das sich ein Gerät auf Befehl von Smart Comfort kümmert: zu warm (Klimaanlage oder Ventilator), verschmutzte Luft (Luftreiniger), Feuchtigkeit und Kondensation (Luftentfeuchter), zu kalt (Heizung).",
+          "suppress_when_handled": "Keine Warnung für ein Problem, um das sich ein Gerät auf Befehl von Smart Comfort kümmert: zu warm (Klimaanlage, Ventilator oder wegen der Sonne geschlossene Rollläden), verschmutzte Luft (Luftreiniger), Feuchtigkeit und Kondensation (Luftentfeuchter), zu kalt (Heizung).",
           "night_start": "Zwischen diesen Zeiten nutzen die Geräte ihre Nachteinstellungen (leisere Stufe, Voreinstellung oder Lüftermodus) und es gibt keinen Fenster-Boost.",
           "display": "Aus in den Stunden „Anzeigen aus“ im Tab Zeitplan und während der Mittagsschläfchen im Raum, danach wieder an.",
           "reset_at": "Zu dieser Uhrzeit kehrt das Gerät in seinen Normalzustand zurück, auch nach einer manuellen Änderung (ein Luftreiniger wieder auf Auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Öffnungen geschlossen seit (min)",
               "off_on_open": "Aus, wenn offen seit (min)",
               "min_outdoor": "Min. Außentemperatur",
-              "night_fan_mode": "Lüftermodus nachts"
+              "night_fan_mode": "Lüftermodus nachts",
+              "wait_covers": "Auf die Rollläden warten (min)"
             },
             "data_description": {
-              "min_outdoor": "Keine Kühlung, solange es draußen kühler ist: lieber die Fenster öffnen. Leer: immer."
+              "min_outdoor": "Keine Kühlung, solange es draußen kühler ist: lieber die Fenster öffnen. Leer: immer.",
+              "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Geschwindigkeit nachts",
               "night_preset": "Voreinstellung nachts",
               "shower_percentage": "Stufe nach dem Duschen",
-              "shower_preset": "Voreinstellung nach dem Duschen"
+              "shower_preset": "Voreinstellung nach dem Duschen",
+              "wait_covers": "Auf die Rollläden warten (min)"
             },
-            "description": "„Ein ab“ und „Aus unter“ leer lassen für Lüfter, die nur über die Fenster gesteuert werden."
+            "description": "„Ein ab“ und „Aus unter“ leer lassen für Lüfter, die nur über die Fenster gesteuert werden.",
+            "data_description": {
+              "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten."
+            }
           },
           "purifiers": {
             "name": "Luftreiniger",
@@ -255,6 +261,35 @@
               "tempo": "EDF-Tempo-Farbsensor: Sollwerte an roten (und weißen) Tagen gesenkt, in der Nebentarifzeit vor einem roten Tag leicht angehoben.",
               "backup": "Bleibt auf Eco, solange ein Pelletofen heizt und an roten Tempo-Tagen, außer der Raum fällt um die Spanne unter Komfort.",
               "fault_after": "Eine Heizung, die den Raum so lange nicht erwärmt, löst eine Warnung aus."
+            }
+          },
+          "covers": {
+            "name": "Rollläden",
+            "data": {
+              "position": "Schutzposition",
+              "open_position": "Position bei offenem Fenster",
+              "facing": "Fassade",
+              "openings": "Öffnungen dahinter",
+              "close_above": "Schließen ab (außen)",
+              "open_below": "Öffnen unter (außen)",
+              "room_above": "Schließen ab (Raum)",
+              "delay": "Verzögerung (min)",
+              "min_elevation": "Sonne höher als",
+              "illuminance": "Helligkeitssensor",
+              "min_illuminance": "Heller als",
+              "wind": "Windsensor",
+              "max_wind": "Einfahren ab",
+              "presence": "Anwesenheit"
+            },
+            "data_description": {
+              "position": "0 % ist geschlossen. Leer: geschlossen, bei einer Markise ausgefahren.",
+              "open_position": "Bei offenem Fenster dahinter nicht tiefer als dies. Leer: er bewegt sich dann nicht.",
+              "facing": "Schließt nur, solange die Sonne auf dieser Fassade steht. Leer: egal wo die Sonne steht.",
+              "room_above": "Schließt auch, sobald der Raum so warm ist. Leer: nur die Außenschwelle.",
+              "delay": "Minuten, die eine Bedingung anhalten muss, bevor geschlossen oder wieder geöffnet wird.",
+              "illuminance": "Schließt nur, solange es heller als die Schwelle ist (echte Sonne, keine Wolken).",
+              "wind": "Eine Markise wird ab dieser Windgeschwindigkeit eingefahren, bis 15 min nach dem Abflauen, auch nach einer Änderung von Hand.",
+              "presence": "Bewegt sich nicht, solange dies an ist (jemand im Raum). Auch nicht in der ruhigen Nacht oder während der Nickerchen des Raums."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Steuerung der Luftentfeuchter"
+      },
+      "control_covers": {
+        "name": "Steuerung der Rollläden"
       },
       "lighting": {
         "name": "Adaptive Beleuchtung"

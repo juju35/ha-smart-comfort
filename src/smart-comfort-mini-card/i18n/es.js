@@ -44,4 +44,5 @@ export default {
   theme_auto: "Automático (sigue el tema)",
   theme_day: "Día",
   theme_night: "Noche",
+  fam_covers: "persianas",
 };

@@ -1,9 +1,9 @@
 """Discovery: rooms from the Home Assistant areas, with their sensors and devices.
 
 Every area that is not outdoors and has something to follow (a comfort sensor, an air conditioner, a fan, a
-purifier or a dimmable light) becomes a room, with what it has: sensors, openings, devices, lights (not the
-indicators of devices nor the floodlights of cameras; night lights set at night only). The others (a hallway
-with only its door, a room with nothing) are left out, and so are the outdoor areas without a sensor.
+purifier, a shutter or blind, or a dimmable light) becomes a room, with what it has: sensors, openings, devices,
+lights (not the indicators of devices nor the floodlights of cameras; night lights set at night only). The others
+(a hallway with only its door, a room with nothing) are left out, and so are the outdoor areas without a sensor.
 Sensors and openings that belong to an air conditioner, fan or purifier are left out (internal
 temperatures, filter states…), except the air sensors (PM2.5, PM10, air quality index), which measure the
 room's air; the heating thermostats (a climate without cooling) are left out too.
@@ -195,8 +195,11 @@ TRACKED = (
     k.CONF_PURIFIERS,
     k.CONF_DEHUMIDIFIERS,
     k.CONF_HEATING,
+    k.CONF_COVERS,
     k.CONF_LIGHTS,
 )
+# Presence of someone in a bedroom (its covers don't move then).
+PRESENCE_CLASSES = ("occupancy", "presence")
 # A dehumidifier's water tank sensor, a stove and its pellet level (several languages, accents removed).
 TANK_WORDS = ("tank", "bucket", "reservoir", "_bac", "wassertank", "deposito", "serbatoio", "full", "plein", "voll")
 DEHUMIDIFIER_WORDS = ("dehumid", "deshumid", "entfeucht", "deumid", "ontvocht", "osusz", "odvlh", "avfukt", "affugt")
@@ -916,12 +919,60 @@ def _is_air(e: _Entity, outdoor: bool = False) -> bool:
     return not outdoor or e.platform in k.AIR_PLATFORMS
 
 
+def _cover_class(e: _Entity) -> str | None:
+    return e.device_class or e.attributes.get("device_class")
+
+
+def _outdoor_sensor(areas: list[_Area], unassigned: list[_Entity], device_class: str) -> str | None:
+    """The first outdoor sensor of that class: in an outdoor area, else in no area and named outdoor."""
+    for area in sorted(areas, key=lambda a: a.name.casefold()):
+        outdoor = _has(area.name, OUTDOOR_WORDS) or _has(area.area_id, OUTDOOR_WORDS)
+        found = sorted(e.entity_id for e in area.entities if e.domain == "sensor" and e.device_class == device_class)
+        if outdoor and found:
+            return found[0]
+    named = [
+        e.entity_id
+        for e in unassigned
+        if e.domain == "sensor"
+        and e.device_class == device_class
+        and (_has(e.name, OUTDOOR_WORDS) or _has(e.entity_id, OUTDOOR_WORDS))
+    ]
+    return min(named, default=None)
+
+
+def _covers(area: _Area, illuminance: str | None, wind: str | None) -> list[str | dict[str, Any]]:
+    """Shutters, blinds, curtains and awnings (garage doors, gates and doors left out): with the outdoor illuminance
+    sensor, the wind one for an awning, the presence one in a bedroom."""
+    presence = None
+    if _bedroom(area):
+        presence = min(
+            (e.entity_id for e in area.entities if e.domain == "binary_sensor" and e.device_class in PRESENCE_CLASSES),
+            default=None,
+        )
+    out: list[str | dict[str, Any]] = []
+    for e in sorted(area.entities, key=lambda e: e.entity_id):
+        if e.domain != "cover" or (cls := _cover_class(e)) not in k.COVER_CLASSES:
+            continue
+        item: dict[str, Any] = {k.CONF_ENTITY_ID: e.entity_id}
+        if illuminance:
+            item[k.CONF_ILLUMINANCE] = illuminance
+        if wind and cls == "awning":
+            item[k.CONF_WIND] = wind
+        if presence:
+            item[k.CONF_PRESENCE] = presence
+        out.append(item if len(item) > 1 else e.entity_id)
+    return out
+
+
 def discover_rooms(hass: HomeAssistant) -> Found:
     """Rooms and outdoor places found in the areas, and the outdoor sensors in no area."""
     areas, unassigned, device_domains, by_device = _collect(hass)
 
     def busy(e: _Entity) -> bool:
         return bool(e.device_id) and bool(device_domains.get(e.device_id, set()) & BUSY_DOMAINS)
+
+    outdoor_lux = _outdoor_sensor(areas, unassigned, "illuminance")
+    outdoor_wind = _outdoor_sensor(areas, unassigned, "wind_speed")
 
     found = Found()
     rooms = found.rooms
@@ -956,6 +1007,17 @@ def discover_rooms(hass: HomeAssistant) -> Found:
                     place[key] = sorted(e.entity_id for e in items)
             if len(place) > 2:  # Not without a sensor.
                 found.outdoors.append(place)
+            if covers := _covers(area, outdoor_lux, outdoor_wind):
+                # The awning or pergola blinds of a terrace: a room of their own (an annex: no comfort score, no
+                # comfort alert), since an outdoor place drives no device.
+                rooms.append(
+                    {
+                        k.CONF_NAME: area.name,
+                        k.CONF_AREA: area.area_id,
+                        k.CONF_TYPE: k.ROOM_TYPE_ANNEX,
+                        k.CONF_COVERS: covers,
+                    }
+                )
             continue
         indoor = [e for e in temps if not _has(e.name, OUTDOOR_WORDS) and not _has(e.entity_id, OUTDOOR_WORDS)]
         room: dict[str, Any] = {k.CONF_NAME: area.name, k.CONF_AREA: area.area_id}
@@ -1038,6 +1100,8 @@ def discover_rooms(hass: HomeAssistant) -> Found:
             room[k.CONF_FANS] = fans
         if purifiers:
             room[k.CONF_PURIFIERS] = purifiers
+        if covers := _covers(area, outdoor_lux, outdoor_wind):
+            room[k.CONF_COVERS] = covers
         lights = [
             e
             for e in area.entities
@@ -1109,6 +1173,7 @@ def merge(options: dict[str, Any], found: Found) -> tuple[dict[str, Any], Report
             k.CONF_PURIFIERS,
             k.CONF_DEHUMIDIFIERS,
             k.CONF_HEATING,
+            k.CONF_COVERS,
             k.CONF_LIGHTS,
         ):
             current = _list(match.get(key))

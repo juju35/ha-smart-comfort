@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilatoarele și purificatoarele trec la viteză maximă când se deschide o fereastră sau o ușă doar între aceste ore. Ambele goale: toată ziua.",
           "manual_override": "Minute în care un aparat modificat manual este lăsat în pace. 0: nicio pauză.",
-          "suppress_when_handled": "Nicio alertă pentru o problemă de care se ocupă un aparat la comanda Smart Comfort: prea cald (aer condiționat sau ventilator), aer poluat (purificator), umiditate și condens (dezumidificator), prea frig (încălzire).",
+          "suppress_when_handled": "Nicio alertă pentru o problemă de care se ocupă un aparat la comanda Smart Comfort: prea cald (aer condiționat, ventilator sau rulouri închise din cauza soarelui), aer poluat (purificator), umiditate și condens (dezumidificator), prea frig (încălzire).",
           "night_start": "Între aceste ore aparatele folosesc setările de noapte (viteză mai silențioasă, presetare sau mod ventilator) și nu au impuls la fereastră.",
           "display": "Stins în orele „Afișaje stinse” din fila Program și în timpul siestelor din cameră, reaprins după.",
           "reset_at": "La această oră aparatul revine la starea normală, chiar și după o modificare manuală (un purificator înapoi pe auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Ferestre și uși închise de (min)",
               "off_on_open": "Oprit când e deschis de (min)",
               "min_outdoor": "Temperatură exterioară min.",
-              "night_fan_mode": "Mod ventilator noaptea"
+              "night_fan_mode": "Mod ventilator noaptea",
+              "wait_covers": "Așteaptă rulourile (min)"
             },
             "data_description": {
-              "min_outdoor": "Fără răcire cât timp afară e mai răcoare decât atât: deschideți ferestrele. Gol: mereu."
+              "min_outdoor": "Fără răcire cât timp afară e mai răcoare decât atât: deschideți ferestrele. Gol: mereu.",
+              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Viteză noaptea",
               "night_preset": "Presetare noaptea",
               "shower_percentage": "Viteză după duș",
-              "shower_preset": "Presetare după duș"
+              "shower_preset": "Presetare după duș",
+              "wait_covers": "Așteaptă rulourile (min)"
             },
-            "description": "Lăsați „Pornit de la” și „Oprit sub” goale pentru ventilatoarele controlate doar de ferestre."
+            "description": "Lăsați „Pornit de la” și „Oprit sub” goale pentru ventilatoarele controlate doar de ferestre.",
+            "data_description": {
+              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta."
+            }
           },
           "purifiers": {
             "name": "Purificatoare de aer",
@@ -255,6 +261,35 @@
               "tempo": "Senzor de culoare EDF Tempo: temperaturi scăzute în zilele roșii (și albe), puțin crescute în orele din afara vârfului dinaintea unei zile roșii.",
               "backup": "Ținut pe eco cât timp o sobă pe peleți încălzește și în zilele roșii Tempo, dacă temperatura camerei nu scade sub confort cu marja.",
               "fault_after": "O încălzire care nu încălzește camera atâta timp generează o alertă."
+            }
+          },
+          "covers": {
+            "name": "Rulouri",
+            "data": {
+              "position": "Poziție de protecție",
+              "open_position": "Poziție, fereastră deschisă",
+              "facing": "Fațadă",
+              "openings": "Deschideri în spate",
+              "close_above": "Închide de la (afară)",
+              "open_below": "Redeschide sub (afară)",
+              "room_above": "Închide de la (cameră)",
+              "delay": "Întârziere (min)",
+              "min_elevation": "Soare mai sus de",
+              "illuminance": "Senzor de luminozitate",
+              "min_illuminance": "Mai luminos de",
+              "wind": "Senzor de vânt",
+              "max_wind": "Retrage de la",
+              "presence": "Prezență"
+            },
+            "data_description": {
+              "position": "0 % înseamnă închis. Gol: închis, sau desfășurat pentru o copertină.",
+              "open_position": "Cu o fereastră deschisă în spate, nu mai jos de atât. Gol: atunci nu se mișcă.",
+              "facing": "Se închide doar cât soarele e pe această fațadă. Gol: oriunde ar fi soarele.",
+              "room_above": "Se închide și când camera ajunge la această temperatură. Gol: doar pragul exterior.",
+              "delay": "Minutele cât o condiție trebuie să dureze înainte de a închide sau redeschide.",
+              "illuminance": "Se închide doar cât e mai luminos decât pragul (soare adevărat, nu nori).",
+              "wind": "O copertină e retrasă de la această viteză a vântului, până la 15 min după ce scade, chiar și după o schimbare manuală.",
+              "presence": "Nu se mișcă cât timp acesta e activ (cineva în cameră). Nici în noaptea liniștită sau în timpul somnului de zi din cameră."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Controlul dezumidificatoarelor"
+      },
+      "control_covers": {
+        "name": "Controlul rulourilor"
       },
       "lighting": {
         "name": "Iluminare adaptivă"

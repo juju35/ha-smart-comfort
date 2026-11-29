@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automaticky (podľa témy)",
   theme_day: "Deň",
   theme_night: "Noc",
+  t_shade: "Zatiahnutá kvôli slnku",
+  t_shade_open: "Čiastočne zatiahnutá kvôli slnku: okno je otvorené",
+  t_restore: "Späť vo svojej polohe",
+  t_wind: "Zasunutá: vietor",
+  outdoors: "{t} °C vonku",
 };

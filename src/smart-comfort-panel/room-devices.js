@@ -1,5 +1,5 @@
 // ── Room devices ──
-// The devices of a room: its air conditioner, fans, air purifiers, dehumidifiers, heaters and lights. Each device shows
+// The devices of a room: its air conditioner, fans, air purifiers, dehumidifiers, heaters, covers and lights. Each device shows
 // its few essential settings, the rest under Advanced, in a tile of its own; an empty field shows the default it falls
 // back to (greyed), an unset switch its default state. Methods of SmartComfortPanel, copied onto its prototype at registration.
 import { EQUIPMENT, bool, entity, humidity, lightingLevels, minutes, num, pick } from "./form.js";
@@ -10,6 +10,11 @@ const pair = (fields) => ({ type: "grid", name: "", column_min_width: "120px", s
 const setpoint = num("°C", { step: 0.5, min: 0, max: 35 });
 // How a dehumidifier spends the night: a choice standing for night_off and night_mode (never stored as such).
 const NIGHT = "night_behaviour";
+// A cover's facade (facing), or "custom": an azimuth range typed as two angles (azimuth: [from, to]).
+const FACING_CHOICES = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest", "custom"];
+const AZIMUTH_FROM = "azimuth_from";
+const AZIMUTH_TO = "azimuth_to";
+const angle = num("°", { step: 1, min: 0, max: 360 });
 
 export class SmartComfortPanelRoomDevices {
 
@@ -23,7 +28,7 @@ export class SmartComfortPanelRoomDevices {
     return { select: { mode: "dropdown", custom_value: true, options } };
   }
 
-  /** Air conditioner, fans, purifiers, dehumidifiers and heaters of a room, each with its settings. */
+  /** Air conditioner, fans, purifiers, dehumidifiers, heaters and covers of a room, each with its settings. */
   _roomDevices(body, room, index) {
     if (room.climate || this._shown.has(`${index}:climate`)) {
       const climate = room.climate ? this._item(room.climate) : {};
@@ -50,7 +55,7 @@ export class SmartComfortPanelRoomDevices {
       );
       body.append(line);
     }
-    for (const key of ["fans", "purifiers", "dehumidifiers", "heating"]) this._deviceList(body, room, key);
+    for (const key of ["fans", "purifiers", "dehumidifiers", "heating", "covers"]) this._deviceList(body, room, key);
     this._addChips(body, [
       ...(room.climate || this._shown.has(`${index}:climate`)
         ? []
@@ -67,10 +72,11 @@ export class SmartComfortPanelRoomDevices {
       [this._t("purifier"), () => this._addItem(room, "purifiers")],
       [this._t("dehumidifier"), () => this._addItem(room, "dehumidifiers")],
       [this._t("heater"), () => this._addItem(room, "heating")],
+      [this._t("cover"), () => this._addItem(room, "covers")],
     ]);
   }
 
-  /** The fans, purifiers, dehumidifiers, heaters or lights of a room: one block each. */
+  /** The fans, purifiers, dehumidifiers, heaters, covers or lights of a room: one block each. */
   _deviceList(body, room, key) {
     const items = Array.isArray(room[key]) ? room[key] : room[key] ? [room[key]] : [];
     const defaults =
@@ -83,6 +89,7 @@ export class SmartComfortPanelRoomDevices {
         lights: () => this._lightSchema(item, defaults),
         dehumidifiers: () => this._dehumidifierSchema(item),
         heating: () => this._heaterSchema(item),
+        covers: () => this._coverSchema(item),
       })[key]?.() ?? this._purifierSchema(item);
     items.forEach((raw, i) => {
       const line = this._el("div", "device-item slot");
@@ -124,6 +131,7 @@ export class SmartComfortPanelRoomDevices {
         if (shownAtDefault(f) && data[f.name] === undefined) data[f.name] = defaults[f.name];
       }
       if (key === "dehumidifiers") data[NIGHT] = this._nightOf(value, defaults);
+      if (key === "covers") Object.assign(data, this._facingOf(value));
       return data;
     };
     const kept = (value) => {
@@ -134,6 +142,7 @@ export class SmartComfortPanelRoomDevices {
       }
       if (key === "dehumidifiers") this._setNight(out, out[NIGHT], defaults, this._attr(out.entity_id, "available_modes"));
       delete out[NIGHT];
+      if (key === "covers") this._setFacing(out);
       return out;
     };
     const form = this._form(
@@ -147,7 +156,14 @@ export class SmartComfortPanelRoomDevices {
         form.schema = this._withDefaults(schemaFor(next), defaults);
         form.data = shown(next);
       },
-      (f) => (f.type === "expandable" ? f.title : f.name === NIGHT ? this._t("night_behaviour") : this._deviceLabel(key, f.name))
+      (f) =>
+        f.type === "expandable"
+          ? f.title
+          : f.name === NIGHT
+            ? this._t("night_behaviour")
+            : [AZIMUTH_FROM, AZIMUTH_TO].includes(f.name)
+              ? this._t(f.name)
+              : this._deviceLabel(key, f.name)
     );
     return form;
   }
@@ -190,6 +206,61 @@ export class SmartComfortPanelRoomDevices {
     }
   }
 
+  /** The facade choice of a cover, and its custom angles, from facing and azimuth (shown, never stored as such). */
+  _facingOf(item) {
+    if (!Array.isArray(item.azimuth) || item.azimuth.length !== 2) return {};
+    return { facing: "custom", [AZIMUTH_FROM]: item.azimuth[0], [AZIMUTH_TO]: item.azimuth[1] };
+  }
+
+  /** The facade choice back into facing, or into azimuth for custom angles (south's, 112.5–247.5°, to start with;
+   *  an angle emptied keeps its value). */
+  _setFacing(item) {
+    const from = item[AZIMUTH_FROM];
+    const to = item[AZIMUTH_TO];
+    delete item[AZIMUTH_FROM];
+    delete item[AZIMUTH_TO];
+    if (item.facing !== "custom") {
+      delete item.azimuth;
+      if (!item.facing) delete item.facing;
+      return;
+    }
+    const [oldFrom, oldTo] = Array.isArray(item.azimuth) ? item.azimuth : [112.5, 247.5];
+    item.azimuth = [typeof from === "number" ? from : oldFrom, typeof to === "number" ? to : oldTo];
+    delete item.facing;
+  }
+
+  _coverSchema(item) {
+    const entityId = item?.entity_id;
+    const custom = Array.isArray(item?.azimuth);
+    const awning = this._hass.states[entityId]?.attributes?.device_class === "awning";
+    const facing = {
+      select: { mode: "dropdown", options: FACING_CHOICES.map((value) => ({ value, label: this._t(`facing_${value}`) })) },
+    };
+    return this._deviceSchema(
+      pick("cover"),
+      entityId,
+      [
+        { name: "facing", selector: facing },
+        ...(custom ? [pair([{ name: AZIMUTH_FROM, selector: angle }, { name: AZIMUTH_TO, selector: angle }])] : []),
+        pair([{ name: "close_above", selector: num("°C") }, { name: "open_below", selector: num("°C") }]),
+        pair([{ name: "position", selector: pct }, ...(awning ? [] : [{ name: "open_position", selector: pct }])]),
+      ],
+      [
+        pair([{ name: "room_above", selector: num("°C") }, { name: "delay", selector: minutes() }]),
+        { name: "min_elevation", selector: num("°", { step: 1, min: -10, max: 90 }) },
+        ...(awning ? [] : [{ name: "openings", selector: pick("openings", { multiple: true }) }]),
+        pair([{ name: "illuminance", selector: pick("illuminance") }, { name: "min_illuminance", selector: num("lx", { step: 1000, min: 0, max: 200000 }) }]),
+        pair([{ name: "wind", selector: pick("wind") }, { name: "max_wind", selector: num(this._unitOf(item?.wind) || "km/h", { step: 1, min: 0, max: 300 }) }]),
+        { name: "presence", selector: pick("occupancy") },
+      ],
+      false
+    );
+  }
+
+  _unitOf(entityId) {
+    return entityId ? this._hass.states[entityId]?.attributes?.unit_of_measurement : undefined;
+  }
+
   /** Eco or frost protection outside the schedule's slots, as two buttons. */
   _scheduleOff() {
     return { select: { mode: "list", options: ["eco", "frost"].map((value) => ({ value, label: this._label("control", value, "heating") })) } };
@@ -204,7 +275,7 @@ export class SmartComfortPanelRoomDevices {
 
   _deviceLabel(section, name) {
     if (name === "entity_id") {
-      return this._t({ fans: "fan", lights: "light", dehumidifiers: "dehumidifier", heating: "heater", climate: "climate" }[section] || "purifier");
+      return this._t({ fans: "fan", lights: "light", dehumidifiers: "dehumidifier", heating: "heater", climate: "climate", covers: "cover" }[section] || "purifier");
     }
     if (section === "lights") return this._label("lighting", name);
     const map = { mode_select: "purifier_mode_select", open_mode: "purifier_open_mode", closed_mode: "purifier_closed_mode" };
@@ -212,10 +283,11 @@ export class SmartComfortPanelRoomDevices {
     return this._label("control", name, section);
   }
 
-  /** The essentials on show, then the rest under Advanced; only the entity picker (a domain, or a selector) until one
-   *  is chosen. */
-  _deviceSchema(picker, entityId, essentials, advanced) {
-    return [{ name: "entity_id", selector: typeof picker === "string" ? entity(picker) : picker }, ...(entityId ? [...essentials, this._advanced([...advanced, ...EQUIPMENT])] : [])];
+  /** The essentials on show, then the rest under Advanced (with the indicator and reset time, `equipment`); only the
+   *  entity picker (a domain, or a selector) until one is chosen. */
+  _deviceSchema(picker, entityId, essentials, advanced, equipment = true) {
+    const more = [...advanced, ...(equipment ? EQUIPMENT : [])];
+    return [{ name: "entity_id", selector: typeof picker === "string" ? entity(picker) : picker }, ...(entityId ? [...essentials, this._advanced(more)] : [])];
   }
 
   _climateSchema(entityId) {

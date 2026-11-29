@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilatori i prečišćivači prelaze na maksimalnu brzinu kada se prozor/vrata otvori samo između ovih vremena. Ako su oba prazna: ceo dan.",
           "manual_override": "Minuti tokom kojih se ručno promenjen uređaj ne dira. 0: nikada se ne pauzira.",
-          "suppress_when_handled": "Bez upozorenja za problem kojim se uređaj bavi na nalog Smart Comfort-a: previše toplo (klima ili ventilator), zagađen vazduh (prečišćivač), vlažnost i kondenzacija (odvlaživač), previše hladno (grejanje).",
+          "suppress_when_handled": "Bez upozorenja za problem kojim se uređaj bavi na nalog Smart Comfort-a: previše toplo (klima, ventilator ili roletne spuštene zbog sunca), zagađen vazduh (prečišćivač), vlažnost i kondenzacija (odvlaživač), previše hladno (grejanje).",
           "night_start": "Između ovih vremena uređaji koriste svoja noćna podešavanja (tiša brzina, predefinisani režim ili režim ventilatora) i za njih nema pojačanja zbog otvaranja prozora.",
           "display": "Isključuje se u periodu „Indikatori isključeni“ iz kartice Raspored i tokom dremke u sobi, a zatim se ponovo uključuje.",
           "reset_at": "U ovo vreme uređaj se vraća u normalno stanje, čak i nakon ručne promene (prečišćivač ponovo na automatski…).",
@@ -157,10 +157,12 @@
               "closed_for": "Prozori/vrata zatvoreni (min)",
               "off_on_open": "Isključi kada je otvoreno (min)",
               "min_outdoor": "Min. spoljna temperatura",
-              "night_fan_mode": "Režim ventilatora noću"
+              "night_fan_mode": "Režim ventilatora noću",
+              "wait_covers": "Sačekaj roletne (min)"
             },
             "data_description": {
-              "min_outdoor": "Bez hlađenja dok je napolju hladnije od ovoga: otvorite prozore. Prazno: uvek."
+              "min_outdoor": "Bez hlađenja dok je napolju hladnije od ovoga: otvorite prozore. Prazno: uvek.",
+              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Brzina noću",
               "night_preset": "Predefinisani režim noću",
               "shower_percentage": "Brzina posle tuširanja",
-              "shower_preset": "Podešavanje posle tuširanja"
+              "shower_preset": "Podešavanje posle tuširanja",
+              "wait_covers": "Sačekaj roletne (min)"
             },
-            "description": "Ostavite „Uključi iznad“ i „Isključi ispod“ praznim za ventilatore koji se pokreću isključivo otvaranjem prozora."
+            "description": "Ostavite „Uključi iznad“ i „Isključi ispod“ praznim za ventilatore koji se pokreću isključivo otvaranjem prozora.",
+            "data_description": {
+              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj."
+            }
           },
           "purifiers": {
             "name": "Prečišćivači vazduha",
@@ -255,6 +261,35 @@
               "tempo": "Senzor boje EDF Tempo: temperature snižene crvenim (i belim) danima, malo povišene u jeftinoj tarifi pre crvenog dana.",
               "backup": "Ostaje na eko dok peć na pelet greje i crvenim danima Tempo, osim ako prostorija ne padne ispod komfora za marginu.",
               "fault_after": "Grejanje koje ovoliko dugo ne zagreva prostoriju izaziva upozorenje."
+            }
+          },
+          "covers": {
+            "name": "Roletne",
+            "data": {
+              "position": "Položaj zaštite",
+              "open_position": "Položaj, otvoren prozor",
+              "facing": "Fasada",
+              "openings": "Otvori iza",
+              "close_above": "Spusti od (napolju)",
+              "open_below": "Podigni ispod (napolju)",
+              "room_above": "Spusti od (prostorija)",
+              "delay": "Kašnjenje (min)",
+              "min_elevation": "Sunce više od",
+              "illuminance": "Senzor osvetljenosti",
+              "min_illuminance": "Svetlije od",
+              "wind": "Senzor vetra",
+              "max_wind": "Uvuci od",
+              "presence": "Prisustvo"
+            },
+            "data_description": {
+              "position": "0 % je spušteno. Prazno: spušteno, ili razvučeno za tendu.",
+              "open_position": "Sa otvorenim prozorom iza, ne niže od ovoga. Prazno: tada se ne pomera.",
+              "facing": "Spušta se samo dok je sunce na ovoj fasadi. Prazno: gde god da je sunce.",
+              "room_above": "Spušta se i kada prostorija dostigne ovu temperaturu. Prazno: samo spoljni prag.",
+              "delay": "Minuti tokom kojih uslov mora da traje pre spuštanja ili podizanja.",
+              "illuminance": "Spušta se samo dok je svetlije od praga (pravo sunce, ne oblaci).",
+              "wind": "Tenda se uvlači od ove brzine vetra, do 15 min pošto oslabi, čak i posle ručne promene.",
+              "presence": "Ne pomera se dok je ovo uključeno (neko u prostoriji). Ni tokom mirne noći ni dremki u prostoriji."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Upravljanje odvlaživačima"
+      },
+      "control_covers": {
+        "name": "Upravljanje roletnama"
       },
       "lighting": {
         "name": "Prilagodljivo osvetljenje"

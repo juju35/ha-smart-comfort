@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Fläktar och luftrenare går på full hastighet när en öppning öppnas, bara mellan dessa tider. Båda tomma: hela dagen.",
           "manual_override": "Minuter som en enhet som ändrats manuellt lämnas ifred. 0: pausas aldrig.",
-          "suppress_when_handled": "Ingen varning för ett problem som en enhet tar hand om på Smart Comforts kommando: för varmt (luftkonditionering eller fläkt), förorenad luft (luftrenare), fukt och kondens (avfuktare), för kallt (uppvärmning).",
+          "suppress_when_handled": "Ingen varning för ett problem som en enhet tar hand om på Smart Comforts kommando: för varmt (luftkonditionering, fläkt eller rullgardiner stängda mot solen), förorenad luft (luftrenare), fukt och kondens (avfuktare), för kallt (uppvärmning).",
           "night_start": "Mellan dessa tider använder enheterna sina nattinställningar (tystare hastighet, förinställning eller fläktläge) och det blir ingen fönsterboost för dem.",
           "display": "Släcks under timmarna ”Displayer av” på fliken Schema och under rummets tupplurar, tänds igen efteråt.",
           "reset_at": "Vid denna tid går enheten tillbaka till sitt normala läge, även efter en manuell ändring (en luftrenare tillbaka på auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Öppningar stängda i (min)",
               "off_on_open": "Av när öppen i (min)",
               "min_outdoor": "Min. utomhustemperatur",
-              "night_fan_mode": "Fläktläge på natten"
+              "night_fan_mode": "Fläktläge på natten",
+              "wait_covers": "Vänta på rullgardinerna (min)"
             },
             "data_description": {
-              "min_outdoor": "Ingen kylning så länge det är svalare ute: öppna hellre fönstren. Tomt: alltid."
+              "min_outdoor": "Ingen kylning så länge det är svalare ute: öppna hellre fönstren. Tomt: alltid.",
+              "wait_covers": "Innan start mot värmen, vänta så länge efter att rummets rullgardiner stängts för solen. 0: vänta inte."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Hastighet på natten",
               "night_preset": "Förinställning på natten",
               "shower_percentage": "Hastighet efter dusch",
-              "shower_preset": "Förinställning efter dusch"
+              "shower_preset": "Förinställning efter dusch",
+              "wait_covers": "Vänta på rullgardinerna (min)"
             },
-            "description": "Lämna ”På från” och ”Av under” tomma för fläktar som bara styrs av fönstren."
+            "description": "Lämna ”På från” och ”Av under” tomma för fläktar som bara styrs av fönstren.",
+            "data_description": {
+              "wait_covers": "Innan start mot värmen, vänta så länge efter att rummets rullgardiner stängts för solen. 0: vänta inte."
+            }
           },
           "purifiers": {
             "name": "Luftrenare",
@@ -255,6 +261,35 @@
               "tempo": "EDF Tempo-färgsensor: temperaturer sänkta på röda (och vita) dagar, något höjda under lågpristimmarna före en röd dag.",
               "backup": "Hålls på eko medan en pelletskamin värmer och på röda Tempo-dagar, om inte rummet sjunker marginalen under komfort.",
               "fault_after": "En uppvärmning som inte värmer rummet så länge ger en varning."
+            }
+          },
+          "covers": {
+            "name": "Rullgardiner",
+            "data": {
+              "position": "Skyddsläge",
+              "open_position": "Läge, fönster öppet",
+              "facing": "Fasad",
+              "openings": "Öppningar bakom",
+              "close_above": "Stäng från (ute)",
+              "open_below": "Öppna under (ute)",
+              "room_above": "Stäng från (rum)",
+              "delay": "Fördröjning (min)",
+              "min_elevation": "Sol högre än",
+              "illuminance": "Ljussensor",
+              "min_illuminance": "Ljusare än",
+              "wind": "Vindsensor",
+              "max_wind": "Fäll in från",
+              "presence": "Närvaro"
+            },
+            "data_description": {
+              "position": "0 % är stängd. Tom: stängd, eller utfälld för en markis.",
+              "open_position": "Med ett öppet fönster bakom inte lägre än detta. Tom: den rör sig inte då.",
+              "facing": "Stänger bara medan solen står på denna fasad. Tom: var solen än står.",
+              "room_above": "Stänger också när rummet blir så varmt. Tom: bara utetröskeln.",
+              "delay": "Minuter ett villkor måste hålla innan den stänger eller öppnar igen.",
+              "illuminance": "Stänger bara medan det är ljusare än tröskeln (riktig sol, inte moln).",
+              "wind": "En markis fälls in från denna vindhastighet, till 15 min efter att den avtagit, även efter en ändring för hand.",
+              "presence": "Rör sig inte medan detta är på (någon i rummet). Inte heller under den lugna natten eller rummets tupplurar."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Styrning av avfuktare"
+      },
+      "control_covers": {
+        "name": "Styrning av rullgardiner"
       },
       "lighting": {
         "name": "Adaptiv belysning"

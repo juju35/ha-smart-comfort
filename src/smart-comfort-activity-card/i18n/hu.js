@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automatikus (a témát követi)",
   theme_day: "Nappal",
   theme_night: "Éjszaka",
+  t_shade: "Leengedve a nap miatt",
+  t_shade_open: "Félig leengedve a nap miatt: egy ablak nyitva",
+  t_restore: "Vissza a helyzetébe",
+  t_wind: "Behúzva: szél",
+  outdoors: "{t} °C kint",
 };

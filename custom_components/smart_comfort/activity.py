@@ -82,8 +82,10 @@ class Activity:
             first = cmds[0][0]
             failed = [c for c, ok in cmds if not ok]
             data: dict[str, Any] = {}
+            info: dict[str, Any] = {}
             for c, _ok in cmds:
                 data.update(c.data)
+                info.update(c.info or {})
             data.pop("transition", None)
             added.append(
                 self.add(
@@ -94,6 +96,7 @@ class Activity:
                     action=f"{first.domain}.{first.service}",
                     data=data,
                     failed=f"{failed[0].domain}.{failed[0].service}" if failed else None,
+                    info=info,
                 )
             )
         return added

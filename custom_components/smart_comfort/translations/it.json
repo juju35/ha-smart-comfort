@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilatori e purificatori vanno alla massima velocità quando si apre un'apertura solo tra questi orari. Entrambi vuoti: tutto il giorno.",
           "manual_override": "Minuti in cui un dispositivo modificato a mano viene lasciato stare. 0: mai in pausa.",
-          "suppress_when_handled": "Nessun avviso per un problema di cui si occupa un dispositivo su comando di Smart Comfort: troppo caldo (condizionatore o ventilatore), aria inquinata (purificatore), umidità e condensa (deumidificatore), troppo freddo (riscaldamento).",
+          "suppress_when_handled": "Nessun avviso per un problema di cui si occupa un dispositivo su comando di Smart Comfort: troppo caldo (condizionatore, ventilatore o tapparelle chiuse per il sole), aria inquinata (purificatore), umidità e condensa (deumidificatore), troppo freddo (riscaldamento).",
           "night_start": "Tra questi orari i dispositivi usano le loro impostazioni notturne (velocità più silenziosa, preimpostazione o modalità ventola) e non c'è boost finestra per loro.",
           "display": "Spento nelle ore \"Display spenti\" della scheda Programma e durante i riposini della stanza, riacceso dopo.",
           "reset_at": "A quest'ora il dispositivo torna al suo stato normale, anche dopo una modifica manuale (un purificatore di nuovo in automatico…).",
@@ -157,10 +157,12 @@
               "closed_for": "Aperture chiuse da (min)",
               "off_on_open": "Spento se aperto da (min)",
               "min_outdoor": "Temperatura esterna min.",
-              "night_fan_mode": "Modalità ventola di notte"
+              "night_fan_mode": "Modalità ventola di notte",
+              "wait_covers": "Aspetta le tapparelle (min)"
             },
             "data_description": {
-              "min_outdoor": "Nessun raffrescamento finché fuori fa più fresco di così: aprire le finestre. Vuoto: sempre."
+              "min_outdoor": "Nessun raffrescamento finché fuori fa più fresco di così: aprire le finestre. Vuoto: sempre.",
+              "wait_covers": "Prima di avviarsi per il caldo, aspetta questo tempo dopo la chiusura delle tapparelle della stanza per il sole. 0: non aspettare."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Velocità di notte",
               "night_preset": "Preimpostazione di notte",
               "shower_percentage": "Velocità dopo una doccia",
-              "shower_preset": "Preset dopo una doccia"
+              "shower_preset": "Preset dopo una doccia",
+              "wait_covers": "Aspetta le tapparelle (min)"
             },
-            "description": "Lascia vuoti “Acceso da” e “Spento sotto” per i ventilatori comandati solo dalle finestre."
+            "description": "Lascia vuoti “Acceso da” e “Spento sotto” per i ventilatori comandati solo dalle finestre.",
+            "data_description": {
+              "wait_covers": "Prima di avviarsi per il caldo, aspetta questo tempo dopo la chiusura delle tapparelle della stanza per il sole. 0: non aspettare."
+            }
           },
           "purifiers": {
             "name": "Purificatori d'aria",
@@ -255,6 +261,35 @@
               "tempo": "Sensore colore EDF Tempo: temperature abbassate nei giorni rossi (e bianchi), un po' alzate nella fascia fuori picco prima di un giorno rosso.",
               "backup": "Tenuto in eco mentre una stufa a pellet riscalda e nei giorni rossi Tempo, salvo se la stanza scende sotto il comfort del margine.",
               "fault_after": "Un riscaldamento che non scalda la stanza per questo tempo genera un avviso."
+            }
+          },
+          "covers": {
+            "name": "Tapparelle",
+            "data": {
+              "position": "Posizione di protezione",
+              "open_position": "Posizione, finestra aperta",
+              "facing": "Facciata",
+              "openings": "Aperture dietro",
+              "close_above": "Chiudi da (fuori)",
+              "open_below": "Riapri sotto (fuori)",
+              "room_above": "Chiudi da (stanza)",
+              "delay": "Ritardo (min)",
+              "min_elevation": "Sole più alto di",
+              "illuminance": "Sensore di luminosità",
+              "min_illuminance": "Più luminoso di",
+              "wind": "Sensore di vento",
+              "max_wind": "Ritira da",
+              "presence": "Presenza"
+            },
+            "data_description": {
+              "position": "0 % è chiusa. Vuoto: chiusa, o aperta per una tenda da sole.",
+              "open_position": "Con una finestra aperta dietro, non più bassa di così. Vuoto: allora non si muove.",
+              "facing": "Chiude solo finché il sole è su questa facciata. Vuoto: ovunque sia il sole.",
+              "room_above": "Chiude anche quando la stanza raggiunge questa temperatura. Vuoto: solo la soglia esterna.",
+              "delay": "Minuti per cui una condizione deve durare prima di chiudere o riaprire.",
+              "illuminance": "Chiude solo se c'è più luce della soglia (sole vero, non nuvole).",
+              "wind": "Una tenda da sole viene ritirata da questa velocità del vento, fino a 15 min dopo che cala, anche dopo una modifica a mano.",
+              "presence": "Non si muove finché questo è attivo (qualcuno nella stanza). Né durante la notte tranquilla o i riposini della stanza."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Controllo dei deumidificatori"
+      },
+      "control_covers": {
+        "name": "Controllo delle tapparelle"
       },
       "lighting": {
         "name": "Illuminazione adattiva"

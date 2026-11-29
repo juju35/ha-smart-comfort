@@ -89,6 +89,8 @@ COMMON = {
 
 # Material Design Icons paths used by the panel, the form fields and the sidebar (from @mdi/js 7.4.47).
 ICONS = {
+    "window-shutter": "M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9M8 12H16V14H8V12M8 15H16V17H8V15M8 18H16V20H8V18Z",
+    "window-shutter-open": "M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9Z",
     "flash": "M7,2V13H10V22L17,10H13L17,2H7Z",
     "shield-check-outline": "M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9",
     "air-humidifier": "M11 9C8.79 9 7 10.79 7 13S8.79 17 11 17 15 15.21 15 13 13.21 9 11 9M11 15C9.9 15 9 14.11 9 13S9.9 11 11 11 13 11.9 13 13 12.11 15 11 15M7 4H14C16.21 4 18 5.79 18 8V9H16V8C16 6.9 15.11 6 14 6H7C5.9 6 5 6.9 5 8V20H16V18H18V22H3V8C3 5.79 4.79 4 7 4M19 10.5C19 10.5 21 12.67 21 14C21 15.1 20.1 16 19 16S17 15.1 17 14C17 12.67 19 10.5 19 10.5",
@@ -431,6 +433,7 @@ ENTITIES = {
     "climate.living_room_ac": ("Living room AC", "mdi:air-conditioner", "living_room", "cool"),
     "fan.living_room_fan": ("Living room fan", "mdi:fan", "living_room", "on"),
     "fan.living_room_purifier": ("Living room purifier", "mdi:air-purifier", "living_room", "on"),
+    "cover.living_room_shutter": ("Living room shutter", "mdi:window-shutter", "living_room", "closed"),
     "select.living_room_purifier_mode": ("Living room purifier mode", "mdi:tune", "living_room", "manual"),
     "light.living_room": ("Living room ceiling", "mdi:ceiling-light", "living_room", "on"),
     "light.sofa": ("Sofa lamp", "mdi:floor-lamp", "living_room", "on"),
@@ -477,6 +480,7 @@ ROOMS = {
                 "closed_mode": "automatic",
             }
         ],
+        "covers": [{"entity_id": "cover.living_room_shutter", "facing": "south"}],
         "lights": ["light.living_room", "light.sofa"],
     },
     "Bedroom": {
@@ -586,6 +590,7 @@ STATUS = {
                 "climate.living_room_ac": {"target": "cool"},
                 "fan.living_room_fan": {"target": "on"},
                 "fan.living_room_purifier": {"target": "purify"},
+                "cover.living_room_shutter": {"target": "shade"},
             },
             {"light.living_room": {"target": "100 % · 4000 K"}, "light.sofa": {"target": "100 %"}},
             temperature=27.8,

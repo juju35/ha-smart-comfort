@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automatiskt (följer temat)",
   theme_day: "Dag",
   theme_night: "Natt",
+  t_shade: "Stängd för solen",
+  t_shade_open: "Halvt stängd för solen: ett fönster är öppet",
+  t_restore: "Tillbaka till sitt läge",
+  t_wind: "Infälld: vind",
+  outdoors: "{t} °C ute",
 };

@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Wentylatory i oczyszczacze przechodzą na pełną prędkość po otwarciu okna lub drzwi tylko między tymi godzinami. Oba puste: cały dzień.",
           "manual_override": "Minuty, przez które urządzenie zmienione ręcznie jest pozostawione w spokoju. 0: nigdy nie wstrzymywane.",
-          "suppress_when_handled": "Brak alertu o problemie, którym na polecenie Smart Comfort zajmuje się urządzenie: za gorąco (klimatyzator lub wentylator), zanieczyszczone powietrze (oczyszczacz), wilgotność i kondensacja (osuszacz), za zimno (ogrzewanie).",
+          "suppress_when_handled": "Brak alertu o problemie, którym na polecenie Smart Comfort zajmuje się urządzenie: za gorąco (klimatyzator, wentylator lub rolety zamknięte przed słońcem), zanieczyszczone powietrze (oczyszczacz), wilgotność i kondensacja (osuszacz), za zimno (ogrzewanie).",
           "night_start": "Między tymi godzinami urządzenia używają ustawień nocnych (cichsza prędkość, ustawienie wstępne lub tryb wentylatora) i nie ma dla nich wzmocnienia przy oknie.",
           "display": "Wyłączane w godzinach \"Wyświetlacze wyłączone\" z karty Harmonogram i podczas drzemek w pomieszczeniu, potem włączane ponownie.",
           "reset_at": "O tej godzinie urządzenie wraca do normalnego stanu, nawet po ręcznej zmianie (oczyszczacz z powrotem w trybie auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Okna i drzwi zamknięte od (min)",
               "off_on_open": "Wyłączony, gdy otwarte od (min)",
               "min_outdoor": "Min. temperatura zewnętrzna",
-              "night_fan_mode": "Tryb wentylatora w nocy"
+              "night_fan_mode": "Tryb wentylatora w nocy",
+              "wait_covers": "Czekaj na rolety (min)"
             },
             "data_description": {
-              "min_outdoor": "Bez chłodzenia, dopóki na zewnątrz jest chłodniej: otwórz raczej okna. Puste: zawsze."
+              "min_outdoor": "Bez chłodzenia, dopóki na zewnątrz jest chłodniej: otwórz raczej okna. Puste: zawsze.",
+              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Prędkość w nocy",
               "night_preset": "Ustawienie wstępne w nocy",
               "shower_percentage": "Prędkość po prysznicu",
-              "shower_preset": "Ustawienie po prysznicu"
+              "shower_preset": "Ustawienie po prysznicu",
+              "wait_covers": "Czekaj na rolety (min)"
             },
-            "description": "Pozostaw „Włączony od” i „Wyłączony poniżej” puste dla wentylatorów sterowanych tylko przez okna."
+            "description": "Pozostaw „Włączony od” i „Wyłączony poniżej” puste dla wentylatorów sterowanych tylko przez okna.",
+            "data_description": {
+              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj."
+            }
           },
           "purifiers": {
             "name": "Oczyszczacze powietrza",
@@ -255,6 +261,35 @@
               "tempo": "Czujnik koloru EDF Tempo: temperatury obniżone w czerwone (i białe) dni, nieco podwyższone w godzinach pozaszczytowych przed czerwonym dniem.",
               "backup": "Utrzymywane na eko, gdy grzeje piec na pellet i w czerwone dni Tempo, chyba że pomieszczenie spadnie poniżej komfortu o margines.",
               "fault_after": "Ogrzewanie, które tak długo nie nagrzewa pomieszczenia, wywołuje alert."
+            }
+          },
+          "covers": {
+            "name": "Rolety",
+            "data": {
+              "position": "Pozycja ochronna",
+              "open_position": "Pozycja, okno otwarte",
+              "facing": "Elewacja",
+              "openings": "Otwory za nią",
+              "close_above": "Zamknij od (na zewnątrz)",
+              "open_below": "Otwórz poniżej (na zewnątrz)",
+              "room_above": "Zamknij od (pokój)",
+              "delay": "Opóźnienie (min)",
+              "min_elevation": "Słońce wyżej niż",
+              "illuminance": "Czujnik natężenia światła",
+              "min_illuminance": "Jaśniej niż",
+              "wind": "Czujnik wiatru",
+              "max_wind": "Zwiń od",
+              "presence": "Obecność"
+            },
+            "data_description": {
+              "position": "0 % to zamknięta. Puste: zamknięta, a markiza rozwinięta.",
+              "open_position": "Przy otwartym oknie za nią nie niżej niż to. Puste: wtedy się nie rusza.",
+              "facing": "Zamyka się tylko, gdy słońce jest na tej elewacji. Puste: gdziekolwiek jest słońce.",
+              "room_above": "Zamyka się też, gdy pokój osiągnie tę temperaturę. Puste: tylko próg zewnętrzny.",
+              "delay": "Minuty, przez które warunek musi trwać, zanim zamknie lub otworzy.",
+              "illuminance": "Zamyka się tylko, gdy jest jaśniej niż próg (prawdziwe słońce, nie chmury).",
+              "wind": "Markiza jest zwijana od tej prędkości wiatru, do 15 min po jej spadku, nawet po zmianie ręcznej.",
+              "presence": "Nie rusza się, gdy to jest włączone (ktoś w pokoju). Ani w cichą noc, ani podczas drzemek w pokoju."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Sterowanie osuszaczami"
+      },
+      "control_covers": {
+        "name": "Sterowanie roletami"
       },
       "lighting": {
         "name": "Oświetlenie adaptacyjne"

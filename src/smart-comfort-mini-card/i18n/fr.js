@@ -44,4 +44,5 @@ export default {
   theme_auto: "Automatique (suit le thème)",
   theme_day: "Jour",
   theme_night: "Nuit",
+  fam_covers: "volets",
 };

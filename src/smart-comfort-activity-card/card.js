@@ -166,6 +166,9 @@ export class SmartComfortActivityCard extends HTMLElement {
         if (data.preset_mode) text += ` · ${data.preset_mode}`;
         else if (data.option) text += ` · ${data.option}`;
         else if (data.fan_mode) text += ` · ${data.fan_mode}`;
+        // A cover: its position, and the outdoor temperature it closed at.
+        if (data.position !== undefined) text += ` · ${data.position} %`;
+        if (typeof entry.info?.outdoor === "number") text += ` · ${this._t("outdoors", { t: entry.info.outdoor })}`;
         break;
       case "lighting":
       case "presence_on":

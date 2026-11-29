@@ -70,6 +70,7 @@ CLIMATE = {
     vol.Optional(k.CONF_OFF_ON_OPEN): MINUTES,
     vol.Optional(k.CONF_MIN_OUTDOOR): vol.Any(None, NUMBER),
     vol.Optional(k.CONF_NIGHT_FAN_MODE): OPT_STR,
+    vol.Optional(k.CONF_WAIT_COVERS): vol.Any(None, MINUTES),
     **EQUIPMENT,
 }
 FAN = {
@@ -84,6 +85,7 @@ FAN = {
     vol.Optional(k.CONF_NIGHT_PRESET): OPT_STR,
     vol.Optional(k.CONF_SHOWER_PERCENTAGE): vol.Any(None, PERCENT),
     vol.Optional(k.CONF_SHOWER_PRESET): OPT_STR,
+    vol.Optional(k.CONF_WAIT_COVERS): vol.Any(None, MINUTES),
     **EQUIPMENT,
 }
 PURIFIER = {
@@ -144,6 +146,24 @@ HEATER = {
     vol.Optional(k.CONF_FAULT_AFTER): vol.All(MINUTES, vol.Range(min=10)),
     **EQUIPMENT,
 }
+AZIMUTH = vol.All(NUMBER, vol.Range(min=0, max=360))
+COVER = {
+    vol.Optional(k.CONF_POSITION): vol.Any(None, PERCENT),
+    vol.Optional(k.CONF_OPEN_POSITION): vol.Any(None, PERCENT),
+    vol.Optional(k.CONF_FACING): vol.Any(None, vol.In(list(k.FACINGS))),
+    vol.Optional(k.CONF_AZIMUTH): vol.Any(None, vol.All(vol.ExactSequence([AZIMUTH, AZIMUTH]), list)),
+    vol.Optional(k.CONF_OPENINGS): vol.Any(None, cv.entity_ids),
+    vol.Optional(k.CONF_CLOSE_ABOVE): vol.Any(None, NUMBER),
+    vol.Optional(k.CONF_OPEN_BELOW): NUMBER,
+    vol.Optional(k.CONF_ROOM_ABOVE): vol.Any(None, NUMBER),
+    vol.Optional(k.CONF_DELAY): MINUTES,
+    vol.Optional(k.CONF_MIN_ELEVATION): vol.All(NUMBER, vol.Range(min=-10, max=90)),
+    vol.Optional(k.CONF_ILLUMINANCE): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_MIN_ILLUMINANCE): vol.All(NUMBER, vol.Range(min=0)),
+    vol.Optional(k.CONF_WIND): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_MAX_WIND): vol.All(NUMBER, vol.Range(min=0)),
+    vol.Optional(k.CONF_PRESENCE): vol.Any(None, cv.entity_id),
+}
 DEVICE_SECTIONS = vol.Schema(
     {
         vol.Optional(k.CONF_CLIMATE): vol.Schema(CLIMATE),
@@ -151,6 +171,7 @@ DEVICE_SECTIONS = vol.Schema(
         vol.Optional(k.CONF_PURIFIERS): vol.Schema(PURIFIER),
         vol.Optional(k.CONF_DEHUMIDIFIERS): vol.Schema(DEHUMIDIFIER),
         vol.Optional(k.CONF_HEATING): vol.Schema(HEATER),
+        vol.Optional(k.CONF_COVERS): vol.Schema(COVER),
     }
 )
 CONTROL = DEVICE_SECTIONS.extend(
@@ -236,6 +257,8 @@ ROOM = vol.Schema(
         # Dehumidifiers: humidifier entities (dehumidifier class), or switches (a plug).
         vol.Optional(k.CONF_DEHUMIDIFIERS): _devices(["humidifier", "switch"], DEHUMIDIFIER),
         vol.Optional(k.CONF_HEATING): _devices("climate", HEATER),
+        # Shutters, blinds, curtains and awnings, closed (deployed) for solar protection.
+        vol.Optional(k.CONF_COVERS): _devices("cover", COVER),
         vol.Optional(k.CONF_SURFACE_TEMPERATURE): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_LIGHTS): _devices("light", LIGHT),
         vol.Optional(k.CONF_LIGHTING): vol.Schema(LIGHTING_LEVELS),

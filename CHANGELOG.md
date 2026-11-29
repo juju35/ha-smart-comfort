@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.5.0 - 2026-11-29
+
+### Features
+- Covers (`covers:` of a room, `cover` entities: roller shutters, blinds, curtains, awnings): **solar protection**. Closed — or set to `position` (an awning deployed) — while the sun is on their facade (`facing`, or an `azimuth` range, from `sun.sun`) above `min_elevation` and it is warm: from `close_above` outdoors (24 °C) or `room_above` in the room, held until below `open_below` (23 °C) and the room threshold minus the same gap, each change after `delay` (10 min). Never set higher than they were before (a shutter closed by hand stays closed), and back to that position when the protection ends — tried again when that command fails or can't be sent; a cover Smart Comfort didn't close is never opened, one moved by hand is left alone for `manual_override`.
+- Covers: only down to `open_position` (50 %) with an opening open behind them (`openings`, else the room's; empty: they don't move then); never moved during the quiet night, a nap of the room or while their `presence` entity is on; an optional `illuminance` sensor (from `min_illuminance`, 20000 lx: real sun, not clouds); an awning retracted from `max_wind` of its `wind` sensor, until 15 min after it drops, even after a change by hand and again if deployed meanwhile.
+- Air conditioners and fans wait `wait_covers` minutes (15) after the room's covers closed for the sun before starting for the heat (0: no wait). Too hot is handled while the covers are closed (or an awning out) for the sun, partly too, but by the covers alone only below the too hot threshold plus its escalation step (*No alert when handled*): a room still warming behind them is notified.
+- `switch.smart_comfort_cover_control`, in the panel's *Device control* menu and the mini card's *Devices* switch: turned off, the covers it closed go back to their position before.
+- Discover: the covers of the shutter, blind, curtain, shade and awning classes (no garage door, gate or door), with the outdoor illuminance sensor, the outdoor wind sensor for the awnings and the occupancy sensor of a bedroom; those of an outdoor area (a terrace's awning) in an annex room of that area.
+- Panel: a cover's form (its facade from a list, or custom angles), the covers' settings in *Settings → Device control*; Activity tab, activity card and Overview: *Closed for the sun · 20 % · 31 °C outdoors*, *Back to its position*, *Retracted: wind*. Translations in all 22 languages.
+- Options flow: saving the device control form keeps the `wait_covers` set in the YAML or the panel.
+
 ## 2.4.1 - 2026-11-27
 
 ### Fixes

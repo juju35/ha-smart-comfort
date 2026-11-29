@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automatisch (volgt het thema)",
   theme_day: "Dag",
   theme_night: "Nacht",
+  t_shade: "Dicht voor de zon",
+  t_shade_open: "Half dicht voor de zon: een raam is open",
+  t_restore: "Terug naar zijn stand",
+  t_wind: "Ingetrokken: wind",
+  outdoors: "{t} °C buiten",
 };

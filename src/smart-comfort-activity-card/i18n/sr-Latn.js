@@ -61,4 +61,9 @@ export default {
   theme_auto: "Automatski (prati temu)",
   theme_day: "Dan",
   theme_night: "Noć",
+  t_shade: "Spuštena zbog sunca",
+  t_shade_open: "Delimično spuštena zbog sunca: prozor je otvoren",
+  t_restore: "Vraćena na svoj položaj",
+  t_wind: "Uvučena: vetar",
+  outdoors: "{t} °C napolju",
 };

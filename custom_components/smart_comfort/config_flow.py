@@ -122,8 +122,10 @@ def _opt(key: str, value: Any) -> vol.Optional:
     )
 
 
+# Device settings the options flow doesn't show (air conditioners, fans): left as they are when it saves.
+PANEL_ONLY_FIELDS = (k.CONF_WAIT_COVERS,)
 # Control settings the options flow doesn't show: left as they are when it saves.
-PANEL_ONLY = frozenset({k.CONF_DEHUMIDIFIERS, k.CONF_HEATING, k.CONF_SHOWER_RISE, k.CONF_SHOWER_BOOST})
+PANEL_ONLY = frozenset({k.CONF_DEHUMIDIFIERS, k.CONF_HEATING, k.CONF_COVERS, k.CONF_SHOWER_RISE, k.CONF_SHOWER_BOOST})
 
 
 def _clean(data: dict[str, Any], defaults: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -556,8 +558,15 @@ class SmartComfortOptionsFlow(OptionsFlow):
             control.update(kept)
             for key in (k.CONF_ENABLED, k.CONF_SUPPRESS_HANDLED):
                 control[key] = user_input[key]
+            previous = self.options.get(k.CONF_CONTROL) or {}
             for key in (k.CONF_CLIMATE, k.CONF_FANS, k.CONF_PURIFIERS):
                 control[key] = _clean(user_input.get(key) or {}, k.DEFAULT_CONTROL[key])
+                # Set in the panel or YAML only: kept as it is, not emptied for being absent from the form.
+                for field in PANEL_ONLY_FIELDS:
+                    if field in (previous.get(key) or {}):
+                        control[key][field] = previous[key][field]
+                    else:
+                        control[key].pop(field, None)
             if (result := self._save({**copy.deepcopy(self.options), k.CONF_CONTROL: control})) is not None:
                 return result
         return self._form("control", _control_schema(self.options.get(k.CONF_CONTROL) or {}), user_input)

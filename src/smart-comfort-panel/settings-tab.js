@@ -4,7 +4,7 @@
 import { LEVEL_KEYS, bool, grid, humidity, lightingLevels, minutes, num, percent, pick, text, time } from "./form.js";
 
 // Where the device control labels live: the step's own, then each device section's.
-const CONTROL_SECTIONS = [null, "climate", "fans", "purifiers", "dehumidifiers", "heating"];
+const CONTROL_SECTIONS = [null, "climate", "fans", "purifiers", "dehumidifiers", "heating", "covers"];
 
 export class SmartComfortPanelSettings {
 
@@ -110,7 +110,10 @@ export class SmartComfortPanelSettings {
           { name: "closed_for", selector: minutes() },
           { name: "off_on_open", selector: minutes() },
         ]),
-        { name: "min_outdoor", selector: num("°C") },
+        grid([
+          { name: "min_outdoor", selector: num("°C") },
+          { name: "wait_covers", selector: minutes() },
+        ]),
       ]),
       sec("fans", "mdi:fan", [
         grid([
@@ -120,6 +123,7 @@ export class SmartComfortPanelSettings {
         { name: "percentage", selector: percent },
         { name: "open_percentage", selector: percent },
         { name: "night_percentage", selector: percent },
+        { name: "wait_covers", selector: minutes() },
       ]),
       sec("purifiers", "mdi:air-purifier", [
         { name: "open_percentage", selector: percent },
@@ -170,6 +174,30 @@ export class SmartComfortPanelSettings {
             { name: "max_outdoor", selector: num("°C") },
             { name: "fault_after", selector: minutes(10) },
           ]),
+        ]),
+      ]),
+      sec("covers", "mdi:window-shutter", [
+        grid([
+          { name: "close_above", selector: num("°C") },
+          { name: "open_below", selector: num("°C") },
+          { name: "room_above", selector: num("°C") },
+        ]),
+        grid([
+          { name: "position", selector: percent },
+          { name: "open_position", selector: percent },
+        ]),
+        grid([
+          { name: "delay", selector: minutes() },
+          { name: "min_elevation", selector: num("°", { step: 1, min: -10, max: 90 }) },
+        ]),
+        grid([
+          { name: "illuminance", selector: pick("illuminance") },
+          { name: "min_illuminance", selector: num("lx", { step: 1000, min: 0, max: 200000 }) },
+        ]),
+        grid([
+          { name: "wind", selector: pick("wind") },
+          // In the unit of the wind sensor set for every cover (km/h without one).
+          { name: "max_wind", selector: num(this._unitOf(this._draft.control?.covers?.wind) || "km/h", { step: 1, min: 0, max: 300 }) },
         ]),
       ]),
     ];

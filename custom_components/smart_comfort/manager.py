@@ -60,10 +60,23 @@ _LOGGER = logging.getLogger(__name__)
 BAD_STATES = (STATE_UNAVAILABLE, STATE_UNKNOWN, None, "")
 # Attributes of a device a change of which by someone else is a manual change; with hvac_action (a stove heating or
 # not), those a change of which is worth evaluating again.
-MANUAL_KEYS = ("preset_mode", "percentage", "hvac_mode", "temperature", "fan_mode", "mode", "humidity")
+MANUAL_KEYS = (
+    "preset_mode",
+    "percentage",
+    "hvac_mode",
+    "temperature",
+    "fan_mode",
+    "mode",
+    "humidity",
+    "current_position",
+)
 DEVICE_KEYS = (*MANUAL_KEYS, "hvac_action")
 # A device change right after a command of ours is its answer, not a manual change (polled integrations).
 COMMAND_GRACE = timedelta(seconds=90)
+# A cover takes a while to get there (a curtain, a long shutter run): its moves this long after a command are ours.
+COVER_GRACE = timedelta(minutes=3)
+# Cover feature: takes a position (CoverEntityFeature.SET_POSITION).
+COVER_SET_POSITION = 4
 INTERRUPTION = {SEVERITY_INFO: "passive", SEVERITY_WARNING: "time-sensitive", SEVERITY_CRITICAL: "critical"}
 
 
@@ -397,8 +410,11 @@ class SmartComfort:
         # While Home Assistant starts, entities settle on their first state: not a manual change.
         if not self._settled(now):
             return
-        if (sent := self._commanded.get(entity_id)) is not None and now - sent < COMMAND_GRACE:
+        grace = COVER_GRACE if entity_id.startswith("cover.") else COMMAND_GRACE
+        if (sent := self._commanded.get(entity_id)) is not None and now - sent < grace:
             return
+        if new.state in ("opening", "closing"):
+            return  # Still moving: judged once it stops.
         if self._tank_full_now(entity_id):
             return  # A dehumidifier stopping as its tank fills: not a change by hand (it resumes once emptied).
         changed = old.state != new.state or any(old.attributes.get(k) != new.attributes.get(k) for k in MANUAL_KEYS)
@@ -451,8 +467,14 @@ class SmartComfort:
         return out
 
     def sun_elevation(self) -> float | None:
+        return self._sun("elevation")
+
+    def sun_azimuth(self) -> float | None:
+        return self._sun("azimuth")
+
+    def _sun(self, key: str) -> float | None:
         state = self.hass.states.get("sun.sun")
-        value = state.attributes.get("elevation") if state else None
+        value = state.attributes.get(key) if state else None
         return float(value) if isinstance(value, (int, float)) else None
 
     # Readings.
@@ -652,6 +674,17 @@ class SmartComfort:
         )
         if room.heating:
             ctx.states, ctx.next_on = self.heating_states(room)
+        if room.covers:
+            ctx.sun_elevation, ctx.sun_azimuth = self.sun_elevation(), self.sun_azimuth()
+            behind = {e for c in room.covers for e in c.openings}
+            ctx.open_entities = frozenset(opened or ()) | {
+                e for e in behind if (st := self.hass.states.get(e)) is not None and st.state == "on"
+            }
+            ctx.values = {
+                e: (st.state if (st := self.hass.states.get(e)) is not None else None)
+                for c in room.covers
+                for e in c.entities
+            }
         return reading, ctx
 
     def _homekit(self, entity_id: str) -> bool:
@@ -669,6 +702,17 @@ class SmartComfort:
                 continue
             is_climate = state.domain == "climate"
             is_humidifier = state.domain == "humidifier"
+            if state.domain == "cover":
+                position = _number(state.attributes.get("current_position"))
+                features = state.attributes.get("supported_features") or 0
+                out[entity_id] = DeviceState(
+                    on=state.state != "closed",
+                    position=None if position is None else round(position),
+                    cover_state=state.state,
+                    device_class=state.attributes.get("device_class"),
+                    supports_position=bool(int(features) & COVER_SET_POSITION),
+                )
+                continue
             on = state.state != "off" if is_climate else state.state == "on"
             option = None
             if (select := selects.get(entity_id)) and (sel := self.hass.states.get(select)) is not None:
@@ -788,7 +832,7 @@ class SmartComfort:
                         commands += self.displays.evaluate(
                             dt_util.as_local(now), room, self.display_states(room), self.families
                         )
-                if self.controller.handled(room, states):
+                if self.controller.handled(room, states, readings[room.id].temperature):
                     handled.add(room.id)
                 if ctx.polluted and self.controller.purifying(room, states):
                     handled.add(f"{room.id}|{KIND_POLLUTED}")

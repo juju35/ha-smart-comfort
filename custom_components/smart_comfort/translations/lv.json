@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilatori un attīrītāji pāriet uz pilnu ātrumu, kad atveras logs vai durvis, tikai starp šiem laikiem. Abi tukši: visu dienu.",
           "manual_override": "Minūtes, cik ilgi manuāli mainīta ierīce tiek atstāta mierā. 0: nekad netiek pauzēta.",
-          "suppress_when_handled": "Nav brīdinājuma par problēmu, ar kuru pēc Smart Comfort komandas nodarbojas ierīce: pārāk karsts (kondicionieris vai ventilators), piesārņots gaiss (attīrītājs), mitrums un kondensāts (mitruma savācējs), pārāk auksts (apkure).",
+          "suppress_when_handled": "Nav brīdinājuma par problēmu, ar kuru pēc Smart Comfort komandas nodarbojas ierīce: pārāk karsts (kondicionieris, ventilators vai žalūzijas, aizvērtas saules dēļ), piesārņots gaiss (attīrītājs), mitrums un kondensāts (mitruma savācējs), pārāk auksts (apkure).",
           "night_start": "Starp šiem laikiem ierīces izmanto nakts iestatījumus (klusāks ātrums, iepriekšējs iestatījums vai ventilatora režīms), un tām nav loga pastiprinājuma.",
           "display": "Izslēgts cilnes Grafiks stundās „Displeji izslēgti“ un telpas diendusas laikā, pēc tam atkal ieslēgts.",
           "reset_at": "Šajā laikā ierīce atgriežas normālā stāvoklī, arī pēc manuālas maiņas (attīrītājs atpakaļ uz auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Atveres aizvērtas (min)",
               "off_on_open": "Izslēgt, ja atvērts (min)",
               "min_outdoor": "Min. āra temperatūra",
-              "night_fan_mode": "Ventilatora režīms naktī"
+              "night_fan_mode": "Ventilatora režīms naktī",
+              "wait_covers": "Gaidīt žalūzijas (min)"
             },
             "data_description": {
-              "min_outdoor": "Bez dzesēšanas, kamēr ārā ir vēsāks: labāk atveriet logus. Tukšs: vienmēr."
+              "min_outdoor": "Bez dzesēšanas, kamēr ārā ir vēsāks: labāk atveriet logus. Tukšs: vienmēr.",
+              "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Ātrums naktī",
               "night_preset": "Iepriekšējs iestatījums naktī",
               "shower_percentage": "Ātrums pēc dušas",
-              "shower_preset": "Iestatījums pēc dušas"
+              "shower_preset": "Iestatījums pēc dušas",
+              "wait_covers": "Gaidīt žalūzijas (min)"
             },
-            "description": "Atstājiet „Ieslēgt no“ un „Izslēgt zem“ tukšus ventilatoriem, kurus vada tikai logi."
+            "description": "Atstājiet „Ieslēgt no“ un „Izslēgt zem“ tukšus ventilatoriem, kurus vada tikai logi.",
+            "data_description": {
+              "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt."
+            }
           },
           "purifiers": {
             "name": "Gaisa attīrītāji",
@@ -255,6 +261,35 @@
               "tempo": "EDF Tempo krāsas sensors: temperatūras pazeminātas sarkanajās (un baltajās) dienās, nedaudz paaugstinātas zemā tarifa stundās pirms sarkanās dienas.",
               "backup": "Paliek eko režīmā, kamēr kurina granulu krāsns un sarkanajās Tempo dienās, ja vien telpa nenoslīd zem komforta par rezervi.",
               "fault_after": "Apkure, kas tik ilgi nesilda telpu, rada brīdinājumu."
+            }
+          },
+          "covers": {
+            "name": "Žalūzijas",
+            "data": {
+              "position": "Aizsardzības pozīcija",
+              "open_position": "Pozīcija, logs atvērts",
+              "facing": "Fasāde",
+              "openings": "Ailes aiz tām",
+              "close_above": "Aizvērt no (ārā)",
+              "open_below": "Atvērt zem (ārā)",
+              "room_above": "Aizvērt no (telpa)",
+              "delay": "Aizture (min)",
+              "min_elevation": "Saule augstāk par",
+              "illuminance": "Apgaismojuma sensors",
+              "min_illuminance": "Gaišāk par",
+              "wind": "Vēja sensors",
+              "max_wind": "Ievilkt no",
+              "presence": "Klātbūtne"
+            },
+            "data_description": {
+              "position": "0 % ir aizvērts. Tukšs: aizvērts, markīze izvērsta.",
+              "open_position": "Ar atvērtu logu aiz tām ne zemāk par šo. Tukšs: tad tās nekustas.",
+              "facing": "Aizveras tikai, kamēr saule ir uz šīs fasādes. Tukšs: lai kur būtu saule.",
+              "room_above": "Aizveras arī, kad telpa sasniedz šo temperatūru. Tukšs: tikai āra slieksnis.",
+              "delay": "Minūtes, cik ilgi nosacījumam jāpastāv pirms aizvēršanas vai atvēršanas.",
+              "illuminance": "Aizveras tikai, kamēr ir gaišāks par slieksni (īsta saule, nevis mākoņi).",
+              "wind": "Markīze tiek ievilkta no šī vēja ātruma, līdz 15 min pēc tā norimšanas, arī pēc maiņas ar roku.",
+              "presence": "Nekustas, kamēr tas ir ieslēgts (kāds telpā). Ne klusajā naktī, ne telpas diendusas laikā."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Mitruma savācēju vadība"
+      },
+      "control_covers": {
+        "name": "Žalūziju vadība"
       },
       "lighting": {
         "name": "Adaptīvais apgaismojums"

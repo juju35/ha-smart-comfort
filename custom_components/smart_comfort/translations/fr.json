@@ -140,7 +140,7 @@
         "data_description": {
           "start": "Ventilateurs et purificateurs passent à fond à l'ouverture d'une fenêtre seulement entre ces heures. Les deux vides : toute la journée.",
           "manual_override": "Minutes pendant lesquelles un appareil modifié à la main est laissé tranquille. 0 : jamais.",
-          "suppress_when_handled": "Pas d'alerte pour un problème dont un appareil s'occupe sur commande de Smart Comfort : trop chaud (clim ou ventilateur), air pollué (purificateur), humidité et condensation (déshumidificateur), trop froid (chauffage).",
+          "suppress_when_handled": "Pas d'alerte pour un problème dont un appareil s'occupe sur commande de Smart Comfort : trop chaud (clim, ventilateur ou volets fermés pour le soleil), air pollué (purificateur), humidité et condensation (déshumidificateur), trop froid (chauffage).",
           "night_start": "Entre ces heures, les appareils utilisent leurs réglages de nuit (vitesse, mode ou ventilation plus silencieux) et n'ont pas de boost fenêtre.",
           "display": "Éteint pendant les heures « Voyants éteints » de l'onglet Horaires et pendant les siestes de la pièce, rallumé après.",
           "reset_at": "À cette heure, l'appareil revient à son état normal, même après un changement à la main (un purificateur en auto…).",
@@ -157,10 +157,12 @@
               "closed_for": "Ouvertures fermées depuis (min)",
               "off_on_open": "Éteindre si ouvert depuis (min)",
               "min_outdoor": "Température extérieure min.",
-              "night_fan_mode": "Ventilation la nuit"
+              "night_fan_mode": "Ventilation la nuit",
+              "wait_covers": "Attendre les volets (min)"
             },
             "data_description": {
-              "min_outdoor": "Pas de climatisation tant qu'il fait plus frais que cela dehors : ouvrez plutôt les fenêtres. Vide : toujours."
+              "min_outdoor": "Pas de climatisation tant qu'il fait plus frais que cela dehors : ouvrez plutôt les fenêtres. Vide : toujours.",
+              "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre."
             }
           },
           "fans": {
@@ -176,9 +178,13 @@
               "night_percentage": "Vitesse la nuit",
               "night_preset": "Mode la nuit",
               "shower_percentage": "Vitesse après une douche",
-              "shower_preset": "Préréglage après une douche"
+              "shower_preset": "Préréglage après une douche",
+              "wait_covers": "Attendre les volets (min)"
             },
-            "description": "Laissez « Allumer à partir de » et « Éteindre sous » vides pour des ventilateurs pilotés par les fenêtres seulement."
+            "description": "Laissez « Allumer à partir de » et « Éteindre sous » vides pour des ventilateurs pilotés par les fenêtres seulement.",
+            "data_description": {
+              "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre."
+            }
           },
           "purifiers": {
             "name": "Purificateurs",
@@ -255,6 +261,35 @@
               "tempo": "Capteur de couleur EDF Tempo : consignes baissées les jours rouges (et blancs), un peu relevées en heures creuses la veille d'un jour rouge.",
               "backup": "Maintenu en éco tant qu'un poêle à granulés chauffe et les jours rouges Tempo, sauf si la pièce descend sous le confort de la marge.",
               "fault_after": "Un chauffage qui ne réchauffe pas la pièce pendant ce délai déclenche une alerte."
+            }
+          },
+          "covers": {
+            "name": "Volets",
+            "data": {
+              "position": "Position de protection",
+              "open_position": "Position, fenêtre ouverte",
+              "facing": "Façade",
+              "openings": "Ouvertures derrière",
+              "close_above": "Fermer dès (dehors)",
+              "open_below": "Rouvrir sous (dehors)",
+              "room_above": "Fermer dès (pièce)",
+              "delay": "Délai (min)",
+              "min_elevation": "Soleil plus haut que",
+              "illuminance": "Capteur de luminosité",
+              "min_illuminance": "Plus lumineux que",
+              "wind": "Capteur de vent",
+              "max_wind": "Replier dès",
+              "presence": "Présence"
+            },
+            "data_description": {
+              "position": "0 % = fermé. Vide : fermé, ou déployé pour un store banne.",
+              "open_position": "Avec une fenêtre ouverte derrière, pas plus bas que ceci. Vide : il ne bouge pas alors.",
+              "facing": "Ne se ferme que tant que le soleil est sur cette façade. Vide : où que soit le soleil.",
+              "room_above": "Se ferme aussi dès que la pièce atteint cette température. Vide : le seuil extérieur seulement.",
+              "delay": "Minutes pendant lesquelles une condition doit durer avant de fermer ou de rouvrir.",
+              "illuminance": "Ne se ferme que s'il fait plus lumineux que le seuil (vrai soleil, pas des nuages).",
+              "wind": "Un store banne est replié dès cette vitesse de vent, jusqu'à 15 min après qu'elle retombe, même après un changement à la main.",
+              "presence": "Ne bouge pas tant que ceci est actif (quelqu'un dans la pièce). Ni pendant la nuit calme ou les siestes de la pièce."
             }
           }
         }
@@ -540,6 +575,9 @@
       },
       "control_dehumidifiers": {
         "name": "Pilotage des déshumidificateurs"
+      },
+      "control_covers": {
+        "name": "Pilotage des volets"
       },
       "lighting": {
         "name": "Éclairage adaptatif"
