@@ -1560,7 +1560,9 @@ COVER_OPTIONS = {
 }
 
 
-async def _cover_setup(hass: HomeAssistant, features: int = 15):
+async def _cover_setup(hass: HomeAssistant, freezer, features: int = 15):
+    # In the day: the quiet night (22:00-07:00 local) holds the covers.
+    freezer.move_to(dt_util.now().replace(hour=14, minute=0, second=0, microsecond=0))
     hass.states.async_set("sensor.out1", "30")
     hass.states.async_set("sensor.t", "25")
     hass.states.async_set("sun.sun", "above_horizon", {"elevation": 50, "azimuth": 180})
@@ -1573,7 +1575,7 @@ async def _cover_setup(hass: HomeAssistant, features: int = 15):
 
 
 async def test_cover_closes_for_the_sun_and_its_moves_are_not_manual(hass: HomeAssistant, freezer) -> None:
-    entry, calls = await _cover_setup(hass)
+    entry, calls = await _cover_setup(hass, freezer)
     controller = entry.runtime_data.controller
     assert [c.data["position"] for c in calls["set_cover_position"]] == [0]
     # A slow shutter: closing, then closed two minutes later, both answers to the command.
@@ -1603,8 +1605,8 @@ async def test_cover_closes_for_the_sun_and_its_moves_are_not_manual(hass: HomeA
     assert "cover.s" in controller.overrides
 
 
-async def test_cover_without_position_is_closed(hass: HomeAssistant) -> None:
-    _entry, calls = await _cover_setup(hass, features=3)
+async def test_cover_without_position_is_closed(hass: HomeAssistant, freezer) -> None:
+    _entry, calls = await _cover_setup(hass, freezer, features=3)
     assert len(calls["close_cover"]) == 1
     assert not calls["set_cover_position"]
 
