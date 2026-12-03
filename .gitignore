@@ -9,4 +9,4 @@ node_modules/
 custom_components/smart_comfort/frontend/smart-comfort-panel.js
 custom_components/smart_comfort/frontend/smart-comfort-activity-card.js
 custom_components/smart_comfort/frontend/smart-comfort-mini-card.js
-_site/
+docs/dist/

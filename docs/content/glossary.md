@@ -1,6 +1,6 @@
 ---
 title: Glossary
-order: 10
+order: 9
 icon: mdiAlphabeticalVariant
 subtitle: The words of this manual and of the panel, in one sentence each.
 ---

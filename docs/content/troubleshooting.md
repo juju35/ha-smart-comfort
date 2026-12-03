@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-order: 9
+order: 10
 icon: mdiLifebuoy
 subtitle: Answers to the most common questions and problems.
 ---

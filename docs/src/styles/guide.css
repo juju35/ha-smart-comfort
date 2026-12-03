@@ -1,4 +1,4 @@
-/* The user manual's look: the showcase site's (juju35.github.io/homeassistant-projects), itself the ha-* card
+/* The user guide's look: the showcase site's (juju35.github.io/homeassistant-projects), itself the ha-* card
    charter — the ha-neutral tokens, flat cards, tinted pastilles and chips, never a filled button, a 90 px
    illustrated header. --c is the project's accent. */
 :root {
@@ -168,7 +168,8 @@ main { outline: none; min-width: 0; }
 .illus-art .ground { fill: color-mix(in srgb, var(--c) 62%, var(--sky-base)); }
 .illus-row { position: relative; height: 84px; padding: 0 20px; display: flex; align-items: center; gap: 12px; }
 .illus-row > .logo { background: color-mix(in srgb, var(--c) 16%, var(--card-background-color)); }
-.titles { min-width: 0; }
+.titles { min-width: 0; max-width: min(600px, 58%); }
+.titles .sub { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .name { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.25; }
 .sub { font-size: 13px; color: var(--secondary-text-color); }
 @media (max-width: 600px) {

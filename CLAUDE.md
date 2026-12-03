@@ -24,7 +24,7 @@ pre-commit run -a
 vulture custom_components .vulture_whitelist.py --min-confidence 60
 npx --yes jscpd@5.4.2 .
 pytest
-node scripts/build-docs.mjs                 # the user manual: update docs/ for any user-facing change (see below)
+(cd docs && npm ci && npm run build)       # the user guide (Astro): update docs/content/ for any user-facing change (see below)
 ```
 
 ## Releasing — how it works here
@@ -85,32 +85,33 @@ This is a **standalone integration** (its own integration, with its own card) �
   `i18n/strings.js` next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 
 ## User manual — keep it up to date in every PR
-- `docs/*.md` (front matter: `title`, `order`, `icon`, `subtitle`) is the user manual, built by
-  `node scripts/build-docs.mjs` into `_site/` (not committed) and published on GitHub Pages by `pages.yml`
+- `docs/content/*.md` (front matter: `title`, `order`, `icon`, `subtitle`) is the user manual, built with Astro
+  (`cd docs && npm ci && npm run build`, into `docs/dist/`, not committed) and published on GitHub Pages by `pages.yml`
   at each merge on `main` that touches `docs/` and at each release (`release.yml` calls it):
   https://juju35.github.io/ha-smart-comfort/. Same look as the
-  showcase site (`docs/assets/site.css`).
+  showcase site, and the same layout as every ha-* user guide (`docs/src/`, shared: change only
+  `docs/guide.config.mjs` and `docs/content/` here; see `docs/README.md`).
 - **Any PR that changes what a user sees or does updates the manual in the same PR** — never in a follow-up.
   This covers a new or removed feature, alert, device family, option, default value, panel tab, button or
   label, card or card option, action, entity, notification behaviour, Discover rule, and any change of the
   install or setup steps. Before opening the PR, go through this checklist:
-  1. Find every page that mentions what changed (`grep -rn "<option|label|value>" docs/ README.md`) and fix it.
+  1. Find every page that mentions what changed (`grep -rn "<option|label|value>" docs/content/ README.md`) and fix it.
   2. Defaults, thresholds and times quoted in the manual must match `const.py` (`DEFAULT_*`); panel labels must
      be quoted exactly as in `src/smart-comfort-panel/i18n/en.js` or `translations/en.json`.
   3. Where it goes: setup steps → `getting-started.md`; a tab or button of the panel → `panel.md`; an alert or
      a notification rule → `alerts.md` (table + "Common adjustments" if it answers a frequent need); a device
      behaviour → `devices.md`; lights, naps → `lighting.md`; cards → `cards.md`; YAML syntax → `yaml.md`; a
      known pitfall or a frequent question → `troubleshooting.md`. A new major area gets its own page (`order`
-     after the existing ones, troubleshooting stays last).
+     after the existing ones; glossary then troubleshooting stay last).
   4. The manual explains how to use a feature in plain words, with an example; the exhaustive option tables
      stay in the README (link to them, don't copy them).
   5. A new screenshot shown in the manual must also be shown in the README (`check_screenshots.py`).
-  6. Build it (`node scripts/build-docs.mjs`: fails on a link to a missing page) and look at the pages you
-     changed.
+  6. Build it (`cd docs && npm run build`: fails on a link to a missing page) and look at the pages you
+     changed (`npm run dev`).
   The README and the manual are updated together; in the PR description, list the manual pages updated (or say
   "manual: nothing user-facing changed").
 - Writing: English, second person, short sentences; screenshots `![alt](shot:<name>|<width>)` (dark twin
-  switched with the theme); callouts `> [!TIP]` / `> [!NOTE]` / `> [!WARNING]`; links between pages as
+  switched with the theme); each page opens with `> [!SUMMARY]` (in short), each feature gets a `> [!EXAMPLE]`; callouts `> [!TIP]` / `> [!NOTE]` / `> [!WARNING]`; links between pages as
   `page.md`. Manual-only changes are `docs:` PRs: no bump, no CHANGELOG entry.
 
 ## Translations
