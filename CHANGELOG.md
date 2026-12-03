@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.2 - 2026-12-03
+
+### Fixes
+- README rewritten to be easier to read: grouped features, a three-step quick start (add the integration, Discover, Save), the panel tabs at a glance, and the option reference folded by topic, device control split per family.
+
 ## 2.5.1 - 2026-11-29
 
 ### Fixes

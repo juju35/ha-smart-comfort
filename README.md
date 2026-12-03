@@ -10,54 +10,47 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/custom_components/smart_comfort/brand/icon.png" alt="Smart Comfort" width="120"></p>
 
-Home Assistant integration for **fewer, smarter comfort alerts** — temperature, CO₂, humidity, windows to open or close — and **automatic control of air conditioners, fans, air purifiers, dehumidifiers and heating**, room by room.
+Home Assistant integration for **fewer, smarter comfort alerts** — too hot, too cold, CO₂, humidity, windows to open or close — and **automatic control of air conditioners, fans, purifiers, dehumidifiers, heating and covers**, room by room.
 
-Comfort automations built with a cooldown keep notifying every couple of hours as long as a room stays warm, flap around a threshold, and pile up one notification per sensor. Smart Comfort tracks each problem as an **episode**: notified once when it starts, again only if it gets worse (or after a reminder delay, if you want one), grouped with the others into a single notification that replaces the previous one, held during quiet hours, and cleared from the phones when everything is back to normal.
+A comfort automation with a cooldown notifies again every hour or two while a room stays warm. Smart Comfort sends **one notification when a problem starts**, another only if it gets worse, groups everything into a single notification that replaces the previous one, and clears it from the phones once all is back to normal.
 
 [![Open your Home Assistant instance and open a repository inside the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-smart-comfort&category=integration)
 
 ## Features
 
-- **Sixteen alerts per room**: too hot, too cold, open the windows (warmer inside than outside), close the windows (hotter outside), window open in the cold, high CO₂, polluted air (PM2.5, PM10 or air quality index), high humidity, condensation risk, open the windows (drier outside), dehumidifier tank full, heating fault, low pellets, noisy room, close the windows (noisy outside), close the windows (poor air outside) — each with its threshold, hysteresis, delay, severity and escalation step, globally and per room
-- **Room types**: each room is a **living space** or an **annex** (cellar, garage, workshop, laundry, attic), each with its own alert defaults — an annex only watches for frost (too cold at 5 °C) and mould (humidity at 80 %), plus polluted air, and stays silent on heat, ventilation, windows, CO₂ and noise; tune the annex defaults once for all of them, override any room, and Discover suggests the type from the area name
-- **Comfort score** per room, 0 to 100 %, lowered by each problem under way according to its severity, and a little short of an alert (a heated room below its setpoint, humidity outside 40–60 % in a living space; the Overview takes the mean of the rooms'); its statistics give the comfort of the day or the week — annex rooms stay out of the home's Overview score, so a cold cellar never drags it down
-- **Episodes, not cooldowns**: one notification when a problem starts, none while it lasts; again when it gets worse by the escalation step, or after the reminder delay (off by default)
-- **Hysteresis and delay**: a problem starts once its condition has held for the delay, and ends only once the value is back past the threshold by the hysteresis — no flapping. An unavailable sensor changes nothing
-- **Digest**: what comes up within the digest window (5 minutes by default) goes out in **one** notification listing every current problem, replacing the previous one on the phone (notification `tag`) instead of piling up
-- **Quiet hours** and **presence**: during quiet hours, or while nobody is home, only critical alerts are sent; the others go out at the end if they are still relevant, and those over meanwhile are never sent
-- **Severities** mapped to the iOS / Android interruption levels: info (silent), warning (time-sensitive, sound), critical (bypasses silent mode and Focus, configurable volume)
-- **Actionable notifications**: **Snooze 4 h** and **Got it** (no more reminders for these problems) buttons, right from the phone
-- **Cleared when resolved**: the notification is removed from the phones once every notified problem is over
-- **Device control** per room:
-  - **air conditioner**: cools above a temperature once the openings have been closed for a while, turns off below another one, or when an opening stays open (whatever its mode, heating included)
-  - **fans**: on above a temperature, off below another one (hysteresis band in between), full speed while a window is open during the day
-  - **air purifiers**: boost while a window is open during the day (preset, speed, or a mode select such as `manual`/`automatic`), back to normal when closed (the closed preset / mode, or else the state it had before the boost), **boosted while the room's air is polluted** (the same settings, at any hour; a purifier with night settings stays quiet at night) and back to the state it had before once the air is clean again, and optionally **kept on** (turned back on after a power cut)
-  - **dehumidifiers** (a `humidifier` entity, or a `switch` plug): dry above a humidity, stop below another one, or while a **condensation risk** is under way (the coldest wall too close to the dew point); off when a window stays open, quieter or off at night, **left alone while their tank is full** (an alert says so), and **boosted after a shower** (a quick humidity rise), together with the fans that have a shower speed (an extractor). When the outdoor air is drier, they first **suggest opening the windows** and wait a while before drying
-  - **heating** (thermostats, pilot wire radiators by their presets, pellet stoves): **comfort / eco (or frost protection) from a schedule** — a guest room heated only while its boolean is on —, away while nobody is home, **frost protection** in an annex and while a window stays open, off once it is warm outdoors and never while the room's air conditioner cools (nor cooling while it heats); **anticipation** from the room's learnt warm-up time, **EDF Tempo** (lower setpoints on red and white days, a little warmer in the off-peak hours before a red day), a **pellet stove as the main source** with backup radiators kept at eco while it heats, and a **heating fault** alert when a room doesn't warm up
-  - **covers** (roller shutters, blinds, curtains, awnings): **solar protection** — closed (or set to a position) while the sun is on their facade and it is warm, outdoors or in the room, then **back to the position they had before**; only partly closed with a window open behind them, never moved during the quiet night, a nap or while someone is in the room, an optional illuminance threshold (real sun, not clouds), and an awning **retracted in the wind**. The air conditioner and the fans wait for the covers a while before starting
-  - commands are sent only when the target changes and the device isn't already in that state; a device changed **by hand** is left alone for an hour (configurable)
-  - a room whose air conditioner or fan Smart Comfort has turned on gets no "too hot" alert, one whose purifier it has boosted no "polluted air" alert, one whose dehumidifier dries no "high humidity" or "condensation risk" alert, one whose heater heats no "too cold" alert, and one whose covers are closed for the sun no "too hot" alert while it stays below the threshold plus its escalation step (a device turned on by hand doesn't count)
-  - **indicator lights and displays** of the devices (an on/off indicator light or switch, a display brightness, a brightness select such as bright / dim / off) turned off in their hours (the quiet night by default) and during the naps of their room, and back on after at the brightness or option they had; found by Discover
-  - **back to normal at a set time**, per device (`reset_at`): the purifier back to its automatic mode at 20:40, even after a change by hand
-  - **quiet night**: in the night hours (22:00–07:00 by default), devices with night settings run quieter — a fan at a lower speed or a sleep preset, a purifier in its sleep preset or mode, an air conditioner in its silent fan mode, a dehumidifier in its quiet mode or off — and get no window boost; the day settings (or the state before the night) come back in the morning
-- **Adaptive lighting**: the dimmable lights of each room that are on get the brightness of the moment — day with the sun up, evening once it is down, night in the quiet night hours — at once when turned on, then gradually; optionally the warmth too (color temperature, can be turned off). Smart Comfort never turns a light on or off, night lights are only set at night, and a light changed by hand is left alone until it is turned off or for the manual override (60 minutes by default)
-- **Lights on presence** moved to [House Rules](https://github.com/juju35/ha-house-rules) in 2.0: its import brings them over as they were — see [Lights on presence: moved to House Rules](#lights-on-presence-moved-to-house-rules)
-- **Outdoors**: outdoor places (garden, terrace…) with their temperature, air quality and noise sensors, plus sensors in no area (weather entity, a city air quality index such as Atmo France)
-- **Noise**: a sound level sensor per room (noisy room alert), and outdoor noise sensors: no suggestion to open the windows while it is noisy outside, and an alert to close them when they are open in the noise
-- **Indoor air quality**: PM2.5, PM10 and air quality index sensors per room — those of the air purifiers too (`sensor.*_pm2_5_density`, a HomeKit air quality from 1 excellent to 5 poor…), the worst counts — for a **polluted air** alert with its value ("PM2.5 47 µg/m³, above 25 µg/m³"), and the purifiers of the room boosted until the air is clean again
-- **Outdoor air quality**: an index from 1 (good) to 6 (extremely poor) — European indexes (Atmo, EAQI) as is, US AQI by its bands, text states (good, poor…) — the worst sensor counts: no suggestion to open the windows while the air is poor, and an alert to close them when they are open then
-- **Calendar of the alerts**: every alert is an event of the *Comfort alerts* calendar, from when it started to when it ended, with its room, its kind and its worst value ("29.5 °C, above 26 °C"); kept 90 days, so the calendar view of Home Assistant shows when each room was too hot, too humid or noisy
-- **No re-notification after a restart**: episodes, snoozes and device targets are stored; nothing is sent during the startup grace period
-- **YAML or UI**: configure everything in YAML (imported at startup), in the **Smart Comfort panel** of the sidebar, or in the integration options — rooms, alerts, control
-- **Dashboard cards**, added by the integration: a **card** (`custom:smart-comfort-card`: every alert, the rooms, the switches, the latest activity), a **mini card** (`custom:smart-comfort-mini-card`: the alerts of the moment and the switches, with a button that opens the full card) and an **activity card** (`custom:smart-comfort-activity-card`: what Smart Comfort did and why, live)
-- Sensors for the active alerts and the comfort of each room, switches to pause the notifications or the device control, buttons, actions and events
-- English, French, German, Spanish, Italian, Dutch, European Portuguese, Polish, Serbian (Cyrillic and Latin), Romanian, Danish, Swedish, Bulgarian, Russian, Ukrainian, Hungarian, Slovak, Czech, Slovenian, Latvian and Greek
+**Alerts**
+
+- **16 alerts per room**: too hot, too cold, open or close the windows, window open in the cold, CO₂, polluted air, humidity, condensation risk, dehumidifier tank full, heating fault, low pellets, noise — plus outdoor noise and outdoor air quality
+- **Episodes, not cooldowns**: notified once when a problem starts, then only when it gets worse (or after an optional reminder)
+- **No flapping**: a delay before a problem starts, a hysteresis before it ends
+- **One grouped notification** that replaces the previous one, held during **quiet hours** or while **nobody is home** (critical alerts still go out), cleared when everything is fine
+- **Snooze 4 h** and **Got it** buttons on the phone, iOS / Android interruption levels by severity
+- **Comfort score** per room (0–100 %) and a **calendar** of past alerts
+
+**Devices** — each room can drive its:
+
+- **air conditioner**, **fans** and **purifiers** — by temperature, window open, polluted air, quieter at night
+- **dehumidifiers** — by humidity, after a shower, airing first when the outdoor air is drier
+- **heating** — schedule, presence, anticipation, EDF Tempo, pellet stove
+- **covers** — closed for the sun, back where they were afterwards, awnings retracted in the wind
+- **device lights and displays** — off at night and during naps
+
+A device changed by hand is left alone for an hour, and a problem a device is already handling isn't notified.
+
+**And also**
+
+- **Adaptive lighting**: the lights that are on get the brightness (and warmth) of the moment — day, evening, night, quiet morning, naps
+- **Room types**: a **living space**, or an **annex** (cellar, garage…) that only watches frost and mould
+- **Outdoor places** with their temperature, humidity, air quality and noise sensors
+- **Setup in one click**: **Discover** finds the rooms and their sensors and devices
+- **A sidebar panel**, **three dashboard cards**, and YAML that stays in sync with the panel
+- 22 languages
 
 ## Prerequisites
 
 - Home Assistant 2024.12 or newer
-- A notify action: the [Companion app](https://companion.home-assistant.io/) (`notify.mobile_app_…`) or a notify group of several phones. The snooze buttons, replacement and clearing of notifications need the Companion app; other notifiers get the title and message (and no clearing message)
-- Temperature (and optionally CO₂ / humidity / noise / PM2.5 / PM10 / air quality index) sensors per room, door/window `binary_sensor`s, and outdoor temperature sensors (or a weather entity) for the window alerts; optionally outdoor air quality and noise sensors
+- A notify action: the [Companion app](https://companion.home-assistant.io/) (`notify.mobile_app_…`) or a notify group. Buttons, replacement and clearing of notifications need the Companion app
+- Sensors per room (temperature at least), door / window `binary_sensor`s, and an outdoor temperature sensor or a weather entity for the window alerts
 
 ## Installation
 
@@ -82,29 +75,46 @@ Copy `custom_components/smart_comfort/` to `/config/custom_components/smart_comf
 
 ## Configuration
 
-Both ways can be used together:
+### Quick start
 
-- **YAML file** (recommended for YAML users): create `smart_comfort.yaml` in the configuration folder — empty, or with the same content as a `smart_comfort:` section (below), or with **Settings → Create smart_comfort.yaml** in the panel. Nothing goes in `configuration.yaml`. The file and the panel stay in sync both ways: what is saved in the panel is written to the file, **only what changed** (comments, layout and the other settings kept, previous version in `smart_comfort.yaml.bak`), and changes made to the file are applied within seconds. `!include`, `!include_dir_merge_list` / `!include_dir_list` and `!secret` work: a room is rewritten in the file it comes from. If both the panel and the file changed, the panel shows both and lets you choose. `file_write: false` / `file_watch: false` turn off one direction
-- **YAML in `configuration.yaml`**: add a `smart_comfort:` section (below) — directly, with `!include` or a [package](https://www.home-assistant.io/docs/configuration/packages/). At startup it creates the integration; afterwards the configuration stays editable in the panel. When the YAML changes (at a restart, or with **Reload the YAML** — the panel's button, `smart_comfort.reload`, or Developer tools → YAML), **only what changed in it is applied**: the changes made in the UI to the other settings stay. When the YAML and the UI changed the same setting, the YAML wins, and a repair lists the settings concerned. This section is left out while `smart_comfort.yaml` exists
-- **UI**: [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=smart_comfort) — **Settings → Devices & services → Add integration → Smart Comfort**, then the **Smart Comfort** panel in the sidebar (below), or **Configure** for the same settings as forms
+1. [![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=smart_comfort) — or **Settings → Devices & services → Add integration → Smart Comfort**
+2. Open **Smart Comfort** in the sidebar and click **Discover**: a room is created for each area with something to follow, with its sensors, windows, devices and lights
+3. Check the rooms, pick where notifications go (**Settings → Notifications**), and click **Save**
+
+Every default is meant to work as is; change only what you need.
 
 ### Configuration panel
 
-Once set up, Smart Comfort adds a **Smart Comfort** page to the sidebar, for administrators. Its top bar is the living room across the page (as on the ENT ONE panel): **Smart Comfort**, the points to watch as a pill, the comfort score, the outdoor temperature and the quiet night under it, the picture showing the worst state, with **Notify now** and the integration as round buttons. The tabs sit under it, Alerts with the number of active alerts; unsaved changes are saved or discarded at the right of the tabs. **Hide the top bar** (`hide_header`) hides this banner too, the tabs staying.
+The **Smart Comfort** page in the sidebar (administrators only) holds the whole configuration. Its top bar shows the comfort score, the outdoor temperature and the state of the home; its sidebar item shows the number of active alerts.
 
-- **Overview**: while nothing is set up (no room nor outdoor place), a **Discover** button that runs the discovery and opens its result in the Rooms tab; a room filter (the rooms with alerts as chips, the busiest first, the fine ones behind **+ N OK**) with the notifications, device control and adaptive lighting switches beside it (the device control pill opens a menu with one switch per family: air conditioners, fans, purifiers, dehumidifiers, heating), tiles for the alerts (and how many are handled), the outdoor temperature, the outdoor air and the noise; **To handle**: the active alerts with their state (notified, snoozed, acknowledged, handled by a running device) and **Snooze** / **Got it** buttons, the readings and devices of each room with their targets and manual overrides, the last notification, and switches for the notifications and the device control
-- **Activity**: what Smart Comfort did and why, live and by day — devices (cooling, window boost, night mode, back to normal…), lights (brightness of the moment), indicator lights, notifications sent and cleared, changes by hand that pause a device or a light, reset times, commands that failed — drawn by the panel itself, at once, with filters (devices, lights, notifications, by hand) and a room filter; a line opens its entity
-- **Rooms**: **Discover** adds a room for every Home Assistant area with something to follow (a comfort sensor, an air conditioner, a heater, a fan, a purifier, a dehumidifier or a dimmable light — not a hallway with only its door) and sets it up: temperature, CO₂, humidity and noise sensors (a weather station preferred over a device's own sensor; never the temperatures of machines — NAS, internet box, server, UPS, printer, fridge…), PM2.5, PM10 and air quality index sensors (those of the purifiers too), windows and doors (an appliance's own door, light or extractor fan is left out — fridge, freezer, dishwasher, oven, range hood, washer, dryer; recognised by integration such as Home Connect or Miele, by name, or by a program / operation-state entity on the device), air conditioner (only one that can cool), heaters (thermostats and radiators that heat but don't cool, pellet stoves with their pellet level, pilot wire presets), dehumidifiers with their tank sensor, fans with their natural / direct presets, purifiers with their auto / manual mode select or presets, dimmable lights (not the indicators of devices nor the floodlights of cameras; night lights flagged as such), the quiet morning of the bedrooms, and the night settings from their quiet presets and fan modes. Areas, bedrooms, night lights, indicators and machines are recognised by their names in English, French, German, Spanish, Italian, Dutch, Portuguese, Polish and Serbian (Garden, Jardin, Giardino, Tuin, Jardim, Ogród, Bašta / Башта…). The outdoor areas (garden, terrace, balcony…) with a sensor become outdoor places (an outdoor module counts by its device's area); outdoor sensors in no area — a sensor named outdoor, a city air quality index (Atmo France, WAQI…), and the weather entity when there is no outdoor temperature sensor — go to the other outdoor sensors. What is already set is kept, and running it again only adds what is new. Nothing is saved until **Save**. Each room shows the icon of its area (or one from its name), a **Type** (living space or annex — cellar, garage, workshop…), and folds into sections — **Sensors**, **Windows and doors**, **Devices**, **Lighting** (lights, quiet morning, naps), **Alerts** — each with a one-line summary; only what the room has is shown, and **+** buttons add the rest (a CO₂ sensor, a fan, a light, a nap, a customized alert…). Each device is a tile with its essential settings (thresholds, setpoints, night behaviour, tank, schedule…) and the rest under **Advanced**; an empty field shows the default it falls back to, greyed, and a switch its actual state. Discover suggests the annex type from the area name (cellar, garage, atelier, grenier, Keller, Werkstatt…)
-- **Outdoors**: the outdoor places (garden, terrace…) with their temperature, air quality and noise sensors, and the other outdoor sensors (weather entity, city air quality index) with how the temperatures are combined
-- **Alerts**: one line per alert with its state, threshold and severity; open it to change them (hysteresis, delay and escalation under **Advanced**). A second group, **Annex defaults**, holds the same fields for the annex rooms, tuned once for every annex
-- **Schedule**: every time window on one 24-hour line with the time now — quiet hours (notifications), quiet night (devices and lights), quiet morning (bedroom lights) and window boost — and their times, all in one place
-- **Settings**: notifications (where, presence, grouping, reminder; the rest under **Advanced**), device control (the air conditioner, fan, purifier, dehumidifier and heating defaults folded, each with its icon; the heating ones in setpoints, schedule and anticipation, EDF Tempo and safety) and adaptive lighting (the brightness of each moment on one row, the warmth only when it is on)
-- **Pickers**: each one lists only the entities that fit — temperature, humidity, CO₂, noise, PM2.5 and PM10 sensors by their device class, air quality indexes (the `aqi` class, a level in words, or an air quality service such as Atmo France, WAQI or AirVisual), outdoor temperature sensors and weather entities, door, window and opening sensors, presence entities (zone, person, group, tracker, boolean, occupancy or presence sensor, calendar), schedules (`schedule` and `input_boolean` helpers), EDF Tempo colours (enum sensors), off-peak hours, tank full sensors (`problem` class), dehumidifiers (the dehumidifier class, or a plug). Another entity still goes in the YAML
-- **YAML**: the configuration of Smart Comfort only, as it goes under `smart_comfort:` in `configuration.yaml` (the defaults are not repeated), with a **Copy** button — to move to YAML or keep a copy. Unsaved changes are included
+| Tab | What it's for |
+|---|---|
+| **Overview** | Active alerts with **Snooze** / **Got it**, readings and devices of each room, the notifications / device control / lighting switches (device control also per family) |
+| **Activity** | What Smart Comfort did and why, live and by day, with filters |
+| **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
+| **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
+| **Alerts** | Threshold and severity of each alert, and the **Annex defaults** |
+| **Schedule** | Quiet hours, quiet night, quiet morning and window boost on one 24-hour line |
+| **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
+| **YAML** | The configuration as YAML, with a **Copy** button |
 
-Changes are checked and saved with **Save** (or dropped with **Discard**); the integration reloads with them, and the page keeps following its status. Only the settings that differ from the defaults are stored. When the configuration comes from YAML, the page says so, with a **Reload the YAML** button: only what changed in the YAML is applied, and the page tells which settings changed here it replaced.
+Nothing is applied before **Save** (or dropped with **Discard**). Each tab has its own address, e.g. `/smart-comfort/rooms`. **Hide the top bar** (`hide_header`) hides the panel's banner, the tabs staying.
 
-Each tab has its own address, e.g. `/smart-comfort/rooms` (the addresses of earlier versions, `/notifications` and `/control`, open **Settings**).
+<details>
+<summary>What Discover finds</summary>
+
+Discover adds a room for every Home Assistant area with a comfort sensor, an air conditioner, a heater, a fan, a purifier, a dehumidifier or a dimmable light (not a hallway with only its door), and fills it in:
+
+- temperature, CO₂, humidity, noise, PM2.5, PM10 and air quality sensors — a weather station preferred over a device's own sensor, never the temperature of a machine (NAS, box, server, UPS, printer, fridge…)
+- windows and doors — but not the door, light or fan of an appliance (fridge, oven, dishwasher, range hood…)
+- air conditioner, heaters (thermostats, pilot wire presets, pellet stoves), dehumidifiers with their tank sensor, fans and purifiers with their presets, modes and night settings, covers (shutters, blinds, curtains, awnings — not garage doors or gates)
+- dimmable lights (night lights flagged, not device indicators nor camera floodlights), the quiet morning of the bedrooms, the indicator lights and displays of the devices
+- the room type: **annex** for a cellar, garage, workshop, attic…
+- outdoor areas (garden, terrace…) as outdoor places, and outdoor sensors in no area (a city air quality index, the weather entity)
+
+Names are recognised in English, French, German, Spanish, Italian, Dutch, Portuguese, Polish and Serbian. What is already set is kept: running it again only adds what is new.
+
+</details>
 
 | Overview of the Smart Comfort panel | Dark mode |
 |---|---|
@@ -153,7 +163,7 @@ Each tab has its own address, e.g. `/smart-comfort/rooms` (the addresses of earl
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-naps.png" alt="Quiet morning and nap slots of a bedroom" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-naps-dark.png" alt="Quiet morning and nap slots of a bedroom, dark mode" width="700"> |
 
-| The YAML tab: the configuration as it goes in `configuration.yaml` | Dark mode |
+| The YAML tab: the configuration as YAML | Dark mode |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml.png" alt="The YAML tab" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml-dark.png" alt="The YAML tab, dark mode" width="698"> |
 
@@ -167,362 +177,391 @@ Each tab has its own address, e.g. `/smart-comfort/rooms` (the addresses of earl
 
 </details>
 
+### YAML
+
+Put the configuration in **`smart_comfort.yaml`**, in the configuration folder (or create it with **Settings → Create smart_comfort.yaml** in the panel). Nothing goes in `configuration.yaml`.
+
+The file and the panel stay **in sync both ways**:
+
+- a change saved in the panel rewrites **only what changed** in the file — comments and layout kept, previous version in `smart_comfort.yaml.bak`
+- a change made to the file is applied within seconds, without a restart
+- if both changed, the panel shows both and lets you choose
+- `!include`, `!include_dir_merge_list`, `!include_dir_list` and `!secret` work; `file_write: false` / `file_watch: false` turn off one direction
+
+<details>
+<summary>A <code>smart_comfort:</code> section in <code>configuration.yaml</code> instead</summary>
+
+A `smart_comfort:` section (directly, with `!include` or in a [package](https://www.home-assistant.io/docs/configuration/packages/)) creates the integration at startup; the panel can still edit it afterwards. When the YAML changes (restart, **Reload the YAML** in the panel, `smart_comfort.reload`, or Developer tools → YAML), only what changed in it is applied and the UI changes to other settings stay. When both changed the same setting, the YAML wins and a repair lists it. This section is ignored while `smart_comfort.yaml` exists.
+
+</details>
+
 ### Example
 
+Only `rooms` is really needed; everything else has a default.
+
 ```yaml
-smart_comfort:
-  notify:
-    - notify.family            # a notify group, or notify.mobile_app_…
-  outdoor_temperature: [weather.home]       # outdoor sensors in no outdoor place
-  outdoor_aggregate: min       # min avoids a sensor in the sun
-  outdoor_air_quality: [sensor.atmo_france_qualite_globale_rennes]
-  quiet_start: "22:30"
-  quiet_end: "08:00"
-  presence: zone.home
-  url: homeassistant://navigate/lovelace/comfort
+notify:
+  - notify.family              # a notify group, or notify.mobile_app_…
+outdoor_temperature: [weather.home]
+presence: zone.home
+quiet_start: "22:30"           # only critical alerts until quiet_end
+quiet_end: "08:00"
 
-  alerts:                        # living-space defaults
-    too_hot: { threshold: 27, delay: 15, escalation: 1 }
-    close_windows: { min_outdoor: 27, severity: critical }
-    co2_high: { threshold: 1300 }
-    polluted_air: { threshold: 25, pm10_threshold: 50, aqi_threshold: 3 }
+alerts:                        # defaults of the living spaces
+  too_hot: { threshold: 27 }
+  co2_high: { threshold: 1300 }
 
-  annex_alerts:                  # defaults of the annex rooms, same fields
-    too_cold: { threshold: 4 }   # frost protection
+rooms:
+  - name: Living room
+    temperature: sensor.living_room_temperature
+    co2: sensor.living_room_co2
+    openings: [binary_sensor.living_room_window]
+    climate: climate.living_room_ac
+    fans: [fan.living_room_fan]
+    purifiers: [fan.living_room_purifier]
+    lights: [light.living_room]
 
-  control:
-    start: "09:00"             # window boost hours
-    end: "21:00"
-    night_start: "22:00"       # quiet night
-    night_end: "07:00"
-    climate: { night_fan_mode: silent }
-    fans: { on_above: 23, off_below: 22, percentage: 50, open_percentage: 100, night_percentage: 20 }
-    purifiers: { open_percentage: 100, keep_on: true }
+  - name: Bedroom
+    temperature: sensor.bedroom_temperature
+    openings: [binary_sensor.bedroom_window]
+    alerts:
+      too_hot: { threshold: 25 }   # this room only
 
-  rooms:
-    - name: Living room
-      temperature: sensor.living_room_temperature
-      co2: sensor.living_room_co2
-      pm25: [sensor.living_room_purifier_pm2_5_density]   # lists: the worst counts
-      air_quality: [sensor.living_room_purifier_air_quality]
-      openings:
-        - binary_sensor.living_room_window
-        - binary_sensor.living_room_french_door
-      climate: climate.living_room_ac
-      fans:
-        - entity_id: fan.living_room_fan
-          preset: Natural
-          open_preset: Standard
-      purifiers:
-        - entity_id: fan.living_room_purifier
-          mode_select: select.living_room_purifier_mode
-          open_mode: manual
-          closed_mode: automatic
-
-    - name: Bedroom
-      temperature: sensor.bedroom_temperature
-      noise: sensor.bedroom_sound_level
-      openings: [binary_sensor.bedroom_window]
-      alerts:
-        too_hot: { threshold: 25 }   # overrides for this room only
-      purifiers:
-        - entity_id: fan.bedroom_purifier
-          open_preset: Favorite
-          closed_preset: Auto
-          night_preset: Sleep        # quieter at night
-      lights:
-        - light.bedroom
-        - entity_id: light.bedroom_night_light
-          night_only: true           # set only at night
-
-    - name: Bathroom
-      humidity: sensor.bathroom_humidity
-
-    - name: Cellar
-      type: annex                # frost and mould only, out of the home's comfort score
-      temperature: sensor.cellar_temperature
-      humidity: sensor.cellar_humidity
-
-  outdoors:
-    - name: Terrace
-      temperature:
-        - sensor.outdoor_north_temperature
-        - sensor.outdoor_south_temperature
-      noise: [sensor.street_sound_level]
-    - name: Garden
-      air_quality: [sensor.garden_aqi]
+  - name: Cellar
+    type: annex                    # frost and mould only
+    temperature: sensor.cellar_temperature
+    humidity: sensor.cellar_humidity
 ```
 
-### General options
+This is the content of `smart_comfort.yaml`; in `configuration.yaml`, indent it under `smart_comfort:`. Every option can be set in the panel too: the reference below is for YAML users and for the details.
+
+### Settings reference
+
+Settings apply at three levels — **global** (top level, or under `alerts:` / `control:` / `lighting:`), **per room** (`rooms[].alerts:`, `rooms[].control:`, `rooms[].lighting:`) and **per device** (on the device item, without the family prefix). The most specific wins.
+
+Thresholds and setpoints are in °C (sensors in °F or K are converted). An unavailable sensor changes nothing; an opening unavailable for 10 minutes is left out of its room.
+
+<details>
+<summary>General options</summary>
 
 | Option | Default | Description |
 |---|---|---|
 | `notify` | none | Notify actions the alerts go to |
-| `outdoor_temperature` | none | Outdoor sensors (or `weather` entities, their `temperature` attribute), with those of the outdoor places; unavailable ones are ignored |
-| `outdoor_aggregate` | `min` | `min`, `max` or `mean` of the outdoor temperature sensors |
-| `outdoor_noise` | none | Outdoor sound level sensors (dB, mean of the available ones, with those of the outdoor places) for the noise alerts |
-| `outdoor_air_quality` | none | Outdoor air quality index sensors (the worst of the available ones, with those of the outdoor places) for the air alerts |
-| `outdoor_humidity` | none | Outdoor relative humidity sensors (%, mean of the available ones, with those of the outdoor places): with the outdoor temperature, tells whether airing dries a damp room (`air_to_dry`) |
-| `digest_window` | 5 min | Wait for other alerts before sending one grouped notification. Critical alerts don't wait |
-| `reminder` | 0 | Minutes after which a problem still going on is notified again. 0: never (only when it gets worse) |
-| `snooze_duration` | 240 min | Duration of the **Snooze** button and of the `snooze` action by default |
-| `startup_grace` | 10 min | Nothing is sent during this time after Home Assistant starts |
-| `quiet_start` / `quiet_end` | none | Quiet hours (may cross midnight): only critical alerts are sent |
-| `presence` | none | One entity or a list: zones (`zone.home`: number of people), persons, groups, trackers or booleans — nobody is home when none of them says so — and calendars (a Google calendar of absences, holidays…): away while one of their events is on. While nobody is home, only critical alerts are sent and the heating goes to its away setpoint |
-| `clear_when_resolved` | `true` | Remove the notification once every notified problem is over |
+| `outdoor_temperature` | none | Outdoor sensors or `weather` entities, added to those of the outdoor places |
+| `outdoor_aggregate` | `min` | `min`, `max` or `mean` of the outdoor temperatures |
+| `outdoor_humidity` | none | Outdoor humidity sensors (mean), to know whether airing dries a room |
+| `outdoor_noise` | none | Outdoor sound level sensors (dB, mean) |
+| `outdoor_air_quality` | none | Outdoor air quality index sensors (the worst counts) |
+| `digest_window` | 5 min | Wait for other alerts before sending one grouped notification (not for critical ones) |
+| `reminder` | 0 | Notify a problem still going on again after this many minutes. 0: never |
+| `snooze_duration` | 240 min | Duration of the **Snooze** button |
+| `startup_grace` | 10 min | Nothing is sent this long after Home Assistant starts |
+| `quiet_start` / `quiet_end` | none | Quiet hours (may cross midnight): only critical alerts |
+| `presence` | none | Zones, persons, groups, trackers, booleans (nobody home when none says so) or calendars (away during their events). Away: only critical alerts, heating at its away setpoint |
+| `clear_when_resolved` | `true` | Remove the notification once every problem is over |
 | `critical_volume` | 0.5 | Volume of the iOS critical sound, 0 to 1 |
 | `url` | none | Opened when the notification is tapped |
 | `tag` | `smart_comfort` | Notification tag: each notification replaces the previous one |
-| `hide_header` | `off` | Hide the dashboards' top bar (title, menu, buttons; the view tabs stay) and the Smart Comfort panel's top bar (its tabs stay): `off`, `everyone` or `non_admins`. Add `?show_header` to a dashboard's address to see it anyway |
+| `hide_header` | `off` | Hide the dashboards' and the panel's top bar: `off`, `everyone` or `non_admins` (`?show_header` in an address shows it anyway) |
 
-### Alerts
+</details>
 
-Set under `alerts:` for every living-space room, under `annex_alerts:` for every annex room, and under `rooms[].alerts:` for one room (either type). A room's `type` is `living_space` (the default) or `annex` (cellar, garage, workshop, laundry, attic…); an annex uses the `annex_alerts` defaults instead of `alerts` and is kept out of the home's Overview comfort score. The built-in annex defaults keep only frost (`too_cold` at 5 °C) and mould (`humidity_high` at 80 %) plus `polluted_air`, with `too_hot`, `ventilate`, `close_windows`, `window_open_cold`, `co2_high`, `noise_high`, `noisy_outside` and `bad_air_outside` off; `annex_alerts` overrides them for all annexes at once, and `rooms[].alerts:` still wins for one room.
+<details>
+<summary>Alerts</summary>
+
+Set under `alerts:` for the living spaces, `annex_alerts:` for the annexes, `rooms[].alerts:` for one room. Each alert takes:
+
+- `enabled`, `threshold`, `severity` (`info`, `warning`, `critical`)
+- `delay` — minutes the condition must hold before the alert starts
+- `hysteresis` — how far back past the threshold the value must go for it to end
+- `escalation` — notify again when the value gets this much worse (0: never)
 
 | Alert | Condition | Default (living space) |
 |---|---|---|
 | `too_hot` | temperature > `threshold` | 27 °C, warning |
-| `too_cold` | temperature < `threshold` (a room Smart Comfort heats to a lower setpoint — eco, away, frost protection: below that setpoint − 1 °C) | 17 °C, warning |
-| `ventilate` | openings closed, temperature ≥ `min_indoor` and ≥ outdoor + `threshold` | 24 °C, +2 °C, info |
-| `close_windows` | an opening open, outdoor ≥ `min_outdoor` and ≥ temperature + `threshold` | 25 °C, +0.5 °C, warning |
-| `window_open_cold` | an opening open for the delay, outdoor ≤ `max_outdoor`, and the room has no `too_hot`, `co2_high`, `polluted_air` or `humidity_high` problem | 12 °C, 20 min, **disabled** |
+| `too_cold` | temperature < `threshold` (a room heated to a lower setpoint — eco, away, frost: below that setpoint − 1 °C) | 17 °C, warning |
+| `ventilate` | windows closed, temperature ≥ `min_indoor` and ≥ outdoor + `threshold` | 24 °C, +2 °C, info |
+| `close_windows` | a window open, outdoor ≥ `min_outdoor` and ≥ indoor + `threshold` | 25 °C, +0.5 °C, warning |
+| `window_open_cold` | a window open for the delay, outdoor ≤ `max_outdoor`, and the room isn't airing out a heat, CO₂, pollution or humidity problem | 12 °C, 20 min, **disabled** |
 | `co2_high` | CO₂ > `threshold` | 1200 ppm, info |
-| `polluted_air` | PM2.5 > `threshold`, or PM10 > `pm10_threshold`, or the air quality level > `aqi_threshold` (room `pm25`, `pm10`, `air_quality` sensors) | 25 µg/m³, 50 µg/m³, 3, warning |
+| `polluted_air` | PM2.5 > `threshold`, PM10 > `pm10_threshold` or air quality level > `aqi_threshold` | 25 µg/m³, 50 µg/m³, 3, warning |
 | `humidity_high` | humidity > `threshold` | 70 %, info |
-| `condensation_risk` | the coldest surface less than `threshold` above the dew point of the room's air (room `temperature` and `humidity`; `surface_temperature` sensor, else estimated) | 2 °C, 30 min, info |
-| `air_to_dry` | the room has `humidity_high` or `condensation_risk` (pending or alerting), its openings are closed, the outdoor air holds at least `threshold` less water, outdoor ≥ `min_outdoor` (`outdoor_humidity` sensors) | 2 g/m³, 5 °C, info |
+| `condensation_risk` | the coldest wall less than `threshold` above the dew point | 2 °C, 30 min, info |
+| `air_to_dry` | the room is damp, its windows closed, and the outdoor air holds at least `threshold` less water (outdoor ≥ `min_outdoor`) | 2 g/m³, 5 °C, info |
 | `tank_full` | a dehumidifier's `tank` sensor is on | warning |
-| `heating_fault` | a heater heats on Smart Comfort's command, openings closed, the room at least 1 °C below the setpoint the device reports, and it hasn't warmed by 0.3 °C for `heating.fault_after` | warning |
+| `heating_fault` | a heater heats, windows closed, the room 1 °C below setpoint and not warming for `heating.fault_after` | warning |
 | `pellets_low` | a stove's `pellets` level < `threshold` | 20 %, warning |
-| `noise_high` | room noise > `threshold` (room `noise` sensor) | 60 dB, info |
-| `noisy_outside` | an opening open, outdoor noise > `threshold` (outdoor noise sensors) | 65 dB, info |
-| `bad_air_outside` | an opening open, outdoor air quality level > `threshold` (outdoor air quality sensors) | 3 (degraded), info |
+| `noise_high` | room noise > `threshold` | 60 dB, info |
+| `noisy_outside` | a window open, outdoor noise > `threshold` | 65 dB, info |
+| `bad_air_outside` | a window open, outdoor air quality level > `threshold` | 3 (degraded), info |
 
-`polluted_air` ends at or below `threshold` − `hysteresis` (25 − 10 = 15 µg/m³ of PM2.5), `pm10_threshold` − `pm10_hysteresis` (50 − 20 = 30 µg/m³) and `aqi_threshold` − `aqi_hysteresis` (3 − 1: level 2), after 10 minutes by default; its value is the first reading over its threshold, PM2.5 first, with its unit (`metric` attribute: `pm25`, `pm10` or `aqi`). The room sensors are lists (`pm25`, `pm10`, `air_quality`): the worst one counts. The air quality index is read like the outdoor one (see below), except a HomeKit one (`homekit_controller`, 1 excellent … 5 poor), taken as is: level 4 (inferior) and 5 (poor) are polluted by default, a US AQI from 151. While the alert is on, the purifiers of the room are boosted with their window boost settings (`open_mode` / `open_preset` / `open_percentage`), at any hour but not at night for a purifier with night settings, and go back to the state they had before (or their closed preset / mode) once it ends; a purifier changed by hand is left alone for the manual override. With `suppress_when_handled`, the alert isn't notified while a purifier is boosted.
+**Annex rooms** (`type: annex`) keep only `too_cold` at 5 °C (frost), `humidity_high` at 80 % (mould) and `polluted_air`; the others are off. They stay out of the home's comfort score.
 
-`condensation_risk` compares the dew point of the room's air (from its temperature and humidity) with the temperature of its coldest wall or window: a `surface_temperature` sensor on the room, or, without one, an estimate of a cold spot from the indoor and outdoor temperatures (75 % of the way from the outdoor to the indoor one, the EN ISO 13788 mould limit). `air_to_dry` compares the water held by the indoor and outdoor air (g/m³), and like `ventilate` takes `max_outdoor_noise` and `max_outdoor_air`. Both are handled — not notified with `suppress_when_handled` — while a dehumidifier of the room dries, as `humidity_high` is; `too_cold` is while a heater heats.
+**Good to know**
 
-`window_open_cold` stays quiet while the room airs out: as long as it is too hot, or its CO₂, polluted air, humidity or condensation risk is above its threshold (pending or alerting, hysteresis included), an open window is no alert, and one already on ends. Its delay starts again once that problem is over.
+- `ventilate` and `air_to_dry` also take `max_outdoor_noise` (65 dB) and `max_outdoor_air` (3): no suggestion to open while it is noisy or polluted outside
+- `polluted_air`: the room's `pm25`, `pm10` and `air_quality` sensors are lists, the worst counts (an air purifier's own sensor works). It ends at 15 µg/m³ PM2.5, 30 µg/m³ PM10, level 2. While it's on, the room's purifiers are boosted
+- `condensation_risk` uses a `surface_temperature` sensor of the room, or estimates the coldest wall from the indoor and outdoor temperatures (EN ISO 13788)
+- Air quality is read as a level from 1 (good) to 6 (extremely poor): European indexes (Atmo, EAQI) as is, US AQI by its bands, text states (`good`, `poor`, `bon`, `mauvais`…) by name. A HomeKit index (1 excellent … 5 poor) is taken as is: 4 and 5 are polluted
 
-`ventilate` also takes `max_outdoor_noise` (65 dB) and `max_outdoor_air` (3): no suggestion to open while the outdoor noise or air quality level is above them. Without an outdoor noise or air quality sensor (or while it is unavailable) it doesn't hold anything back.
+</details>
 
-### Outdoor places
+<details>
+<summary>Outdoor places</summary>
 
-Under `outdoors:`, one entry per place: `name`, and lists of entities `temperature` (sensors or `weather` entities), `air_quality`, `noise` and `humidity`. Their sensors add up with the top-level `outdoor_temperature`, `outdoor_air_quality`, `outdoor_noise` and `outdoor_humidity`.
+Under `outdoors:`, one entry per place: `name`, and lists of `temperature` (sensors or `weather` entities), `humidity`, `air_quality` and `noise`. They add up with the top-level `outdoor_*` options.
 
-Air quality is read as a level from 1 (good) to 6 (extremely poor): a European index (Atmo France, EAQI) as is, a US AQI (device class `aqi`, or a value above 6) by its bands (≤ 50: 1, ≤ 100: 2, ≤ 150: 3, ≤ 200: 4, ≤ 300: 5, above: 6), a text state (`good`, `fair`, `moderate`, `poor`, `very_poor`, `extremely_poor`, `bon`, `mauvais`…) by its name. 0 means no data (Atmo).
+```yaml
+outdoors:
+  - name: Terrace
+    temperature: [sensor.terrace_north_temperature, sensor.terrace_south_temperature]
+    noise: [sensor.street_sound_level]
+  - name: Garden
+    air_quality: [sensor.garden_aqi]
+```
 
-Each alert also takes `enabled`, `hysteresis` (how far back past the threshold the value must go for the problem to end), `delay` (minutes the condition must hold), `severity` (`info`, `warning`, `critical`) and `escalation` (notify again when the value gets this much worse; 0: never).
+</details>
 
 ### Device control
 
-The first rows (`enabled`, `start` / `end`, `manual_override`, `suppress_when_handled`, `night_start` / `night_end`, `display_off` / `display_on`, `shower_rise` / `shower_boost`) are global: set them under `control:` only. The `climate.*`, `fans.*`, `purifiers.*`, `dehumidifiers.*`, `heating.*` and `covers.*` options are set under `control:` for every room, under `rooms[].control:` for one room, and on the device item itself for one device (without the prefix). A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities) `heating` (`climate` entities; one that is also the room's air conditioner is left to it) and `covers` (`cover` entities).
+A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities), `heating` (`climate` entities) and `covers`. Each family can be turned off with its own switch.
+
+General rules:
+
+- a command is sent only when the target changes and the device isn't already in that state
+- a device changed **by hand** is left alone for `manual_override` (60 min)
+- a problem a device is handling on Smart Comfort's command isn't notified (`suppress_when_handled`): "too hot" while it cools, "polluted air" while a purifier is boosted, "humidity" while a dehumidifier dries, "too cold" while a heater heats
+- in the **quiet night** (22:00–07:00), devices with night settings run quieter and get no window boost
+- presets and modes depend on each device: set them on the device item (Discover picks them)
+
+<details>
+<summary>Global control options (under <code>control:</code> only)</summary>
 
 | Option | Default | Description |
 |---|---|---|
 | `enabled` | `true` | Control the devices (also the **Device control** switch) |
-| `start` / `end` | 09:00 / 21:00 | Window boost hours of the fans and purifiers. Both empty (or equal): all day |
-| `manual_override` | 60 min | A device changed by hand is left alone this long, then its target is applied again. 0: never paused |
-| `suppress_when_handled` | `true` | No alert for a problem a device is handling on Smart Comfort's command: "too hot" while the room's air conditioner or fan runs, "polluted air" while its purifier is boosted, "high humidity", "condensation risk" and "open the windows (drier outside)" while a dehumidifier dries, "too cold" while a heater heats, "too hot" while the room's covers are closed for the sun — the covers alone only below the too hot threshold plus its escalation step (1 °C at least), so a room still warming behind them is notified |
-| `night_start` / `night_end` | 22:00 / 07:00 | Quiet night hours: devices with night settings use them, and get no window boost |
-| `display_off` / `display_on` | the quiet night | Hours the indicator lights and displays of the devices are off (e.g. 20:00 / 10:00) |
-| `shower_rise` / `shower_boost` | 10 % / 30 min | A humidity rise of this many points within 10 minutes is a shower: the room's dehumidifiers and its fans that have a shower speed or preset are boosted this long (not at night for those with night settings). Empty: no shower detection |
-| `display` | none | On a device item: its indicator light or display — a `light` or `switch` (on/off), a `number` (off: its minimum), a `select` (off: its off option, such as `Off` or `Fermer`). Off in the display hours and during the naps of the room; Smart Comfort acts only when these start or end, so one turned back on by hand stays on until the next change |
-| `reset_at` | none | On a device item: a time it goes back to its normal state (closed preset / mode, temperature control), its manual pause ended |
-| `climate.cool_above` / `off_below` | 23 / 21 °C | Cool above, turn off below |
-| `climate.setpoint` / `fan_mode` | 22 °C / none | Setpoint and fan mode when cooling |
-| `climate.closed_for` / `off_on_open` | 2 / 1 min | Openings closed for this long before cooling; off when one stays open this long |
-| `climate.min_outdoor` | 18 °C | No cooling while the outdoor temperature is below this (Smart Comfort's own cooling stops 1 °C lower; a device cooled by hand is left alone). Empty: whatever the outdoor temperature; unknown outdoor temperature: cools |
-| `climate.night_fan_mode` | none | Fan mode when cooling at night (e.g. `silent`) |
-| `climate.wait_covers` / `fans.wait_covers` | 15 min | Before starting for the heat, wait this long after the room's covers closed (or will close, after their `delay`) for the sun: they may be enough. 0: don't wait |
-| `fans.on_above` / `off_below` | 23 / 22 °C | On above, off below. Leave both empty for fans driven by the windows only |
-| `fans.percentage` / `preset` | 50 % / none | When on |
-| `fans.open_percentage` / `open_preset` | 100 % / none | While a window is open in the boost hours |
-| `fans.off_preset` | none | Preset set before turning off (the fan restarts in it) |
-| `fans.night_percentage` / `night_preset` | none | Speed and preset when on at night (unset: the day ones) |
-| `fans.shower_percentage` / `shower_preset` | none | Speed and preset after a shower (a bathroom extractor); neither: no shower boost |
-| `purifiers.open_percentage` / `open_preset` | 100 % / none | While a window is open in the boost hours, and while the room's air is polluted |
-| `purifiers.closed_preset` | none | When the windows are closed. Without it (nor `closed_mode`), the purifier goes back to the state it had before the boost |
-| `purifiers.mode_select` / `open_mode` / `closed_mode` | none | A `select` entity and its options for the two states (e.g. `manual` / `automatic`) |
-| `purifiers.keep_on` | `false` | Turn the purifier back on when it has been off for 10 seconds |
-| `purifiers.night_percentage` / `night_preset` / `night_mode` | none | At night: speed, preset, mode select option (e.g. `Sleep`). An off purifier stays off; the state before the night comes back in the morning (or the closed preset / mode) |
-| `dehumidifiers.on_above` / `off_below` | 65 / 55 % | Dry above, stop below (hysteresis band in between); also dries while the room has a `condensation_risk` alert |
-| `dehumidifiers.mode` / `target_humidity` | none | Mode and target humidity set when drying (humidifier entities) |
-| `dehumidifiers.boost_mode` | none | Mode after a shower (unset: `mode`) |
-| `dehumidifiers.night_mode` / `night_off` | none / `false` | At night: its quiet mode, or off. One that was drying when the night began dries again in the morning, until `off_below` |
-| `dehumidifiers.tank` | none | Tank full `binary_sensor`: the `tank_full` alert, and the device left alone until emptied (Discover finds it) |
-| `dehumidifiers.off_on_open` | 5 min | Off when an opening stays open this long (airing dries the room) |
-| `dehumidifiers.prefer_airing` / `airing_wait` | `true` / 30 min | While `air_to_dry` suggests opening the windows, wait this long — from when the room became damp — before starting to dry |
-| `heating.comfort` / `eco` / `frost` / `away` | 20 / 17 / 7 / 16 °C | Setpoints of the modes |
-| `heating.comfort_preset` / `eco_preset` / `frost_preset` / `away_preset` | none | Pilot wire radiators: the preset of each mode, set instead of a setpoint (Discover picks them); away and frost protection without their own preset use the eco one, eco without its own the comfort one. Give a radiator driven by presets its comfort preset: without one it gets a setpoint, which it may not take. A preset can't be lowered by a few degrees: on red Tempo days a radiator with comfort and eco presets stays at eco |
-| `heating.schedule` | none | `schedule` helper (or any on/off entity, such as an `input_boolean` for a guest room): on = comfort, off = `schedule_off`. Without one: comfort, frost protection in an annex. While nobody is home (the `presence` option), the away setpoint when it is lower — never warmer than eco, and frost protection stays |
-| `heating.schedule_off` | `eco` | The mode outside the schedule's slots: `eco`, or `frost` protection (a room unused then; a guest room heated only while its boolean is on). Anticipation starts comfort early from either |
-| `heating.preheat` / `preheat_max` | `true` / 120 min | Comfort starts early, from the room's learnt warm-up rate (°C/h, 1 until learnt), at most this long before the schedule turns on (its `next_event`) |
-| `heating.off_on_open` | 5 min | Frost protection when an opening stays open this long |
-| `heating.max_outdoor` | 16 °C | Heating off while it is at least this warm outdoors, back on 1 °C below. Empty: never off. Heaters stay off while the room's air conditioner cools, and the air conditioner doesn't cool while they heat |
-| `heating.tempo` / `tempo_tomorrow` | none | EDF Tempo colour sensors of today and tomorrow (`Rouge`, `red`, `TEMPO_BLANC`, 1–3…) |
-| `heating.tempo_red` / `tempo_white` / `tempo_preheat` | 2 / 0 / 1 °C | Comfort and eco setpoints lowered on red / white days, raised in the off-peak hours before a red day (never below frost protection) |
-| `heating.offpeak` / `offpeak_start` / `offpeak_end` | none / 22:00 / 06:00 | Off-peak hours: an on/off entity (`on`, `HC`…), else these times |
-| `heating.stove` / `pellets` | `false` / none | A pellet stove, its pellet level sensor (`pellets_low` alert) |
-| `heating.backup` / `backup_margin` | `false` / 1 °C | A backup heater: at eco while a stove of the home heats and on red Tempo days, unless the room is this far below comfort |
-| `heating.fault_after` | 90 min | Heating that doesn't warm the room this long: the `heating_fault` alert |
-| `covers.facing` / `azimuth` | none | The facade the cover faces (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`: the sun within 67.5° of it), or a sun azimuth range `[from, to]` in degrees (clockwise, may cross north). It shades only while the sun is there (`sun.sun`). Neither: wherever the sun is |
-| `covers.close_above` / `open_below` | 24 / 23 °C | Closes once it is this warm outdoors, reopens below `open_below` |
-| `covers.room_above` | none | Also closes once the room is this warm (the gap between the outdoor thresholds as hysteresis). Empty: the outdoor threshold only |
-| `covers.position` | none | Protection position (%, 0 closed). Empty: closed, or fully deployed for an awning (device class `awning`). A cover that takes no position is closed (opened from 50 %). Never higher than the cover was before the protection: one already lower (closed by hand) is left as it is |
-| `covers.open_position` | 50 % | With an opening open behind it (`openings`, else the room's), no lower than this. Empty: it doesn't move while one is open |
-| `covers.openings` | the room's | The openings behind the cover |
-| `covers.delay` | 10 min | A condition must hold this long before the cover closes or reopens (no flapping) |
-| `covers.min_elevation` | 10° | Sun elevation from which it shades (2° lower to reopen) |
-| `covers.illuminance` / `min_illuminance` | none / 20000 lx | An illuminance sensor: closes only while it is brighter than this (half of it to reopen) — real sun, not clouds |
-| `covers.wind` / `max_wind` | none / 40 | A wind speed sensor (in its own unit): an awning is retracted from `max_wind`, until 15 min after it drops — even after a change by hand, and again if it is deployed meanwhile; another cover closed for the sun goes back to its position |
-| `covers.presence` | none | An occupancy or presence entity: the cover doesn't move while it is on. No cover moves during the quiet night, nor during the naps of its room |
+| `start` / `end` | 09:00 / 21:00 | Window boost hours of fans and purifiers. Both empty: all day |
+| `manual_override` | 60 min | How long a device changed by hand is left alone. 0: never paused |
+| `suppress_when_handled` | `true` | No alert for a problem a device is handling. Covers alone only below the too hot threshold plus its escalation step |
+| `night_start` / `night_end` | 22:00 / 07:00 | Quiet night hours |
+| `display_off` / `display_on` | the quiet night | Hours the indicator lights and displays are off |
+| `shower_rise` / `shower_boost` | 10 % / 30 min | A humidity rise of this many points in 10 minutes is a shower: dehumidifiers and extractor fans boosted this long. Empty: off |
 
-An air conditioner in another mode than `cool` or `off` (heat, dry…) is left alone by the temperature control, but turned off when an opening stays open.
+On any device item:
 
-A cover closed for the sun goes back, when the protection ends, to the position it had before (fully open, or retracted for an awning, when it reported none); a cover Smart Comfort didn't close is never opened. Moved by hand, it is left alone for `manual_override`. A restore that fails or can't be sent (the cover unavailable) is tried again, unless the cover is moved by hand meanwhile. Discover adds the `cover` entities of the shutter, blind, curtain, shade and awning classes (no garage door, gate or door), with the outdoor illuminance sensor, the outdoor wind sensor for the awnings, and the occupancy sensor of a bedroom; the covers of an outdoor area (a terrace's awning) go to a room of that area, of the annex type (no comfort score, no comfort alert). Set each one's `facing`.
+| Option | Description |
+|---|---|
+| `display` | Its indicator light or display (`light`, `switch`, `number` or `select`): off in the display hours and during naps |
+| `reset_at` | A time it goes back to normal, even after a change by hand (e.g. the purifier back to auto at 20:40) |
 
-Presets and modes depend on each device: set them on the device item (Discover picks them from the device's own list), not under `control:`. The panel offers them per device only.
+</details>
+
+<details>
+<summary>Air conditioner (<code>climate.*</code>)</summary>
+
+Cools above a temperature once the windows have been closed a while, off below another one or when a window stays open. Another mode (heat, dry…) is left alone, but turned off when a window stays open.
+
+| Option | Default | Description |
+|---|---|---|
+| `cool_above` / `off_below` | 23 / 21 °C | Cool above, turn off below |
+| `setpoint` / `fan_mode` | 22 °C / none | When cooling |
+| `night_fan_mode` | none | Fan mode at night (e.g. `silent`) |
+| `closed_for` / `off_on_open` | 2 / 1 min | Windows closed this long before cooling; off when one stays open this long |
+| `min_outdoor` | 18 °C | No cooling while it is cooler than this outside. Empty: no limit |
+| `wait_covers` | 15 min | Wait this long for the covers closed for the sun before cooling. 0: don't wait |
+
+</details>
+
+<details>
+<summary>Fans (<code>fans.*</code>)</summary>
+
+On above a temperature, off below another one, full speed while a window is open during the day.
+
+| Option | Default | Description |
+|---|---|---|
+| `on_above` / `off_below` | 23 / 22 °C | On above, off below. Both empty: driven by the windows only |
+| `percentage` / `preset` | 50 % / none | When on |
+| `open_percentage` / `open_preset` | 100 % / none | While a window is open in the boost hours |
+| `night_percentage` / `night_preset` | none | At night (unset: the day ones) |
+| `shower_percentage` / `shower_preset` | none | After a shower (a bathroom extractor) |
+| `off_preset` | none | Preset set before turning off |
+| `wait_covers` | 15 min | Wait this long for the covers closed for the sun |
+
+</details>
+
+<details>
+<summary>Air purifiers (<code>purifiers.*</code>)</summary>
+
+Boosted while a window is open during the day and while the room's air is polluted, back to their previous state afterwards.
+
+| Option | Default | Description |
+|---|---|---|
+| `open_percentage` / `open_preset` | 100 % / none | Boost: window open in the boost hours, or polluted air |
+| `closed_preset` | none | When the windows are closed. Unset: back to the state before the boost |
+| `mode_select` / `open_mode` / `closed_mode` | none | A `select` entity and its options for the two states (e.g. `manual` / `automatic`) |
+| `night_percentage` / `night_preset` / `night_mode` | none | At night (e.g. `Sleep`). An off purifier stays off |
+| `keep_on` | `false` | Turn it back on when it has been off for 10 seconds (power cut) |
+
+</details>
+
+<details>
+<summary>Dehumidifiers (<code>dehumidifiers.*</code>)</summary>
+
+Dry above a humidity or during a condensation risk, off when a window stays open, left alone while the tank is full, boosted after a shower. When the outdoor air is drier, airing is suggested first.
+
+| Option | Default | Description |
+|---|---|---|
+| `on_above` / `off_below` | 65 / 55 % | Dry above, stop below |
+| `mode` / `target_humidity` | none | When drying (`humidifier` entities) |
+| `boost_mode` | none | After a shower (unset: `mode`) |
+| `night_mode` / `night_off` | none / `false` | At night: a quiet mode, or off |
+| `tank` | none | Tank full `binary_sensor` (`tank_full` alert) |
+| `off_on_open` | 5 min | Off when a window stays open this long |
+| `prefer_airing` / `airing_wait` | `true` / 30 min | While airing is suggested, wait this long before drying |
+
+</details>
+
+<details>
+<summary>Heating (<code>heating.*</code>)</summary>
+
+Comfort or eco from a schedule, away while nobody is home, frost protection in an annex or while a window stays open, off when it's warm outside and never while the air conditioner cools.
+
+| Option | Default | Description |
+|---|---|---|
+| `comfort` / `eco` / `frost` / `away` | 20 / 17 / 7 / 16 °C | Setpoints of the modes |
+| `comfort_preset` / `eco_preset` / `frost_preset` / `away_preset` | none | Pilot wire radiators: presets instead of setpoints (Discover picks them) |
+| `schedule` | none | `schedule` helper or any on/off entity: on = comfort. Unset: comfort (frost in an annex) |
+| `schedule_off` | `eco` | Mode outside the schedule: `eco` or `frost` (e.g. a guest room) |
+| `preheat` / `preheat_max` | `true` / 120 min | Start comfort early, from the room's learnt warm-up rate |
+| `off_on_open` | 5 min | Frost protection when a window stays open this long |
+| `max_outdoor` | 16 °C | Off while it is this warm outside. Empty: never |
+| `tempo` / `tempo_tomorrow` | none | EDF Tempo colour sensors of today and tomorrow |
+| `tempo_red` / `tempo_white` / `tempo_preheat` | 2 / 0 / 1 °C | Setpoints lowered on red / white days, raised in off-peak hours before a red day |
+| `offpeak` / `offpeak_start` / `offpeak_end` | none / 22:00 / 06:00 | Off-peak hours: an on/off entity, else these times |
+| `stove` / `pellets` | `false` / none | A pellet stove and its pellet level sensor |
+| `backup` / `backup_margin` | `false` / 1 °C | A backup heater, at eco while a stove heats, unless the room is this far below comfort |
+| `fault_after` | 90 min | Heating that doesn't warm the room this long: `heating_fault` |
+
+</details>
+
+<details>
+<summary>Covers (<code>covers.*</code>)</summary>
+
+Solar protection: closed (or set to a position) while the sun is on their facade and it is warm, then back to where they were. Never moved during the quiet night, a nap, or while someone is in the room; awnings retracted in the wind. Set each cover's `facing`.
+
+| Option | Default | Description |
+|---|---|---|
+| `facing` / `azimuth` | none | The facade (`north` … `northwest`), or a sun azimuth range `[from, to]`. Neither: wherever the sun is |
+| `close_above` / `open_below` | 24 / 23 °C | Close when it is this warm outside, reopen below |
+| `room_above` | none | Also close when the room is this warm |
+| `position` | none | Protection position (%, 0 closed). Empty: closed (awning: deployed) |
+| `open_position` | 50 % | No lower than this with a window open behind it |
+| `openings` | the room's | The windows behind the cover |
+| `delay` | 10 min | A condition must hold this long before moving |
+| `min_elevation` | 10° | Sun elevation from which it shades |
+| `illuminance` / `min_illuminance` | none / 20000 lx | Close only while it is this bright (real sun, not clouds) |
+| `wind` / `max_wind` | none / 40 | An awning is retracted from this wind speed |
+| `presence` | none | An occupancy sensor: no move while it is on |
+
+</details>
+
+<details>
+<summary>Examples: purifiers, heating, covers</summary>
 
 ```yaml
-      fans:
-        - entity_id: fan.living_fan
-          preset: Naturel
-          open_preset: Standard
-          display: number.living_fan_screen_brightness
-      purifiers:
-        - entity_id: fan.bedroom_purifier
-          open_preset: Favorite
-          closed_preset: Auto
-          night_preset: Sleep
-          display: light.bedroom_purifier_indicator_light
-          reset_at: "20:40"          # back to Auto, even after a change by hand
-```
-
-```yaml
-smart_comfort:
-  outdoor_humidity: [sensor.garden_humidity]
-  control:
+rooms:
+  - name: Bedroom
+    purifiers:
+      - entity_id: fan.bedroom_purifier
+        open_preset: Favorite
+        closed_preset: Auto
+        night_preset: Sleep
+        display: light.bedroom_purifier_indicator_light
+        reset_at: "20:40"                # back to Auto, even after a change by hand
     heating:
-      schedule: schedule.heating          # on: comfort, off: eco
-      tempo: sensor.rte_tempo_today
-      tempo_tomorrow: sensor.rte_tempo_tomorrow
-  rooms:
-    - name: Cellar
-      type: annex                          # frost protection, mould watch
-      temperature: sensor.cellar_temperature
-      humidity: sensor.cellar_humidity
-      dehumidifiers:
-        - entity_id: humidifier.cellar
-          tank: binary_sensor.cellar_tank_full
-          night_mode: sleep
-    - name: Living room
-      heating:
-        - entity_id: climate.pellet_stove
-          stove: true
-          pellets: sensor.pellet_stove_level
-    - name: Bedroom
-      heating:
-        - entity_id: climate.bedroom_radiator
-          comfort_preset: comfort          # pilot wire
-          eco_preset: eco
-          frost_preset: frost
-          backup: true                     # eco while the stove heats
-    - name: Guest room
-      heating:
-        - entity_id: climate.guest_radiator
-          schedule: input_boolean.guests   # on: comfort
-          schedule_off: frost              # otherwise frost protection
-```
-
-```yaml
-smart_comfort:
-  control:
+      - entity_id: climate.bedroom_radiator
+        comfort_preset: comfort          # pilot wire
+        eco_preset: eco
+        frost_preset: frost
     covers:
-      close_above: 24                      # outdoors
-      open_below: 23
-      illuminance: sensor.garden_illuminance
-  rooms:
-    - name: Bedroom
-      covers:
-        - entity_id: cover.bedroom_shutter
-          facing: south
-          position: 20                     # protection at 20 %
-          presence: binary_sensor.bedroom_occupancy
-    - name: Office
-      covers:
-        - entity_id: cover.office_blind
-          azimuth: [200, 300]              # west, with the sun from 200° to 300°
-          room_above: 26
-    - name: Terrace
-      covers:
-        - entity_id: cover.terrace_awning
-          facing: southwest
-          wind: sensor.garden_wind_speed   # retracted from 40 km/h
+      - entity_id: cover.bedroom_shutter
+        facing: south
+        position: 20
+
+  - name: Guest room
+    heating:
+      - entity_id: climate.guest_radiator
+        schedule: input_boolean.guests   # on: comfort
+        schedule_off: frost              # otherwise frost protection
+
+control:
+  heating:
+    schedule: schedule.heating
+    tempo: sensor.rte_tempo_today
+    tempo_tomorrow: sensor.rte_tempo_tomorrow
+  covers:
+    illuminance: sensor.garden_illuminance
 ```
 
-Thresholds, setpoints and messages are in °C; sensors in °F or K are converted, and the setpoints sent to the devices are converted to Home Assistant's unit. An opening unavailable for 10 minutes (dead battery…) is left out of its room instead of blocking its alerts and devices (`ignored_openings` attribute of the room sensor). The problems of a sensor removed from a room end.
+</details>
 
 ### Adaptive lighting
 
-Set under `lighting:` for every light, under `rooms[].lighting:` for the lights of one room, and on the light item itself (`rooms[].lights:`) for one light. `enabled` and `transition` are global.
+The dimmable lights of a room that are on get the brightness of the moment — day, evening, night — at once when turned on, then gradually; optionally the warmth too. Smart Comfort **never turns a light on or off**, and a light changed by hand is left alone until it is turned off.
+
+Bedrooms can have a **quiet morning** (dimmer until 09:30) and **naps** (`rooms[].naps:` — slots, or a `schedule` helper shared with [House Rules](https://github.com/juju35/ha-house-rules)).
+
+```yaml
+lighting:
+  evening: 50
+  warmth: false                    # brightness only
+rooms:
+  - name: Kids' bedroom
+    lights: [light.kids, { entity_id: light.kids_night_light, night_only: true }]
+    lighting: { quiet_morning: true }
+    naps:
+      - { start: "13:30", end: "15:30", days: [sat, sun] }
+      - schedule.kids_nap
+```
+
+<details>
+<summary>Lighting options</summary>
+
+Set under `lighting:`, `rooms[].lighting:` or on the light item. `enabled`, `transition` and `morning_end` are global. Precedence: night, nap, quiet morning, then day / evening.
 
 | Option | Default | Description |
 |---|---|---|
 | `enabled` | `true` | Adapt the lights (also the **Adaptive lighting** switch) |
-| `day` | 100 % | Brightness with the sun up (elevation above 6°) |
-| `evening` | 60 % | Brightness once the sun is down (below −6°); in between, a blend of the two |
-| `night` | 15 % | Brightness in the quiet night hours (`control.night_start` / `night_end`) |
-| `warmth` | `true` | Also set the color temperature, for the lights that support it. `false`: brightness only |
-| `day_kelvin` / `evening_kelvin` / `night_kelvin` | 4000 / 2700 / 2200 K | Color temperature by time of day (within what each light can do) |
-| `transition` | 120 s | Duration of the gradual changes; a light just turned on gets its brightness at once |
-| `morning` | 40 % | Brightness of the quiet morning (rooms with `quiet_morning`), from the end of the night until `morning_end` |
-| `morning_end` | 09:30 | End of the quiet morning (global) |
-| `quiet_morning` | `false` | Dimmer lights in the morning for this room or light (Discover sets it on bedrooms) |
-| `nap` | 15 % | Brightness during the nap slots of the room (`rooms[].naps`) |
-| `morning_kelvin` / `nap_kelvin` | 3000 / 2200 K | Color temperature of the quiet morning and of the naps |
-| `night_only` | `false` | On a light item: a night light, set only in the night hours and the naps, left alone by day |
+| `day` / `evening` / `night` | 100 / 60 / 15 % | Brightness with the sun up, once it is down, in the quiet night |
+| `warmth` | `true` | Also set the color temperature |
+| `day_kelvin` / `evening_kelvin` / `night_kelvin` | 4000 / 2700 / 2200 K | Color temperatures |
+| `transition` | 120 s | Duration of the gradual changes |
+| `quiet_morning` / `morning` / `morning_end` | `false` / 40 % / 09:30 | Dimmer lights in the morning (Discover sets it on bedrooms) |
+| `nap` | 15 % | Brightness during the naps |
+| `morning_kelvin` / `nap_kelvin` | 3000 / 2200 K | Color temperatures of the quiet morning and naps |
+| `night_only` | `false` | On a light item: a night light, set only at night and during naps |
 
-Naps are set per room under `rooms[].naps:` — slots (`start`, `end` and optionally `days`, `mon` … `sun`, every day when none) and/or on/off entities: a nap while one is on (a core `schedule` helper, an `input_boolean` for an unplanned nap…). A `schedule` helper lets [House Rules](https://github.com/juju35/ha-house-rules) read the same naps: they are defined once for both integrations. In the panel: room → Lighting → **Nap** (a slot) or **Nap schedule** (an entity). Discover never adds any. Order of precedence: night, nap, quiet morning, then day / evening.
+</details>
 
-Only the lights that are on are set: Smart Comfort never turns a light on or off. A brightness or warmth changed by hand pauses the light until it is turned off, or for `control.manual_override` minutes. On/off-only lights are left alone.
+<details>
+<summary>Lights on presence: moved to House Rules in 2.0</summary>
 
-```yaml
-smart_comfort:
-  lighting:
-    evening: 50
-    night: 10
-    warmth: false              # brightness only
-  rooms:
-    - name: Living room
-      lights: [light.living_room, light.sofa]
-      lighting: { evening: 70 }  # this room only
-    - name: Kids' bedroom
-      lights: [light.kids, { entity_id: light.kids_night_light, night_only: true }]
-      lighting: { quiet_morning: true }   # dimmer until morning_end (09:30)
-      naps:
-        - { start: "13:30", end: "15:30", days: [sat, sun] }
-        - schedule.kids_nap          # shared with House Rules
-```
+Since 2.0, [House Rules](https://github.com/juju35/ha-house-rules) turns lights on and off with presence (`presence_light`). A room that still has `presence:` keeps working for the rest, and a repair lists it. To move:
 
-### Lights on presence: moved to House Rules
+1. Install House Rules (1.3.0 or later) from the Marketplace
+2. In its panel, **Settings → Import → Analyze**, pick the rules and **Import**
+3. Remove `presence:` from these rooms in Smart Comfort (room → Lighting → the bin next to *Lights on presence*)
+4. A light whose House Rules slots set its brightness at every hour can leave the room's `lights` here
 
-Since 2.0, Smart Comfort no longer turns lights on and off with presence: [House Rules](https://github.com/juju35/ha-house-rules) does it (`presence_light`), with everything it did here — several sensors, a light level sensor, a presence that must last, slots with their brightness, color and delay, slots during the naps, lights kept off during the naps. Smart Comfort keeps the adaptive lighting, the naps and the displays.
-
-A room that still has `presence:` keeps working for everything else: its lights on presence are no longer applied, and a repair lists the rooms. To move them:
-
-1. Install House Rules (1.3.0 or later) from the Marketplace.
-2. In its panel, **Settings → Import → Analyze**: a `presence_light` rule per room, read from Smart Comfort's configuration, with the room's sensors, light level sensor and lights, and the naps of every room (a `schedule` helper keeps them shared by both integrations). Pick them and **Import**.
-3. Remove `presence:` from these rooms in Smart Comfort (in the panel: room → Lighting → the bin next to *Lights on presence*). The repair goes.
-4. A light whose House Rules slots set its brightness or color at every hour can leave the room's `lights` here: the adaptive lighting would otherwise give it the brightness of the moment as soon as it is turned on.
+</details>
 
 ### Cards
 
-The integration adds its cards to the dashboards itself (no resource to add), for any user: the card (`custom:smart-comfort-card`), the mini card (`custom:smart-comfort-mini-card`), its compact version, and the activity card (`custom:smart-comfort-activity-card`).
+The integration registers its cards itself (no resource to add): the **card**, the **mini card** and the **activity card**.
 
 #### Card (`custom:smart-comfort-card`)
 
-Everything at a glance: every alert with since when and its state (snoozed, handled by a device, seen), a tile per room with its temperature (else humidity, else CO₂) and its main problem, the notifications, device control and adaptive lighting switches (a tap turns them on or off), and the latest activity. It is what the mini card shows once switched to its full view. A tap on an alert or a room opens its comfort sensor.
+Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.
 
 | Light | Dark |
 |---|---|
@@ -534,12 +573,14 @@ title: Smart Comfort        # optional
 show_title: false           # optional: no title (shown by default)
 show_subtitle: false        # optional: no subtitle (shown by default)
 illustration: false         # optional: classic header, no illustration (shown by default)
-illustration_theme: night   # optional: auto (default: follows the Home Assistant theme, night with a dark theme, day with a light theme), day or night
-rooms: [Living room]        # optional: only these rooms, their names as shown in the panel
+illustration_theme: night   # optional: auto (default, follows the theme), day or night
+rooms: [Living room]        # optional: only these rooms
 activity: 5                 # activity entries (5 by default, 0 for none)
 ```
 
-**Illustrated header** (card and mini card, 90 px): the room's wall with an air conditioner and a thermometer, on a parquet floor strip — a green thermometer when all is well, the sun and a red thermometer when a room is too hot (heat waves at night), a snowflake and a low blue thermometer when it is too cold, an alert sign for any other problem, and the air conditioner blowing with the thermometer going down while a device cools a room. The icon's colour is the status: green all good, grey only snoozed or handled alerts, blue cooling, amber an alert to deal with, red a critical one. It turns to night when the sun is down or the Home Assistant theme is dark, honours reduced motion, and `illustration: false` brings back the classic header with its status pill.
+In a Sections view the card is a whole section wide.
+
+**Illustrated header** (90 px): a room with an air conditioner and a thermometer that shows the state of the home. The icon's colour is the status: green all good, grey only snoozed or handled alerts, blue cooling, amber an alert, red a critical one. Night with a dark theme; reduced motion is honoured.
 
 | Animated header | Light | Dark |
 |---|---|---|
@@ -548,7 +589,8 @@ activity: 5                 # activity entries (5 by default, 0 for none)
 | Cooling: the air conditioner blows, its light blinks and the mercury goes down. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/header-cool.gif" alt="Header, cool" width="368"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/header-cool-dark.gif" alt="Header, cool, dark mode" width="368"> |
 | Another alert: the alert sign pulses. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/header-warn.gif" alt="Header, warn" width="368"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/header-warn-dark.gif" alt="Header, warn, dark mode" width="368"> |
 
-**Panel top bar**: the same states, across the panel's page.
+<details>
+<summary>The same states on the panel's top bar</summary>
 
 | Animated top bar | Light | Dark |
 |---|---|---|
@@ -557,11 +599,11 @@ activity: 5                 # activity entries (5 by default, 0 for none)
 | Cooling. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-cool.gif" alt="Panel top bar, cool" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-cool-dark.gif" alt="Panel top bar, cool, dark mode" width="480"> |
 | Another alert. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-warn.gif" alt="Panel top bar, warn" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-warn-dark.gif" alt="Panel top bar, warn, dark mode" width="480"> |
 
-In a Sections view the card is a whole section wide (at least 6 columns). With `rooms` set to a single room, its activity is that room's.
+</details>
 
 #### Mini card (`custom:smart-comfort-mini-card`)
 
-The alerts of the moment (the ones to deal with first, then the snoozed or handled ones), the outdoor temperature, and the notifications, device control and adaptive lighting switches, which a tap turns on or off. Its button at the top right switches it to the full card — every alert with since when and its state (snoozed, handled by a device, seen), a tile per room with its temperature (else humidity, else CO₂) and its main problem, the latest activity — and back; a click anywhere outside the card brings it back to the compact view too. A tap on an alert or a room opens its comfort sensor.
+The alerts of the moment, the outdoor temperature and the switches. The button at the top right switches to the full card and back (a click outside the card also brings it back).
 
 | Light | Dark |
 |---|---|
@@ -570,24 +612,16 @@ The alerts of the moment (the ones to deal with first, then the snoozed or handl
 
 ```yaml
 type: custom:smart-comfort-mini-card
-title: Smart Comfort        # optional
-show_title: false           # optional: no title (shown by default)
-show_subtitle: false        # optional: no subtitle (shown by default)
-illustration: false         # optional: classic header, no illustration (shown by default)
-illustration_theme: night   # optional: auto (default: follows the Home Assistant theme, night with a dark theme, day with a light theme), day or night
-rooms: [Living room]        # optional: only these rooms, their names as shown in the panel
+# same options as the card, plus:
 alerts: 3                   # alerts listed in the compact view (3 by default)
-activity: 5                 # activity entries in the full card (5 by default, 0 for none)
 zoom: false                 # optional: no full card button
 ```
 
-In a Sections view the mini card is 6 columns wide (half a section), the full card a whole section. On a narrow card the switches keep their icon only. With `rooms` set to a single room, the activity of the full card is that room's.
+In a Sections view the mini card is half a section wide, the full card a whole section.
 
 #### Activity card (`custom:smart-comfort-activity-card`)
 
-The latest activity of Smart Comfort, live: devices turned on or off and why, lights adjusted, notifications sent, changes made by hand.
-
-It opens on the same illustrated header as the other cards: the room of the Smart Comfort card for the state of the home (hot, cold, cooling, an alert, all good), the history icon in the colour of the status, a pill counting today's entries and the latest entry under the title, over the parquet floor.
+What Smart Comfort did and why, live: devices turned on or off, lights adjusted, notifications sent, changes made by hand. Same illustrated header, with a pill counting today's entries.
 
 | Light | Dark |
 |---|---|
@@ -597,48 +631,41 @@ It opens on the same illustrated header as the other cards: the room of the Smar
 type: custom:smart-comfort-activity-card
 title: Smart Comfort        # optional ("" for no header)
 show_title: false           # optional: no title (shown by default)
-illustration: false         # optional: the classic header instead of the illustrated one (default: true)
-illustration_theme: night   # optional: auto (default: follows the Home Assistant theme), day or night
+illustration: false         # optional: classic header (default: true)
+illustration_theme: night   # optional: auto (default), day or night
 limit: 10                   # entries shown (10 by default)
 kinds: [device, lighting]   # optional: device, lighting, presence (before 2.0), display, notified, manual, reset, failed
-room: Living room           # optional: one room only, its name as shown in the panel
+room: Living room           # optional: one room only
 ```
 
-In a Sections view the card is at least 6 columns wide (half a section): narrower, its lines would hold a word each. The visual editor lists the kinds by their translated names.
-
-The activity (the last 300 entries) is kept across restarts. It is also available to any user with the WebSocket command `smart_comfort/activity` (`limit`), which sends the latest entries, then each new one.
+The last 300 entries are kept across restarts, and available with the WebSocket command `smart_comfort/activity` (`limit`).
 
 ### Entities
 
 | Entity | Description |
 |---|---|
-| `sensor.smart_comfort_active_alerts` | Number of current problems. Attributes: `alerts` (room, kind, value, since, notified_at, snoozed, acknowledged, handled…), `snoozes`, `outdoor_temperature`, `outdoor_noise`, `outdoor_air_quality` |
-| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room. Attributes: `room_name`, readings, open and ignored openings, alerts, device targets and manual overrides |
-| `sensor.smart_comfort_<room>_comfort_score` | How comfortable the room is now, 0 to 100 %: 100 with nothing wrong, minus 10 per *info* problem under way, 25 per *warning*, 50 per *critical* (the severity set for each alert), and short of an alert 5 per °C a heated room is below the setpoint its heater reports beyond 0.5 °C (at most 15; not while a too cold alert is on) and, in a living space, 1 per % of humidity outside 40–60 % (at most 10; not while a high humidity alert is on). Its long-term statistics give the day's, the week's or the month's comfort in a statistics card or graph |
-| `sensor.smart_comfort_last_notification` | Time of the last notification. Attributes: `title`, `message`, `severity`, `alerts` |
-| `calendar.smart_comfort_comfort_alerts` | The alerts as events: one per alert, from its start to its end (the ones going on end a minute ahead, so the calendar is `on` while they last). Summary `🌡️ Bedroom: Too hot`, location the room, description its worst value. Finished alerts are kept 90 days (at most 1000) |
+| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes` and outdoor values as attributes |
+| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts and device targets as attributes |
+| `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
+| `sensor.smart_comfort_last_notification` | Time of the last notification, with its `title`, `message`, `severity` |
+| `calendar.smart_comfort_comfort_alerts` | One event per alert, from its start to its end, kept 90 days |
 | `switch.smart_comfort_notifications` | Send notifications (problems are still tracked when off) |
 | `switch.smart_comfort_device_control` | Control the devices |
-| `switch.smart_comfort_air_conditioner_control` | Control the air conditioners (under *Device control*). Turned off: the ones Smart Comfort was driving go back to rest (off), then all are left alone; the other devices are still controlled |
-| `switch.smart_comfort_fan_control` | Control the fans (same) |
-| `switch.smart_comfort_purifier_control` | Control the air purifiers (same) |
-| `switch.smart_comfort_dehumidifier_control` | Control the dehumidifiers (same: those drying turned off) |
-| `switch.smart_comfort_heating_control` | Control the heating (same: the heaters it set back to comfort) |
-| `switch.smart_comfort_cover_control` | Control the covers (same: those it closed for the sun back to their position before) |
+| `switch.smart_comfort_air_conditioner_control`, `_fan_control`, `_purifier_control`, `_dehumidifier_control`, `_heating_control`, `_cover_control` | Control one family. Turned off, the devices Smart Comfort was driving go back to rest; those changed by hand are left as they are |
 | `switch.smart_comfort_adaptive_lighting` | Adapt the brightness of the lights |
-| `button.smart_comfort_notify_now` | Send every current problem now, ignoring quiet hours and the digest window |
+| `button.smart_comfort_notify_now` | Send every current problem now |
 | `button.smart_comfort_cancel_snoozes` | Cancel every snooze |
 
 ### Actions
 
 | Action | Fields | Description |
 |---|---|---|
-| `smart_comfort.snooze` | `duration` (min), `rooms`, `kinds` | Don't notify for a while. Without `kinds`, problems that come up meanwhile in these rooms are snoozed too |
+| `smart_comfort.snooze` | `duration` (min), `rooms`, `kinds` | Don't notify for a while |
 | `smart_comfort.unsnooze` | `rooms` | Cancel the snoozes |
-| `smart_comfort.acknowledge` | `rooms`, `kinds` | No reminder nor escalation for the current problems until they end |
+| `smart_comfort.acknowledge` | `rooms`, `kinds` | No reminder nor escalation for the current problems |
 | `smart_comfort.notify_now` | | Send a summary now; returns `sent` |
-| `smart_comfort.get_config` | | Returns the options in use (response only), to copy into the YAML or check what is set |
-| `smart_comfort.reload` | | Reads `smart_comfort.yaml` (or `smart_comfort:`) again and applies only what changed since the last import; returns `applied` and `conflicts` (the settings where the YAML replaced a UI change) |
+| `smart_comfort.get_config` | | Returns the options in use |
+| `smart_comfort.reload` | | Reads the YAML again and applies what changed; returns `applied` and `conflicts` |
 
 Rooms are given by name or id (`Living room` or `living_room`).
 
@@ -656,17 +683,19 @@ data:
 
 ### Diagnostics
 
-**Settings → Devices & services → Smart Comfort → ⋮ → Download diagnostics** gives the options and the current state (alerts, snoozes, rooms with their readings and device targets, outdoor values, switches, last notification), to attach to an issue. The notifiers (`notify`) and the notification link (`url`) are redacted.
+**Settings → Devices & services → Smart Comfort → ⋮ → Download diagnostics** gives the options and the current state, to attach to an issue. Notifiers and the notification link are redacted.
 
 ## How it works
 
-Every 30 seconds, and a few seconds after a watched sensor or device changes, Smart Comfort reads the rooms, decides the device targets and sends their commands, updates the episodes, then decides whether a notification is due:
+Every 30 seconds, and a few seconds after a watched sensor changes, Smart Comfort reads the rooms, drives the devices, then decides whether to notify:
 
-1. A problem is **pending** while its condition holds for less than the delay, **active** after that, and over once the value is back past the threshold by the hysteresis
-2. An active problem is **due** when it has never been notified, when it got worse by the escalation step, or after the reminder delay. Snoozed problems are skipped; acknowledged ones are only notified once
-3. The first due problem starts the digest window; at its end, one notification lists **every** current problem (new, worse, still going on), since it replaces the previous one. A critical problem is sent right away
-4. During quiet hours or while nobody is home, only critical problems are sent; the others are still due at the end
+1. A problem is **pending** while its condition holds for less than the delay, **active** after, and over once the value is back past the threshold by the hysteresis
+2. An active problem is **due** when it has never been notified, got worse by the escalation step, or after the reminder delay. Snoozed problems are skipped
+3. The first due problem opens the digest window; at its end, **one** notification lists every current problem. Critical problems go out at once
+4. During quiet hours or while nobody is home, only critical problems are sent; the others wait
 5. When no notified problem is left, the notification is cleared
+
+Episodes, snoozes and device targets survive a restart, so nothing is notified twice.
 
 To debug:
 
@@ -678,26 +707,23 @@ logger:
 
 ## Development
 
-The frontend's large files (the panel, the activity card and the mini card) are written as ES modules in `src/<file>/`, assembled at build by `scripts/build-frontend.mjs` into `custom_components/smart_comfort/frontend/` (not committed); the tests, the screenshots and the release build them first. Modules share one scope once assembled, so top-level names stay unique; a new module must be listed in its `index.js`.
-
 ```bash
 npm ci && npm run build          # assembles the panel and the cards from src/ (not committed)
 pip install -r requirements_test.txt && pytest
 ```
 
-The engine (`engine.py`), the device decisions (`control.py`) and the texts (`message.py`) are plain Python, tested without Home Assistant.
+The panel and the larger cards are ES modules in `src/<file>/`, assembled into `custom_components/smart_comfort/frontend/` by `scripts/build-frontend.mjs`. The engine (`engine.py`), the device decisions (`control.py`) and the texts (`message.py`) are plain Python, tested without Home Assistant.
 
-The screenshots are rendered by `python scripts/screenshots.py` (Playwright and Chromium: the panel with mock data, in the light and the dark theme). On a pull request that changes the panel or the script, the **Screenshots** workflow renders them and commits them to the branch.
+The screenshots are rendered by `python scripts/screenshots.py` (Playwright, mock data, light and dark); the **Screenshots** workflow commits them to pull requests.
 
 ### Releasing
 
-1. Bump the version in `custom_components/smart_comfort/manifest.json`
-2. Add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-smart-comfort/blob/main/CHANGELOG.md)
-3. Push to `main`: the **Release** workflow creates the tag and the GitHub release with the changelog section as notes
+1. Bump the version in `custom_components/smart_comfort/manifest.json` and add a `## <version>` section at the top of [CHANGELOG.md](https://github.com/juju35/ha-smart-comfort/blob/main/CHANGELOG.md)
+2. Merge a `feat` or `fix` pull request: the **Release** workflow creates the tag and the release with the changelog as notes (other bumps: `gh workflow run release.yml`)
 
 ## Translations
 
-The integration and its notifications follow the language of Home Assistant. Currently supported (Brazilian Portuguese: pt-BR uses the European Portuguese texts, in the integration, the notifications, the panel and the cards):
+The integration, its notifications, panel and cards follow the language of Home Assistant (pt-BR uses the European Portuguese texts):
 
 | Language | Code |
 |---|---|
