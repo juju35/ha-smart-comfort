@@ -1,4 +1,4 @@
-// The user manual's little behaviours: theme switch (system, light, dark — as on the showcase site), pages menu on
+// The guide's little behaviours: theme switch (system, light, dark — as on the showcase site), pages menu on
 // narrow screens, back to top, copy buttons of the code blocks.
 (() => {
   const root = document.documentElement;

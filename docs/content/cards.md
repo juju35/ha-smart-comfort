@@ -5,6 +5,9 @@ icon: mdiCardsOutline
 subtitle: The Smart Comfort cards and how to add them to a dashboard.
 ---
 
+> [!SUMMARY]
+> Three cards come with Smart Comfort, nothing to install: the **mini card** for your home dashboard, the **card** for a comfort view, the **activity card** to see what's happening. Add them like any card: edit a dashboard → **Add card** → *Smart Comfort*.
+
 ## Which card?
 
 | Card | Best for |
@@ -59,6 +62,26 @@ room: Living room   # optional: one room only
 | `activity` / `limit` | card / activity card | Number of activity lines |
 
 The full list is in the [README](https://github.com/juju35/ha-smart-comfort#cards).
+
+## An example dashboard
+
+A simple comfort view: the mini card at the top of your home dashboard, and a dedicated view with the full card and the activity of the living room.
+
+On the home dashboard:
+
+```yaml
+type: custom:smart-comfort-mini-card
+```
+
+On a *Comfort* view:
+
+```yaml
+type: vertical-stack
+cards:
+  - type: custom:smart-comfort-card
+  - type: custom:smart-comfort-activity-card
+    room: Living room
+```
 
 ## Other ways to use Smart Comfort on a dashboard
 

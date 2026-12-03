@@ -1,0 +1,151 @@
+---
+title: Devices
+order: 5
+icon: mdiAirConditioner
+subtitle: What Smart Comfort does with air conditioners, fans, purifiers, dehumidifiers, heating and covers.
+---
+
+> [!SUMMARY]
+> Put a device in a room and Smart Comfort drives it for you, with sensible defaults: the air conditioner cools when it's hot, the dehumidifier dries when it's damp, the shutters close when the sun hits the facade… Change a device yourself and it's left alone for an hour. Don't want a device driven? Remove it from the room, or turn its family off.
+
+## The rules every device follows
+
+- **Only what's needed.** A command is sent only when the target changes and the device isn't already in that state.
+- **Your hand wins.** Change a device yourself and Smart Comfort leaves it alone for an hour (setting *Manual override*), then takes over again.
+- **Windows matter.** Cooling and drying stop when a window stays open; fans and purifiers get a boost instead.
+- **Nights are quiet.** From 22:00 to 07:00 (the *quiet night*), devices with night settings run quieter: a lower fan speed, a sleep preset, a silent mode.
+- **Switch off what you want.** The *Device control* switch stops everything; its menu stops one family only. When you switch a family off, the devices Smart Comfort was running go back to rest — those you changed yourself are left as they are.
+
+> [!TIP]
+> Every action is listed in the **Activity** tab with its reason. Start there whenever a device surprises you.
+
+Each section below follows the same plan: what the device does, an example, and the settings you're most likely to change. They're in **Settings → Device control** for every room, and in **Rooms → the room → the device** for one device only. The values shown are the defaults.
+
+## Air conditioner
+
+**It cools when the room is hot, and stops once it's cool again** — but only with the windows closed.
+
+> [!EXAMPLE]
+> 15:00, the living room reaches 23.4 °C, its window has been closed for a while: the air conditioner starts cooling. At 21 °C, it turns off. If you open the window in between, it stops after a minute: no point cooling the garden.
+
+- It waits for the windows to have been closed for 2 minutes, and turns off when one stays open.
+- No cooling while it's cooler than 18 °C outside — no air conditioning in November because a sunny living room got warm. Open the window instead.
+- If the room's shutters are closing for the sun, it waits up to 15 minutes: they may be enough.
+- Set to another mode by you (heating, drying), it's left alone — but still turned off when a window stays open.
+
+| Setting | Default | What it changes |
+|---|---|---|
+| **Cool from** / **Off below** | 23 / 21 °C | When it starts and stops cooling |
+| **Min. outdoor temperature** | 18 °C | No cooling while it's cooler than this outside (empty: no limit) |
+| Night fan mode | none | A quieter fan mode during the quiet night, e.g. `silent` |
+
+## Fans
+
+**On when the room is warm, and full speed while a window is open** during the day (09:00–21:00), to bring the fresh air in.
+
+> [!EXAMPLE]
+> The bedroom is at 24 °C: the fan runs at half speed. You open the window at 10:00: it goes to full speed while the window stays open, then back to half speed. Below 22 °C, it turns off.
+
+A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises a shower from a quick rise in humidity (10 points in 10 minutes), and runs the extractor at its shower speed for 30 minutes.
+
+| Setting | Default | What it changes |
+|---|---|---|
+| **On from** / **Off below** | 23 / 22 °C | When it turns on and off. Both empty: driven by the windows only |
+| Speed | 50 % | Its speed when on |
+| **Speed, window open** | 100 % | Its speed while a window is open, in the boost hours |
+| **Speed after a shower** | none | Give one to a bathroom extractor to boost it after a shower |
+
+## Air purifiers
+
+**Boosted when it's needed, then back to how they were.**
+
+- **While a window is open** during the day — the outdoor air comes in.
+- **While the room's air is polluted** (fine particles, air quality index) — back to normal once it's clean.
+- At night, a purifier with a sleep preset stays quiet.
+
+> [!EXAMPLE]
+> You're cooking and the kitchen's PM2.5 climbs above 25 µg/m³: the purifier goes to full speed, and you get no "polluted air" alert since it's already handling it. Once the air is clean again, it goes back to how it was.
+
+| Setting | Default | What it changes |
+|---|---|---|
+| **Speed, window open** | 100 % | Its speed during a boost |
+| Night preset | none | E.g. `Sleep`, during the quiet night |
+| **Keep on** | off | Turns it back on after a power cut |
+
+## Dehumidifiers
+
+**They dry the room when it's damp, and stop once it's dry.**
+
+- Dry above 65 % humidity, stop below 55 %, and also while there's a condensation risk.
+- Off when a window stays open — airing dries the room.
+- If the outdoor air is drier, Smart Comfort first suggests opening the windows and waits 30 minutes before drying.
+- Left alone while the tank is full (an alert tells you).
+- Boosted after a shower.
+
+> [!EXAMPLE]
+> Laundry day: the utility room reaches 68 %. It's dry and sunny outside, so you first get *Open the windows (drier outside)*. You don't open them: 30 minutes later, the dehumidifier starts. At 55 %, it stops.
+
+| Setting | Default | What it changes |
+|---|---|---|
+| **On from** / **Off below** | 65 / 55 % | When it starts and stops drying |
+| **Prefer airing** / **Wait for airing** | on / 30 min | Suggest airing first when the outdoor air is drier, and how long to wait |
+| Tank | none | Its "tank full" sensor, for the *Tank full* alert |
+
+## Heating
+
+**Comfort when you're there, eco the rest of the time, and nothing wasted.**
+
+- **Comfort or eco from a schedule** — a `schedule` helper of Home Assistant: on = comfort. Without a schedule: comfort all the time (frost protection in an annex).
+- **Away** while nobody is home, **frost protection** in annexes and while a window stays open.
+- **Off when it's warm outside** (16 °C), and never while the air conditioner cools.
+- **Anticipation**: comfort starts early enough for the room to be warm on time — Smart Comfort learns how fast each room warms up.
+- **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
+- Works with thermostats, pilot wire radiators (by their presets) and pellet stoves.
+
+> [!EXAMPLE]
+> Your heating schedule says comfort from 06:30. Smart Comfort has learnt that the bedroom needs 40 minutes to go from 17 to 20 °C, so it starts heating at 05:50: the room is warm when you get up. At 08:30 everybody leaves: the radiators go to their away setpoint (16 °C) until someone comes home.
+
+| Setting | Default | What it changes |
+|---|---|---|
+| Comfort / Eco / Frost / Away | 20 / 17 / 7 / 16 °C | The temperature of each mode |
+| Schedule | none | The helper that says when it's comfort time |
+| **Outside the schedule** | eco | Eco, or frost protection for a room unused then |
+| **Off from (outdoors)** | 16 °C | Heating off while it's this warm outside |
+| **Anticipate** | on | Start comfort early so the room is warm on time |
+
+> [!NOTE]
+> A guest room heated only when you have guests: give its heater an `input_boolean` as schedule (on when guests are here), and *frost* outside the schedule.
+
+## Covers
+
+**Shutters, blinds and awnings close while the sun is on their facade and it's warm, then go back to where they were.** This is solar protection: it keeps the heat out before it gets in.
+
+- Tell each cover which way it faces (**Facing**: south, west…), so it only closes when the sun is on its side.
+- With a window open behind, it only closes partway.
+- Never moved during the quiet night, a nap, or while someone is in the room (with a presence sensor).
+- An optional light sensor avoids closing under a cloudy sky.
+- Awnings are retracted when the wind gets strong.
+
+> [!EXAMPLE]
+> A west-facing living room, 27 °C outside. At 15:00 the sun reaches the west facade: 10 minutes later, the shutters go down. At 19:30 the sun has moved on: they go back up to where they were.
+
+| Setting | Default | What it changes |
+|---|---|---|
+| **Facing** | none | The facade it's on. Empty: it closes wherever the sun is |
+| **Close from (outdoors)** / **Reopen below (outdoors)** | 24 / 23 °C | The outdoor temperatures that close and reopen it |
+| Position | closed | How far it goes down for the sun (e.g. 20 % to let a little light in) |
+| **Position, window open** | 50 % | No lower than this with a window open behind it |
+
+## Indicator lights and screens
+
+The little lights and screens of your devices (a purifier's ring, a fan's display) are turned off during the quiet night and the naps, then back on. Discover finds them.
+
+> [!EXAMPLE]
+> The bedroom purifier's blue ring keeps you awake: it goes dark at 22:00 and lights up again at 07:00.
+
+## Back to normal at a set time
+
+**Back to normal at** puts a device back to its normal state at a given time, even after a change by hand.
+
+> [!EXAMPLE]
+> During the day, the kids play with the bedroom purifier's buttons. With *Back to normal at 20:40*, it's back to Auto every evening before bedtime, whatever was done during the day.

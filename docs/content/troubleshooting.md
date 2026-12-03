@@ -1,9 +1,12 @@
 ---
 title: Troubleshooting
-order: 9
+order: 10
 icon: mdiLifebuoy
 subtitle: Answers to the most common questions and problems.
 ---
+
+> [!SUMMARY]
+> Something surprised you? Open the **Activity** tab first: it says what Smart Comfort did and why. Below, the most common questions, by theme.
 
 ## First reflex: the Activity tab
 
@@ -31,11 +34,11 @@ That's the escalation: the value got worse by the escalation step (1 °C for "to
 
 ### The air conditioner turned on although it's cold outside
 
-Check **Min. outdoor temperature** (`climate.min_outdoor`, 18 °C by default) in Settings → Device control → Air conditioner: no cooling while it's cooler outside. Raising the room's *Cool above* threshold helps too.
+Check **Min. outdoor temperature** (`climate.min_outdoor`, 18 °C by default) in Settings → Device control → Air conditioner: no cooling while it's cooler outside. Raising the room's *Cool from* threshold helps too.
 
 ### A device keeps undoing what I set
 
-Smart Comfort leaves a device alone for an hour after you change it by hand (*Manual override*), then applies its target again. Increase the delay, adjust the device's thresholds, or remove the device from the room if you'd rather drive it yourself. A device with *Reset at* goes back to normal at that time even after a change by hand.
+Smart Comfort leaves a device alone for an hour after you change it by hand (*Manual override*), then applies its target again. Increase the delay, adjust the device's thresholds, or remove the device from the room if you'd rather drive it yourself. A device with *Back to normal at* goes back to normal at that time even after a change by hand.
 
 ### A device does nothing
 

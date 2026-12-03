@@ -5,6 +5,9 @@ icon: mdiCodeBraces
 subtitle: Keep the configuration in smart_comfort.yaml, in sync with the panel.
 ---
 
+> [!SUMMARY]
+> YAML is **optional**: the panel can do everything. If you like keeping your configuration in a file, Smart Comfort writes it to `smart_comfort.yaml` and keeps the file and the panel in sync, both ways.
+
 ## Start from your current setup
 
 The easiest way: configure with the panel first, then in **Settings → Configuration source**, click **Create smart_comfort.yaml**. The file is written in your configuration folder with what you've set (the defaults are left out).
