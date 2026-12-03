@@ -1,7 +1,8 @@
 name: User manual
 
 # Builds the user manual (docs/*.md, scripts/build-docs.mjs) and publishes it on GitHub Pages:
-# https://juju35.github.io/ha-smart-comfort/ (Settings → Pages → Source: GitHub Actions).
+# https://juju35.github.io/ha-smart-comfort/ (Settings → Pages → Source: GitHub Actions). Published again at each
+# merge on main that touches the manual, and at each release (called by release.yml, or a release made by hand).
 on:
   push:
     branches: [main]
@@ -16,6 +17,10 @@ on:
       - "scripts/build-docs.mjs"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
+  # Called by release.yml once a release is published (its GITHUB_TOKEN release doesn't trigger `release` here)
+  workflow_call:
+  release:
+    types: [published]
 
 permissions:
   contents: read

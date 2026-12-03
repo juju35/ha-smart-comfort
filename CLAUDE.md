@@ -87,7 +87,8 @@ This is a **standalone integration** (its own integration, with its own card) �
 ## User manual — keep it up to date in every PR
 - `docs/*.md` (front matter: `title`, `order`, `icon`, `subtitle`) is the user manual, built by
   `node scripts/build-docs.mjs` into `_site/` (not committed) and published on GitHub Pages by `pages.yml`
-  at each merge on `main` that touches `docs/`: https://juju35.github.io/ha-smart-comfort/. Same look as the
+  at each merge on `main` that touches `docs/` and at each release (`release.yml` calls it):
+  https://juju35.github.io/ha-smart-comfort/. Same look as the
   showcase site (`docs/assets/site.css`).
 - **Any PR that changes what a user sees or does updates the manual in the same PR** — never in a follow-up.
   This covers a new or removed feature, alert, device family, option, default value, panel tab, button or
