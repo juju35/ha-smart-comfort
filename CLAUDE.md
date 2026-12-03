@@ -83,6 +83,13 @@ This is a **standalone integration** (its own integration, with its own card) â€
 - Translations: one file per language in `src/<stem>/i18n/<lang>.js` (`export default { â€¦ };`), gathered by
   `i18n/strings.js` next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
 
+## User manual
+- `docs/*.md` (front matter: `title`, `order`, `icon`, `subtitle`) is the user manual, built by
+  `node scripts/build-docs.mjs` into `_site/` (not committed) and published on GitHub Pages by `pages.yml`:
+  https://juju35.github.io/ha-smart-comfort/. Same look as the showcase site (`docs/assets/site.css`).
+- Screenshots: `![alt](shot:<name>|<width>)` (dark twin switched with the theme); callouts `> [!TIP]`;
+  links between pages as `page.md`. Keep it in step with the README when a feature changes; docs only: no bump.
+
 ## Translations
 - English is the source. Keep every language in sync when a user-facing string changes.
 - Languages to keep in sync: en, fr, de, es, it, nl, pt, pl, sr, sr-Latn, ro, da, sv, bg, ru, uk, hu, sk, cs, sl, lv, el (no Irish or Maltese).

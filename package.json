@@ -9,6 +9,8 @@
   },
   "license": "MIT",
   "devDependencies": {
-    "acorn": "8.19.0"
+    "@mdi/js": "7.4.47",
+    "acorn": "8.19.0",
+    "marked": "18.4.0"
   }
 }

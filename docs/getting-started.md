@@ -1,0 +1,81 @@
+---
+title: Getting started
+order: 2
+icon: mdiRocketLaunchOutline
+subtitle: Install Smart Comfort, discover your rooms and receive your first notification.
+---
+
+## Before you begin
+
+You need:
+
+- **Home Assistant 2024.12** or newer
+- **Areas** for your rooms (Settings → Areas, labs & zones), with your sensors and devices assigned to them — this is how Smart Comfort finds them
+- At least a **temperature sensor** in the rooms you want to follow
+- The **Home Assistant Companion app** on your phone, for the notification buttons (Snooze, Got it) and for notifications that clear themselves
+
+Helpful but optional: door and window sensors, an outdoor temperature sensor (or a weather entity), humidity and CO₂ sensors.
+
+> [!TIP]
+> If your devices aren't in areas yet, take a minute to assign them first: Discover will then do almost all the work.
+
+## 1. Install
+
+[![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-smart-comfort&category=integration)
+
+Click the button, then **Install**, and **restart Home Assistant**.
+
+Without the button: **Settings → Marketplace → Add from link**, add `https://github.com/juju35/ha-smart-comfort` as an **Integration**, open **Smart Comfort**, click **Install**, then restart.
+
+## 2. Add the integration
+
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=smart_comfort)
+
+Or **Settings → Devices & services → Add integration → Smart Comfort**. A **Smart Comfort** item appears in the sidebar (for administrators).
+
+## 3. Discover your rooms
+
+Open **Smart Comfort** in the sidebar. As nothing is set up yet, the Overview offers **Discover**: click it.
+
+![Discover offered on the first visit](shot:panel-start|700)
+
+Discover creates a room for each area that has something to follow, and fills it in: sensors, windows and doors, devices, lights. Garden, terrace or balcony areas become **outdoor places**. Cellars, garages and workshops are marked as **annexes** (they only watch for frost and mould).
+
+Nothing is saved yet: you land on the **Rooms** tab to check the result.
+
+## 4. Check the rooms
+
+![Rooms found by Discover](shot:panel-discover|700)
+
+For each room, have a quick look:
+
+- **Sensors** — is it the right temperature sensor? (Discover prefers a weather station over a device's built-in sensor.)
+- **Windows and doors** — are the right ones listed?
+- **Devices** — do you want Smart Comfort to drive them? Remove those you'd rather keep manual.
+- **Type** — living space or annex.
+
+A room you don't care about can be removed with its bin. You can run Discover again later: it only adds what's new and keeps your changes.
+
+## 5. Choose where notifications go
+
+In **Settings → Notifications**, pick your phone (`notify.mobile_app_…`) or a notify group to reach several phones.
+
+While you're there, consider:
+
+- **Quiet hours** (e.g. 22:30 – 08:00): only critical alerts at night
+- **Presence** (e.g. `zone.home`): no non-critical alerts while nobody is home
+
+## 6. Save and test
+
+Click **Save**. The integration reloads with your configuration.
+
+To check that notifications reach you, press **Notify now** in the top bar: you receive a summary of the current problems (if there are none, nothing is sent — that's good news).
+
+## What's next
+
+- Let it run for a day, then look at the [Activity tab](panel.md#activity) to see what Smart Comfort did and why.
+- Too many or too few notifications? See [Alerts and notifications](alerts.md#common-adjustments).
+- Add a [card to your dashboard](cards.md).
+
+> [!NOTE]
+> Smart Comfort waits 10 minutes after each Home Assistant restart before sending anything, and an alert only starts once its condition has lasted for a while (15 minutes for "too hot", for example). Don't expect a notification the second you save.

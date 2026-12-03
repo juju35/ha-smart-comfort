@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.3 - 2026-12-03
+
+### Fixes
+- Documentation: a user manual (https://juju35.github.io/ha-smart-comfort/) — getting started, the panel, alerts, devices, lighting, cards, YAML and troubleshooting — linked from the integration's Documentation link in Home Assistant and from the top of the README.
+
 ## 2.5.2 - 2026-12-03
 
 ### Fixes
