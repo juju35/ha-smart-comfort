@@ -223,6 +223,8 @@ main { outline: none; min-width: 0; }
 .md blockquote.alert-note { --a: var(--primary-color); }
 .md blockquote.alert-important { --a: #8e24aa; }
 .md blockquote.alert-warning { --a: var(--warning-color); }
+.md blockquote.alert-example { --a: #1e88e5; }
+.md blockquote.alert-summary { --a: var(--c); padding: 12px 16px; border-left-width: 4px; font-size: 15.5px; }
 .md blockquote p { margin: 4px 0; }
 .md .alert-title {
   display: flex; align-items: center; gap: 6px; margin: 2px 0 4px;
@@ -236,6 +238,8 @@ main { outline: none; min-width: 0; }
 }
 .md .alert-tip .alert-title::before { content: "\2713"; }
 .md .alert-warning .alert-title::before, .md .alert-important .alert-title::before { content: "!"; }
+.md .alert-example .alert-title::before { content: "\2192"; }
+.md .alert-summary .alert-title::before { content: "\2261"; }
 
 /* Tables: a tile header, thin dividers; rows become small cards on phones */
 .md table { display: block; width: 100%; overflow-x: auto; border-collapse: separate; border-spacing: 0; margin: 12px 0; font-size: 14px; }

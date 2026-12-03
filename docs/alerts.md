@@ -5,6 +5,9 @@ icon: mdiBellRingOutline
 subtitle: How Smart Comfort decides when to notify you, and how to tune it.
 ---
 
+> [!SUMMARY]
+> An alert starts when a problem **lasts** (not at the first peak), you get **one** notification for it, a new one only if it gets **clearly worse**, and the notification **disappears by itself** once everything is back to normal. Each alert can be tuned: its temperature (or level), how urgent it is, how long to wait.
+
 ## The life of an alert
 
 Take a bedroom whose "too hot" threshold is 27 °C:
@@ -17,24 +20,27 @@ Take a bedroom whose "too hot" threshold is 27 °C:
 
 That's the whole idea: **one problem, one notification**, again only if it gets worse.
 
+> [!TIP]
+> The words in italics — *delay*, *digest window*, *escalation step*, *hysteresis* — are the settings you'll find under **Advanced** in each alert. The [glossary](glossary.md) explains each of them in one sentence.
+
 ## The alerts
 
-| Alert | In plain words |
-|---|---|
-| Too hot / Too cold | The room is above / below its threshold |
-| Open the windows | It's warmer inside than outside: airing would cool the room |
-| Close the windows | A window is open while it's hotter outside |
-| Window open in the cold | A window has been open a while and it's cold outside (off by default) |
-| High CO₂ | The air is stale: time to air the room |
-| Polluted air | Fine particles or air quality index too high |
-| High humidity | Above 70 % by default |
-| Condensation risk | The coldest wall is close to the dew point: risk of mould |
-| Open the windows (drier outside) | The outdoor air would dry a damp room |
-| Tank full | A dehumidifier needs emptying |
-| Heating fault | A heater heats but the room doesn't warm up |
-| Low pellets | A pellet stove is running low |
-| Noisy room | The sound level is too high |
-| Close the windows (noisy / poor air outside) | A window is open while it's noisy or polluted outside |
+| Alert | In plain words | Example (default values) |
+|---|---|---|
+| Too hot / Too cold | The room is above / below its temperature | The bedroom stays above 27 °C, or below 17 °C |
+| Open the windows | It's warmer inside than outside: airing would cool the room | 25 °C inside, 21 °C outside, windows closed |
+| Close the windows | A window is open while it's hotter outside | A window open, 30 °C outside, 26 °C inside |
+| Window open in the cold | A window has been open a while and it's cold outside — off by default | The kitchen window open for 20 minutes at 5 °C outside |
+| High CO₂ | The air is stale: time to air the room | The office above 1200 ppm after a long meeting |
+| Polluted air | Fine particles or air quality index too high | PM2.5 above 25 µg/m³ while cooking |
+| High humidity | The air is too damp | The bathroom above 70 % |
+| Condensation risk | The coldest wall is close to the dew point: risk of mould | A bedroom in winter, damp, with cold outer walls |
+| Open the windows (drier outside) | The outdoor air would dry a damp room | A damp laundry room on a dry, sunny day |
+| Tank full | A dehumidifier needs emptying | Its tank sensor turns on |
+| Heating fault | A heater heats but the room doesn't warm up | The radiator heats for 90 minutes, the room stays cold |
+| Low pellets | A pellet stove is running low | Its pellet level below 20 % |
+| Noisy room | The sound level is too high | The living room above 60 dB |
+| Close the windows (noisy / poor air outside) | A window is open while it's noisy or polluted outside | Roadworks in the street, the bedroom window open |
 
 Each alert has a **severity**:
 

@@ -5,6 +5,22 @@ icon: mdiViewDashboardOutline
 subtitle: A tour of the Smart Comfort page in the sidebar, tab by tab.
 ---
 
+> [!SUMMARY]
+> Everything happens on the **Smart Comfort** page of the sidebar (for administrators). **Overview** is your daily view, **Activity** explains what was done, the other tabs are for setting things up. Nothing changes until you click **Save**.
+
+## Where do I…?
+
+| I want to… | Go to |
+|---|---|
+| See what's wrong right now | **Overview** → *To handle* |
+| Stop being notified about a problem for a while | **Overview** → **Snooze** on the alert (4 hours) |
+| Understand why a device just turned on | **Activity** |
+| Pause the control of every device at once | **Overview** → the *Device control* switch |
+| Add a sensor or a device to a room | **Rooms** → the room → **+** |
+| Change the "too hot" temperature | **Alerts** (every room) or **Rooms** → the room → *Alerts* (one room) |
+| Stop notifications at night | **Schedule** → *Quiet hours* |
+| Choose which phone gets the notifications | **Settings** → *Notifications* |
+
 ## The top bar and the sidebar badge
 
 The top bar shows the state of the home at a glance: the number of points to watch, the **comfort score**, the outdoor temperature, and an illustration that changes with the situation (hot, cold, cooling, an alert). Its round buttons send a summary now (**Notify now**) or open the integration.

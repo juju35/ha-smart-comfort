@@ -5,6 +5,9 @@ icon: mdiRocketLaunchOutline
 subtitle: Install Smart Comfort, discover your rooms and receive your first notification.
 ---
 
+> [!SUMMARY]
+> Six steps, about ten minutes: install, add the integration, let **Discover** find your rooms, check them, choose your phone, save. No YAML.
+
 ## Before you begin
 
 You need:
@@ -41,6 +44,17 @@ Open **Smart Comfort** in the sidebar. As nothing is set up yet, the Overview of
 
 Discover creates a room for each area that has something to follow, and fills it in: sensors, windows and doors, devices, lights. Garden, terrace or balcony areas become **outdoor places**. Cellars, garages and workshops are marked as **annexes** (they only watch for frost and mould).
 
+> [!EXAMPLE]
+> Your home has the areas *Living room*, *Bedroom*, *Bathroom*, *Garage* and *Garden*. Discover proposes:
+>
+> - **Living room** — its temperature and CO₂ sensors, the window sensor, the air conditioner and the ceiling light
+> - **Bedroom** — its temperature sensor, the window, the purifier, the bedside lamp, and a *quiet morning* (dimmer lights after the night)
+> - **Bathroom** — its humidity sensor and the extractor fan
+> - **Garage** — as an **annex**: only frost and mould are watched
+> - **Garden** — as an **outdoor place**, with its temperature sensor
+>
+> A hallway with only a door sensor is left out: there is nothing to follow in it.
+
 Nothing is saved yet: you land on the **Rooms** tab to check the result.
 
 ## 4. Check the rooms
@@ -69,7 +83,7 @@ While you're there, consider:
 
 Click **Save**. The integration reloads with your configuration.
 
-To check that notifications reach you, press **Notify now** in the top bar: you receive a summary of the current problems (if there are none, nothing is sent — that's good news).
+To check that notifications reach you, press **Notify now** in the top bar: you receive a summary of the current problems. If there are none, nothing is sent — that's good news.
 
 ## What's next
 

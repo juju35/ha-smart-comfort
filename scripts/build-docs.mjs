@@ -6,6 +6,7 @@
 // Page front matter: title, order (navigation), icon (mdi name), subtitle. In the Markdown:
 //   ![alt](shot:panel-overview|700)  a screenshot of screenshots/, its dark twin shown with a dark theme
 //   > [!TIP] / [!NOTE] / [!WARNING]  callouts, as on GitHub
+//   > [!EXAMPLE] / [!SUMMARY]        an example from real life / the page "in short"
 //   <a class="btn" …>                buttons (the site's tinted pills)
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -75,13 +76,13 @@ function render(body) {
       },
       blockquote({ tokens }) {
         const first = tokens[0];
-        const m = first?.type === "paragraph" && first.raw.match(/^\[!(NOTE|TIP|WARNING|IMPORTANT)\]\s*/);
+        const m = first?.type === "paragraph" && first.raw.match(/^\[!(NOTE|TIP|WARNING|IMPORTANT|EXAMPLE|SUMMARY)\]\s*/);
         if (!m) return `<blockquote>${this.parser.parse(tokens)}</blockquote>\n`;
         first.raw = first.raw.slice(m[0].length);
         first.text = first.text.replace(/^\[!\w+\]\s*/, "");
         first.tokens = Lexer.lexInline(first.text);
         const kind = m[1].toLowerCase();
-        const label = { note: "Note", tip: "Tip", warning: "Warning", important: "Important" }[kind];
+        const label = { note: "Note", tip: "Tip", warning: "Warning", important: "Important", example: "Example", summary: "In short" }[kind];
         return `<blockquote class="alert alert-${kind}"><p class="alert-title">${label}</p>${this.parser.parse(tokens)}</blockquote>\n`;
       },
       table(token) {
