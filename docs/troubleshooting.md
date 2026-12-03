@@ -1,0 +1,75 @@
+---
+title: Troubleshooting
+order: 9
+icon: mdiLifebuoy
+subtitle: Answers to the most common questions and problems.
+---
+
+## First reflex: the Activity tab
+
+Whatever surprises you — a device turning on, a light dimming, a notification — the **Activity** tab of the panel says what Smart Comfort did and why. If an action isn't listed there, it wasn't Smart Comfort.
+
+## Notifications
+
+### I don't receive anything
+
+- Check **Settings → Notifications**: is a notify action selected?
+- Is the **Notifications** switch on (Overview)?
+- Are you in **quiet hours**, or is nobody home? Only critical alerts are sent then.
+- Was Home Assistant restarted less than 10 minutes ago?
+- Press **Notify now**: if there's a current problem, you receive it at once.
+
+### The notification stays on my phone
+
+Clearing needs the **Companion app** notifier (`notify.mobile_app_…`, or a group of them). Other notifiers can't remove a notification.
+
+### I'm notified again for the same problem
+
+That's the escalation: the value got worse by the escalation step (1 °C for "too hot"). Raise the step, or set it to 0. Also check that no **reminder** is set in Settings → Notifications.
+
+## Devices
+
+### The air conditioner turned on although it's cold outside
+
+Check **Min. outdoor temperature** (`climate.min_outdoor`, 18 °C by default) in Settings → Device control → Air conditioner: no cooling while it's cooler outside. Raising the room's *Cool above* threshold helps too.
+
+### A device keeps undoing what I set
+
+Smart Comfort leaves a device alone for an hour after you change it by hand (*Manual override*), then applies its target again. Increase the delay, adjust the device's thresholds, or remove the device from the room if you'd rather drive it yourself. A device with *Reset at* goes back to normal at that time even after a change by hand.
+
+### A device does nothing
+
+- Is **Device control** on, and its family on in the menu?
+- Is a window of the room open? Cooling and drying stop then.
+- Is it the quiet night, a nap, or is the device left alone after a change by hand? The Overview shows it ("manual until…").
+- For heating: is it warmer outside than *Off from (outdoors)* (16 °C)?
+
+### Smart Comfort and an automation fight over a device
+
+Don't drive the same device from both. Remove the device from the room in Smart Comfort, or disable your automation.
+
+## Sensors and rooms
+
+### A window sensor seems ignored
+
+A window sensor unavailable for 10 minutes (empty battery…) is left out of its room so it doesn't block the alerts and devices. It comes back as soon as it reports again.
+
+### Discover picked the wrong sensor
+
+Change it in the room (Rooms → Sensors). Running Discover again won't overwrite your choice.
+
+### Discover missed a room or a device
+
+Discover looks at **areas**: assign the device to the right area in Home Assistant, then run Discover again. You can also add anything by hand with the **+** buttons.
+
+## Getting help
+
+When opening an issue, attach the diagnostics: **Settings → Devices & services → Smart Comfort → ⋮ → Download diagnostics** (your notifiers are redacted). Debug logs help too:
+
+```yaml
+logger:
+  logs:
+    custom_components.smart_comfort: debug
+```
+
+<p class="btn-row"><a class="btn" href="https://github.com/juju35/ha-smart-comfort/issues">Open an issue on GitHub</a></p>

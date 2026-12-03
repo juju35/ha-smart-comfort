@@ -10,6 +10,10 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/custom_components/smart_comfort/brand/icon.png" alt="Smart Comfort" width="120"></p>
 
+<p align="center"><a href="https://juju35.github.io/ha-smart-comfort/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20User%20manual-start%20here-2E7D32?style=for-the-badge" alt="User manual — start here" height="36"></a></p>
+
+<p align="center"><b>New to Smart Comfort?</b> The <a href="https://juju35.github.io/ha-smart-comfort/">user manual</a> walks you through it: <a href="https://juju35.github.io/ha-smart-comfort/getting-started">getting started</a> · <a href="https://juju35.github.io/ha-smart-comfort/panel">the panel</a> · <a href="https://juju35.github.io/ha-smart-comfort/alerts">alerts</a> · <a href="https://juju35.github.io/ha-smart-comfort/devices">devices</a> · <a href="https://juju35.github.io/ha-smart-comfort/troubleshooting">troubleshooting</a></p>
+
 Home Assistant integration for **fewer, smarter comfort alerts** — too hot, too cold, CO₂, humidity, windows to open or close — and **automatic control of air conditioners, fans, purifiers, dehumidifiers, heating and covers**, room by room.
 
 A comfort automation with a cooldown notifies again every hour or two while a room stays warm. Smart Comfort sends **one notification when a problem starts**, another only if it gets worse, groups everything into a single notification that replaces the previous one, and clears it from the phones once all is back to normal.
@@ -81,7 +85,7 @@ Copy `custom_components/smart_comfort/` to `/config/custom_components/smart_comf
 2. Open **Smart Comfort** in the sidebar and click **Discover**: a room is created for each area with something to follow, with its sensors, windows, devices and lights
 3. Check the rooms, pick where notifications go (**Settings → Notifications**), and click **Save**
 
-Every default is meant to work as is; change only what you need.
+Every default is meant to work as is; change only what you need. The [user manual](https://juju35.github.io/ha-smart-comfort/getting-started) walks through these steps with screenshots.
 
 ### Configuration panel
 

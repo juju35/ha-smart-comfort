@@ -5,11 +5,11 @@
   "categories": ["climate"],
   "codeowners": ["@juju35"],
   "config_flow": true,
-  "documentation": "https://github.com/juju35/ha-smart-comfort",
+  "documentation": "https://juju35.github.io/ha-smart-comfort/",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/juju35/ha-smart-comfort/issues",
   "requirements": ["ruamel.yaml==0.19.1"],
   "single_config_entry": true,
-  "version": "2.5.2"
+  "version": "2.5.3"
 }

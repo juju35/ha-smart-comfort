@@ -1,0 +1,84 @@
+---
+title: The panel
+order: 3
+icon: mdiViewDashboardOutline
+subtitle: A tour of the Smart Comfort page in the sidebar, tab by tab.
+---
+
+## The top bar and the sidebar badge
+
+The top bar shows the state of the home at a glance: the number of points to watch, the **comfort score**, the outdoor temperature, and an illustration that changes with the situation (hot, cold, cooling, an alert). Its round buttons send a summary now (**Notify now**) or open the integration.
+
+The sidebar item carries a badge with the number of active alerts, coloured by the worst one.
+
+![The sidebar badge](shot:panel-sidebar|500)
+
+> [!TIP]
+> Changes are never applied until you click **Save** (at the right of the tabs). **Discard** drops them.
+
+## Overview
+
+Your daily view.
+
+- **Switches** for the notifications, the device control and the adaptive lighting. The device control switch opens a menu to turn off one family only (air conditioners, fans, purifiers, dehumidifiers, heating, covers).
+- **To handle**: the active alerts, with **Snooze** (no notification for 4 hours) and **Got it** (no more reminders for this problem).
+- **Rooms**: the readings and devices of each room, what each device is aiming for, and the devices currently left alone because you changed them by hand.
+- A **room filter** above: the rooms with alerts first, the fine ones grouped behind "+ N OK".
+
+## Activity
+
+What Smart Comfort did, and why: "Cooling", "Window boost", "Off: a window stays open", "Changed by hand: left alone until 15:20", notifications sent and cleared…
+
+![The Activity tab](shot:panel-activity|700)
+
+This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, lights, notifications or changes by hand, and by room. Click a line to open its entity.
+
+## Rooms
+
+Where each room is set up. Each room folds into sections:
+
+| Section | What you set |
+|---|---|
+| **Sensors** | Temperature, humidity, CO₂, noise, air quality |
+| **Windows and doors** | The openings that hold back or trigger window alerts and boosts |
+| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers, covers |
+| **Lighting** | Dimmable lights, quiet morning, naps |
+| **Alerts** | Alerts customised for this room only |
+
+Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
+
+![A room](shot:panel-room|591)
+
+## Outdoors
+
+Garden, terrace, balcony: their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
+
+Outdoor values decide the window advice: open when it's cooler outside, close when it's hotter, noisier or polluted.
+
+## Alerts
+
+One line per alert with its state, threshold and severity. Open a line to change it; hysteresis, delay and escalation are under **Advanced**. The **Annex defaults** group holds the same settings for cellars, garages and the like.
+
+See [Alerts and notifications](alerts.md) for what each setting does.
+
+## Schedule
+
+All the time windows on one 24-hour line, with the time now:
+
+| Window | Effect |
+|---|---|
+| **Quiet hours** | Only critical alerts are sent |
+| **Quiet night** | Devices run quieter, lights at their night level |
+| **Quiet morning** | Bedroom lights stay dimmer |
+| **Window boost** | Fans and purifiers at full speed while a window is open |
+| **Displays off** | Indicator lights and screens of the devices off |
+
+![The Schedule tab](shot:panel-schedule|698)
+
+## Settings
+
+Notifications (where, presence, grouping, reminders), the default behaviour of each device family, adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
+
+## YAML
+
+Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue.
