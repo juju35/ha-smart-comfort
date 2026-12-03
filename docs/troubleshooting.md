@@ -31,7 +31,7 @@ That's the escalation: the value got worse by the escalation step (1 °C for "to
 
 ### The air conditioner turned on although it's cold outside
 
-Set **Minimum outdoor temperature** (`climate.min_outdoor`, 18 °C by default) in Settings → Device control → Air conditioners: no cooling while it's cooler outside. Raising the room's *Cool above* threshold helps too.
+Check **Min. outdoor temperature** (`climate.min_outdoor`, 18 °C by default) in Settings → Device control → Air conditioner: no cooling while it's cooler outside. Raising the room's *Cool above* threshold helps too.
 
 ### A device keeps undoing what I set
 
@@ -42,7 +42,7 @@ Smart Comfort leaves a device alone for an hour after you change it by hand (*Ma
 - Is **Device control** on, and its family on in the menu?
 - Is a window of the room open? Cooling and drying stop then.
 - Is it the quiet night, a nap, or is the device left alone after a change by hand? The Overview shows it ("manual until…").
-- For heating: is it warmer outside than *Max outdoor* (16 °C)?
+- For heating: is it warmer outside than *Off from (outdoors)* (16 °C)?
 
 ### Smart Comfort and an automation fight over a device
 

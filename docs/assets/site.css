@@ -183,7 +183,7 @@ main { outline: none; min-width: 0; }
 .md > p, .md > ul, .md > ol, .md > blockquote, .md > h3 { max-width: 82ch; }
 .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
 .md h2 { display: flex; align-items: center; font-size: 18px; font-weight: 500; margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--divider-color); }
-.md .toc + h2, .md > h2:first-child { border-top: 0; padding-top: 4px; }
+.md .toc + h2, .md .btn-row + h2, .md > h2:first-child { border-top: 0; padding-top: 4px; }
 .md h3 { font-size: 16px; font-weight: 500; margin: 22px 0 6px; }
 .md a.hl { margin-left: 6px; padding: 0 4px; border-radius: 4px; font-weight: 400; color: var(--secondary-text-color); opacity: 0; transition: opacity .15s; }
 .md h2:hover a.hl, .md h3:hover a.hl, .md a.hl:focus-visible { opacity: 1; }
@@ -297,7 +297,7 @@ main { outline: none; min-width: 0; }
   .coffee-btn { padding: 0 8px; margin-right: 2px; }
   .pager .btn { padding: 0 12px; }
 }
-@media (max-width: 420px) { .brand-text { font-size: 15px; } .brand-text b + * { display: none; } }
+@media (max-width: 420px) { .brand-text .brand-sub { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

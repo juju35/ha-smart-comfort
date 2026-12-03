@@ -10,7 +10,7 @@ subtitle: Install Smart Comfort, discover your rooms and receive your first noti
 You need:
 
 - **Home Assistant 2024.12** or newer
-- **Areas** for your rooms (Settings → Areas, labs & zones), with your sensors and devices assigned to them — this is how Smart Comfort finds them
+- **Areas** for your rooms (Settings → Areas, labels & zones), with your sensors and devices assigned to them — this is how Smart Comfort finds them
 - At least a **temperature sensor** in the rooms you want to follow
 - The **Home Assistant Companion app** on your phone, for the notification buttons (Snooze, Got it) and for notifications that clear themselves
 

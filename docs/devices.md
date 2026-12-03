@@ -48,11 +48,11 @@ A bathroom extractor can be boosted after a shower (a quick rise in humidity) by
 
 ## Heating
 
-- **Comfort or eco from a schedule** (a `schedule` helper: on = comfort). Without a schedule: comfort all the time.
+- **Comfort or eco from a schedule** (a `schedule` helper: on = comfort). Without a schedule: comfort all the time (frost protection in an annex).
 - **Away** setpoint while nobody is home, **frost protection** in annexes and while a window stays open.
 - **Off when it's warm outside** (16 °C), and never while the air conditioner cools.
 - **Anticipation**: comfort starts early enough for the room to be warm on time, from how fast it warms up.
-- **EDF Tempo**: a little cooler on red and white days.
+- **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
 - Works with thermostats, pilot wire radiators (by their presets) and pellet stoves.
 
 > [!NOTE]

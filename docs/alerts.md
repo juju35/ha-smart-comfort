@@ -10,8 +10,8 @@ subtitle: How Smart Comfort decides when to notify you, and how to tune it.
 Take a bedroom whose "too hot" threshold is 27 °C:
 
 1. **14:00** — the bedroom reaches 27.2 °C. The alert is *pending*: it waits for the condition to last (15 minutes by default) so a short peak doesn't bother you.
-2. **14:15** — still above 27 °C: the alert becomes *active*. Smart Comfort waits a few more minutes (the *digest window*, 5 minutes) in case other problems come up, then sends **one** notification listing everything that's wrong.
-3. **14:15 to 18:00** — the bedroom stays between 27 and 28 °C. Nothing more is sent.
+2. **14:15** — still above 27 °C: the alert becomes *active*. Smart Comfort waits 5 more minutes (the *digest window*) in case other problems come up, then, at 14:20, sends **one** notification listing everything that's wrong.
+3. **Through the afternoon** — the bedroom stays between 27 and 28 °C. Nothing more is sent.
 4. **16:30** — it reaches 28.3 °C, a full degree worse (the *escalation step*): a new notification replaces the previous one on your phone.
 5. **19:00** — the room cools down. The alert ends only once the temperature is back below 26.5 °C (the threshold minus the *hysteresis*), so it doesn't flicker around 27 °C. When no notified problem is left, the notification is **removed from your phone**.
 

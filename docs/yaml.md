@@ -41,7 +41,7 @@ rooms:
       too_hot: { threshold: 25 }
 ```
 
-Only `rooms` is required. Every option you leave out uses its default.
+Everything is optional apart from the rooms themselves: every option you leave out uses its default.
 
 ## Settings at three levels
 

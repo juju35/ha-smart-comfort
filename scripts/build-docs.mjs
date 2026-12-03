@@ -177,7 +177,7 @@ function page(p, pages) {
     <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Pages" aria-expanded="false" aria-controls="side">${icon("mdiMenu")}</button>
     <a class="brand" href="./">
       <img class="brand-icon" src="${RAW}/custom_components/smart_comfort/brand/icon.png" alt="" width="32" height="32">
-      <span class="brand-text"><b>Smart Comfort</b> user manual</span>
+      <span class="brand-text"><b>Smart Comfort</b><span class="brand-sub"> user manual</span></span>
     </a>
     <nav class="actions">
       <a class="coffee-btn" href="${COFFEE}" target="_blank" rel="noopener" title="Buy me a coffee">${COFFEE_CUP}<span>Buy me a coffee</span></a>
