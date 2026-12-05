@@ -603,3 +603,69 @@ def test_rest_leaves_what_it_did_not_start_or_was_changed_by_hand():
     c.targets["fan.f"] = "on"
     c.manual_change("fan.f", T0)
     assert c.rest(T0, room, "fans", states) == []
+
+
+def fans(cmds):
+    return [call for call in calls(cmds) if call[0].startswith("fan.")]
+
+
+def heated_room(**heater):
+    s = room_settings(fans=["fan.f"], heating=["climate.h"])
+    return Controller(s), s.rooms[0], {"climate.h": DeviceState(on=True, hvac_mode="heat", **heater)}
+
+
+def test_fan_does_not_blow_while_a_heater_heats():
+    c, room, heater = heated_room(hvac_action="heating", setpoint=19.0)
+    off = {**heater, "fan.f": DeviceState(on=False)}
+    # A heating overshoot above on_above: no fan turned on to cool a heated room.
+    assert fans(c.evaluate(T0, NOON, room, ctx(23.5), off)) == []
+    # Blowing on Smart Comfort's command when the heater starts: turned off.
+    c.targets["fan.f"] = "on"
+    on = {**heater, "fan.f": DeviceState(on=True, percentage=50)}
+    assert fans(c.evaluate(T0, NOON, room, ctx(23.5), on)) == [("fan.f", "fan.turn_off", {})]
+
+
+def test_fan_does_not_blow_while_a_thermostat_idles_at_a_warm_setpoint():
+    # A thermostat between two heating cycles, aiming at 22 °C (the fan's off threshold): still heating the room.
+    c, room, heater = heated_room(hvac_action="idle", setpoint=22.0)
+    assert fans(c.evaluate(T0, NOON, room, ctx(23.5), {**heater, "fan.f": DeviceState(on=False)})) == []
+
+
+def test_fan_blows_with_a_heater_kept_in_heat_mode_at_a_low_setpoint():
+    # Summer: a valve left in heat mode at 16 °C, idle: no heating, the fan cools.
+    c, room, heater = heated_room(hvac_action="idle", setpoint=16.0)
+    states = {**heater, "fan.f": DeviceState(on=False)}
+    assert fans(c.evaluate(T0, NOON, room, ctx(23.5), states))[0] == ("fan.f", "fan.turn_on", {})
+
+
+def test_fan_blows_with_a_heat_pump_in_heat_cool():
+    # A reversible heat pump in heat_cool (or auto) may well be cooling: not heating.
+    s = room_settings(fans=["fan.f"], heating=["climate.h"])
+    room = s.rooms[0]
+    for mode in ("heat_cool", "auto"):
+        c = Controller(s)
+        states = {"climate.h": DeviceState(on=True, hvac_mode=mode, setpoint=24.0), "fan.f": DeviceState(on=False)}
+        assert fans(c.evaluate(T0, NOON, room, ctx(23.5), states))[0] == ("fan.f", "fan.turn_on", {})
+
+
+def test_fan_turned_on_by_hand_is_left_alone_while_heated():
+    c, room, heater = heated_room(hvac_action="heating", setpoint=21.0)
+    states = {**heater, "fan.f": DeviceState(on=True, percentage=50)}
+    assert fans(c.evaluate(T0, NOON, room, ctx(23.5), states)) == []
+
+
+def test_fan_blows_again_once_the_heater_is_off():
+    s = room_settings(fans=["fan.f"], heating=["climate.h"])
+    c, room = Controller(s), s.rooms[0]
+    states = {"fan.f": DeviceState(on=False), "climate.h": DeviceState(on=False, hvac_mode="off")}
+    assert fans(c.evaluate(T0, NOON, room, ctx(23.5), states))[0] == ("fan.f", "fan.turn_on", {})
+
+
+def test_climate_does_not_cool_while_a_heater_set_by_hand_heats():
+    s = room_settings(climate={"entity_id": "climate.ac"}, heating=["climate.h"])
+    c, room = Controller(s), s.rooms[0]
+    states = {
+        "climate.ac": DeviceState(on=False, hvac_mode="off"),
+        "climate.h": DeviceState(on=True, hvac_mode="heat", hvac_action="heating", setpoint=19.0),
+    }
+    assert [call for call in calls(c.evaluate(T0, NOON, room, ctx(24.0), states)) if call[0] == "climate.ac"] == []

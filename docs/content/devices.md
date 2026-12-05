@@ -46,6 +46,11 @@ Each section below follows the same plan: what the device does, an example, and 
 > [!EXAMPLE]
 > The bedroom is at 24 °C: the fan runs at half speed. You open the window at 10:00: it goes to full speed while the window stays open, then back to half speed. Below 22 °C, it turns off.
 
+While the room is heated, the fan **doesn't turn on to cool it**: a winter evening a little warm from the heating doesn't start it. The room counts as heated when one of its heaters in heat mode is heating, or aims at least at the fan's *Off below* temperature (a thermostat resting between two cycles), whoever set it: Smart Comfort, you, or its own schedule. One already blowing on Smart Comfort's command turns off; one you turned on yourself is left alone. The air conditioner follows the same rule.
+
+> [!NOTE]
+> A valve left in heat mode at a low setpoint in summer doesn't count, nor a heat pump in *auto* or *heat/cool* (it may be cooling).
+
 A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises a shower from a quick rise in humidity (10 points in 10 minutes), and runs the extractor at its shower speed for 30 minutes.
 
 | Setting | Default | What it changes |
