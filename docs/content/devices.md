@@ -46,6 +46,8 @@ Each section below follows the same plan: what the device does, an example, and 
 > [!EXAMPLE]
 > The bedroom is at 24 °C: the fan runs at half speed. You open the window at 10:00: it goes to full speed while the window stays open, then back to half speed. Below 22 °C, it turns off.
 
+While one of the room's heaters heats (a thermostat in heat mode, by hand or by its own schedule), the fan **doesn't turn on to cool the room**: a winter evening a little warm from the heating doesn't start it. One already blowing on Smart Comfort's command turns off; one you turned on yourself is left alone.
+
 A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises a shower from a quick rise in humidity (10 points in 10 minutes), and runs the extractor at its shower speed for 30 minutes.
 
 | Setting | Default | What it changes |

@@ -407,8 +407,9 @@ class SmartComfort:
         if new.context.id in self._contexts:
             return
         now = dt_util.utcnow()
-        # While Home Assistant starts, entities settle on their first state: not a manual change.
-        if not self._settled(now):
+        # While Home Assistant starts, entities settle on their first state: not a manual change. A change made by a
+        # user (dashboard, app) is one all the same, startup grace or not.
+        if not self._settled(now) and new.context.user_id is None:
             return
         grace = COVER_GRACE if entity_id.startswith("cover.") else COMMAND_GRACE
         if (sent := self._commanded.get(entity_id)) is not None and now - sent < grace:

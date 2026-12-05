@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5.4 - 2026-12-05
+
+### Fixes
+- Fans no longer turn on to cool a room whose heaters heat (a thermostat in heat mode, by hand or by its own schedule): a winter room a little above the fan's *On from* threshold kept its fan blowing. A fan blowing on Smart Comfort's command turns off then; one turned on by hand is left alone.
+- A device turned off or changed by a user (dashboard, app) in the minutes after Home Assistant starts is now a manual override, instead of being turned back on by Smart Comfort.
+
 ## 2.5.3 - 2026-12-03
 
 ### Fixes

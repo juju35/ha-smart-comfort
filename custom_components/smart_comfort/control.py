@@ -573,6 +573,17 @@ class Controller:
         """A heater of the room has a heating target of Smart Comfort's."""
         return any(heating(self.targets.get(h.entity_id)) for h in room.heating)
 
+    def warming(self, room: Room, ctx: RoomContext, states: dict[str, DeviceState]) -> bool:
+        """The room is being heated: a heater of Smart Comfort's heats, or one of the room's heaters is in heat mode
+        (set by hand, by its own schedule…). No fan blows to cool it down then."""
+        if ctx.heating:
+            return True
+        for dev in room.heating:
+            state = states.get(dev.entity_id)
+            if state is not None and state.available and state.hvac_mode in ("heat", "auto", "heat_cool"):
+                return True
+        return False
+
     def showering(self, room: Room, now: datetime, humidity: float | None) -> bool:
         """The room's humidity rose like after a shower (shower_rise within SHOWER_WINDOW): boosted for shower_boost."""
         rise = self.settings.shower_rise
@@ -676,11 +687,13 @@ class Controller:
         ctx.cooling = (
             bool(room.climate) and on.get("climate", True) and self.targets.get(room.climate.entity_id) in COOLING
         )
+        warming = self.warming(room, ctx, states)
         for fan in room.fans if on.get("fans", True) else ():
             # No window boost at night for a device that has night settings: it would be loud.
             boost = boost_hours and not (night and fan.quiet)
+            shower_now = shower and not (night and fan.quiet)
             cmds += self._device(
-                now, fan.entity_id, states, self._fan(fan, ctx, boost, night, shower and not (night and fan.quiet), now)
+                now, fan.entity_id, states, self._fan(fan, ctx, boost, night, shower_now, now, warming)
             )
         for purifier in room.purifiers if on.get("purifiers", True) else ():
             state = states.get(purifier.entity_id)
@@ -799,6 +812,7 @@ class Controller:
         night: bool = False,
         shower: bool = False,
         now: datetime | None = None,
+        warming: bool = False,
     ) -> Any:
         current = self.targets.get(dev.entity_id)
         retry = self.retry.get(dev.entity_id)
@@ -825,6 +839,12 @@ class Controller:
             target = TARGET_OFF
         else:
             target = current
+        if target in (TARGET_ON, TARGET_ON_NIGHT) and warming:
+            # The room's heaters heat (winter, a heating overshoot…): no blowing to cool it. Smart Comfort's own
+            # blowing stops, a fan turned on by hand is left alone.
+            if current not in (TARGET_ON, TARGET_ON_NIGHT):
+                return None
+            target = TARGET_OFF
         if (
             target == TARGET_ON
             and current not in BLOWING

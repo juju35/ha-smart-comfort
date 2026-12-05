@@ -383,7 +383,7 @@ Cools above a temperature once the windows have been closed a while, off below a
 <details>
 <summary>Fans (<code>fans.*</code>)</summary>
 
-On above a temperature, off below another one, full speed while a window is open during the day.
+On above a temperature, off below another one, full speed while a window is open during the day. Not turned on while one of the room's heaters heats (in heat mode); a fan blowing on Smart Comfort's command is turned off then.
 
 | Option | Default | Description |
 |---|---|---|

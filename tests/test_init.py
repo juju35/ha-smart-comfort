@@ -10,7 +10,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
@@ -1634,3 +1634,20 @@ async def test_options_flow_keeps_wait_covers(hass: HomeAssistant) -> None:
     assert entry.options["control"]["climate"]["wait_covers"] == 0
     assert entry.options["control"]["fans"]["wait_covers"] == 5
     assert settings.rooms == ()
+
+
+async def test_change_by_a_user_during_the_startup_grace_is_manual(hass: HomeAssistant, notify, fan_calls) -> None:
+    _states(hass, sejour=21.0)
+    entry = await _setup(hass, {**OPTIONS, "startup_grace": 10})
+    manager = entry.runtime_data
+    manager.started_at = dt_util.utcnow()
+    controller = manager.controller
+    controller.targets["fan.sejour"] = "on"
+    hass.states.async_set("fan.sejour", "on", {"percentage": 50})
+    await hass.async_block_till_done()
+    # The device settling on its state while Home Assistant starts: not a manual change.
+    assert "fan.sejour" not in controller.overrides
+    # Turned off from the dashboard or the app: a manual change, startup grace or not.
+    hass.states.async_set("fan.sejour", "off", {"percentage": 0}, context=Context(user_id="user"))
+    await hass.async_block_till_done()
+    assert "fan.sejour" in controller.overrides
