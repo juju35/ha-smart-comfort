@@ -9,7 +9,13 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any
 
-from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, STATE_UNAVAILABLE, STATE_UNKNOWN, UnitOfTemperature
+from homeassistant.const import (
+    ATTR_UNIT_OF_MEASUREMENT,
+    EVENT_CALL_SERVICE,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+    UnitOfTemperature,
+)
 from homeassistant.core import CALLBACK_TYPE, Context, CoreState, Event, HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -232,6 +238,8 @@ class SmartComfort:
         self._notify_lock = asyncio.Lock()
         self._deliveries = 0
         self._contexts: deque[str] = deque(maxlen=200)
+        # Contexts of the actions called by others (HomeKit, an app, an automation…) during the startup grace.
+        self._called: deque[str] = deque(maxlen=200)
         self._commanded: dict[str, datetime] = {}
         # Device (or entity) whose command failed -> end of its pause: no command to it until then.
         self._paused: dict[str, datetime] = {}
@@ -269,6 +277,7 @@ class SmartComfort:
         self._track()
         self._unsubs.append(async_track_time_interval(self.hass, self._interval, timedelta(seconds=EVALUATE_INTERVAL)))
         self._unsubs.append(self.hass.bus.async_listen("mobile_app_notification_action", self._action))
+        self._unsubs.append(self.hass.bus.async_listen(EVENT_CALL_SERVICE, self._service_called))
 
     async def async_stop(self) -> None:
         """Stop, once the evaluation in progress (if any) is over, and hand the state to the next instance."""
@@ -392,6 +401,12 @@ class SmartComfort:
         if self._debounce is None and not self._stopped:
             self._debounce = async_call_later(self.hass, DEBOUNCE, self._debounced)
 
+    @callback
+    def _service_called(self, event: Event) -> None:
+        """Remembers the actions called by others while starting: the changes they cause are made by someone."""
+        if event.context.id not in self._contexts and not self._settled(dt_util.utcnow()):
+            self._called.append(event.context.id)
+
     async def _debounced(self, _now: datetime) -> None:
         self._debounce = None
         await self.async_evaluate()
@@ -407,9 +422,10 @@ class SmartComfort:
         if new.context.id in self._contexts:
             return
         now = dt_util.utcnow()
-        # While Home Assistant starts, entities settle on their first state: not a manual change. A change made by a
-        # user (dashboard, app) is one all the same, startup grace or not.
-        if not self._settled(now) and new.context.user_id is None:
+        # While Home Assistant starts, entities settle on their first state: not a manual change. A change made by
+        # someone (a user, HomeKit, Siri, an automation…: an action called by another than Smart Comfort) is one all
+        # the same, startup grace or not.
+        if not self._settled(now) and new.context.user_id is None and new.context.id not in self._called:
             return
         grace = COVER_GRACE if entity_id.startswith("cover.") else COMMAND_GRACE
         if (sent := self._commanded.get(entity_id)) is not None and now - sent < grace:
@@ -730,6 +746,7 @@ class SmartComfort:
                 target_humidity=_number(state.attributes.get("humidity")) if is_humidifier else None,
                 setpoint=self._to_celsius(_number(state.attributes.get("temperature"))) if is_climate else None,
                 hvac_modes=tuple(state.attributes.get("hvac_modes") or ()) if is_climate else (),
+                hvac_action=state.attributes.get("hvac_action") if is_climate else None,
             )
         return out
 

@@ -3,8 +3,8 @@
 ## 2.5.4 - 2026-12-05
 
 ### Fixes
-- Fans no longer turn on to cool a room whose heaters heat (a thermostat in heat mode, by hand or by its own schedule): a winter room a little above the fan's *On from* threshold kept its fan blowing. A fan blowing on Smart Comfort's command turns off then; one turned on by hand is left alone.
-- A device turned off or changed by a user (dashboard, app) in the minutes after Home Assistant starts is now a manual override, instead of being turned back on by Smart Comfort.
+- Fans and the air conditioner no longer cool a heated room: a heater of the room in heat mode is heating, or aims at least at the device's *Off below* temperature, whoever set it (by hand, its own schedule). A winter room a little above the fan's *On from* threshold kept its fan blowing. A device cooling on Smart Comfort's command stops then; one turned on by hand is left alone. A valve kept in heat mode at a low setpoint, or a heat pump in auto / heat_cool, doesn't block cooling.
+- A device changed by someone (dashboard, app, Apple Home, a voice assistant, an automation) in the minutes after Home Assistant starts is now a manual override, instead of being undone by Smart Comfort.
 
 ## 2.5.3 - 2026-12-03
 

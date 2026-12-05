@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pytest
 import yaml
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import EVENT_CALL_SERVICE
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -1649,5 +1650,23 @@ async def test_change_by_a_user_during_the_startup_grace_is_manual(hass: HomeAss
     assert "fan.sejour" not in controller.overrides
     # Turned off from the dashboard or the app: a manual change, startup grace or not.
     hass.states.async_set("fan.sejour", "off", {"percentage": 0}, context=Context(user_id="user"))
+    await hass.async_block_till_done()
+    assert "fan.sejour" in controller.overrides
+
+
+async def test_change_by_homekit_during_the_startup_grace_is_manual(hass: HomeAssistant, notify, fan_calls) -> None:
+    _states(hass, sejour=21.0)
+    entry = await _setup(hass, {**OPTIONS, "startup_grace": 10})
+    manager = entry.runtime_data
+    manager.started_at = dt_util.utcnow()
+    controller = manager.controller
+    controller.targets["fan.sejour"] = "on"
+    hass.states.async_set("fan.sejour", "on", {"percentage": 50})
+    await hass.async_block_till_done()
+    # HomeKit, Siri or an automation call an action without a user: the change it causes is made by someone.
+    context = Context()
+    hass.bus.async_fire(EVENT_CALL_SERVICE, {"domain": "fan", "service": "turn_off"}, context=context)
+    await hass.async_block_till_done()
+    hass.states.async_set("fan.sejour", "off", {"percentage": 0}, context=context)
     await hass.async_block_till_done()
     assert "fan.sejour" in controller.overrides

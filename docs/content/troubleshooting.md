@@ -38,7 +38,7 @@ Check **Min. outdoor temperature** (`climate.min_outdoor`, 18 °C by default) in
 
 ### A device keeps undoing what I set
 
-Smart Comfort leaves a device alone for an hour after you change it by hand (*Manual override*), then applies its target again. This holds right after Home Assistant restarts too, for a change made from a dashboard or the app. Increase the delay, adjust the device's thresholds, or remove the device from the room if you'd rather drive it yourself. A device with *Back to normal at* goes back to normal at that time even after a change by hand.
+Smart Comfort leaves a device alone for an hour after you change it by hand (*Manual override*), then applies its target again. This holds right after Home Assistant restarts too, for a change made from a dashboard, the app, Apple Home, a voice assistant or an automation. Increase the delay, adjust the device's thresholds, or remove the device from the room if you'd rather drive it yourself. A device with *Back to normal at* goes back to normal at that time even after a change by hand.
 
 ### A device does nothing
 

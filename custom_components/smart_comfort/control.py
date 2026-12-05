@@ -154,6 +154,23 @@ def tempo_colour(state: str | None) -> str | None:
 OFFPEAK_STATES = frozenset({"on", "true", "hc", "heures_creuses", "off_peak", "offpeak", "creuse", "creuses"})
 
 
+@dataclass(frozen=True)
+class Warming:
+    """The room's heating: `active` while a heater heats (Smart Comfort's heating target, or hvac_action heating),
+    `setpoint` the highest setpoint of its heaters in heat mode (None: none). No cooling device runs against it."""
+
+    active: bool = False
+    setpoint: float | None = None
+
+    def against(self, off_below: float | None) -> bool:
+        """Cooling would fight the heating: a heater heats, or one aims at least at the device's off threshold (a
+        thermostat idle between two heating cycles). A heater kept in heat mode at a low setpoint (summer) doesn't."""
+        return self.active or (self.setpoint is not None and off_below is not None and self.setpoint >= off_below)
+
+
+NO_WARMING = Warming()
+
+
 @dataclass
 class DeviceState:
     """State of a device entity, None fields when unknown."""
@@ -170,6 +187,7 @@ class DeviceState:
     target_humidity: float | None = None  # Dehumidifier target.
     setpoint: float | None = None  # Heater setpoint (temperature attribute).
     hvac_modes: tuple[str, ...] = ()  # Modes a climate entity offers.
+    hvac_action: str | None = None  # What a climate entity does now (heating, idle…), when it reports it.
     # Cover: its position (%, 0 closed), state (open, closed, opening, closing), class and whether it takes a position.
     position: int | None = None
     cover_state: str | None = None
@@ -573,16 +591,19 @@ class Controller:
         """A heater of the room has a heating target of Smart Comfort's."""
         return any(heating(self.targets.get(h.entity_id)) for h in room.heating)
 
-    def warming(self, room: Room, ctx: RoomContext, states: dict[str, DeviceState]) -> bool:
-        """The room is being heated: a heater of Smart Comfort's heats, or one of the room's heaters is in heat mode
-        (set by hand, by its own schedule…). No fan blows to cool it down then."""
-        if ctx.heating:
-            return True
+    def warming(self, room: Room, ctx: RoomContext, states: dict[str, DeviceState]) -> Warming:
+        """How the room's heaters heat, whoever set them (Smart Comfort, by hand, their own schedule): see `Warming`.
+        Only the heat mode counts: a reversible heat pump in auto or heat_cool may well be cooling."""
+        active, setpoint = ctx.heating, None
         for dev in room.heating:
             state = states.get(dev.entity_id)
-            if state is not None and state.available and state.hvac_mode in ("heat", "auto", "heat_cool"):
-                return True
-        return False
+            if state is None or not state.available or state.hvac_mode != "heat":
+                continue
+            if state.hvac_action == "heating":
+                active = True
+            if state.setpoint is not None:
+                setpoint = state.setpoint if setpoint is None else max(setpoint, state.setpoint)
+        return Warming(active, setpoint)
 
     def showering(self, room: Room, now: datetime, humidity: float | None) -> bool:
         """The room's humidity rose like after a shower (shower_rise within SHOWER_WINDOW): boosted for shower_boost."""
@@ -682,12 +703,13 @@ class Controller:
             for cover in room.covers:
                 cmds += self._cover_device(now, cover, room, ctx, states, night or napping)
             ctx.covers_shading_at = self.covers_shading_at(room)
+        warming = self.warming(room, ctx, states) if on.get("heating", True) else Warming(ctx.heating)
         if room.climate and on.get("climate", True):
-            cmds += self._device(now, room.climate.entity_id, states, self._climate(room.climate, ctx, now, night))
+            decision = self._climate(room.climate, ctx, now, night, warming)
+            cmds += self._device(now, room.climate.entity_id, states, decision)
         ctx.cooling = (
             bool(room.climate) and on.get("climate", True) and self.targets.get(room.climate.entity_id) in COOLING
         )
-        warming = self.warming(room, ctx, states)
         for fan in room.fans if on.get("fans", True) else ():
             # No window boost at night for a device that has night settings: it would be loud.
             boost = boost_hours and not (night and fan.quiet)
@@ -737,7 +759,9 @@ class Controller:
 
     # Air conditioner: cool / off.
 
-    def _climate(self, dev: ClimateDevice, ctx: RoomContext, now: datetime, night: bool = False) -> Any:
+    def _climate(
+        self, dev: ClimateDevice, ctx: RoomContext, now: datetime, night: bool = False, warming: Warming = NO_WARMING
+    ) -> Any:
         temp, current = ctx.temperature, self.targets.get(dev.entity_id)
         target = current
         open_for = now - ctx.open_since if ctx.open_since else None
@@ -756,7 +780,8 @@ class Controller:
             target = TARGET_OFF
         elif ctx.any_open:
             return None  # Opening just opened: wait for off_on_open.
-        if target in COOLING and (ctx.heating or self._cool_outdoors(dev, ctx, current in COOLING)):
+        heated = ctx.heating or warming.against(dev.off_below)
+        if target in COOLING and (heated or self._cool_outdoors(dev, ctx, current in COOLING)):
             # Cool enough outdoors (autumn, winter…), or the room's heaters heat: no cooling. Smart Comfort's own
             # cooling stops, a device cooled by hand is left alone.
             if current not in COOLING:
@@ -812,7 +837,7 @@ class Controller:
         night: bool = False,
         shower: bool = False,
         now: datetime | None = None,
-        warming: bool = False,
+        warming: Warming = NO_WARMING,
     ) -> Any:
         current = self.targets.get(dev.entity_id)
         retry = self.retry.get(dev.entity_id)
@@ -839,7 +864,7 @@ class Controller:
             target = TARGET_OFF
         else:
             target = current
-        if target in (TARGET_ON, TARGET_ON_NIGHT) and warming:
+        if target in (TARGET_ON, TARGET_ON_NIGHT) and warming.against(dev.off_below):
             # The room's heaters heat (winter, a heating overshoot…): no blowing to cool it. Smart Comfort's own
             # blowing stops, a fan turned on by hand is left alone.
             if current not in (TARGET_ON, TARGET_ON_NIGHT):

@@ -367,7 +367,7 @@ On any device item:
 <details>
 <summary>Air conditioner (<code>climate.*</code>)</summary>
 
-Cools above a temperature once the windows have been closed a while, off below another one or when a window stays open. Another mode (heat, dry…) is left alone, but turned off when a window stays open.
+Cools above a temperature once the windows have been closed a while, off below another one or when a window stays open. Another mode (heat, dry…) is left alone, but turned off when a window stays open. No cooling while the room is heated (same rule as the fans, with its own `off_below`).
 
 | Option | Default | Description |
 |---|---|---|
@@ -383,7 +383,7 @@ Cools above a temperature once the windows have been closed a while, off below a
 <details>
 <summary>Fans (<code>fans.*</code>)</summary>
 
-On above a temperature, off below another one, full speed while a window is open during the day. Not turned on while one of the room's heaters heats (in heat mode); a fan blowing on Smart Comfort's command is turned off then.
+On above a temperature, off below another one, full speed while a window is open during the day. Not turned on while the room is heated: one of its heaters in heat mode is heating, or aims at least at the fan's `off_below` (a thermostat idle between two cycles). A heater kept in heat mode at a low setpoint (summer) doesn't count, nor a heat pump in `auto`/`heat_cool`. A fan blowing on Smart Comfort's command is turned off then.
 
 | Option | Default | Description |
 |---|---|---|
