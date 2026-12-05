@@ -1232,7 +1232,10 @@ def main():
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH") or None)
+        # --disable-partial-raster: redraw whole tiles, so anti-aliased edges do not depend on the frames drawn before.
+        browser = p.chromium.launch(
+            executable_path=os.environ.get("CHROMIUM_PATH") or None, args=["--disable-partial-raster"]
+        )
         for shot in SHOTS:
             for theme in THEMES:
                 render(browser, shot, theme)
