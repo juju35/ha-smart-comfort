@@ -250,7 +250,9 @@
               "pellets": "Livello pellet",
               "backup": "Riscaldamento di appoggio",
               "backup_margin": "Appoggio sotto il comfort di",
-              "fault_after": "Guasto dopo (min)"
+              "fault_after": "Guasto dopo (min)",
+              "hysteresis": "Isteresi (presa smart)",
+              "power": "Sensore di potenza (presa smart)"
             },
             "data_description": {
               "schedule": "Aiutante programma o entità acceso/spento: acceso = comfort, spento = eco. Vuoto: comfort (antigelo in un locale accessorio).",
@@ -260,7 +262,9 @@
               "preheat": "Avvia il comfort in anticipo, in base al tempo di riscaldamento appreso della stanza.",
               "tempo": "Sensore colore EDF Tempo: temperature abbassate nei giorni rossi (e bianchi), un po' alzate nella fascia fuori picco prima di un giorno rosso.",
               "backup": "Tenuto in eco mentre una stufa a pellet riscalda e nei giorni rossi Tempo, salvo se la stanza scende sotto il comfort del margine.",
-              "fault_after": "Un riscaldamento che non scalda la stanza per questo tempo genera un avviso."
+              "fault_after": "Un riscaldamento che non scalda la stanza per questo tempo genera un avviso.",
+              "hysteresis": "Stufetta su presa smart: spenta al setpoint, riaccesa quando la stanza scende di questo valore sotto.",
+              "power": "Stufetta su presa smart: il suo sensore di potenza indica se scalda davvero."
             }
           },
           "covers": {

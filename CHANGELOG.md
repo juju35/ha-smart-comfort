@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.0 - 2026-12-06
+
+### Features
+- Heating: a plain heater on a smart plug (a `switch` entity, no thermostat) can be added to a room's heaters (#139). Smart Comfort drives it as an on/off thermostat around the setpoint of the current mode — off once the room reaches it, back on once the room is `hysteresis` below (0.5 °C by default) — with everything the other heaters follow: schedule, eco, away, frost protection when a window stays open, off when it's warm outside or while the air conditioner cools. An optional `power` sensor (W or kW) tells whether it really heats (above 5 W): a plug that is on while its heater draws no power doesn't hide the "too cold" alert. The plug is off while the room temperature is unknown, and turned off (never left on) when the heating family is turned off.
+
 ## 2.5.4 - 2026-12-05
 
 ### Fixes

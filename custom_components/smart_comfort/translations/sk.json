@@ -250,7 +250,9 @@
               "pellets": "Hladina peliet",
               "backup": "Doplnkové kúrenie",
               "backup_margin": "Doplnkové pod komfortom o",
-              "fault_after": "Porucha po (min)"
+              "fault_after": "Porucha po (min)",
+              "hysteresis": "Hysterézia (smart zásuvka)",
+              "power": "Snímač výkonu (smart zásuvka)"
             },
             "data_description": {
               "schedule": "Pomocník rozvrhu alebo entita zap./vyp.: zap. = komfort, vyp. = eko. Prázdne: komfort (ochrana pred mrazom v prístavbe).",
@@ -260,7 +262,9 @@
               "preheat": "Spúšťa komfort skôr podľa naučeného času vykurovania miestnosti.",
               "tempo": "Snímač farby EDF Tempo: teploty znížené v červené (a biele) dni, mierne zvýšené v nízkej tarife pred červeným dňom.",
               "backup": "Zostáva na eko, kým kúri peletová pec a v červené dni Tempo, pokiaľ miestnosť neklesne pod komfort o rezervu.",
-              "fault_after": "Kúrenie, ktoré tak dlho neohreje miestnosť, vyvolá upozornenie."
+              "fault_after": "Kúrenie, ktoré tak dlho neohreje miestnosť, vyvolá upozornenie.",
+              "hysteresis": "Ohrievač na smart zásuvke: vypne sa pri nastavenej hodnote, znova zapne, keď miestnosť klesne o toľko pod ňu.",
+              "power": "Ohrievač na smart zásuvke: snímač výkonu ukazuje, či naozaj kúri."
             }
           },
           "covers": {

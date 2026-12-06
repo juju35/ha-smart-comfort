@@ -250,7 +250,9 @@
               "pellets": "Raven pelet",
               "backup": "Dodatno ogrevanje",
               "backup_margin": "Dodatno pod udobjem za",
-              "fault_after": "Okvara po (min)"
+              "fault_after": "Okvara po (min)",
+              "hysteresis": "Histereza (pametna vtičnica)",
+              "power": "Senzor moči (pametna vtičnica)"
             },
             "data_description": {
               "schedule": "Pomočnik urnika ali entiteta vklop/izklop: vklop = udobje, izklop = eko. Prazno: udobje (zaščita pred zmrzaljo v pomožnem prostoru).",
@@ -260,7 +262,9 @@
               "preheat": "Začne udobje prej, glede na naučeni čas ogrevanja prostora.",
               "tempo": "Senzor barve EDF Tempo: temperature znižane v rdečih (in belih) dneh, rahlo zvišane v nizki tarifi pred rdečim dnem.",
               "backup": "Ostane na eko, dokler peč na pelete greje in v rdečih dneh Tempo, razen če prostor pade pod udobje za rezervo.",
-              "fault_after": "Ogrevanje, ki toliko časa ne ogreje prostora, sproži opozorilo."
+              "fault_after": "Ogrevanje, ki toliko časa ne ogreje prostora, sproži opozorilo.",
+              "hysteresis": "Grelec na pametni vtičnici: izklopi se pri nastavljeni vrednosti, znova vklopi, ko prostor pade toliko pod njo.",
+              "power": "Grelec na pametni vtičnici: senzor moči pokaže, ali res greje."
             }
           },
           "covers": {

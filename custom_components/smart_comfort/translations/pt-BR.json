@@ -250,7 +250,9 @@
               "pellets": "Nível de pellets",
               "backup": "Aquecimento de apoio",
               "backup_margin": "Apoio abaixo do conforto em",
-              "fault_after": "Falha após (min)"
+              "fault_after": "Falha após (min)",
+              "hysteresis": "Histerese (tomada inteligente)",
+              "power": "Sensor de potência (tomada inteligente)"
             },
             "data_description": {
               "schedule": "Auxiliar de agenda ou entidade liga/desliga: ligado = conforto, desligado = eco. Vazio: conforto (antecongelamento em um anexo).",
@@ -260,7 +262,9 @@
               "preheat": "Começa o conforto mais cedo, segundo o tempo de aquecimento aprendido do cômodo.",
               "tempo": "Sensor de cor EDF Tempo: temperaturas reduzidas nos dias vermelhos (e brancos), um pouco aumentadas no horário fora de ponta antes de um dia vermelho.",
               "backup": "Mantido em eco enquanto um fogão a pellets aquece e nos dias vermelhos Tempo, a menos que o cômodo caia abaixo do conforto pela margem.",
-              "fault_after": "Um aquecimento que não aquece o cômodo durante este tempo gera um alerta."
+              "fault_after": "Um aquecimento que não aquece o cômodo durante este tempo gera um alerta.",
+              "hysteresis": "Aquecedor em uma tomada inteligente: desliga no ponto de ajuste e volta a ligar quando o cômodo cai essa diferença abaixo.",
+              "power": "Aquecedor em uma tomada inteligente: o sensor de potência indica se ele realmente aquece."
             }
           },
           "covers": {

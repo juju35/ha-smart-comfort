@@ -250,7 +250,9 @@
               "pellets": "Nivo peleta",
               "backup": "Pomoćno grejanje",
               "backup_margin": "Pomoćno ispod komfora za",
-              "fault_after": "Kvar posle (min)"
+              "fault_after": "Kvar posle (min)",
+              "hysteresis": "Histerezis (pametna utičnica)",
+              "power": "Senzor snage (pametna utičnica)"
             },
             "data_description": {
               "schedule": "Pomoćnik rasporeda ili entitet uključ./isključ.: uključeno = komfor, isključeno = eko. Prazno: komfor (zaštita od smrzavanja u pomoćnoj prostoriji).",
@@ -260,7 +262,9 @@
               "preheat": "Počinje komfor ranije, prema naučenom vremenu zagrevanja prostorije.",
               "tempo": "Senzor boje EDF Tempo: temperature snižene crvenim (i belim) danima, malo povišene u jeftinoj tarifi pre crvenog dana.",
               "backup": "Ostaje na eko dok peć na pelet greje i crvenim danima Tempo, osim ako prostorija ne padne ispod komfora za marginu.",
-              "fault_after": "Grejanje koje ovoliko dugo ne zagreva prostoriju izaziva upozorenje."
+              "fault_after": "Grejanje koje ovoliko dugo ne zagreva prostoriju izaziva upozorenje.",
+              "hysteresis": "Grejalica na pametnoj utičnici: isključuje se na zadatoj vrednosti, ponovo uključuje kada prostorija padne toliko ispod.",
+              "power": "Grejalica na pametnoj utičnici: senzor snage pokazuje da li zaista greje."
             }
           },
           "covers": {

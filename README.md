@@ -37,7 +37,7 @@ A comfort automation with a cooldown notifies again every hour or two while a ro
 
 - **air conditioner**, **fans** and **purifiers** — by temperature, window open, polluted air, quieter at night
 - **dehumidifiers** — by humidity, after a shower, airing first when the outdoor air is drier
-- **heating** — schedule, presence, anticipation, EDF Tempo, pellet stove
+- **heating** — schedule, presence, anticipation, EDF Tempo, pellet stove, plain heaters on a smart plug
 - **covers** — closed for the sun, back where they were afterwards, awnings retracted in the wind
 - **device lights and displays** — off at night and during naps
 
@@ -332,7 +332,7 @@ outdoors:
 
 ### Device control
 
-A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities), `heating` (`climate` entities) and `covers`. Each family can be turned off with its own switch.
+A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities), `heating` (`climate` entities, or `switch` entities for a plain heater on a smart plug) and `covers`. Each family can be turned off with its own switch.
 
 General rules:
 
@@ -434,6 +434,8 @@ Dry above a humidity or during a condensation risk, off when a window stays open
 
 Comfort or eco from a schedule, away while nobody is home, frost protection in an annex or while a window stays open, off when it's warm outside and never while the air conditioner cools.
 
+A plain heater on a smart plug (a `switch` entity, no thermostat) follows the same modes as an on/off thermostat: switched off once the room reaches the mode's setpoint, back on once it is `hysteresis` below it. It is off while the room temperature is unknown, and turned off (never left on) when the heating family is turned off. Presets, `stove` and `pellets` don't apply to it. Discover doesn't add plugs: add them yourself.
+
 | Option | Default | Description |
 |---|---|---|
 | `comfort` / `eco` / `frost` / `away` | 20 / 17 / 7 / 16 °C | Setpoints of the modes |
@@ -449,6 +451,8 @@ Comfort or eco from a schedule, away while nobody is home, frost protection in a
 | `stove` / `pellets` | `false` / none | A pellet stove and its pellet level sensor |
 | `backup` / `backup_margin` | `false` / 1 °C | A backup heater, at eco while a stove heats, unless the room is this far below comfort |
 | `fault_after` | 90 min | Heating that doesn't warm the room this long: `heating_fault` |
+| `hysteresis` | 0.5 °C | Heater on a smart plug: back on this far below the setpoint |
+| `power` | none | Heater on a smart plug, per device only: its power sensor (W or kW). Below 5 W, the plug is on but the heater doesn't heat (switched off on itself, unplugged): "too cold" is notified all the same |
 
 </details>
 
@@ -501,6 +505,13 @@ rooms:
       - entity_id: climate.guest_radiator
         schedule: input_boolean.guests   # on: comfort
         schedule_off: frost              # otherwise frost protection
+
+  - name: Kids room
+    heating:
+      - entity_id: switch.kids_room_heater     # a plain heater on a smart plug
+        comfort: 21                            # off at 21 °C
+        hysteresis: 1                          # back on at 20 °C
+        power: sensor.kids_room_heater_power
 
 control:
   heating:

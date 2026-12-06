@@ -47,6 +47,9 @@ export const PICK = {
   offpeak: [{ domain: "binary_sensor" }, sensor("enum"), ...ON_OFF],
   tank: [{ domain: "binary_sensor", device_class: "problem" }],
   dehumidifier: [{ domain: "humidifier", device_class: "dehumidifier" }, { domain: "switch" }],
+  // A heater: a climate entity, or a plain heater on a smart plug (switch).
+  heater: [{ domain: "climate" }, { domain: "switch" }],
+  power: [sensor("power")],
   // COVER_CLASSES of const.py: no garage door, gate, door, window nor damper.
   cover: [{ domain: "cover", device_class: ["shutter", "blind", "curtain", "shade", "awning"] }],
   illuminance: [sensor("illuminance")],

@@ -250,7 +250,9 @@
               "pellets": "Pelletfüllstand",
               "backup": "Zusatzheizung",
               "backup_margin": "Zusatz unter Komfort um",
-              "fault_after": "Störung nach (min)"
+              "fault_after": "Störung nach (min)",
+              "hysteresis": "Hysterese (Steckdose)",
+              "power": "Leistungssensor (Steckdose)"
             },
             "data_description": {
               "schedule": "Zeitplan-Helfer oder Ein/Aus-Entität: ein = Komfort, aus = Eco. Leer: Komfort (Frostschutz in einem Nebenraum).",
@@ -260,7 +262,9 @@
               "preheat": "Komfort früher starten, nach der gelernten Aufheizzeit des Raums.",
               "tempo": "EDF-Tempo-Farbsensor: Sollwerte an roten (und weißen) Tagen gesenkt, in der Nebentarifzeit vor einem roten Tag leicht angehoben.",
               "backup": "Bleibt auf Eco, solange ein Pelletofen heizt und an roten Tempo-Tagen, außer der Raum fällt um die Spanne unter Komfort.",
-              "fault_after": "Eine Heizung, die den Raum so lange nicht erwärmt, löst eine Warnung aus."
+              "fault_after": "Eine Heizung, die den Raum so lange nicht erwärmt, löst eine Warnung aus.",
+              "hysteresis": "Heizgerät an einer smarten Steckdose: aus beim Sollwert, wieder an, sobald der Raum um so viel darunter liegt.",
+              "power": "Heizgerät an einer smarten Steckdose: sein Leistungssensor zeigt, ob es wirklich heizt."
             }
           },
           "covers": {

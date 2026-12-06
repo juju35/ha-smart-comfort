@@ -105,7 +105,7 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 - **Off when it's warm outside** (16 °C), and never while the air conditioner cools.
 - **Anticipation**: comfort starts early enough for the room to be warm on time — Smart Comfort learns how fast each room warms up.
 - **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
-- Works with thermostats, pilot wire radiators (by their presets) and pellet stoves.
+- Works with thermostats, pilot wire radiators (by their presets), pellet stoves, and plain heaters on a smart plug.
 
 > [!EXAMPLE]
 > Your heating schedule says comfort from 06:30. Smart Comfort has learnt that the bedroom needs 40 minutes to go from 17 to 20 °C, so it starts heating at 05:50: the room is warm when you get up. At 08:30 everybody leaves: the radiators go to their away setpoint (16 °C) until someone comes home.
@@ -120,6 +120,22 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 
 > [!NOTE]
 > A guest room heated only when you have guests: give its heater an `input_boolean` as schedule (on when guests are here), and *frost* outside the schedule.
+
+### A heater on a smart plug
+
+A small heater with no thermostat, plugged into a smart plug, can be added as a heater too: pick the plug's switch. Smart Comfort then acts as its thermostat. It **turns the plug off when the room reaches the setpoint** of the current mode, and **back on once the room has cooled by the hysteresis** (0.5 °C). Everything above still applies: eco outside the schedule, away, off when a window stays open or when it's warm outside.
+
+> [!EXAMPLE]
+> A plug heater in a child's bedroom, comfort at 21 °C, hysteresis 1 °C. The room reaches 21.2 °C: the plug turns off. It turns back on at 20 °C. At night, outside the schedule, it holds 17 °C (eco) the same way.
+
+- **Hysteresis (smart plug)**: how far the room must cool before the plug turns back on. Larger: fewer on/off cycles.
+- **Power sensor (smart plug)**: the plug's power reading, if it has one (W or kW). Smart Comfort then knows whether the heater really heats (above 5 W). Without it, a plug that is on counts as heating, so a *Too cold* alert stays quiet. With it, a heater switched off on its own button or unplugged no longer hides the alert.
+
+> [!WARNING]
+> Without a temperature reading, the plug stays off. When you turn the heating family off, a plug Smart Comfort had turned on is turned off: it is never left running with nobody to stop it. Discover doesn't add plugs, since it can't know what is plugged in.
+
+> [!NOTE]
+> If you turn the plug on by hand, Smart Comfort leaves it alone for an hour (setting *Manual override*), like any device you change yourself, then takes over again: it turns it off once the room reaches the setpoint, and leaves it as you set it until then.
 
 ## Covers
 

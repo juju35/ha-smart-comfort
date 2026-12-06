@@ -250,7 +250,9 @@
               "pellets": "Hladina pelet",
               "backup": "Doplňkové topení",
               "backup_margin": "Doplňkové pod komfortem o",
-              "fault_after": "Porucha po (min)"
+              "fault_after": "Porucha po (min)",
+              "hysteresis": "Hystereze (chytrá zásuvka)",
+              "power": "Snímač výkonu (chytrá zásuvka)"
             },
             "data_description": {
               "schedule": "Pomocník rozvrhu nebo entita zap./vyp.: zap. = komfort, vyp. = eko. Prázdné: komfort (ochrana proti mrazu v přístavku).",
@@ -260,7 +262,9 @@
               "preheat": "Spouští komfort dříve podle naučené doby vytápění místnosti.",
               "tempo": "Čidlo barvy EDF Tempo: teploty snížené v červené (a bílé) dny, mírně zvýšené v nízkém tarifu před červeným dnem.",
               "backup": "Zůstává na eko, dokud topí peletová kamna a v červené dny Tempo, pokud místnost neklesne pod komfort o rezervu.",
-              "fault_after": "Topení, které tak dlouho neohřeje místnost, vyvolá upozornění."
+              "fault_after": "Topení, které tak dlouho neohřeje místnost, vyvolá upozornění.",
+              "hysteresis": "Topidlo na chytré zásuvce: vypne se při nastavené hodnotě, znovu zapne, když místnost klesne o tolik pod ni.",
+              "power": "Topidlo na chytré zásuvce: snímač výkonu ukazuje, zda opravdu topí."
             }
           },
           "covers": {
