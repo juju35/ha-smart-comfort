@@ -583,6 +583,7 @@ class Controller:
                 state is not None
                 and state.available
                 and state.hvac_mode not in (None, "off")
+                and state.hvac_action != "idle"  # A plug on whose heater draws no power doesn't heat.
                 and heating(self.targets.get(dev.entity_id))
             ):
                 keys.add(f"{room.id}|{KIND_TOO_COLD}")
@@ -745,7 +746,8 @@ class Controller:
             )
         if on.get("heating", True):
             for heater in room.heating:
-                cmds += self._device(now, heater.entity_id, states, self._heater(heater, room, ctx, now))
+                decision = self._heater(heater, room, ctx, now, states.get(heater.entity_id))
+                cmds += self._device(now, heater.entity_id, states, decision)
             self.track_heating(room, ctx, states, now)
         return cmds
 
@@ -1128,23 +1130,30 @@ class Controller:
 
     # Heater: comfort / eco (schedule) / away / frost (annex, opening open) / off (warm outdoors, the AC cooling).
 
-    def _heater(self, dev: HeatingDevice, room: Room, ctx: RoomContext, now: datetime) -> Any:
+    def _heater(
+        self, dev: HeatingDevice, room: Room, ctx: RoomContext, now: datetime, state: DeviceState | None = None
+    ) -> Any:
         wanted = self._heater_mode(dev, room, ctx, now)
         if wanted is None:
             return None
         mode, setpoint = wanted
-        idle = dev.switch and setpoint is not None and self._switch_idle(dev, ctx, setpoint)
+        idle = dev.switch and setpoint is not None and self._switch_idle(dev, ctx, setpoint, state)
         return self._heater_decision(dev, mode, setpoint, idle)
 
-    def _switch_idle(self, dev: HeatingDevice, ctx: RoomContext, setpoint: float) -> bool:
-        """A heater on a smart plug: off at its setpoint, back on below it minus its hysteresis, kept as it is in
-        between. Off while the room's temperature is unknown: a heater with no thermostat is never left on blind."""
+    def _switch_idle(
+        self, dev: HeatingDevice, ctx: RoomContext, setpoint: float, state: DeviceState | None = None
+    ) -> bool:
+        """A heater on a smart plug: off at its setpoint, back on at it minus its hysteresis, kept as it is in
+        between — as Smart Comfort last set it, else as it is now (a pause for a change by hand just over). Off while
+        the room's temperature is unknown: a heater with no thermostat is never left on blind."""
         temp = ctx.temperature
         if temp is None or temp >= setpoint:
             return True
-        if temp < setpoint - dev.hysteresis:
+        if temp <= setpoint - dev.hysteresis:
             return False
-        return not switched_on(self.targets.get(dev.entity_id))
+        if (current := self.targets.get(dev.entity_id)) is not None:
+            return not switched_on(current)
+        return not (state is not None and state.on)
 
     def _heater_mode(
         self, dev: HeatingDevice, room: Room, ctx: RoomContext, now: datetime

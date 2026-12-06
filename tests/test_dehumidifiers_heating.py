@@ -470,7 +470,11 @@ def test_switch_heater_thermostat_with_hysteresis():
     assert calls(c.evaluate(T0, NOON, room, ctx(temp=21.2), on)) == [("switch.heater", "switch.turn_off", {})]
     assert heat_mode(c.targets["switch.heater"]) == ("comfort", 21.0)  # Still its mode: idle at the setpoint.
     assert c.evaluate(T0, NOON, room, ctx(temp=20.2), off) == []  # Within the hysteresis: stays off.
-    assert calls(c.evaluate(T0, NOON, room, ctx(temp=19.9), off)) == [("switch.heater", "switch.turn_on", {})]
+    assert calls(c.evaluate(T0, NOON, room, ctx(temp=20.0), off)) == [("switch.heater", "switch.turn_on", {})]
+    # A pause for a change by hand just over (no target): kept as it is within the hysteresis.
+    c.targets.clear()
+    assert c.evaluate(T0, NOON, room, ctx(temp=20.5), on) == []
+    assert c.evaluate(T0, NOON, room, ctx(temp=20.5), off) == []
     # Eco outside the schedule, an open window, the season over, an unknown temperature: off.
     assert calls(c.evaluate(T0, NOON, room, ctx(temp=19.9, opened=True, minutes=6), on)) == [
         ("switch.heater", "switch.turn_off", {})
@@ -515,3 +519,39 @@ def test_switch_heater_schema():
     assert room["heating"][0]["power"] == "sensor.heater_power"
     s = settings(heating=[{"entity_id": "switch.heater", "power": "sensor.heater_power"}])
     assert s.rooms[0].heating[0].power == "sensor.heater_power"
+
+
+def test_switch_heater_drawing_no_power_doesnt_hide_too_cold():
+    s = settings(heating=["switch.heater"])
+    c, room = Controller(s), s.rooms[0]
+    c.targets["switch.heater"] = "heat:comfort:20"
+    idle = DeviceState(on=True, hvac_mode="heat", hvac_modes=("heat",), hvac_action="idle")
+    assert c.handled_keys(room, {"switch.heater": idle}) == set()
+    assert c.handled_keys(room, {"switch.heater": replace(idle, hvac_action="heating")}) == {"cave|too_cold"}
+
+
+def test_switch_heater_ignores_stove_presets_and_default_power():
+    s = build_settings(
+        {
+            "control": {"heating": {"comfort_preset": "comfort"}},
+            "rooms": [
+                {
+                    "name": "Cave",
+                    "temperature": "sensor.t",
+                    "heating": [
+                        {"entity_id": "switch.heater", "stove": True, "pellets": "sensor.p", "eco_preset": "eco"},
+                        {"entity_id": "climate.r"},
+                    ],
+                }
+            ],
+        }
+    )
+    plug, radiator = s.rooms[0].heating
+    assert (plug.stove, plug.pellets, plug.comfort_preset, plug.eco_preset, plug.power) == (
+        False,
+        None,
+        None,
+        None,
+        None,
+    )
+    assert radiator.comfort_preset == "comfort" and radiator.power is None

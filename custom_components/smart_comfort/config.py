@@ -880,6 +880,14 @@ def _room(
         if climate is not None and entity_id == climate.entity_id:
             continue  # Already the room's air conditioner: one device, one controller.
         h = _merge(control[CONF_HEATING], room_control.get(CONF_HEATING), own)
+        if entity_id.startswith("switch."):
+            # A plain heater on a smart plug: no presets, no stove; its power sensor is its own, never a default.
+            h |= dict.fromkeys(
+                (CONF_COMFORT_PRESET, CONF_ECO_PRESET, CONF_FROST_PRESET, CONF_AWAY_PRESET, CONF_PELLETS)
+            )
+            h |= {CONF_STOVE: False, CONF_POWER: own.get(CONF_POWER)}
+        else:
+            h[CONF_POWER] = None
         heating.append(
             HeatingDevice(
                 entity_id=entity_id,

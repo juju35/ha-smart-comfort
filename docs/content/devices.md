@@ -126,16 +126,16 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 A small heater with no thermostat, plugged into a smart plug, can be added as a heater too: pick the plug's switch. Smart Comfort then acts as its thermostat. It **turns the plug off when the room reaches the setpoint** of the current mode, and **back on once the room has cooled by the hysteresis** (0.5 °C). Everything above still applies: eco outside the schedule, away, off when a window stays open or when it's warm outside.
 
 > [!EXAMPLE]
-> A plug heater in a child's bedroom, comfort at 21 °C, hysteresis 1 °C. The room reaches 21.2 °C: the plug turns off. It turns back on at 19.9 °C. At night, outside the schedule, it holds 17 °C (eco) the same way.
+> A plug heater in a child's bedroom, comfort at 21 °C, hysteresis 1 °C. The room reaches 21.2 °C: the plug turns off. It turns back on at 20 °C. At night, outside the schedule, it holds 17 °C (eco) the same way.
 
 - **Hysteresis (smart plug)**: how far the room must cool before the plug turns back on. Larger: fewer on/off cycles.
-- **Power sensor (smart plug)**: the plug's power reading, if it has one. Smart Comfort then knows whether the heater really heats (above 5 W), which makes the *Heating fault* alert reliable.
+- **Power sensor (smart plug)**: the plug's power reading, if it has one (W or kW). Smart Comfort then knows whether the heater really heats (above 5 W). Without it, a plug that is on counts as heating, so a *Too cold* alert stays quiet. With it, a heater switched off on its own button or unplugged no longer hides the alert.
 
 > [!WARNING]
 > Without a temperature reading, the plug stays off. When you turn the heating family off, a plug Smart Comfort had turned on is turned off: it is never left running with nobody to stop it. Discover doesn't add plugs, since it can't know what is plugged in.
 
 > [!NOTE]
-> If you turn the plug on by hand, Smart Comfort leaves it alone for an hour (setting *Manual override*), like any device you change yourself, then takes over again: it turns it off if the room is already warm enough.
+> If you turn the plug on by hand, Smart Comfort leaves it alone for an hour (setting *Manual override*), like any device you change yourself, then takes over again: it turns it off once the room reaches the setpoint, and leaves it as you set it until then.
 
 ## Covers
 

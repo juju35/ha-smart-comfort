@@ -1699,6 +1699,10 @@ async def test_switch_heater_power_and_cut_off(hass: HomeAssistant, notify, fan_
     assert (state.hvac_mode, state.hvac_action) == ("heat", "heating")
     hass.states.async_set("sensor.heater_power", "0.4")
     assert manager.device_states(room)["switch.heater"].hvac_action == "idle"
+    hass.states.async_set("sensor.heater_power", "1.2", {"unit_of_measurement": "kW"})
+    assert manager.device_states(room)["switch.heater"].hvac_action == "heating"
+    hass.states.async_set("sensor.heater_power", "0.002", {"unit_of_measurement": "kW"})
+    assert manager.device_states(room)["switch.heater"].hvac_action == "idle"
     manager.controller.targets.clear()
     await _evaluate(hass, entry)
     assert [c.data["entity_id"] for c in switch_calls["turn_off"]] == ["switch.heater"]

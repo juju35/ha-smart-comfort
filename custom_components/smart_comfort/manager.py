@@ -757,11 +757,14 @@ class SmartComfort:
 
     def _plug_heater_state(self, heater: HeatingDevice, on: bool, changed: datetime) -> DeviceState:
         """A heater on a smart plug, read as a thermostat: in heat mode while switched on, heating while its power
-        sensor reads above SWITCH_HEATER_POWER watts (switched on, without a power sensor or with an unknown one)."""
+        sensor reads above SWITCH_HEATER_POWER watts, in W or kW (switched on, without a power sensor or with an unknown
+        one)."""
         action = None
         if on:
             power = self.hass.states.get(heater.power) if heater.power else None
             watts = _number(power.state) if power is not None and power.state not in BAD_STATES else None
+            if watts is not None and str(power.attributes.get("unit_of_measurement", "")).lower() == "kw":  # type: ignore[union-attr]
+                watts *= 1000
             action = "heating" if watts is None or watts > SWITCH_HEATER_POWER else "idle"
         return DeviceState(
             on=on,

@@ -144,11 +144,12 @@ HEATER = {
     vol.Optional(k.CONF_BACKUP): cv.boolean,
     vol.Optional(k.CONF_BACKUP_MARGIN): vol.All(NUMBER, vol.Range(min=0, max=10)),
     vol.Optional(k.CONF_FAULT_AFTER): vol.All(MINUTES, vol.Range(min=10)),
-    # A heater on a smart plug: back on below the setpoint minus the hysteresis; its power sensor (W).
+    # A heater on a smart plug: back on at the setpoint minus the hysteresis.
     vol.Optional(k.CONF_HYSTERESIS): vol.All(NUMBER, vol.Range(min=0, max=5)),
-    vol.Optional(k.CONF_POWER): vol.Any(None, cv.entity_id),
     **EQUIPMENT,
 }
+# A heater on a smart plug's own power sensor (W or kW): a device option, never a default.
+HEATER_DEVICE = {**HEATER, vol.Optional(k.CONF_POWER): vol.Any(None, cv.entity_id)}
 AZIMUTH = vol.All(NUMBER, vol.Range(min=0, max=360))
 COVER = {
     vol.Optional(k.CONF_POSITION): vol.Any(None, PERCENT),
@@ -260,7 +261,7 @@ ROOM = vol.Schema(
         # Dehumidifiers: humidifier entities (dehumidifier class), or switches (a plug).
         vol.Optional(k.CONF_DEHUMIDIFIERS): _devices(["humidifier", "switch"], DEHUMIDIFIER),
         # Heaters: climate entities, or switches (a plain heater on a smart plug).
-        vol.Optional(k.CONF_HEATING): _devices(["climate", "switch"], HEATER),
+        vol.Optional(k.CONF_HEATING): _devices(["climate", "switch"], HEATER_DEVICE),
         # Shutters, blinds, curtains and awnings, closed (deployed) for solar protection.
         vol.Optional(k.CONF_COVERS): _devices("cover", COVER),
         vol.Optional(k.CONF_SURFACE_TEMPERATURE): vol.Any(None, cv.entity_id),

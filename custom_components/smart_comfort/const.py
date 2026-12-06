@@ -583,9 +583,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_BACKUP: False,
         CONF_BACKUP_MARGIN: 1.0,
         CONF_FAULT_AFTER: 90,
-        # Heaters on a smart plug only.
+        # Heaters on a smart plug only (their power sensor is a per-device option).
         CONF_HYSTERESIS: 0.5,
-        CONF_POWER: None,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
