@@ -126,6 +126,7 @@ from .const import (
     CONF_PM10_THRESHOLD,
     CONF_PM25,
     CONF_POSITION,
+    CONF_POWER,
     CONF_PREFER_AIRING,
     CONF_PREHEAT,
     CONF_PREHEAT_MAX,
@@ -433,7 +434,8 @@ PRESET_FALLBACK: dict[str, tuple[str, ...]] = {"away": ("eco", "frost"), "frost"
 
 @dataclass(frozen=True)
 class HeatingDevice:
-    """A heater (climate entity): thermostat, pilot wire radiator or pellet stove, by mode."""
+    """A heater (climate entity): thermostat, pilot wire radiator or pellet stove, by mode; or a plain heater on a
+    smart plug (switch entity), turned off at the mode's setpoint and back on below it minus `hysteresis`."""
 
     entity_id: str
     comfort: float = 20.0
@@ -463,8 +465,15 @@ class HeatingDevice:
     backup: bool = False
     backup_margin: float = 1.0
     fault_after: int = 90
+    hysteresis: float = 0.5
+    power: str | None = None
     display: str | None = None
     reset_at: time | None = None
+
+    @property
+    def switch(self) -> bool:
+        """A heater on a smart plug: on/off only, no setpoint of its own."""
+        return self.entity_id.startswith("switch.")
 
     def setpoint(self, mode: str) -> float:
         return float(getattr(self, mode))
@@ -901,6 +910,8 @@ def _room(
                 backup=bool(h[CONF_BACKUP]),
                 backup_margin=float(h[CONF_BACKUP_MARGIN] or 0),
                 fault_after=int(h[CONF_FAULT_AFTER]),
+                hysteresis=float(h[CONF_HYSTERESIS] or 0),
+                power=h[CONF_POWER] or None,
                 display=h[CONF_DISPLAY] or None,
                 reset_at=parse_time(h[CONF_RESET_AT]),
             )

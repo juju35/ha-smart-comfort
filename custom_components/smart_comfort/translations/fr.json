@@ -250,7 +250,9 @@
               "pellets": "Niveau de granulés",
               "backup": "Chauffage d'appoint",
               "backup_margin": "Appoint sous le confort de",
-              "fault_after": "Anomalie après (min)"
+              "fault_after": "Anomalie après (min)",
+              "hysteresis": "Hystérésis (prise connectée)",
+              "power": "Capteur de puissance (prise connectée)"
             },
             "data_description": {
               "schedule": "Assistant planning ou entité marche/arrêt : marche = confort, arrêt = éco. Vide : confort (hors-gel dans une annexe).",
@@ -260,7 +262,9 @@
               "preheat": "Démarre le confort en avance, d'après le temps de chauffe appris de la pièce.",
               "tempo": "Capteur de couleur EDF Tempo : consignes baissées les jours rouges (et blancs), un peu relevées en heures creuses la veille d'un jour rouge.",
               "backup": "Maintenu en éco tant qu'un poêle à granulés chauffe et les jours rouges Tempo, sauf si la pièce descend sous le confort de la marge.",
-              "fault_after": "Un chauffage qui ne réchauffe pas la pièce pendant ce délai déclenche une alerte."
+              "fault_after": "Un chauffage qui ne réchauffe pas la pièce pendant ce délai déclenche une alerte.",
+              "hysteresis": "Radiateur sur prise connectée : coupé à la consigne, rallumé quand la pièce descend de cet écart en dessous.",
+              "power": "Radiateur sur prise connectée : son capteur de puissance indique s'il chauffe vraiment."
             }
           },
           "covers": {

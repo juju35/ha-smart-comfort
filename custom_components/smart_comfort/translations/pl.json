@@ -250,7 +250,9 @@
               "pellets": "Poziom pelletu",
               "backup": "Ogrzewanie wspomagające",
               "backup_margin": "Wspomaganie poniżej komfortu o",
-              "fault_after": "Usterka po (min)"
+              "fault_after": "Usterka po (min)",
+              "hysteresis": "Histereza (gniazdko)",
+              "power": "Czujnik mocy (gniazdko)"
             },
             "data_description": {
               "schedule": "Pomocnik harmonogramu lub encja wł./wył.: wł. = komfort, wył. = eko. Puste: komfort (ochrona przed mrozem w pomieszczeniu pomocniczym).",
@@ -260,7 +262,9 @@
               "preheat": "Rozpoczyna komfort wcześniej, według wyuczonego czasu nagrzewania pomieszczenia.",
               "tempo": "Czujnik koloru EDF Tempo: temperatury obniżone w czerwone (i białe) dni, nieco podwyższone w godzinach pozaszczytowych przed czerwonym dniem.",
               "backup": "Utrzymywane na eko, gdy grzeje piec na pellet i w czerwone dni Tempo, chyba że pomieszczenie spadnie poniżej komfortu o margines.",
-              "fault_after": "Ogrzewanie, które tak długo nie nagrzewa pomieszczenia, wywołuje alert."
+              "fault_after": "Ogrzewanie, które tak długo nie nagrzewa pomieszczenia, wywołuje alert.",
+              "hysteresis": "Grzejnik na inteligentnym gniazdku: wyłączany przy nastawie, włączany ponownie, gdy pomieszczenie spadnie o tyle poniżej.",
+              "power": "Grzejnik na inteligentnym gniazdku: czujnik mocy pokazuje, czy naprawdę grzeje."
             }
           },
           "covers": {

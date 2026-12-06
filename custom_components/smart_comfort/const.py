@@ -54,7 +54,8 @@ CONF_CLIMATE: Final = "climate"
 CONF_FANS: Final = "fans"
 CONF_PURIFIERS: Final = "purifiers"
 CONF_DEHUMIDIFIERS: Final = "dehumidifiers"
-# Heaters: thermostats, pilot wire radiators, pellet stoves (climate entities).
+# Heaters: thermostats, pilot wire radiators, pellet stoves (climate entities), or a plain heater on a smart plug
+# (switch entity), driven on/off as a thermostat around the mode's setpoint.
 CONF_HEATING: Final = "heating"
 # Temperature of the coldest wall or window of a room (condensation risk); estimated from the outdoor one when unset.
 CONF_SURFACE_TEMPERATURE: Final = "surface_temperature"
@@ -200,6 +201,10 @@ CONF_BACKUP: Final = "backup"
 CONF_BACKUP_MARGIN: Final = "backup_margin"
 # Heating that doesn't warm the room for fault_after minutes: a fault alert.
 CONF_FAULT_AFTER: Final = "fault_after"
+# A heater on a smart plug: turned off at the setpoint, back on below it minus the hysteresis; its power sensor tells
+# whether it really heats (above SWITCH_HEATER_POWER watts).
+CONF_POWER: Final = "power"
+SWITCH_HEATER_POWER: Final = 5.0
 # Covers: the solar protection position (None: closed, deployed for an awning) and the one with an opening open behind
 # it (None: doesn't move then); the facade it faces (or an azimuth range) the sun must be in; outdoor thresholds to
 # close and reopen, an optional room one; sun elevation, illuminance (lux) and wind (an awning retracted) sensors;
@@ -578,6 +583,9 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_BACKUP: False,
         CONF_BACKUP_MARGIN: 1.0,
         CONF_FAULT_AFTER: 90,
+        # Heaters on a smart plug only.
+        CONF_HYSTERESIS: 0.5,
+        CONF_POWER: None,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },

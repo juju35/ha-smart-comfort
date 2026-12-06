@@ -396,24 +396,32 @@ export class SmartComfortPanelRoomDevices {
 
   _heaterSchema(item) {
     const entityId = item?.entity_id;
-    const presets = this._attr(entityId, "preset_modes");
     const modes = ["comfort", "eco", "frost", "away"];
+    const setpoints = { type: "grid", name: "", column_min_width: "90px", schema: modes.map((m) => ({ name: m, selector: setpoint })) };
+    const schedule = [
+      { name: "schedule", selector: pick("schedule") },
+      { name: "schedule_off", selector: this._scheduleOff() },
+    ];
+    const backup = [{ name: "backup", selector: bool }, ...(item.backup ? [{ name: "backup_margin", selector: num("°C", { step: 0.5, min: 0, max: 10 }) }] : [])];
+    if (entityId?.startsWith("switch.")) {
+      // A plain heater on a smart plug: on/off around the setpoint, no presets nor stove.
+      return this._deviceSchema(
+        pick("heater"),
+        entityId,
+        [setpoints, ...schedule, pair([{ name: "hysteresis", selector: num("°C", { step: 0.1, min: 0, max: 5 }) }, { name: "power", selector: pick("power") }])],
+        backup
+      );
+    }
+    const presets = this._attr(entityId, "preset_modes");
     return this._deviceSchema(
-      "climate",
+      pick("heater"),
       entityId,
-      [
-        { type: "grid", name: "", column_min_width: "90px", schema: modes.map((m) => ({ name: m, selector: setpoint })) },
-        { name: "schedule", selector: pick("schedule") },
-        { name: "schedule_off", selector: this._scheduleOff() },
-        { name: "stove", selector: bool },
-        ...(item.stove ? [{ name: "pellets", selector: entity("sensor") }] : []),
-      ],
+      [setpoints, ...schedule, { name: "stove", selector: bool }, ...(item.stove ? [{ name: "pellets", selector: entity("sensor") }] : [])],
       [
         ...(presets.length
           ? [{ type: "grid", name: "", column_min_width: "120px", schema: modes.map((m) => ({ name: `${m}_preset`, selector: this._choice(presets) })) }]
           : []),
-        { name: "backup", selector: bool },
-        ...(item.backup ? [{ name: "backup_margin", selector: num("°C", { step: 0.5, min: 0, max: 10 }) }] : []),
+        ...backup,
       ]
     );
   }

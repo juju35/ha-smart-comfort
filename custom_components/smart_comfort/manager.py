@@ -28,7 +28,7 @@ from homeassistant.util.async_ import create_eager_task
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .activity import CLEARED, MANUAL, NOTIFIED, RESET, Activity
-from .config import Room, Settings, in_window, slugify
+from .config import HeatingDevice, Room, Settings, in_window, slugify
 from .const import (
     ACTION_ACK,
     ACTION_SNOOZE,
@@ -53,6 +53,7 @@ from .const import (
     SIGNAL_UPDATE,
     STORAGE_KEY,
     STORAGE_VERSION,
+    SWITCH_HEATER_POWER,
 )
 from .control import Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
@@ -712,6 +713,7 @@ class SmartComfort:
     def device_states(self, room: Room) -> dict[str, DeviceState]:
         out: dict[str, DeviceState] = {}
         selects = {p.entity_id: p.mode_select for p in room.purifiers}
+        plugs = {h.entity_id: h for h in room.heating if h.switch}
         for entity_id in room.devices:
             state = self.hass.states.get(entity_id)
             if state is None or state.state in BAD_STATES:
@@ -731,6 +733,9 @@ class SmartComfort:
                 )
                 continue
             on = state.state != "off" if is_climate else state.state == "on"
+            if (plug := plugs.get(entity_id)) is not None:
+                out[entity_id] = self._plug_heater_state(plug, on, state.last_changed)
+                continue
             option = None
             if (select := selects.get(entity_id)) and (sel := self.hass.states.get(select)) is not None:
                 option = sel.state
@@ -749,6 +754,22 @@ class SmartComfort:
                 hvac_action=state.attributes.get("hvac_action") if is_climate else None,
             )
         return out
+
+    def _plug_heater_state(self, heater: HeatingDevice, on: bool, changed: datetime) -> DeviceState:
+        """A heater on a smart plug, read as a thermostat: in heat mode while switched on, heating while its power
+        sensor reads above SWITCH_HEATER_POWER watts (switched on, without a power sensor or with an unknown one)."""
+        action = None
+        if on:
+            power = self.hass.states.get(heater.power) if heater.power else None
+            watts = _number(power.state) if power is not None and power.state not in BAD_STATES else None
+            action = "heating" if watts is None or watts > SWITCH_HEATER_POWER else "idle"
+        return DeviceState(
+            on=on,
+            hvac_mode="heat" if on else "off",
+            hvac_modes=("heat",),
+            hvac_action=action,
+            off_since=None if on else changed,
+        )
 
     def display_states(self, room: Room) -> dict[str, DisplayState]:
         out: dict[str, DisplayState] = {}

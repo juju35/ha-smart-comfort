@@ -250,7 +250,9 @@
               "pellets": "Nivel de pellets",
               "backup": "Calefacción de apoyo",
               "backup_margin": "Apoyo por debajo del confort en",
-              "fault_after": "Avería tras (min)"
+              "fault_after": "Avería tras (min)",
+              "hysteresis": "Histéresis (enchufe)",
+              "power": "Sensor de potencia (enchufe)"
             },
             "data_description": {
               "schedule": "Ayudante de programación o entidad encendido/apagado: encendido = confort, apagado = eco. Vacío: confort (antiheladas en un anexo).",
@@ -260,7 +262,9 @@
               "preheat": "Empieza el confort antes, según el tiempo de calentamiento aprendido de la habitación.",
               "tempo": "Sensor de color EDF Tempo: consignas bajadas los días rojos (y blancos), algo subidas en horas valle antes de un día rojo.",
               "backup": "Se mantiene en eco mientras una estufa de pellets calienta y los días rojos Tempo, salvo si la habitación baja del confort en el margen.",
-              "fault_after": "Una calefacción que no calienta la habitación durante este tiempo genera una alerta."
+              "fault_after": "Una calefacción que no calienta la habitación durante este tiempo genera una alerta.",
+              "hysteresis": "Calefactor en un enchufe inteligente: se apaga en la consigna y vuelve a encenderse cuando la estancia baja esta diferencia por debajo.",
+              "power": "Calefactor en un enchufe inteligente: su sensor de potencia indica si calienta de verdad."
             }
           },
           "covers": {

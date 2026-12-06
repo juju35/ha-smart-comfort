@@ -250,7 +250,9 @@
               "pellets": "Pelletszint",
               "backup": "Kiegészítő fűtés",
               "backup_margin": "Kiegészítő a komfort alatt ennyivel",
-              "fault_after": "Hiba ennyi után (min)"
+              "fault_after": "Hiba ennyi után (min)",
+              "hysteresis": "Hiszterézis (okoskonnektor)",
+              "power": "Teljesítményérzékelő (okoskonnektor)"
             },
             "data_description": {
               "schedule": "Ütemezés segéd vagy be/ki entitás: be = komfort, ki = eco. Üres: komfort (fagyvédelem melléképületben).",
@@ -260,7 +262,9 @@
               "preheat": "A komfortot korábban indítja, a helyiség megtanult felfűtési ideje alapján.",
               "tempo": "EDF Tempo színérzékelő: a hőmérsékletek piros (és fehér) napokon csökkentve, piros nap előtti völgyidőszakban kissé emelve.",
               "backup": "Eco-n marad, amíg pelletkályha fűt és piros Tempo napokon, kivéve ha a helyiség a ráhagyással a komfort alá esik.",
-              "fault_after": "Az a fűtés, amely ennyi ideig nem melegíti fel a helyiséget, riasztást ad."
+              "fault_after": "Az a fűtés, amely ennyi ideig nem melegíti fel a helyiséget, riasztást ad.",
+              "hysteresis": "Okoskonnektorra kötött fűtőtest: a célértéken kikapcsol, újra bekapcsol, ha a szoba ennyivel alá hűl.",
+              "power": "Okoskonnektorra kötött fűtőtest: a teljesítményérzékelő mutatja, hogy valóban fűt-e."
             }
           },
           "covers": {

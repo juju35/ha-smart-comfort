@@ -250,7 +250,9 @@
               "pellets": "Nivel peleți",
               "backup": "Încălzire de rezervă",
               "backup_margin": "Rezervă sub confort cu",
-              "fault_after": "Defect după (min)"
+              "fault_after": "Defect după (min)",
+              "hysteresis": "Histerezis (priză inteligentă)",
+              "power": "Senzor de putere (priză inteligentă)"
             },
             "data_description": {
               "schedule": "Asistent de program sau entitate pornit/oprit: pornit = confort, oprit = eco. Gol: confort (antiîngheț într-o anexă).",
@@ -260,7 +262,9 @@
               "preheat": "Pornește confortul mai devreme, după timpul de încălzire învățat al camerei.",
               "tempo": "Senzor de culoare EDF Tempo: temperaturi scăzute în zilele roșii (și albe), puțin crescute în orele din afara vârfului dinaintea unei zile roșii.",
               "backup": "Ținut pe eco cât timp o sobă pe peleți încălzește și în zilele roșii Tempo, dacă temperatura camerei nu scade sub confort cu marja.",
-              "fault_after": "O încălzire care nu încălzește camera atâta timp generează o alertă."
+              "fault_after": "O încălzire care nu încălzește camera atâta timp generează o alertă.",
+              "hysteresis": "Radiator pe o priză inteligentă: oprit la valoarea setată, repornit când camera scade cu atât sub ea.",
+              "power": "Radiator pe o priză inteligentă: senzorul de putere arată dacă încălzește cu adevărat."
             }
           },
           "covers": {

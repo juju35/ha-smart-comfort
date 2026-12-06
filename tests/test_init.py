@@ -1670,3 +1670,36 @@ async def test_change_by_homekit_during_the_startup_grace_is_manual(hass: HomeAs
     hass.states.async_set("fan.sejour", "off", {"percentage": 0}, context=context)
     await hass.async_block_till_done()
     assert "fan.sejour" in controller.overrides
+
+
+async def test_switch_heater_power_and_cut_off(hass: HomeAssistant, notify, fan_calls) -> None:
+    """A heater on a smart plug: read as a thermostat (heating from its power), switched off at the setpoint."""
+    options = {
+        **OPTIONS,
+        "rooms": [
+            {
+                "name": "Bedroom",
+                "temperature": "sensor.t_bedroom",
+                "heating": [{"entity_id": "switch.heater", "comfort": 21, "power": "sensor.heater_power"}],
+            }
+        ],
+    }
+    _states(hass)
+    hass.states.async_set("sensor.out1", "5")
+    hass.states.async_set("sensor.out2", "5")
+    hass.states.async_set("sensor.t_bedroom", "21.2")
+    hass.states.async_set("switch.heater", "on")
+    hass.states.async_set("sensor.heater_power", "1500")
+    entry = await _setup(hass, options)
+    # After the setup: its switch platform registers the real switch actions.
+    switch_calls = {s: async_mock_service(hass, "switch", s) for s in ("turn_on", "turn_off")}
+    manager = entry.runtime_data
+    room = manager.settings.rooms[0]
+    state = manager.device_states(room)["switch.heater"]
+    assert (state.hvac_mode, state.hvac_action) == ("heat", "heating")
+    hass.states.async_set("sensor.heater_power", "0.4")
+    assert manager.device_states(room)["switch.heater"].hvac_action == "idle"
+    manager.controller.targets.clear()
+    await _evaluate(hass, entry)
+    assert [c.data["entity_id"] for c in switch_calls["turn_off"]] == ["switch.heater"]
+    assert switch_calls["turn_on"] == []

@@ -250,7 +250,9 @@
               "pellets": "Pelletsnivå",
               "backup": "Tillskottsvärme",
               "backup_margin": "Tillskott under komfort med",
-              "fault_after": "Fel efter (min)"
+              "fault_after": "Fel efter (min)",
+              "hysteresis": "Hysteres (smart uttag)",
+              "power": "Effektsensor (smart uttag)"
             },
             "data_description": {
               "schedule": "Schemahjälpare eller på/av-entitet: på = komfort, av = eko. Tomt: komfort (frostskydd i ett biutrymme).",
@@ -260,7 +262,9 @@
               "preheat": "Startar komfort tidigare utifrån rummets inlärda uppvärmningstid.",
               "tempo": "EDF Tempo-färgsensor: temperaturer sänkta på röda (och vita) dagar, något höjda under lågpristimmarna före en röd dag.",
               "backup": "Hålls på eko medan en pelletskamin värmer och på röda Tempo-dagar, om inte rummet sjunker marginalen under komfort.",
-              "fault_after": "En uppvärmning som inte värmer rummet så länge ger en varning."
+              "fault_after": "En uppvärmning som inte värmer rummet så länge ger en varning.",
+              "hysteresis": "Element på ett smart uttag: stängs av vid börvärdet, slås på igen när rummet är så mycket under.",
+              "power": "Element på ett smart uttag: effektsensorn visar om det verkligen värmer."
             }
           },
           "covers": {

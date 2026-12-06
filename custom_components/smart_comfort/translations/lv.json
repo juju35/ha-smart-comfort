@@ -250,7 +250,9 @@
               "pellets": "Granulu līmenis",
               "backup": "Papildu apkure",
               "backup_margin": "Papildu zem komforta par",
-              "fault_after": "Kļūme pēc (min)"
+              "fault_after": "Kļūme pēc (min)",
+              "hysteresis": "Histerēze (viedā kontaktligzda)",
+              "power": "Jaudas sensors (viedā kontaktligzda)"
             },
             "data_description": {
               "schedule": "Grafika palīgs vai ieslēgšanas/izslēgšanas entītija: ieslēgts = komforts, izslēgts = eko. Tukšs: komforts (pretsasalšana palīgtelpā).",
@@ -260,7 +262,9 @@
               "preheat": "Sāk komfortu agrāk pēc telpas apgūtā uzsilšanas laika.",
               "tempo": "EDF Tempo krāsas sensors: temperatūras pazeminātas sarkanajās (un baltajās) dienās, nedaudz paaugstinātas zemā tarifa stundās pirms sarkanās dienas.",
               "backup": "Paliek eko režīmā, kamēr kurina granulu krāsns un sarkanajās Tempo dienās, ja vien telpa nenoslīd zem komforta par rezervi.",
-              "fault_after": "Apkure, kas tik ilgi nesilda telpu, rada brīdinājumu."
+              "fault_after": "Apkure, kas tik ilgi nesilda telpu, rada brīdinājumu.",
+              "hysteresis": "Sildītājs viedajā kontaktligzdā: izslēdzas pie iestatījuma, atkal ieslēdzas, kad telpa atdziest par tik zem tā.",
+              "power": "Sildītājs viedajā kontaktligzdā: jaudas sensors rāda, vai tas tiešām silda."
             }
           },
           "covers": {

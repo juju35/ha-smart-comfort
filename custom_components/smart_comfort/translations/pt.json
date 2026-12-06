@@ -250,7 +250,9 @@
               "pellets": "Nível de pellets",
               "backup": "Aquecimento de apoio",
               "backup_margin": "Apoio abaixo do conforto em",
-              "fault_after": "Avaria após (min)"
+              "fault_after": "Avaria após (min)",
+              "hysteresis": "Histerese (tomada inteligente)",
+              "power": "Sensor de potência (tomada inteligente)"
             },
             "data_description": {
               "schedule": "Auxiliar de horário ou entidade ligar/desligar: ligado = conforto, desligado = eco. Vazio: conforto (anticongelamento num anexo).",
@@ -260,7 +262,9 @@
               "preheat": "Começa o conforto mais cedo, segundo o tempo de aquecimento aprendido da divisão.",
               "tempo": "Sensor de cor EDF Tempo: temperaturas baixadas nos dias vermelhos (e brancos), um pouco subidas nas horas de vazio antes de um dia vermelho.",
               "backup": "Mantido em eco enquanto uma salamandra a pellets aquece e nos dias vermelhos Tempo, salvo se a divisão descer abaixo do conforto pela margem.",
-              "fault_after": "Um aquecimento que não aquece a divisão durante este tempo gera um alerta."
+              "fault_after": "Um aquecimento que não aquece a divisão durante este tempo gera um alerta.",
+              "hysteresis": "Aquecedor numa tomada inteligente: desliga no ponto de ajuste, volta a ligar quando a divisão desce esta diferença abaixo.",
+              "power": "Aquecedor numa tomada inteligente: o sensor de potência indica se aquece mesmo."
             }
           },
           "covers": {

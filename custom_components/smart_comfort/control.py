@@ -85,6 +85,9 @@ RESTORE_PENDING = "restore_pending"
 # Heaters: "heat:<mode>:<setpoint>", or "heat:off". Modes: comfort, eco, away, frost, and frost_open (an opening open).
 HEAT_PREFIX = "heat:"
 HEAT_OFF = "heat:off"
+# A heater on a smart plug at its mode's setpoint: "heat:<mode>:<setpoint>:idle", its switch off until the room cools
+# below the setpoint minus its hysteresis.
+HEAT_IDLE = ":idle"
 MODE_COMFORT = "comfort"
 MODE_ECO = "eco"
 MODE_AWAY = "away"
@@ -104,8 +107,10 @@ RATE_SPAN = 20
 RATE_WEIGHT = 0.3
 
 
-def heat_target(mode: str, setpoint: float | None = None) -> str:
-    return HEAT_OFF if setpoint is None else f"{HEAT_PREFIX}{mode}:{setpoint:g}"
+def heat_target(mode: str, setpoint: float | None = None, idle: bool = False) -> str:
+    if setpoint is None:
+        return HEAT_OFF
+    return f"{HEAT_PREFIX}{mode}:{setpoint:g}{HEAT_IDLE if idle else ''}"
 
 
 def heat_mode(target: str | None) -> tuple[str | None, float | None]:
@@ -114,7 +119,7 @@ def heat_mode(target: str | None) -> tuple[str | None, float | None]:
         return None, None
     if target == HEAT_OFF:
         return "off", None
-    _prefix, mode, value = target.split(":", 2)
+    _prefix, mode, value = target.removesuffix(HEAT_IDLE).split(":", 2)
     try:
         return mode, float(value)
     except ValueError:
@@ -125,6 +130,12 @@ def heating(target: str | None) -> bool:
     """A heater target that heats (any mode but off and the frost protection of an open window)."""
     mode, _setpoint = heat_mode(target)
     return mode is not None and mode not in ("off", MODE_FROST_OPEN)
+
+
+def switched_on(target: str | None) -> bool:
+    """A heater on a smart plug whose target turns its switch on: a mode with a setpoint, not idle at it."""
+    mode, setpoint = heat_mode(target)
+    return mode not in (None, "off") and setpoint is not None and not str(target).endswith(HEAT_IDLE)
 
 
 def heat_mode_of(state: DeviceState) -> str:
@@ -482,9 +493,15 @@ class Controller:
             elif isinstance(dev, HeatingDevice):
                 # Back to comfort, its plain setpoint: never left at eco, frost or off by a family turned off.
                 mode, setpoint = heat_mode(driven)
-                if mode in (None, "off") or (mode == MODE_COMFORT and setpoint == dev.comfort):
+                if dev.switch:
+                    # A plain heater on a smart plug has no thermostat: never left on with nobody to turn it off.
+                    if not switched_on(driven):
+                        continue
+                    decision = self._heater_decision(dev, "off", None)
+                elif mode in (None, "off") or (mode == MODE_COMFORT and setpoint == dev.comfort):
                     continue  # Off (warm outdoors, the AC cooling) stays off: never turned on by a family turned off.
-                decision = self._heater_decision(dev, MODE_COMFORT, dev.comfort)
+                else:
+                    decision = self._heater_decision(dev, MODE_COMFORT, dev.comfort)
             elif isinstance(dev, ClimateDevice):
                 if driven not in COOLING:
                     continue
@@ -1112,6 +1129,27 @@ class Controller:
     # Heater: comfort / eco (schedule) / away / frost (annex, opening open) / off (warm outdoors, the AC cooling).
 
     def _heater(self, dev: HeatingDevice, room: Room, ctx: RoomContext, now: datetime) -> Any:
+        wanted = self._heater_mode(dev, room, ctx, now)
+        if wanted is None:
+            return None
+        mode, setpoint = wanted
+        idle = dev.switch and setpoint is not None and self._switch_idle(dev, ctx, setpoint)
+        return self._heater_decision(dev, mode, setpoint, idle)
+
+    def _switch_idle(self, dev: HeatingDevice, ctx: RoomContext, setpoint: float) -> bool:
+        """A heater on a smart plug: off at its setpoint, back on below it minus its hysteresis, kept as it is in
+        between. Off while the room's temperature is unknown: a heater with no thermostat is never left on blind."""
+        temp = ctx.temperature
+        if temp is None or temp >= setpoint:
+            return True
+        if temp < setpoint - dev.hysteresis:
+            return False
+        return not switched_on(self.targets.get(dev.entity_id))
+
+    def _heater_mode(
+        self, dev: HeatingDevice, room: Room, ctx: RoomContext, now: datetime
+    ) -> tuple[str, float | None] | None:
+        """The heater's mode and setpoint (None: off); None to leave it as it is for now."""
         current = self.targets.get(dev.entity_id)
         temp = ctx.temperature
         if ctx.has_openings and ctx.any_open is None:
@@ -1120,9 +1158,9 @@ class Controller:
         if ctx.any_open:
             if open_for is None or open_for < timedelta(minutes=dev.off_on_open):
                 return None  # Opening just opened: wait for off_on_open.
-            return self._heater_decision(dev, MODE_FROST_OPEN, dev.frost)
+            return MODE_FROST_OPEN, dev.frost
         if self._warm_outdoors(dev, ctx, current) or ctx.cooling:
-            return self._heater_decision(dev, "off", None)
+            return "off", None
         between = dev.schedule is not None and ctx.states.get(dev.schedule) == "off"
         if dev.schedule is None:
             mode = MODE_FROST if room.is_annex else MODE_COMFORT
@@ -1152,7 +1190,7 @@ class Controller:
         if ctx.away and mode != MODE_FROST and dev.away < setpoint:
             # Nobody home: the away setpoint, only when it is lower (never warmer than eco, nor than frost protection).
             mode, setpoint = MODE_AWAY, dev.away
-        return self._heater_decision(dev, mode, setpoint)
+        return mode, setpoint
 
     @staticmethod
     def _warm_outdoors(dev: HeatingDevice, ctx: RoomContext, current: str | None) -> bool:
@@ -1188,8 +1226,15 @@ class Controller:
         return in_window(ctx.local.time(), dev.offpeak_start, dev.offpeak_end)
 
     @staticmethod
-    def _heater_decision(dev: HeatingDevice, mode: str, setpoint: float | None) -> Any:
-        target = heat_target(mode, setpoint)
+    def _heater_decision(dev: HeatingDevice, mode: str, setpoint: float | None, idle: bool = False) -> Any:
+        target = heat_target(mode, setpoint, idle)
+        if dev.switch:
+            on = setpoint is not None and not idle
+
+            def switch_commands(_state: DeviceState) -> list[Command]:
+                return [Command(dev.entity_id, "switch", "turn_on" if on else "turn_off")]
+
+            return target, switch_commands, lambda state: state.on is on
         preset = dev.preset(MODE_FROST if mode == MODE_FROST_OPEN else mode) if setpoint is not None else None
 
         def commands(state: DeviceState) -> list[Command]:

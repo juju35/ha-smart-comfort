@@ -250,7 +250,9 @@
               "pellets": "Pellet level",
               "backup": "Backup heater",
               "backup_margin": "Backup below comfort by",
-              "fault_after": "Fault after (min)"
+              "fault_after": "Fault after (min)",
+              "hysteresis": "Hysteresis (smart plug)",
+              "power": "Power sensor (smart plug)"
             },
             "data_description": {
               "schedule": "Schedule helper or on/off entity: on = comfort, off = eco. Empty: comfort (frost protection in an annex).",
@@ -260,7 +262,9 @@
               "preheat": "Start comfort early, from the room's learnt warm-up time.",
               "tempo": "EDF Tempo colour sensor: setpoints lowered on red (and white) days, raised a little in the off-peak hours before a red day.",
               "backup": "Kept at eco while a pellet stove heats and on red Tempo days, unless the room falls below comfort by the margin.",
-              "fault_after": "Heating that doesn't warm the room for this long raises an alert."
+              "fault_after": "Heating that doesn't warm the room for this long raises an alert.",
+              "hysteresis": "Heater on a smart plug: turned off at the setpoint, back on once the room is this much below it.",
+              "power": "Heater on a smart plug: its power sensor tells whether it really heats."
             }
           },
           "covers": {

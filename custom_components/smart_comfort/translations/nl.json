@@ -250,7 +250,9 @@
               "pellets": "Pelletniveau",
               "backup": "Bijverwarming",
               "backup_margin": "Bijverwarming onder comfort met",
-              "fault_after": "Storing na (min)"
+              "fault_after": "Storing na (min)",
+              "hysteresis": "Hysterese (slimme stekker)",
+              "power": "Vermogenssensor (slimme stekker)"
             },
             "data_description": {
               "schedule": "Schemahelper of aan/uit-entiteit: aan = comfort, uit = eco. Leeg: comfort (vorstbeveiliging in een bijgebouw).",
@@ -260,7 +262,9 @@
               "preheat": "Start comfort eerder, op basis van de aangeleerde opwarmtijd van de ruimte.",
               "tempo": "EDF Tempo-kleursensor: instelwaarden verlaagd op rode (en witte) dagen, iets verhoogd in de daluren voor een rode dag.",
               "backup": "Blijft op eco zolang een pelletkachel verwarmt en op rode Tempo-dagen, tenzij de ruimte de marge onder comfort zakt.",
-              "fault_after": "Een verwarming die de ruimte zo lang niet opwarmt, geeft een melding."
+              "fault_after": "Een verwarming die de ruimte zo lang niet opwarmt, geeft een melding.",
+              "hysteresis": "Kachel op een slimme stekker: uit bij het setpoint, weer aan zodra de ruimte zoveel eronder zakt.",
+              "power": "Kachel op een slimme stekker: de vermogenssensor geeft aan of hij echt verwarmt."
             }
           },
           "covers": {
