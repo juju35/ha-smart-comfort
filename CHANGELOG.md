@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.4 - 2026-12-10
+
+### Fixes
+- **Sidebar**: the panel's icon is checked again when Home Assistant reconnects (restart, update, connection back), as the sidebar may be rebuilt without a page reload.
+
 ## 2.6.3 - 2026-12-09
 
 ### Fixes
