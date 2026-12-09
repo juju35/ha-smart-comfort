@@ -30,4 +30,14 @@ for (const part of [
     Object.defineProperty(SmartComfortPanel.prototype, key, Object.getOwnPropertyDescriptor(part.prototype, key));
   }
 }
+// Home Assistant paints the custom panel's wrapper (ha-panel-custom) with the page color, as an inline style:
+// make it transparent, so the page background a theme sets (ha-panel-background) shows behind the panel.
+{
+  const connected = SmartComfortPanel.prototype.connectedCallback;
+  SmartComfortPanel.prototype.connectedCallback = function (...args) {
+    const wrapper = this.parentElement;
+    if (wrapper?.localName === "ha-panel-custom") wrapper.style.backgroundColor = "transparent";
+    return connected?.apply(this, args);
+  };
+}
 if (!customElements.get("smart-comfort-panel")) customElements.define("smart-comfort-panel", SmartComfortPanel);
