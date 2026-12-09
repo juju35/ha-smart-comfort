@@ -3,7 +3,7 @@ export const STYLE = `
   :host {
     display: block;
     min-height: 100vh;
-    background: var(--primary-background-color);
+    background: transparent;
     color: var(--primary-text-color);
     font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
   }
