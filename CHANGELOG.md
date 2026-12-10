@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.6 - 2026-12-10
+
+### Fixes
+- **The cards no longer stay in English on the first opening of the app**: only English ships in the card files, every other language is fetched when a card first needs it, and the cards are redrawn once it is in. That redraw only reached the cards attached to the page, while Home Assistant builds a view's cards before attaching them (one by one in the masonry view, a cached view keeps them detached): a card drawn in English meanwhile kept English until the page was reloaded. Every card configured so far is now redrawn, attached or not; the language picked in Home Assistant's profile is fetched at start-up even when the page does not show it yet; and a language file that fails to load (a cold start, a network hiccup) is fetched again a few times, with a growing delay.
+- **Buttons follow the ha-* charter**: no filled button. The panel's buttons, its room filters and the Reload the YAML link, the mini card's switches and the activity card's filters are an outline on a see-through face; the active or main one shows by an accent outline, accent icon and text. The Activity tab's kind filter reads as tabs (the active one underlined) instead of a filled pill, and the overview tiles and the mini card's rooms take the 10 px tile radius.
+
 ## 2.6.5 - 2026-12-10
 
 ### Fixes
