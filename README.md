@@ -46,7 +46,8 @@ A device changed by hand is left alone for an hour, and a problem a device is al
 **And also**
 
 - **Adaptive lighting**: the lights that are on get the brightness (and warmth) of the moment — day, evening, night, quiet morning, naps
-- **Room types**: a **living space**, or an **annex** (cellar, garage…) that only watches frost and mould
+- **Room types**: a **living space** (also **bedroom** or **bathroom**), or an **annex** (cellar, garage…) that only watches frost and mould
+- **Seasonal targets (ADEME)**, off by default: too cold / too hot follow the season and the room type
 - **Outdoor places** with their temperature, humidity, air quality and noise sensors
 - **Setup in one click**: **Discover** finds the rooms and their sensors and devices
 - **A sidebar panel**, **three dashboard cards**, and YAML that stays in sync with the panel
@@ -101,7 +102,7 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **Activity** | What Smart Comfort did and why, live and by day, with filters |
 | **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
-| **Alerts** | Threshold and severity of each alert, and the **Annex defaults** |
+| **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
 | **Schedule** | Quiet hours, quiet night, quiet morning and window boost on one 24-hour line |
 | **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
 | **YAML** | The configuration as YAML, with a **Copy** button |
@@ -303,7 +304,23 @@ Set under `alerts:` for the living spaces, `annex_alerts:` for the annexes, `roo
 | `noisy_outside` | a window open, outdoor noise > `threshold` | 65 dB, info |
 | `bad_air_outside` | a window open, outdoor air quality level > `threshold` | 3 (degraded), info |
 
-**Annex rooms** (`type: annex`) keep only `too_cold` at 5 °C (frost), `humidity_high` at 80 % (mould) and `polluted_air`; the others are off. They stay out of the home's comfort score.
+**Annex rooms** (`type: annex`) keep only `too_cold` at 5 °C (frost), `humidity_high` at 80 % (mould) and `polluted_air`; the others are off. They stay out of the home's comfort score. **Bedrooms** and **bathrooms** (`type: bedroom`, `type: bathroom`) are living spaces: the same defaults, their own seasonal targets.
+
+**Seasonal targets** (`seasonal:`, off by default), after the ADEME's guidance: `too_cold` below the heating target from `heating_from` to `heating_to` (month-day, `10-15` to `04-15`), below the mid-season one the rest of the year; `too_hot` above the summer one. A threshold set on a room (`rooms[].alerts`) still wins; an empty target keeps the alert's own threshold.
+
+| `targets` | `heating` | `mid_season` | `summer` |
+|---|---|---|---|
+| `living_space` | 19 | 18 | 26 |
+| `bedroom` | 16 | 16 | 26 |
+| `bathroom` | 22 | 20 | 27 |
+| `annex` | 5 | — | — |
+
+```yaml
+seasonal:
+  enabled: true
+  targets:
+    bedroom: { heating: 17 }
+```
 
 **Good to know**
 

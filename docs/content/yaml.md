@@ -63,6 +63,25 @@ rooms:
         night_preset: Sleep         # this device only
 ```
 
+## Seasonal targets
+
+Off by default. Turned on, too cold and too hot follow the season and each room's `type` (`living_space`, `bedroom`, `bathroom`, `annex`); change only the values you want:
+
+```yaml
+seasonal:
+  enabled: true
+  heating_from: "10-15"      # month-day
+  heating_to: "04-15"
+  targets:
+    bedroom: { heating: 17 }
+
+rooms:
+  - name: Bedroom
+    type: bedroom
+```
+
+The full table is in the README (Alerts section).
+
 ## Finding an option
 
 - The **YAML** tab of the panel shows your configuration as YAML: set something in the panel, then look at how it's written.

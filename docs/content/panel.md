@@ -73,7 +73,7 @@ Outdoor values decide the window advice: open when it's cooler outside, close wh
 
 ## Alerts
 
-One line per alert with its state, threshold and severity. Open a line to change it; hysteresis, delay and escalation are under **Advanced**. The **Annex defaults** group holds the same settings for cellars, garages and the like.
+One line per alert with its state, threshold and severity. Open a line to change it; hysteresis, delay and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)). The **Annex defaults** group holds the same settings for cellars, garages and the like.
 
 See [Alerts and notifications](alerts.md) for what each setting does.
 

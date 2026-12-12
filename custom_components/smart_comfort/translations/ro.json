@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Cameră de locuit",
+        "bedroom": "Dormitor",
+        "bathroom": "Baie",
         "annex": "Anexă (pivniță, garaj…)"
       }
     },

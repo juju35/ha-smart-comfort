@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Ambiente abitato",
+        "bedroom": "Camera da letto",
+        "bathroom": "Bagno",
         "annex": "Locale di servizio (cantina, garage…)"
       }
     },

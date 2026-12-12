@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.7.0 - 2026-12-12
+
+### Features
+- **Seasonal targets (ADEME)**, off by default (Alerts tab, or `seasonal:` in YAML): too cold / too hot follow the season and the room type, after the ADEME's guidance (19 °C in living spaces, 16 °C in bedrooms, 22 °C in a bathroom while heating, lower in mid-season; too hot above 26–27 °C). The heating season (October 15 to April 15) and every target can be changed; a threshold set on a room still wins (#147).
+- New room types **Bedroom** and **Bathroom**: living spaces with their own seasonal targets.
+
 ## 2.6.6 - 2026-12-10
 
 ### Fixes

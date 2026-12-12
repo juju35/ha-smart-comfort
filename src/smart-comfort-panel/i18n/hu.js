@@ -1,5 +1,16 @@
 // STRINGS — "hu"; a missing key falls back to English.
 export default {
+  seasonal: "Szezonális célértékek (ADEME)",
+  seasonal_help: "A túl hideg / túl meleg az évszakot és a helyiség típusát követi, az ADEME ajánlása szerint. A helyiségen beállított küszöb az elsődleges.",
+  seasonal_enabled: "Szezonális célértékek használata",
+  seasonal_heating_from: "Fűtési szezon kezdete",
+  seasonal_heating_to: "Fűtési szezon vége",
+  seasonal_date_help: "Hónap-nap, pl. 10-15",
+  seasonal_room: "Helyiség típusa",
+  season_heating: "Fűtési szezon",
+  season_mid_season: "Átmeneti időszak",
+  season_summer: "Nyár",
+  seasonal_note: "A fürdőszoba 22 °C-a használat közben: alacsonyabb alapjel (eco, ha nincs bent senki) csökkenti. Üres: a riasztás saját küszöbe.",
   annex_alerts: "Melléképületek alapértékei",
   annex_alerts_help: "Alapértelmezett riasztási küszöbök melléképületekhez — pince, garázs, műhely, mosókonyha, padlás. Állítsd a helyiség típusát Melléképületre a Helyiségek lapon; minden helyiség felülírhatja ezeket.",
   outdoor_noise: "Kültéri zaj",

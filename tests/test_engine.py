@@ -718,3 +718,66 @@ def test_polluted_air_handled_by_a_purifier_and_overrides():
     # A room without any air sensor: its polluted air episodes go away.
     e.update_settings(settings())
     assert not e.episodes
+
+
+def _seasonal_rooms(**seasonal):
+    return {
+        "seasonal": {"enabled": True, **seasonal},
+        "rooms": [
+            {"name": "Salon", "temperature": "sensor.t1"},
+            {"name": "Chambre", "type": "bedroom", "temperature": "sensor.t2"},
+            {"name": "Salle de bain", "type": "bathroom", "temperature": "sensor.t3"},
+            {"name": "Garage", "type": "annex", "temperature": "sensor.t4"},
+            {"name": "Bureau", "temperature": "sensor.t5", "alerts": {"too_cold": {"threshold": 20}}},
+        ],
+    }
+
+
+def test_seasonal_targets_off_by_default():
+    """Off by default: bedrooms and bathrooms are living spaces with the standard defaults."""
+    s = build_settings({"rooms": [{"name": "Chambre", "type": "bedroom", "temperature": "sensor.t"}]})
+    (room,) = s.rooms
+    assert room.type == "bedroom" and not room.is_annex
+    assert room.alerts["too_cold"].threshold == 17 and room.alerts["too_hot"].threshold == 27
+    assert s.season is None and s.heating_season is None
+
+
+def test_seasonal_targets_heating_season():
+    """In the heating season: too cold below the heating target of each room type; a room's own threshold wins."""
+    from datetime import date
+
+    s = build_settings(_seasonal_rooms(), today=date(2026, 12, 12))
+    salon, chambre, sdb, garage, bureau = s.rooms
+    assert s.season == "heating" and s.heating_season == ("10-15", "04-15")
+    assert (salon.alerts["too_cold"].threshold, salon.alerts["too_hot"].threshold) == (19, 26)
+    assert (chambre.alerts["too_cold"].threshold, chambre.alerts["too_hot"].threshold) == (16, 26)
+    assert (sdb.alerts["too_cold"].threshold, sdb.alerts["too_hot"].threshold) == (22, 27)
+    # The annex: frost at 5 °C, too hot still off.
+    assert garage.alerts["too_cold"].threshold == 5 and not garage.alerts["too_hot"].enabled
+    assert bureau.alerts["too_cold"].threshold == 20
+
+
+def test_seasonal_targets_mid_season_and_bounds():
+    """Out of the heating season: the mid-season targets; an empty target keeps the alert's threshold."""
+    from datetime import date
+
+    from custom_components.smart_comfort.config import season_of
+
+    s = build_settings(_seasonal_rooms(), today=date(2026, 7, 1))
+    salon, chambre, sdb, garage, _bureau = s.rooms
+    assert s.season == "mid_season"
+    cold = [r.alerts["too_cold"].threshold for r in (salon, chambre, sdb)]
+    assert cold == [18, 16, 20]
+    assert garage.alerts["too_cold"].threshold == 5  # the annex default (no mid-season target)
+    # Both bounds included, across the new year; or within one year.
+    assert season_of(date(2026, 10, 15), "10-15", "04-15") == "heating"
+    assert season_of(date(2026, 4, 15), "10-15", "04-15") == "heating"
+    assert season_of(date(2026, 4, 16), "10-15", "04-15") == "mid_season"
+    assert season_of(date(2026, 2, 1), "01-01", "03-31") == "heating"
+    # Targets and dates tuned in the options.
+    s = build_settings(
+        _seasonal_rooms(heating_from="11-01", targets={"bedroom": {"heating": 17}}), today=date(2026, 10, 20)
+    )
+    assert s.season == "mid_season"
+    s = build_settings(_seasonal_rooms(targets={"bedroom": {"heating": 17}}), today=date(2026, 12, 1))
+    assert s.rooms[1].alerts["too_cold"].threshold == 17

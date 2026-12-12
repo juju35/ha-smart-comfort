@@ -1,5 +1,16 @@
 // STRINGS — "sv"; a missing key falls back to English.
 export default {
+  seasonal: "Säsongsmål (ADEME)",
+  seasonal_help: "För kallt / för varmt följer årstiden och rumstypen, enligt ADEME:s riktlinjer. Ett tröskelvärde satt på ett rum går före.",
+  seasonal_enabled: "Använd säsongsmålen",
+  seasonal_heating_from: "Eldningssäsong från",
+  seasonal_heating_to: "Eldningssäsong till",
+  seasonal_date_help: "Månad-dag, t.ex. 10-15",
+  seasonal_room: "Rumstyp",
+  season_heating: "Eldningssäsong",
+  season_mid_season: "Mellansäsong",
+  season_summer: "Sommar",
+  seasonal_note: "Badrummets 22 °C när det används: ett lägre börvärde (eco när ingen är där) sänker det. Tomt: larmets eget tröskelvärde.",
   annex_alerts: "Standardvärden för biutrymmen",
   annex_alerts_help: "Standardtrösklar för biutrymmen — källare, garage, verkstad, tvättstuga, vind. Ange ett rums typ till Biutrymme på fliken Rum; varje rum kan fortfarande åsidosätta dem.",
   outdoor_noise: "Buller utomhus",

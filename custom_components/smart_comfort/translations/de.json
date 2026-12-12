@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Wohnraum",
+        "bedroom": "Schlafzimmer",
+        "bathroom": "Badezimmer",
         "annex": "Nebenraum (Keller, Garage…)"
       }
     },

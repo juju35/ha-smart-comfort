@@ -9,9 +9,11 @@ import re
 import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from datetime import datetime, time
+from datetime import date, datetime, time
 from functools import cached_property
 from typing import Any
+
+from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_AIR_QUALITY,
@@ -64,6 +66,8 @@ from .const import (
     CONF_FROST,
     CONF_FROST_PRESET,
     CONF_HEATING,
+    CONF_HEATING_FROM,
+    CONF_HEATING_TO,
     CONF_HUMIDITY,
     CONF_HYSTERESIS,
     CONF_ILLUMINANCE,
@@ -143,6 +147,7 @@ from .const import (
     CONF_ROOMS,
     CONF_SCHEDULE,
     CONF_SCHEDULE_OFF,
+    CONF_SEASONAL,
     CONF_SETPOINT,
     CONF_SEVERITY,
     CONF_SHOWER_BOOST,
@@ -158,6 +163,7 @@ from .const import (
     CONF_TAG,
     CONF_TANK,
     CONF_TARGET_HUMIDITY,
+    CONF_TARGETS,
     CONF_TEMPERATURE,
     CONF_TEMPO,
     CONF_TEMPO_PREHEAT,
@@ -178,15 +184,23 @@ from .const import (
     DEFAULT_DIGEST_WINDOW,
     DEFAULT_LIGHTING,
     DEFAULT_REMINDER,
+    DEFAULT_SEASONAL,
     DEFAULT_SNOOZE,
     DEFAULT_STARTUP_GRACE,
     DEFAULT_TAG,
     FACING_HALF_WIDTH,
     FACINGS,
+    KIND_TOO_COLD,
+    KIND_TOO_HOT,
     KINDS,
     ROOM_TYPE_ANNEX,
+    ROOM_TYPE_BATHROOM,
+    ROOM_TYPE_BEDROOM,
     ROOM_TYPE_LIVING,
     ROOM_TYPES,
+    SEASON_HEATING,
+    SEASON_MID,
+    SEASON_SUMMER,
     SEVERITY_INFO,
     WEEKDAYS,
 )
@@ -701,6 +715,10 @@ class Settings:
     quiet_end: time | None = None
     # Who is home: zones, persons, trackers, groups, booleans; a calendar with an event on means away.
     presence: tuple[str, ...] = ()
+    # Seasonal targets on: the season the thresholds were built for (SEASON_HEATING or SEASON_MID), and the heating
+    # season's bounds (month-day), so that the entry reloads when the season changes. None when off.
+    season: str | None = None
+    heating_season: tuple[str, str] | None = None
     clear_when_resolved: bool = True
     critical_volume: float = DEFAULT_CRITICAL_VOLUME
     url: str | None = None
@@ -994,14 +1012,52 @@ def _ids(value: Any) -> tuple[str, ...]:
     return (value,) if isinstance(value, str) else tuple(value)
 
 
-def build_settings(options: dict[str, Any]) -> Settings:
-    """Settings from the options, every missing value taken from the defaults."""
+def seasonal_settings(raw: Mapping[str, Any] | None) -> dict[str, Any]:
+    """The seasonal targets' options, every missing value taken from DEFAULT_SEASONAL."""
+    raw = raw or {}
+    out = _merge(DEFAULT_SEASONAL, raw)
+    own = raw.get(CONF_TARGETS) or {}
+    out[CONF_TARGETS] = {t: _merge(v, own.get(t)) for t, v in DEFAULT_SEASONAL[CONF_TARGETS].items()}
+    return out
+
+
+def season_of(day: date, heating_from: str, heating_to: str) -> str:
+    """SEASON_HEATING from heating_from to heating_to (month-day, both included, across new year), else SEASON_MID."""
+    md = f"{day.month:02d}-{day.day:02d}"
+    inside = heating_from <= md <= heating_to if heating_from <= heating_to else md >= heating_from or md <= heating_to
+    return SEASON_HEATING if inside else SEASON_MID
+
+
+def _seasonal_alerts(alerts: dict[str, dict], targets: Mapping[str, Any], season: str) -> dict[str, dict]:
+    """A room type's alert defaults with the season's targets: too cold below the heating (or mid-season) value, too
+    hot above the summer one. A target left empty keeps the alert's own threshold."""
+    out = dict(alerts)
+    for kind, value in ((KIND_TOO_COLD, targets.get(season)), (KIND_TOO_HOT, targets.get(SEASON_SUMMER))):
+        if value is not None:
+            out[kind] = {**alerts[kind], CONF_THRESHOLD: float(value)}
+    return out
+
+
+def build_settings(options: dict[str, Any], today: date | None = None) -> Settings:
+    """Settings from the options, every missing value taken from the defaults. `today` picks the season of the
+    seasonal targets (today's local date by default)."""
     own_alerts = options.get(CONF_ALERTS) or {}
     own_annex = options.get(CONF_ANNEX_ALERTS) or {}
+    living = {kind: _merge(DEFAULT_ALERTS[kind], own_alerts.get(kind)) for kind in KINDS}
+    # Bedrooms and bathrooms are living spaces: the same alert defaults (their own seasonal targets below).
     alerts_by_type = {
-        ROOM_TYPE_LIVING: {kind: _merge(DEFAULT_ALERTS[kind], own_alerts.get(kind)) for kind in KINDS},
+        ROOM_TYPE_LIVING: living,
+        ROOM_TYPE_BEDROOM: living,
+        ROOM_TYPE_BATHROOM: living,
         ROOM_TYPE_ANNEX: {kind: _merge(DEFAULT_ANNEX_ALERTS[kind], own_annex.get(kind)) for kind in KINDS},
     }
+    seasonal = seasonal_settings(options.get(CONF_SEASONAL))
+    season = heating_season = None
+    if seasonal[CONF_ENABLED]:
+        heating_season = (str(seasonal[CONF_HEATING_FROM]), str(seasonal[CONF_HEATING_TO]))
+        season = season_of(today or dt_util.now().date(), *heating_season)
+        # A threshold set on a room still wins: it is merged over these (see _room).
+        alerts_by_type = {t: _seasonal_alerts(a, seasonal[CONF_TARGETS][t], season) for t, a in alerts_by_type.items()}
     raw_control = options.get(CONF_CONTROL) or {}
     control = _merge(DEFAULT_CONTROL, raw_control)
     for section in (CONF_CLIMATE, CONF_FANS, CONF_PURIFIERS, CONF_DEHUMIDIFIERS, CONF_HEATING, CONF_COVERS):
@@ -1041,6 +1097,8 @@ def build_settings(options: dict[str, Any]) -> Settings:
         quiet_start=parse_time(options.get(CONF_QUIET_START)),
         quiet_end=parse_time(options.get(CONF_QUIET_END)),
         presence=_ids(options.get(CONF_PRESENCE)),
+        season=season,
+        heating_season=heating_season,
         clear_when_resolved=bool(options.get(CONF_CLEAR_WHEN_RESOLVED, True)),
         critical_volume=float(options.get(CONF_CRITICAL_VOLUME, DEFAULT_CRITICAL_VOLUME)),
         url=options.get(CONF_URL) or None,

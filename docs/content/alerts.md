@@ -92,6 +92,25 @@ Customise the alert for that room only: room → **Alerts** → **Customize an a
 
 Set its **Type** to **Annex**: it then only watches frost and mould, and stays out of the home's comfort score.
 
+### "I want thresholds that follow the season"
+
+Turn on **Seasonal targets (ADEME)** in the **Alerts** tab. Too cold and too hot then follow the season and the room's **Type** (living space, bedroom, bathroom, annex), after the ADEME's guidance:
+
+| Room type | Too cold — heating season | Too cold — mid-season | Too hot |
+|---|---|---|---|
+| Living space | < 19 °C | < 18 °C | > 26 °C |
+| Bedroom | < 16 °C | < 16 °C | > 26 °C |
+| Bathroom | < 22 °C | < 20 °C | > 27 °C |
+| Annex | < 5 °C | — | — |
+
+The heating season runs from October 15 to April 15 (change the dates under the switch). Every value of the table can be changed; an empty cell keeps the alert's own threshold. A threshold you set on a room still wins.
+
+> [!EXAMPLE]
+> The bedroom's type is **Bedroom**: in January it warns below 16 °C, not 19 °C. The bathroom is heated to eco while nobody is in: the 22 °C target follows its lower setpoint, so an empty bathroom is no alert.
+
+> [!NOTE]
+> It's off by default: nothing changes until you turn it on. Set each room's **Type** in the **Rooms** tab first.
+
 ## The comfort score
 
 Each room has a score from 0 to 100 %: 100 when everything is fine, lowered by each problem according to its severity. The home's score (in the top bar) is the average of the living spaces. Its history tells you how comfortable a room was over a day or a week.

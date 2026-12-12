@@ -1,5 +1,16 @@
 // STRINGS — "da"; a missing key falls back to English.
 export default {
+  seasonal: "Sæsonmål (ADEME)",
+  seasonal_help: "For koldt / for varmt følger årstiden og rumtypen, efter ADEME's anbefalinger. En tærskel sat på et rum har forrang.",
+  seasonal_enabled: "Brug sæsonmålene",
+  seasonal_heating_from: "Fyringssæson fra",
+  seasonal_heating_to: "Fyringssæson til",
+  seasonal_date_help: "Måned-dag, f.eks. 10-15",
+  seasonal_room: "Rumtype",
+  season_heating: "Fyringssæson",
+  season_mid_season: "Mellemsæson",
+  season_summer: "Sommer",
+  seasonal_note: "Badeværelsets 22 °C under brug: et lavere setpunkt (eco når ingen er der) sænker det. Tom: alarmens egen tærskel.",
   annex_alerts: "Standardværdier for birum",
   annex_alerts_help: "Standard-alarmgrænser for birum — kælder, garage, værksted, bryggers, loft. Sæt et rums type til Birum under fanen Rum; hvert rum kan stadig tilsidesætte dem.",
   outdoor_noise: "Udendørs støj",

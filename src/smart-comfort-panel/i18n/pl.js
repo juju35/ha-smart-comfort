@@ -1,5 +1,16 @@
 // STRINGS — "pl"; a missing key falls back to English.
 export default {
+  seasonal: "Wartości sezonowe (ADEME)",
+  seasonal_help: "Za zimno / za ciepło zależą od pory roku i typu pomieszczenia, wg zaleceń ADEME. Próg ustawiony w pomieszczeniu ma pierwszeństwo.",
+  seasonal_enabled: "Używaj wartości sezonowych",
+  seasonal_heating_from: "Sezon grzewczy od",
+  seasonal_heating_to: "Sezon grzewczy do",
+  seasonal_date_help: "Miesiąc-dzień, np. 10-15",
+  seasonal_room: "Typ pomieszczenia",
+  season_heating: "Sezon grzewczy",
+  season_mid_season: "Okres przejściowy",
+  season_summer: "Lato",
+  seasonal_note: "22 °C w łazience podczas użytkowania: niższa nastawa (eko, gdy nikogo nie ma) ją obniża. Puste: próg alertu.",
   annex_alerts: "Domyślne dla pomieszczeń gospodarczych",
   annex_alerts_help: "Domyślne progi alertów dla pomieszczeń gospodarczych — piwnica, garaż, warsztat, pralnia, strych. Ustaw typ pomieszczenia na Gospodarcze w zakładce Pomieszczenia; każde pomieszczenie może je nadpisać.",
   outdoor_noise: "Hałas na zewnątrz",

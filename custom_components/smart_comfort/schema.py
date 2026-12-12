@@ -287,6 +287,20 @@ OUTDOOR = vol.Schema(
     }
 )
 
+
+# Seasonal targets: on/off, the heating season (month-day), and the targets by room type and season (°C, or none).
+MONTH_DAY = vol.All(cv.string, vol.Match(r"^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$"))
+SEASONAL = vol.Schema(
+    {
+        vol.Optional(k.CONF_ENABLED): cv.boolean,
+        vol.Optional(k.CONF_HEATING_FROM): MONTH_DAY,
+        vol.Optional(k.CONF_HEATING_TO): MONTH_DAY,
+        vol.Optional(k.CONF_TARGETS): {
+            vol.In(k.ROOM_TYPES): {vol.In((k.SEASON_HEATING, k.SEASON_MID, k.SEASON_SUMMER)): vol.Any(None, NUMBER)}
+        },
+    }
+)
+
 OPTIONS = vol.Schema(
     {
         vol.Optional(k.CONF_NOTIFY): vol.All(cv.ensure_list, [notify_service]),
@@ -312,6 +326,7 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_ALERTS): ALERTS,
         vol.Optional(k.CONF_ANNEX_ALERTS): ALERTS,
         vol.Optional(k.CONF_CONTROL): CONTROL,
+        vol.Optional(k.CONF_SEASONAL): SEASONAL,
         vol.Optional(k.CONF_ROOMS): vol.All(cv.ensure_list, [ROOM]),
         vol.Optional(k.CONF_OUTDOORS): vol.All(cv.ensure_list, [OUTDOOR]),
         vol.Optional(k.CONF_LIGHTING): LIGHTING,

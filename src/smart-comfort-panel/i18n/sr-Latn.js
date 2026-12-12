@@ -1,5 +1,16 @@
 // STRINGS — "sr-Latn"; a missing key falls back to English.
 export default {
+  seasonal: "Sezonske vrednosti (ADEME)",
+  seasonal_help: "Prehladno / pretoplo prate sezonu i tip prostorije, prema smernicama ADEME. Prag podešen na prostoriji ima prednost.",
+  seasonal_enabled: "Koristi sezonske vrednosti",
+  seasonal_heating_from: "Grejna sezona od",
+  seasonal_heating_to: "Grejna sezona do",
+  seasonal_date_help: "Mesec-dan, npr. 10-15",
+  seasonal_room: "Tip prostorije",
+  season_heating: "Grejna sezona",
+  season_mid_season: "Prelazni period",
+  season_summer: "Leto",
+  seasonal_note: "22 °C u kupatilu dok se koristi: niža zadata temperatura (eko kad nema nikog) ga spušta. Prazno: prag upozorenja.",
   annex_alerts: "Podrazumevane vrednosti za pomoćne prostorije",
   annex_alerts_help: "Podrazumevani pragovi upozorenja za pomoćne prostorije — podrum, garaža, radionica, veš-soba, tavan. Postavite tip prostorije na Pomoćna u kartici Prostorije; svaka prostorija ih može zameniti.",
   outdoor_noise: "Spoljašnja buka",

@@ -1,5 +1,16 @@
 // STRINGS — "de"; a missing key falls back to English.
 export default {
+  seasonal: "Saisonale Richtwerte (ADEME)",
+  seasonal_help: "Zu kalt / zu warm richten sich nach Jahreszeit und Raumtyp, nach den Empfehlungen der ADEME. Ein am Raum eingestellter Schwellwert hat Vorrang.",
+  seasonal_enabled: "Saisonale Richtwerte verwenden",
+  seasonal_heating_from: "Heizperiode ab",
+  seasonal_heating_to: "Heizperiode bis",
+  seasonal_date_help: "Monat-Tag, z. B. 10-15",
+  seasonal_room: "Raumtyp",
+  season_heating: "Heizperiode",
+  season_mid_season: "Übergangszeit",
+  season_summer: "Sommer",
+  seasonal_note: "Die 22 °C im Bad bei Benutzung: ein niedrigerer Heizsollwert (Eco, wenn niemand da ist) senkt sie. Leer: der Schwellwert der Warnung.",
   annex_alerts: "Standardwerte für Nebenräume",
   annex_alerts_help: "Standard-Alarmschwellen für Nebenräume – Keller, Garage, Werkstatt, Waschküche, Dachboden. Setze den Typ eines Raums im Tab Räume auf Nebenraum; jeder Raum kann sie weiterhin überschreiben.",
   outdoor_noise: "Außenlärm",

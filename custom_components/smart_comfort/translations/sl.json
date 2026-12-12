@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Bivalni prostor",
+        "bedroom": "Spalnica",
+        "bathroom": "Kopalnica",
         "annex": "Pomožni prostor (klet, garaža…)"
       }
     },

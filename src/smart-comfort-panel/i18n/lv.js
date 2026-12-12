@@ -1,5 +1,16 @@
 // STRINGS — "lv"; a missing key falls back to English.
 export default {
+  seasonal: "Sezonas vērtības (ADEME)",
+  seasonal_help: "Pārāk auksts / karsts seko gadalaikam un telpas tipam, pēc ADEME ieteikumiem. Telpai iestatītajam slieksnim ir prioritāte.",
+  seasonal_enabled: "Izmantot sezonas vērtības",
+  seasonal_heating_from: "Apkures sezona no",
+  seasonal_heating_to: "Apkures sezona līdz",
+  seasonal_date_help: "Mēnesis-diena, piem. 10-15",
+  seasonal_room: "Telpas tips",
+  season_heating: "Apkures sezona",
+  season_mid_season: "Starpsezona",
+  season_summer: "Vasara",
+  seasonal_note: "Vannas istabas 22 °C lietošanas laikā: zemāks iestatījums (eko, kad neviena nav) to samazina. Tukšs: brīdinājuma slieksnis.",
   annex_alerts: "Palīgtelpu noklusējuma vērtības",
   annex_alerts_help: "Noklusējuma brīdinājumu sliekšņi palīgtelpām — pagrabs, garāža, darbnīca, veļas telpa, bēniņi. Iestatiet telpas tipu uz Palīgtelpa cilnē Telpas; katra telpa tos var ignorēt.",
   outdoor_noise: "Āra troksnis",

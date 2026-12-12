@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Living space",
+        "bedroom": "Bedroom",
+        "bathroom": "Bathroom",
         "annex": "Annex (cellar, garage…)"
       }
     },

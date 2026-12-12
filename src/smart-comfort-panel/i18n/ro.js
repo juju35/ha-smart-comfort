@@ -1,5 +1,16 @@
 // STRINGS — "ro"; a missing key falls back to English.
 export default {
+  seasonal: "Repere sezoniere (ADEME)",
+  seasonal_help: "Prea frig / prea cald urmează anotimpul și tipul camerei, după reperele ADEME. Un prag setat pe o cameră are prioritate.",
+  seasonal_enabled: "Folosește reperele sezoniere",
+  seasonal_heating_from: "Sezonul de încălzire de la",
+  seasonal_heating_to: "Sezonul de încălzire până la",
+  seasonal_date_help: "Lună-zi, ex. 10-15",
+  seasonal_room: "Tipul camerei",
+  season_heating: "Sezon de încălzire",
+  season_mid_season: "Extrasezon",
+  season_summer: "Vară",
+  seasonal_note: "Cele 22 °C din baie când e folosită: o consemnă mai mică (eco când nu e nimeni) le coboară. Gol: pragul alertei.",
   annex_alerts: "Valori implicite pentru anexe",
   annex_alerts_help: "Praguri de alertă implicite pentru anexe — pivniță, garaj, atelier, spălătorie, pod. Setează tipul unei camere la Anexă în fila Camere; fiecare cameră le poate suprascrie.",
   outdoor_noise: "Zgomot exterior",

@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Жилищно помещение",
+        "bedroom": "Спалня",
+        "bathroom": "Баня",
         "annex": "Спомагателно (мазе, гараж…)"
       }
     },

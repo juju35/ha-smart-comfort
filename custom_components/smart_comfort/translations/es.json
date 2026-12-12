@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Estancia habitable",
+        "bedroom": "Dormitorio",
+        "bathroom": "Baño",
         "annex": "Anexo (bodega, garaje…)"
       }
     },

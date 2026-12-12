@@ -1,5 +1,16 @@
 // STRINGS — "cs"; a missing key falls back to English.
 export default {
+  seasonal: "Sezónní hodnoty (ADEME)",
+  seasonal_help: "Příliš zima / teplo se řídí ročním obdobím a typem místnosti, podle doporučení ADEME. Práh nastavený u místnosti má přednost.",
+  seasonal_enabled: "Použít sezónní hodnoty",
+  seasonal_heating_from: "Topná sezóna od",
+  seasonal_heating_to: "Topná sezóna do",
+  seasonal_date_help: "Měsíc-den, např. 10-15",
+  seasonal_room: "Typ místnosti",
+  season_heating: "Topná sezóna",
+  season_mid_season: "Přechodné období",
+  season_summer: "Léto",
+  seasonal_note: "22 °C v koupelně při používání: nižší nastavená teplota (eko, když tam nikdo není) ji sníží. Prázdné: práh upozornění.",
   annex_alerts: "Výchozí hodnoty pro vedlejší prostory",
   annex_alerts_help: "Výchozí prahy upozornění pro vedlejší prostory — sklep, garáž, dílna, prádelna, půda. Nastav typ místnosti na Vedlejší prostor na kartě Místnosti; každá místnost je může přepsat.",
   outdoor_noise: "Venkovní hluk",

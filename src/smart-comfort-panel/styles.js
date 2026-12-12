@@ -292,6 +292,17 @@ export const STYLE = `
   .subheader { font-size: 14px; font-weight: 500; color: var(--secondary-text-color); margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.04em; }
   pre.yaml { margin: 12px 0 0; padding: 12px; overflow-x: auto; border-radius: 8px; font: 13px/1.5 var(--code-font-family, monospace); background: rgba(var(--rgb-primary-text-color, 0, 0, 0), 0.05); white-space: pre; user-select: text; }
   .help { font-size: 13px; color: var(--secondary-text-color); margin: -4px 0 8px; }
+  /* Seasonal targets: a row per room type, < (too cold) / > (too hot) and the value in °C. */
+  .seasonal-table { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 6px 8px; align-items: center; margin: 12px 0 6px; }
+  .seasonal-table.off { opacity: .5; }
+  .seasonal-table .h { font-size: 12px; color: var(--secondary-text-color); font-weight: 500; }
+  .seasonal-table .t { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seasonal-table .cell { display: flex; align-items: center; gap: 3px; min-width: 0; padding: 4px 8px; border: 1px solid var(--divider-color); border-radius: 8px; }
+  .seasonal-table .cell:focus-within { border-color: var(--primary-color); }
+  .seasonal-table .op, .seasonal-table .u { font-size: 12px; color: var(--secondary-text-color); }
+  .seasonal-table input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--primary-text-color); font: inherit; font-size: 14px; -moz-appearance: textfield; }
+  .seasonal-table input::-webkit-inner-spin-button, .seasonal-table input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .seasonal-note { margin: 4px 0 0; font-size: 12px; }
   .section-title { display: flex; align-items: center; gap: 8px; font-size: 20px; margin: 28px 0 8px; }
   .section-title ha-icon { color: var(--secondary-text-color); }
   .section-help { margin: 0 0 12px; }

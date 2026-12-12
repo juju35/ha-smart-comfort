@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Stambeni prostor",
+        "bedroom": "Spavaća soba",
+        "bathroom": "Kupatilo",
         "annex": "Pomoćna prostorija (podrum, garaža…)"
       }
     },

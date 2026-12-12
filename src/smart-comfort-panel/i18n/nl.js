@@ -1,5 +1,16 @@
 // STRINGS — "nl"; a missing key falls back to English.
 export default {
+  seasonal: "Seizoensrichtwaarden (ADEME)",
+  seasonal_help: "Te koud / te warm volgen het seizoen en het type ruimte, naar de richtlijnen van ADEME. Een drempel op een ruimte gaat voor.",
+  seasonal_enabled: "Seizoensrichtwaarden gebruiken",
+  seasonal_heating_from: "Stookseizoen vanaf",
+  seasonal_heating_to: "Stookseizoen tot",
+  seasonal_date_help: "Maand-dag, bv. 10-15",
+  seasonal_room: "Type ruimte",
+  season_heating: "Stookseizoen",
+  season_mid_season: "Tussenseizoen",
+  season_summer: "Zomer",
+  seasonal_note: "De 22 °C in de badkamer tijdens gebruik: een lagere setpoint (eco als er niemand is) verlaagt die. Leeg: de drempel van de melding.",
   annex_alerts: "Standaardwaarden voor bijruimtes",
   annex_alerts_help: "Standaarddrempels voor bijruimtes — kelder, garage, werkplaats, washok, zolder. Stel het type van een ruimte in op Bijruimte op het tabblad Ruimtes; elke ruimte kan ze nog overschrijven.",
   outdoor_noise: "Buitengeluid",

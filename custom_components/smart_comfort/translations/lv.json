@@ -496,6 +496,8 @@
     "room_type": {
       "options": {
         "living_space": "Dzīvojamā telpa",
+        "bedroom": "Guļamistaba",
+        "bathroom": "Vannas istaba",
         "annex": "Palīgtelpa (pagrabs, garāža…)"
       }
     },

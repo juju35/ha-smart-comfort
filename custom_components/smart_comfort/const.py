@@ -34,6 +34,14 @@ CONF_ALERTS: Final = "alerts"
 # Alert defaults of the annex rooms (cellar, garage…): same shape as CONF_ALERTS, tuned once for every annex.
 CONF_ANNEX_ALERTS: Final = "annex_alerts"
 CONF_CONTROL: Final = "control"
+# Seasonal targets (ADEME): too cold / too hot by season and room type, off by default (DEFAULT_SEASONAL).
+CONF_SEASONAL: Final = "seasonal"
+CONF_HEATING_FROM: Final = "heating_from"
+CONF_HEATING_TO: Final = "heating_to"
+CONF_TARGETS: Final = "targets"
+SEASON_HEATING: Final = "heating"
+SEASON_MID: Final = "mid_season"
+SEASON_SUMMER: Final = "summer"
 CONF_ROOMS: Final = "rooms"
 # Outdoor places (garden, terrace…): their sensors give the outdoor temperature, air quality and noise.
 CONF_OUTDOORS: Final = "outdoors"
@@ -283,7 +291,10 @@ SEVERITIES: Final = (SEVERITY_INFO, SEVERITY_WARNING, SEVERITY_CRITICAL)
 # Room types: a living space (the default), or an annex (cellar, garage, workshop…) with its own alert defaults.
 ROOM_TYPE_LIVING: Final = "living_space"
 ROOM_TYPE_ANNEX: Final = "annex"
-ROOM_TYPES: Final = (ROOM_TYPE_LIVING, ROOM_TYPE_ANNEX)
+# Bedrooms and bathrooms: living spaces (same alert defaults), with their own seasonal targets (CONF_SEASONAL).
+ROOM_TYPE_BEDROOM: Final = "bedroom"
+ROOM_TYPE_BATHROOM: Final = "bathroom"
+ROOM_TYPES: Final = (ROOM_TYPE_LIVING, ROOM_TYPE_BEDROOM, ROOM_TYPE_BATHROOM, ROOM_TYPE_ANNEX)
 
 AGGREGATES: Final = ("min", "max", "mean")
 # Who the dashboards' top bar is hidden for (smart-comfort-header.js, loaded on every page).
@@ -476,6 +487,22 @@ _ANNEX_OVERRIDES: Final[dict[str, dict]] = {
 }
 DEFAULT_ANNEX_ALERTS: Final[dict[str, dict]] = {
     kind: {**DEFAULT_ALERTS[kind], **_ANNEX_OVERRIDES.get(kind, {})} for kind in KINDS
+}
+
+# Seasonal targets, after the ADEME's guidance: 19 °C in living spaces, 16 °C in bedrooms, 22 °C in a bathroom in use
+# while heating (mid-season a little lower), no cooling below 26 °C. Too cold below the heating value in the heating
+# season (heating_from to heating_to, month-day), the mid-season value the rest of the year; too hot above the summer
+# value. A threshold set on a room wins; a lower heating setpoint (eco while nobody is in) lowers it as for any room.
+DEFAULT_SEASONAL: Final[dict] = {
+    CONF_ENABLED: False,
+    CONF_HEATING_FROM: "10-15",
+    CONF_HEATING_TO: "04-15",
+    CONF_TARGETS: {
+        ROOM_TYPE_LIVING: {SEASON_HEATING: 19.0, SEASON_MID: 18.0, SEASON_SUMMER: 26.0},
+        ROOM_TYPE_BEDROOM: {SEASON_HEATING: 16.0, SEASON_MID: 16.0, SEASON_SUMMER: 26.0},
+        ROOM_TYPE_BATHROOM: {SEASON_HEATING: 22.0, SEASON_MID: 20.0, SEASON_SUMMER: 27.0},
+        ROOM_TYPE_ANNEX: {SEASON_HEATING: 5.0, SEASON_MID: None, SEASON_SUMMER: None},
+    },
 }
 
 DEFAULT_CONTROL: Final[dict] = {
