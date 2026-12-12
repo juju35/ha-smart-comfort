@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.7.0 - 2026-12-12
+
+### Features
+- **TVOC and formaldehyde**: a room takes a `tvoc` sensor (total volatile organic compounds) and an `hcho` sensor (formaldehyde), set in the panel's room form or in YAML and found by Discover (TVOC by device class, formaldehyde by name). Two alerts come with them, `tvoc_high` (1000 µg/m³, the German UBA's RW I) and `hcho_high` (100 µg/m³, the WHO's 30-minute guideline), both warnings, off in the annexes. Readings in ppb, ppm or mg/m³ are converted to µg/m³ first (TVOC as toluene, at 25 °C). While one of them is on, a window open in the cold is no alert, as for CO₂. The panel's overview shows both readings on the room tiles, the mini card and the panel show the alerts in µg/m³.
+
 ## 2.6.6 - 2026-12-10
 
 ### Fixes
