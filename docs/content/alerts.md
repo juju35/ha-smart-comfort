@@ -32,6 +32,8 @@ That's the whole idea: **one problem, one notification**, again only if it gets 
 | Close the windows | A window is open while it's hotter outside | A window open, 30 °C outside, 26 °C inside |
 | Window open in the cold | A window has been open a while and it's cold outside — off by default | The kitchen window open for 20 minutes at 5 °C outside |
 | High CO₂ | The air is stale: time to air the room | The office above 1200 ppm after a long meeting |
+| High TVOC | Volatile organic compounds in the air: paint, glue, new furniture, cleaning | The office above 1000 µg/m³ after painting |
+| High formaldehyde | Formaldehyde in the air, from new furniture, paint or smoke | A bedroom above 100 µg/m³ with new furniture |
 | Polluted air | Fine particles or air quality index too high | PM2.5 above 25 µg/m³ while cooking |
 | High humidity | The air is too damp | The bathroom above 70 % |
 | Condensation risk | The coldest wall is close to the dew point: risk of mould | A bedroom in winter, damp, with cold outer walls |

@@ -28,7 +28,7 @@ from homeassistant.util.async_ import create_eager_task
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .activity import CLEARED, MANUAL, NOTIFIED, RESET, Activity
-from .config import HeatingDevice, Room, Settings, in_window, slugify
+from .config import HeatingDevice, Room, Settings, concentration, in_window, slugify
 from .const import (
     ACTION_ACK,
     ACTION_SNOOZE,
@@ -94,6 +94,16 @@ def _float(state: State | None) -> float | None:
         return float(state.state)
     except ValueError:
         return None
+
+
+def _gas(state: State | None, key: str) -> float | None:
+    """A VOC or formaldehyde sensor in µg/m³ (its unit converted, an unknown one left as is)."""
+    if state is None:
+        return None
+    value = _float(state)
+    if value is None:
+        return None
+    return concentration(key, value, state.attributes.get(ATTR_UNIT_OF_MEASUREMENT))
 
 
 def _temperature(state: State | None) -> float | None:
@@ -645,6 +655,8 @@ class SmartComfort:
         sources = (
             ("temperature", room.temperature),
             ("co2", room.co2),
+            ("voc", room.voc),
+            ("hcho", room.hcho),
             ("humidity", room.humidity),
             ("noise", room.noise),
         )
@@ -655,6 +667,8 @@ class SmartComfort:
         reading = RoomReading(
             temperature=temperature,
             co2=_float(self.hass.states.get(room.co2)) if room.co2 else None,
+            voc=_gas(self.hass.states.get(room.voc), "voc") if room.voc else None,
+            hcho=_gas(self.hass.states.get(room.hcho), "hcho") if room.hcho else None,
             humidity=_float(self.hass.states.get(room.humidity)) if room.humidity else None,
             noise=_float(self.hass.states.get(room.noise)) if room.noise else None,
             pm25=_worst([_float(self.hass.states.get(e)) for e in room.pm25]),

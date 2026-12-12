@@ -23,6 +23,7 @@ from .const import (
     KIND_CLOSE_WINDOWS,
     KIND_CO2,
     KIND_CONDENSATION,
+    KIND_HCHO,
     KIND_HEATING_FAULT,
     KIND_HUMIDITY,
     KIND_NOISE,
@@ -33,6 +34,7 @@ from .const import (
     KIND_TOO_COLD,
     KIND_TOO_HOT,
     KIND_VENTILATE,
+    KIND_VOC,
     KIND_WINDOW_OPEN_COLD,
     KINDS,
     SEVERITIES,
@@ -64,7 +66,7 @@ AIR_OUTDOOR_KINDS = frozenset({KIND_BAD_AIR_OUTSIDE})
 OPENING_KINDS = frozenset({KIND_CLOSE_WINDOWS, KIND_WINDOW_OPEN_COLD, KIND_NOISY_OUTSIDE, KIND_BAD_AIR_OUTSIDE})
 # Comfort problems an open window works on: while the room has one (pending or active), an opening open in the
 # cold is no alert. window_open_cold is evaluated after them.
-AIRING_KINDS = frozenset({KIND_TOO_HOT, KIND_CO2, KIND_POLLUTED, KIND_HUMIDITY, KIND_CONDENSATION})
+AIRING_KINDS = frozenset({KIND_TOO_HOT, KIND_CO2, KIND_VOC, KIND_HCHO, KIND_POLLUTED, KIND_HUMIDITY, KIND_CONDENSATION})
 # air_to_dry after the damp kinds, window_open_cold last.
 _LAST = (KIND_AIR_TO_DRY, KIND_WINDOW_OPEN_COLD)
 EVALUATION_ORDER = (*(k for k in KINDS if k not in _LAST), *_LAST)
@@ -77,6 +79,9 @@ SOURCES: dict[str, tuple[str, ...]] = {
     KIND_CLOSE_WINDOWS: ("temperature", "outdoor"),
     KIND_WINDOW_OPEN_COLD: ("outdoor",),
     KIND_CO2: ("co2",),
+    # Volatile organic compounds and formaldehyde (µg/m³), each its own sensor.
+    KIND_VOC: ("voc",),
+    KIND_HCHO: ("hcho",),
     # Any of the room's PM2.5, PM10 and air quality index sensors.
     KIND_POLLUTED: ("indoor_air",),
     KIND_HUMIDITY: ("humidity",),
@@ -103,6 +108,9 @@ class RoomReading:
 
     temperature: float | None = None
     co2: float | None = None
+    # Volatile organic compounds and formaldehyde (µg/m³), normalised from the unit of their sensor.
+    voc: float | None = None
+    hcho: float | None = None
     humidity: float | None = None
     noise: float | None = None
     # Indoor air: the worst PM2.5 and PM10 (µg/m³), the worst air quality level (1 good … 6 extremely poor).
@@ -194,6 +202,10 @@ def check(kind: str, s: AlertSettings, r: RoomReading, outdoor: float | None, ac
         return Check(_below(r.temperature, threshold, h), r.temperature, {"threshold": threshold})
     if kind == KIND_CO2:
         return Check(_above(r.co2, s.threshold, h), r.co2, {"threshold": s.threshold})
+    if kind == KIND_VOC:
+        return Check(_above(r.voc, s.threshold, h), r.voc, {"threshold": s.threshold})
+    if kind == KIND_HCHO:
+        return Check(_above(r.hcho, s.threshold, h), r.hcho, {"threshold": s.threshold})
     if kind == KIND_POLLUTED:
         return _polluted(s, r, active)
     if kind == KIND_HUMIDITY:

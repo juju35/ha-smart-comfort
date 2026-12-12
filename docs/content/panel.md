@@ -55,7 +55,7 @@ Where each room is set up. Each room folds into sections:
 
 | Section | What you set |
 |---|---|
-| **Sensors** | Temperature, humidity, CO₂, noise, air quality |
+| **Sensors** | Temperature, humidity, CO₂, volatile organic compounds, formaldehyde, noise, air quality |
 | **Windows and doors** | The openings that hold back or trigger window alerts and boosts |
 | **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers, covers |
 | **Lighting** | Dimmable lights, quiet morning, naps |

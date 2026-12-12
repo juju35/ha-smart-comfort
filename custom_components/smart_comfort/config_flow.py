@@ -323,6 +323,9 @@ def _room_schema(room: dict[str, Any]) -> vol.Schema:
             ),
             _opt(k.CONF_TEMPERATURE, room.get(k.CONF_TEMPERATURE)): _entity("sensor", device_class="temperature"),
             _opt(k.CONF_CO2, room.get(k.CONF_CO2)): _entity("sensor", device_class="carbon_dioxide"),
+            # Home Assistant has a device class for the VOC sensors, none for formaldehyde (picked by name).
+            _opt(k.CONF_VOC, room.get(k.CONF_VOC)): _entity("sensor", device_class="volatile_organic_compounds"),
+            _opt(k.CONF_HCHO, room.get(k.CONF_HCHO)): _entity("sensor"),
             _opt(k.CONF_HUMIDITY, room.get(k.CONF_HUMIDITY)): _entity("sensor", device_class="humidity"),
             _opt(k.CONF_NOISE, room.get(k.CONF_NOISE)): _entity("sensor", device_class="sound_pressure"),
             _opt(k.CONF_PM25, ids(k.CONF_PM25)): _entity("sensor", multiple=True, device_class="pm25"),
@@ -377,7 +380,7 @@ def _room_from_form(user_input: dict[str, Any], old: dict[str, Any]) -> dict[str
     room_type = user_input.get(k.CONF_TYPE) or k.ROOM_TYPE_LIVING
     if room_type != (old.get(k.CONF_TYPE) or k.ROOM_TYPE_LIVING):
         room[k.CONF_TYPE] = room_type
-    for key in (k.CONF_TEMPERATURE, k.CONF_CO2, k.CONF_HUMIDITY, k.CONF_NOISE):
+    for key in (k.CONF_TEMPERATURE, k.CONF_CO2, k.CONF_VOC, k.CONF_HCHO, k.CONF_HUMIDITY, k.CONF_NOISE):
         if user_input.get(key):
             room[key] = user_input[key]
         else:
