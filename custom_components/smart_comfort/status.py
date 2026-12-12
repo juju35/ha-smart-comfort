@@ -79,7 +79,7 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         "is_annex": room.is_annex,
         "temperature": reading.temperature,
         "co2": reading.co2,
-        "voc": reading.voc,
+        "tvoc": reading.tvoc,
         "hcho": reading.hcho,
         "humidity": reading.humidity,
         "noise": reading.noise,

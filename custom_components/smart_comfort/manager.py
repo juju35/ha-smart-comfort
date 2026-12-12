@@ -655,7 +655,7 @@ class SmartComfort:
         sources = (
             ("temperature", room.temperature),
             ("co2", room.co2),
-            ("voc", room.voc),
+            ("tvoc", room.tvoc),
             ("hcho", room.hcho),
             ("humidity", room.humidity),
             ("noise", room.noise),
@@ -667,7 +667,7 @@ class SmartComfort:
         reading = RoomReading(
             temperature=temperature,
             co2=_float(self.hass.states.get(room.co2)) if room.co2 else None,
-            voc=_gas(self.hass.states.get(room.voc), "voc") if room.voc else None,
+            tvoc=_gas(self.hass.states.get(room.tvoc), "tvoc") if room.tvoc else None,
             hcho=_gas(self.hass.states.get(room.hcho), "hcho") if room.hcho else None,
             humidity=_float(self.hass.states.get(room.humidity)) if room.humidity else None,
             noise=_float(self.hass.states.get(room.noise)) if room.noise else None,

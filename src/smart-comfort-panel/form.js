@@ -20,7 +20,7 @@ export const PICK = {
   outdoor_temperature: [sensor("temperature"), { domain: "weather" }],
   humidity: [sensor("humidity")],
   co2: [sensor("carbon_dioxide")],
-  voc: [sensor(["volatile_organic_compounds", "volatile_organic_compounds_parts"])],
+  tvoc: [sensor(["volatile_organic_compounds", "volatile_organic_compounds_parts"])],
   // Home Assistant has no device class for formaldehyde: any sensor, chosen by its name.
   hcho: [{ domain: "sensor" }],
   noise: [sensor("sound_pressure")],

@@ -202,7 +202,7 @@ export class SmartComfortPanelRooms {
     const all = [
       ["temperature", "temperature"],
       ["co2", "co2"],
-      ["voc", "voc"],
+      ["tvoc", "tvoc"],
       ["hcho", "hcho"],
       ["humidity", "humidity"],
       ["noise", "noise"],

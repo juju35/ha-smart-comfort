@@ -856,8 +856,8 @@ async def test_voc_and_formaldehyde_sensors(hass: HomeAssistant) -> None:
     h.entity("sensor", "balcony_formaldehyde", "5", area=balcony)
     found = discover_rooms(hass)
     rooms = {r["name"]: r for r in found.rooms}
-    assert rooms["Study"]["voc"] == "sensor.study_tvoc"
+    assert rooms["Study"]["tvoc"] == "sensor.study_tvoc"
     assert rooms["Study"]["hcho"] == "sensor.study_formaldehyde"
-    assert rooms["Attic"]["voc"] == "sensor.attic_voc_index"
+    assert rooms["Attic"]["tvoc"] == "sensor.attic_voc_index"
     assert [p["name"] for p in found.outdoors] == ["Balcony"]
     assert "hcho" not in found.outdoors[0]

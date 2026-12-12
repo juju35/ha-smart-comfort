@@ -185,7 +185,7 @@ LOW_WORDS = ("low", "bas", "faible", "niedrig", "bajo", "min")
 TRACKED = (
     k.CONF_TEMPERATURE,
     k.CONF_CO2,
-    k.CONF_VOC,
+    k.CONF_TVOC,
     k.CONF_HCHO,
     k.CONF_HUMIDITY,
     k.CONF_NOISE,
@@ -1040,7 +1040,7 @@ def discover_rooms(hass: HomeAssistant) -> Found:
                 room[key] = best
         # VOC and formaldehyde: a device class for the VOC sensors, none for the formaldehyde (found by name).
         for key, classes, words in (
-            (k.CONF_VOC, ("volatile_organic_compounds", "volatile_organic_compounds_parts"), None),
+            (k.CONF_TVOC, ("volatile_organic_compounds", "volatile_organic_compounds_parts"), None),
             (k.CONF_HCHO, (), HCHO_WORDS),
         ):
             candidates = [
@@ -1173,7 +1173,7 @@ def merge(options: dict[str, Any], found: Found) -> tuple[dict[str, Any], Report
             k.CONF_TYPE,
             k.CONF_TEMPERATURE,
             k.CONF_CO2,
-            k.CONF_VOC,
+            k.CONF_TVOC,
             k.CONF_HCHO,
             k.CONF_HUMIDITY,
             k.CONF_NOISE,

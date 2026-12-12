@@ -167,9 +167,9 @@ from .const import (
     CONF_TEMPO_WHITE,
     CONF_THRESHOLD,
     CONF_TRANSITION,
+    CONF_TVOC,
     CONF_TYPE,
     CONF_URL,
-    CONF_VOC,
     CONF_WAIT_COVERS,
     CONF_WARMTH,
     CONF_WIND,
@@ -596,7 +596,7 @@ class Room:
     temperature: str | None = None
     co2: str | None = None
     # Volatile organic compounds and formaldehyde (µg/m³): a sensor each, normalised before the thresholds.
-    voc: str | None = None
+    tvoc: str | None = None
     hcho: str | None = None
     humidity: str | None = None
     noise: str | None = None
@@ -685,7 +685,7 @@ class Room:
             for e in (
                 self.temperature,
                 self.co2,
-                self.voc,
+                self.tvoc,
                 self.hcho,
                 self.humidity,
                 self.noise,
@@ -988,7 +988,7 @@ def _room(
         type=room_type,
         temperature=raw.get(CONF_TEMPERATURE) or None,
         co2=raw.get(CONF_CO2) or None,
-        voc=raw.get(CONF_VOC) or None,
+        tvoc=raw.get(CONF_TVOC) or None,
         hcho=raw.get(CONF_HCHO) or None,
         humidity=raw.get(CONF_HUMIDITY) or None,
         noise=raw.get(CONF_NOISE) or None,

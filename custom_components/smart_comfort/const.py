@@ -48,7 +48,7 @@ CONF_TYPE: Final = "type"
 CONF_TEMPERATURE: Final = "temperature"
 CONF_CO2: Final = "co2"
 # Volatile organic compounds and formaldehyde (µg/m³): air quality sensors of the room.
-CONF_VOC: Final = "voc"
+CONF_TVOC: Final = "tvoc"
 CONF_HCHO: Final = "hcho"
 CONF_HUMIDITY: Final = "humidity"
 CONF_NOISE: Final = "noise"
@@ -73,7 +73,7 @@ CONF_PM25: Final = "pm25"
 CONF_PM10: Final = "pm10"
 # The ppm and ppb readings of the VOC and formaldehyde sensors, in µg/m³ per ppb (toluene equivalent for the TVOC,
 # at 25 °C).
-GAS_PPB: Final[dict[str, float]] = {CONF_VOC: 3.76, CONF_HCHO: 1.23}
+GAS_PPB: Final[dict[str, float]] = {CONF_TVOC: 3.76, CONF_HCHO: 1.23}
 CONF_LIGHTS: Final = "lights"
 
 # Lighting settings.
@@ -253,7 +253,7 @@ KIND_CLOSE_WINDOWS: Final = "close_windows"
 KIND_WINDOW_OPEN_COLD: Final = "window_open_cold"
 KIND_CO2: Final = "co2_high"
 # Volatile organic compounds and formaldehyde above their threshold (µg/m³).
-KIND_VOC: Final = "voc_high"
+KIND_TVOC: Final = "tvoc_high"
 KIND_HCHO: Final = "hcho_high"
 KIND_HUMIDITY: Final = "humidity_high"
 KIND_NOISE: Final = "noise_high"
@@ -272,7 +272,7 @@ KINDS: Final = (
     KIND_TOO_COLD,
     KIND_WINDOW_OPEN_COLD,
     KIND_CO2,
-    KIND_VOC,
+    KIND_TVOC,
     KIND_HCHO,
     KIND_POLLUTED,
     KIND_HUMIDITY,
@@ -371,7 +371,7 @@ DEFAULT_ALERTS: Final[dict[str, dict]] = {
         CONF_ESCALATION: 400.0,
     },
     # Volatile organic compounds (µg/m³) above the threshold: the German UBA's RW I, where airing is recommended.
-    KIND_VOC: {
+    KIND_TVOC: {
         CONF_ENABLED: True,
         CONF_THRESHOLD: 1000.0,
         CONF_HYSTERESIS: 150.0,
@@ -497,7 +497,7 @@ _ANNEX_OVERRIDES: Final[dict[str, dict]] = {
     KIND_CLOSE_WINDOWS: {CONF_ENABLED: False},
     KIND_WINDOW_OPEN_COLD: {CONF_ENABLED: False},
     KIND_CO2: {CONF_ENABLED: False},
-    KIND_VOC: {CONF_ENABLED: False},
+    KIND_TVOC: {CONF_ENABLED: False},
     KIND_HCHO: {CONF_ENABLED: False},
     KIND_HUMIDITY: {CONF_THRESHOLD: 80.0},
     KIND_NOISE: {CONF_ENABLED: False},
