@@ -174,6 +174,9 @@ export class SmartComfortMiniCard extends HTMLElement {
         return `${ext} ${this._temp(alert.outdoor ?? alert.value)}`;
       case "co2_high":
         return `${this._number(alert.value, 0)}${NBSP}ppm`;
+      case "tvoc_high":
+      case "hcho_high":
+        return `${this._number(alert.value, 0)}${NBSP}µg/m³`;
       case "polluted_air":
         // Fine particles (PM2.5 or PM10), or the air quality index of the room.
         if (alert.metric === "aqi") return this._t("level", { value: this._number(alert.value, 0) });

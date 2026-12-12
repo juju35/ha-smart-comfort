@@ -499,3 +499,17 @@ test("a new measure starts afresh: back on the title row once the card is wide a
   fit(b);
   assert.ok(!b.classes.has("pill-below") && !b.classes.has("pill-dot"));
 });
+
+test("TVOC and formaldehyde: the alerts read in µg/m³, the room tile shows the alert", () => {
+  const alerts = [
+    { room_name: "Living room", kind: "tvoc_high", value: 1234.6, since: "2026-10-24T11:00:00Z" },
+    { room_name: "Living room", kind: "hcho_high", value: 120.4, since: "2026-10-24T11:10:00Z" },
+  ];
+  const { card, fake } = make({ alerts: 2, illustration: false }, { alerts });
+  assert.deepEqual(text(card, "avalue"), ["1,235\u00a0µg/m³", "120\u00a0µg/m³"]);
+  fake.hass.states["sensor.smart_comfort_living_room"].state = "tvoc_high";
+  card.hass = { ...fake.hass };
+  byClass(card, "zoom")[0].fire("click");
+  assert.ok(byClass(card, "room")[0].classList.contains("alerting"));
+  card.disconnectedCallback();
+});

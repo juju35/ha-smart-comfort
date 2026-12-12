@@ -159,7 +159,7 @@ export class SmartComfortPanelOverview {
       body.append(this._el("div", "alert-title", `${a.room_name} · ${this._kindName(a.kind)}`));
       const unit = unitOf(a);
       const value = a.kind === "ventilate" || a.kind === "close_windows" ? a.temperature : a.value;
-      const digits = ["co2_high", "polluted_air", "bad_air_outside"].includes(a.kind) ? 0 : 1;
+      const digits = ["co2_high", "tvoc_high", "hcho_high", "polluted_air", "bad_air_outside"].includes(a.kind) ? 0 : 1;
       const parts = [`${this._format(value, digits)}${unit === "/6" ? "" : " "}${unit}`];
       parts.push(`${this._t("since")} ${this._time(a.since)}`);
       parts.push(a.notified_at ? `${this._t("notified")} ${this._time(a.notified_at)}` : this._t("pending"));
@@ -198,6 +198,8 @@ export class SmartComfortPanelOverview {
         this._chips([
           ["mdi:thermometer", room.temperature, (v) => `${this._format(v)} °C`],
           ["mdi:molecule-co2", room.co2, (v) => `${this._format(v, 0)} ppm`],
+          ["mdi:spray", room.tvoc, (v) => `${this._label("room", "tvoc")} ${this._format(v, 0)} µg/m³`],
+          ["mdi:molecule", room.hcho, (v) => `HCHO ${this._format(v, 0)} µg/m³`],
           ["mdi:blur", room.pm25, (v) => `PM2.5 ${this._format(v, 0)} µg/m³`],
           ["mdi:blur-radial", room.pm10, (v) => `PM10 ${this._format(v, 0)} µg/m³`],
           ["mdi:air-filter", room.air_quality, (v) => `${this._format(v, 0)}/6`],

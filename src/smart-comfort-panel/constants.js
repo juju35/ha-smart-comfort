@@ -12,7 +12,7 @@ export const KIND_ICONS = {
   too_cold: "mdi:thermometer-low",
   window_open_cold: "mdi:snowflake-alert",
   co2_high: "mdi:molecule-co2",
-  tvoc_high: "mdi:air-filter",
+  tvoc_high: "mdi:spray",
   hcho_high: "mdi:molecule",
   polluted_air: "mdi:blur",
   humidity_high: "mdi:water-percent-alert",
