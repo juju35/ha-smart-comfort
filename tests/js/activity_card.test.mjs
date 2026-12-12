@@ -323,13 +323,13 @@ test("a filter chosen with the keyboard keeps the focus", async () => {
   assert.equal(chip(card, "All").getAttribute("aria-pressed"), "false");
 });
 
-test("the active filter is tinted, not a filled button", async () => {
+test("the active filter is an accent outline on a see-through face, not a filled button", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../../custom_components/smart_comfort/frontend/smart-comfort-activity-card.js", import.meta.url), "utf8");
   const rule = source.match(/\.chip\.active\s*\{([^}]*)\}/)?.[1];
   assert.ok(rule, "no .chip.active rule");
-  assert.doesNotMatch(rule, /background:\s*var\(--primary-color\)/);
-  assert.match(rule, /background:\s*rgba\(var\(--rgb-primary-color/);
+  assert.doesNotMatch(rule, /background/);
+  assert.match(rule, /border-color: color-mix\(in srgb, var\(--primary-color\) 60%, transparent\)/);
   assert.doesNotMatch(rule, /--text-primary-color/);
 });
 

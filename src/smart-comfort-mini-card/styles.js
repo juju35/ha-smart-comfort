@@ -34,7 +34,7 @@ export const STYLE = `
   .more { font-size: 12px; color: var(--secondary-text-color); padding-top: 4px; }
   .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
   /* Room tiles on the secondary background, like the other cards' tiles; a room with an alert tinted. */
-  .room { border-radius: 12px; padding: 8px 10px; min-width: 0; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+  .room { border-radius: 10px; padding: 8px 10px; min-width: 0; background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .room.alerting { background: color-mix(in srgb, var(--warning-color, #ffa600) 14%, var(--secondary-background-color, transparent)); }
   .rname { font-size: 13px; color: var(--secondary-text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rvalue { font-size: 18px; font-weight: 500; line-height: 24px; font-variant-numeric: tabular-nums; }
@@ -47,14 +47,17 @@ export const STYLE = `
   .alert.clickable { border-radius: 8px; }
   .clickable:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
   .switches { display: flex; flex-wrap: wrap; gap: 8px; }
-  /* Not filled: tinted with an accent icon when on, outlined when off. */
-  .switch { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 16px; cursor: pointer;
-    border: 1px solid var(--divider-color); background: none; color: var(--secondary-text-color); font: inherit; font-size: 13px;
+  /* No filled button (ha-* charter): an outline on a see-through face, the icon and the outline in the accent color
+     when on (amber when only some rooms are on). */
+  .switch { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 18px; cursor: pointer; box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); background: transparent; color: var(--primary-text-color); font: inherit; font-size: 13px; font-weight: 500;
     --mdc-icon-size: 18px; min-width: 0; }
-  .switch.on { background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12); border-color: var(--primary-color);
-    color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)); }
+  .switch ha-icon { color: var(--secondary-text-color); }
+  .switch:not(:disabled):hover { background: color-mix(in srgb, var(--primary-color) 8%, transparent); border-color: color-mix(in srgb, var(--primary-color) 40%, transparent); }
+  .switch.on { border-color: color-mix(in srgb, var(--primary-color) 60%, transparent);
+    color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color, #212121)); }
   .switch.on ha-icon { color: var(--primary-color); }
-  .switch.on.part { background: color-mix(in srgb, #f5a623 14%, transparent); border-color: #f5a623; }
+  .switch.on.part { border-color: color-mix(in srgb, #f5a623 60%, transparent); color: color-mix(in srgb, #f5a623 40%, var(--primary-text-color, #212121)); }
   .switch.on.part ha-icon { color: #f5a623; }
   .switch:disabled { opacity: 0.5; cursor: default; }
   .switch:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }

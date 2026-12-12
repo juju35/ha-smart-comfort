@@ -30,11 +30,12 @@ export const STYLE = `
   .detail { font-size: 13px; color: var(--secondary-text-color); white-space: pre-line; margin-top: 2px; overflow-wrap: anywhere; }
   .meta { font-size: 12px; color: var(--secondary-text-color); margin-top: 2px; overflow-wrap: anywhere; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 4px; }
-  .chip { border: 1px solid var(--divider-color); background: none; color: var(--primary-text-color); border-radius: 16px;
-    padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip { border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); background: transparent; color: var(--primary-text-color); border-radius: 18px; box-sizing: border-box;
+    padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .chip:hover { background: color-mix(in srgb, var(--primary-color) 8%, transparent); border-color: color-mix(in srgb, var(--primary-color) 40%, transparent); }
   .chip:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-  /* Active filter: tinted, not filled, like the other active states of the panel. Its text is the primary
-     colour toward the text colour, readable (WCAG AA) on the tint in light and dark themes. */
-  .chip.active { background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.12); border-color: var(--primary-color);
-    color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)); }
+  /* Active filter: no filled button (ha-* charter), an accent outline on a see-through face, its text the accent
+     toward the text colour. */
+  .chip.active { border-color: color-mix(in srgb, var(--primary-color) 60%, transparent);
+    color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color, #212121)); }
 `;

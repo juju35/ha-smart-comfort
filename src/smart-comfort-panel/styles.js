@@ -80,9 +80,10 @@ export const STYLE = `
   .summary.ov { display: flex; flex-direction: column; gap: 12px; }
   .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .filters .grow { flex: 1; }
-  .fchip, .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 16px; font: inherit; font-size: 13px; box-sizing: border-box; cursor: pointer;
-    color: var(--secondary-text-color); background: var(--card-background-color, #fff); border: 1px solid var(--divider-color, #e0e0e0); }
-  .fchip.on { color: var(--primary-text-color); border: 1.5px solid var(--sc-accent); }
+  .fchip, .pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 18px; font: inherit; font-size: 13px; font-weight: 500; box-sizing: border-box; cursor: pointer;
+    color: var(--secondary-text-color); background: transparent; border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .fchip:hover, .pill:not(.on):not(.part):hover { background: color-mix(in srgb, var(--sc-accent) 8%, transparent); border-color: color-mix(in srgb, var(--sc-accent) 40%, transparent); }
+  .fchip.on { color: color-mix(in srgb, var(--sc-accent) 40%, var(--primary-text-color, #212121)); border-color: color-mix(in srgb, var(--sc-accent) 60%, transparent); }
   .fchip .dot { width: 7px; height: 7px; border-radius: 50%; }
   .fchip .dot.warn { background: #f5a623; } .fchip .dot.bad { background: var(--error-color, #db4437); } .fchip .dot.good { background: var(--success-color, #43a047); }
   .fchip .cnt { font-size: 11px; padding: 0 6px; border-radius: 8px; background: color-mix(in srgb, var(--sc-accent) 16%, transparent); color: color-mix(in srgb, var(--sc-accent) 55%, var(--primary-text-color)); }
@@ -108,7 +109,7 @@ export const STYLE = `
   .crow .knob.on { background: var(--success-color, #43a047); } .crow .knob.on::after { left: 14px; }
   .pill.on { color: color-mix(in srgb, var(--success-color, #43a047) 60%, var(--primary-text-color)); background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); border-color: transparent; }
   .otiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-  .otile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 12px; box-sizing: border-box;
+  .otile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 10px; box-sizing: border-box;
     background: var(--secondary-background-color, rgba(127,127,127,.08)); --c: #8a96a3; }
   .otile.warn { --c: #f5a623; } .otile.bad { --c: var(--error-color, #db4437); } .otile.good { --c: var(--success-color, #43a047); }
   .otile.info { --c: #2f80ed; } .otile.night { --c: #7f77dd; }
@@ -133,11 +134,12 @@ export const STYLE = `
   .card-header > ha-icon { color: var(--primary-color); }
   /* Activity tab: the filters, then the lines by day, a time column on the right */
   .act-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 4px; }
-  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; padding: 3px; gap: 2px; border-radius: 10px; background: var(--secondary-background-color, rgba(127,127,127,.12)); }
-  .seg button { border: 0; background: none; color: var(--secondary-text-color); font: inherit; font-size: 13px; padding: 6px 12px;
-                border-radius: 8px; cursor: pointer; white-space: nowrap; }
-  .seg button[aria-checked="true"] { background: var(--card-background-color, #fff); color: var(--primary-text-color); font-weight: 500;
-                                     box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  /* The kind filter reads as tabs: grey text without an outline, the active one underlined (no filled pill). */
+  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; gap: 2px; }
+  .seg button { border: 0; border-bottom: 2px solid transparent; background: none; color: var(--secondary-text-color); font: inherit; font-size: 13px; font-weight: 500;
+                padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+  .seg button:hover { color: var(--primary-text-color); }
+  .seg button[aria-checked="true"] { color: var(--primary-text-color); border-bottom-color: var(--sc-accent); }
   .seg button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
   .act-room { font: inherit; font-size: 13px; color: inherit; padding: 6px 10px; border-radius: 8px; max-width: 100%;
               border: 1px solid var(--divider-color, rgba(127,127,127,.3)); background: var(--secondary-background-color, transparent); }
@@ -160,21 +162,25 @@ export const STYLE = `
   .act-time { flex: none; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; padding-top: 2px; }
   .act-empty { padding: 20px 4px; color: var(--secondary-text-color); }
   .card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider-color); }
+  /* No filled button (ha-* charter): an outline on a see-through face; the main action of a block shows by its
+     accent outline and text. */
   .btn {
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     padding: 8px 14px;
+    min-height: 34px;
     border-radius: 18px;
-    border: 1px solid var(--divider-color);
+    box-sizing: border-box;
+    border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent);
     background: transparent;
-    color: var(--primary-color);
+    color: var(--primary-text-color);
     cursor: pointer;
   }
-  .btn:hover { background: rgba(var(--rgb-primary-color, 3, 169, 244), 0.08); }
+  .btn:not(:disabled):hover { background: color-mix(in srgb, var(--sc-accent) 8%, transparent); border-color: color-mix(in srgb, var(--sc-accent) 40%, transparent); }
   .btn:disabled { opacity: 0.6; cursor: default; }
   .btn.add { align-self: flex-start; }
-  .btn.small { margin-top: 4px; padding: 6px 12px; font-size: 13px; }
+  .btn.small { margin-top: 4px; padding: 6px 12px; min-height: 0; font-size: 13px; }
   .icon-btn {
     background: none;
     border: none;
@@ -208,7 +214,7 @@ export const STYLE = `
   .sw input:checked + span { background: var(--primary-color); }
   .sw input:checked + span::after { left: 19px; }
   .sw input:focus-visible + span { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-  .btn.primary { border-color: var(--primary-color); color: var(--primary-color); }
+  .btn.primary { border-color: color-mix(in srgb, var(--sc-accent) 60%, transparent); color: color-mix(in srgb, var(--sc-accent) 40%, var(--primary-text-color, #212121)); }
   .card.conflict { box-shadow: 0 0 0 2px var(--warning-color, #f59e0b); }
   .cgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
   .cbox { padding: 10px 12px; border-radius: 10px; min-width: 0; }
@@ -217,7 +223,9 @@ export const STYLE = `
   .cbox .ctitle { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
   .cbox pre { margin: 0; font: 13px/1.5 var(--code-font-family, monospace); white-space: pre-wrap; word-break: break-word; }
   .cactions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
-  .banner .retry { margin-left: 8px; font: inherit; font-weight: 500; color: var(--primary-color); background: none; border: 1px solid currentColor; border-radius: 16px; padding: 2px 12px; cursor: pointer; }
+  .banner .retry { margin-left: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--primary-text-color); background: transparent; box-sizing: border-box;
+                   border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); border-radius: 18px; padding: 2px 12px; cursor: pointer; }
+  .banner .retry:hover { background: color-mix(in srgb, var(--sc-accent) 8%, transparent); border-color: color-mix(in srgb, var(--sc-accent) 40%, transparent); }
   .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
   .tile {
     font: inherit;
