@@ -47,6 +47,9 @@ CONF_AREA: Final = "area"
 CONF_TYPE: Final = "type"
 CONF_TEMPERATURE: Final = "temperature"
 CONF_CO2: Final = "co2"
+# Volatile organic compounds and formaldehyde (µg/m³): air quality sensors of the room.
+CONF_VOC: Final = "voc"
+CONF_HCHO: Final = "hcho"
 CONF_HUMIDITY: Final = "humidity"
 CONF_NOISE: Final = "noise"
 CONF_OPENINGS: Final = "openings"
@@ -68,6 +71,9 @@ CONF_AIR_QUALITY: Final = "air_quality"
 # Indoor air of a room: fine particles (µg/m³), from an air purifier or a monitor.
 CONF_PM25: Final = "pm25"
 CONF_PM10: Final = "pm10"
+# The ppm and ppb readings of the VOC and formaldehyde sensors, in µg/m³ per ppb (toluene equivalent for the TVOC,
+# at 25 °C).
+GAS_PPB: Final[dict[str, float]] = {CONF_VOC: 3.76, CONF_HCHO: 1.23}
 CONF_LIGHTS: Final = "lights"
 
 # Lighting settings.
@@ -246,6 +252,9 @@ KIND_VENTILATE: Final = "ventilate"
 KIND_CLOSE_WINDOWS: Final = "close_windows"
 KIND_WINDOW_OPEN_COLD: Final = "window_open_cold"
 KIND_CO2: Final = "co2_high"
+# Volatile organic compounds and formaldehyde above their threshold (µg/m³).
+KIND_VOC: Final = "voc_high"
+KIND_HCHO: Final = "hcho_high"
 KIND_HUMIDITY: Final = "humidity_high"
 KIND_NOISE: Final = "noise_high"
 KIND_NOISY_OUTSIDE: Final = "noisy_outside"
@@ -263,6 +272,8 @@ KINDS: Final = (
     KIND_TOO_COLD,
     KIND_WINDOW_OPEN_COLD,
     KIND_CO2,
+    KIND_VOC,
+    KIND_HCHO,
     KIND_POLLUTED,
     KIND_HUMIDITY,
     KIND_CONDENSATION,
@@ -358,6 +369,24 @@ DEFAULT_ALERTS: Final[dict[str, dict]] = {
         CONF_DELAY: 10,
         CONF_SEVERITY: SEVERITY_INFO,
         CONF_ESCALATION: 400.0,
+    },
+    # Volatile organic compounds (µg/m³) above the threshold: the German UBA's RW I, where airing is recommended.
+    KIND_VOC: {
+        CONF_ENABLED: True,
+        CONF_THRESHOLD: 1000.0,
+        CONF_HYSTERESIS: 150.0,
+        CONF_DELAY: 10,
+        CONF_SEVERITY: SEVERITY_WARNING,
+        CONF_ESCALATION: 500.0,
+    },
+    # Formaldehyde (µg/m³) above the threshold: the WHO's 30-minute guideline.
+    KIND_HCHO: {
+        CONF_ENABLED: True,
+        CONF_THRESHOLD: 100.0,
+        CONF_HYSTERESIS: 20.0,
+        CONF_DELAY: 10,
+        CONF_SEVERITY: SEVERITY_WARNING,
+        CONF_ESCALATION: 50.0,
     },
     # Polluted indoor air: PM2.5 above the threshold (µg/m³), or PM10 above its own, or the air quality index of
     # the room worse than its level (1 good … 6 extremely poor; US AQI by its bands).
@@ -468,6 +497,8 @@ _ANNEX_OVERRIDES: Final[dict[str, dict]] = {
     KIND_CLOSE_WINDOWS: {CONF_ENABLED: False},
     KIND_WINDOW_OPEN_COLD: {CONF_ENABLED: False},
     KIND_CO2: {CONF_ENABLED: False},
+    KIND_VOC: {CONF_ENABLED: False},
+    KIND_HCHO: {CONF_ENABLED: False},
     KIND_HUMIDITY: {CONF_THRESHOLD: 80.0},
     KIND_NOISE: {CONF_ENABLED: False},
     KIND_NOISY_OUTSIDE: {CONF_ENABLED: False},

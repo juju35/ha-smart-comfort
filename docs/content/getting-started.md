@@ -17,7 +17,7 @@ You need:
 - At least a **temperature sensor** in the rooms you want to follow
 - The **Home Assistant Companion app** on your phone, for the notification buttons (Snooze, Got it) and for notifications that clear themselves
 
-Helpful but optional: door and window sensors, an outdoor temperature sensor (or a weather entity), humidity and CO₂ sensors.
+Helpful but optional: door and window sensors, an outdoor temperature sensor (or a weather entity), humidity, CO₂, volatile organic compounds (TVOC) and formaldehyde sensors.
 
 > [!TIP]
 > If your devices aren't in areas yet, take a minute to assign them first: Discover will then do almost all the work.

@@ -26,7 +26,7 @@ A comfort automation with a cooldown notifies again every hour or two while a ro
 
 **Alerts**
 
-- **16 alerts per room**: too hot, too cold, open or close the windows, window open in the cold, CO₂, polluted air, humidity, condensation risk, dehumidifier tank full, heating fault, low pellets, noise — plus outdoor noise and outdoor air quality
+- **18 alerts per room**: too hot, too cold, open or close the windows, window open in the cold, CO₂, volatile organic compounds, formaldehyde, polluted air, humidity, condensation risk, dehumidifier tank full, heating fault, low pellets, noise — plus outdoor noise and outdoor air quality
 - **Episodes, not cooldowns**: notified once when a problem starts, then only when it gets worse (or after an optional reminder)
 - **No flapping**: a delay before a problem starts, a hysteresis before it ends
 - **One grouped notification** that replaces the previous one, held during **quiet hours** or while **nobody is home** (critical alerts still go out), cleared when everything is fine
@@ -113,7 +113,7 @@ Nothing is applied before **Save** (or dropped with **Discard**). Each tab has i
 
 Discover adds a room for every Home Assistant area with a comfort sensor, an air conditioner, a heater, a fan, a purifier, a dehumidifier or a dimmable light (not a hallway with only its door), and fills it in:
 
-- temperature, CO₂, humidity, noise, PM2.5, PM10 and air quality sensors — a weather station preferred over a device's own sensor, never the temperature of a machine (NAS, box, server, UPS, printer, fridge…)
+- temperature, CO₂, volatile organic compounds, formaldehyde, humidity, noise, PM2.5, PM10 and air quality sensors — a weather station preferred over a device's own sensor, never the temperature of a machine (NAS, box, server, UPS, printer, fridge…)
 - windows and doors — but not the door, light or fan of an appliance (fridge, oven, dishwasher, range hood…)
 - air conditioner, heaters (thermostats, pilot wire presets, pellet stoves), dehumidifiers with their tank sensor, fans and purifiers with their presets, modes and night settings, covers (shutters, blinds, curtains, awnings — not garage doors or gates)
 - dimmable lights (night lights flagged, not device indicators nor camera floodlights), the quiet morning of the bedrooms, the indicator lights and displays of the devices
@@ -223,6 +223,8 @@ rooms:
   - name: Living room
     temperature: sensor.living_room_temperature
     co2: sensor.living_room_co2
+    voc: sensor.living_room_voc
+    hcho: sensor.living_room_hcho
     openings: [binary_sensor.living_room_window]
     climate: climate.living_room_ac
     fans: [fan.living_room_fan]
@@ -292,6 +294,8 @@ Set under `alerts:` for the living spaces, `annex_alerts:` for the annexes, `roo
 | `close_windows` | a window open, outdoor ≥ `min_outdoor` and ≥ indoor + `threshold` | 25 °C, +0.5 °C, warning |
 | `window_open_cold` | a window open for the delay, outdoor ≤ `max_outdoor`, and the room isn't airing out a heat, CO₂, pollution or humidity problem | 12 °C, 20 min, **disabled** |
 | `co2_high` | CO₂ > `threshold` | 1200 ppm, info |
+| `voc_high` | TVOC > `threshold` | 1000 µg/m³, warning |
+| `hcho_high` | formaldehyde > `threshold` | 100 µg/m³, warning |
 | `polluted_air` | PM2.5 > `threshold`, PM10 > `pm10_threshold` or air quality level > `aqi_threshold` | 25 µg/m³, 50 µg/m³, 3, warning |
 | `humidity_high` | humidity > `threshold` | 70 %, info |
 | `condensation_risk` | the coldest wall less than `threshold` above the dew point | 2 °C, 30 min, info |
@@ -309,6 +313,7 @@ Set under `alerts:` for the living spaces, `annex_alerts:` for the annexes, `roo
 
 - `ventilate` and `air_to_dry` also take `max_outdoor_noise` (65 dB) and `max_outdoor_air` (3): no suggestion to open while it is noisy or polluted outside
 - `polluted_air`: the room's `pm25`, `pm10` and `air_quality` sensors are lists, the worst counts (an air purifier's own sensor works). It ends at 15 µg/m³ PM2.5, 30 µg/m³ PM10, level 2. While it's on, the room's purifiers are boosted
+- `voc_high` and `hcho_high`: one sensor each, in ppb, ppm, mg/m³ or µg/m³ — read as µg/m³ before comparing (ppb of TVOC × 3.76, of formaldehyde × 1.23, toluene equivalent at 25 °C). A sensor reporting another unit is compared as is. Discover finds the TVOC sensors by their device class and the formaldehyde ones by name
 - `condensation_risk` uses a `surface_temperature` sensor of the room, or estimates the coldest wall from the indoor and outdoor temperatures (EN ISO 13788)
 - Air quality is read as a level from 1 (good) to 6 (extremely poor): European indexes (Atmo, EAQI) as is, US AQI by its bands, text states (`good`, `poor`, `bon`, `mauvais`…) by name. A HomeKit index (1 excellent … 5 poor) is taken as is: 4 and 5 are polluted
 

@@ -185,6 +185,8 @@ LOW_WORDS = ("low", "bas", "faible", "niedrig", "bajo", "min")
 TRACKED = (
     k.CONF_TEMPERATURE,
     k.CONF_CO2,
+    k.CONF_VOC,
+    k.CONF_HCHO,
     k.CONF_HUMIDITY,
     k.CONF_NOISE,
     k.CONF_PM25,
@@ -205,6 +207,8 @@ TANK_WORDS = ("tank", "bucket", "reservoir", "_bac", "wassertank", "deposito", "
 DEHUMIDIFIER_WORDS = ("dehumid", "deshumid", "entfeucht", "deumid", "ontvocht", "osusz", "odvlh", "avfukt", "affugt")
 STOVE_WORDS = ("stove", "poele", "pellet", "granul", "insert", "ofen", "estufa", "stufa", "kachel", "kamin", "piec")
 PELLET_WORDS = ("pellet", "granul", "fuel", "combustible", "brennstoff", "hopper", "tremie")
+# Formaldehyde sensors, which Home Assistant has no device class for: found by name (accents removed).
+HCHO_WORDS = ("formaldehyde", "formaldehyd", "formaldehido", "hcho", "ch2o", "methanal")
 # Indoor air sensors of a room by device class (every one found: the worst counts), a purifier's too.
 INDOOR_AIR = ((k.CONF_PM25, "pm25"), (k.CONF_PM10, "pm10"))
 # Indicator lights and displays of the devices (slug form).
@@ -732,7 +736,7 @@ def _best(candidates: list[_Entity], by_device: dict[str, list[_Entity]]) -> str
 
     def score(e: _Entity) -> tuple[int, int, str]:
         siblings = {s.device_class for s in by_device.get(e.device_id or "", [])}
-        related = len(siblings & {"temperature", "humidity", "carbon_dioxide"})
+        related = len(siblings & {"temperature", "humidity", "carbon_dioxide", "volatile_organic_compounds"})
         return (related, 1 if e.attributes.get("state_class") == "measurement" else 0, e.entity_id)
 
     if not candidates:
@@ -1034,6 +1038,20 @@ def discover_rooms(hass: HomeAssistant) -> Found:
                 best = _ambient(area, device_class, device_domains, by_device)
             if best is not None:
                 room[key] = best
+        # VOC and formaldehyde: a device class for the VOC sensors, none for the formaldehyde (found by name).
+        for key, classes, words in (
+            (k.CONF_VOC, ("volatile_organic_compounds", "volatile_organic_compounds_parts"), None),
+            (k.CONF_HCHO, (), HCHO_WORDS),
+        ):
+            candidates = [
+                e
+                for e in sensors
+                if not _has(e.name, OUTDOOR_WORDS)
+                and not _has(e.entity_id, OUTDOOR_WORDS)
+                and (e.device_class in classes or (words is not None and _has(f"{e.name} {e.entity_id}", words)))
+            ]
+            if best := _best(candidates, by_device):
+                room[key] = best
         # The air sensors of the purifiers (and air conditioners) are the room's air: kept, unlike their others.
         air = [
             e
@@ -1151,7 +1169,16 @@ def merge(options: dict[str, Any], found: Found) -> tuple[dict[str, Any], Report
         changed = False
         if match.get(k.CONF_AREA) != new[k.CONF_AREA]:
             match[k.CONF_AREA] = new[k.CONF_AREA]
-        for key in (k.CONF_TYPE, k.CONF_TEMPERATURE, k.CONF_CO2, k.CONF_HUMIDITY, k.CONF_NOISE, k.CONF_CLIMATE):
+        for key in (
+            k.CONF_TYPE,
+            k.CONF_TEMPERATURE,
+            k.CONF_CO2,
+            k.CONF_VOC,
+            k.CONF_HCHO,
+            k.CONF_HUMIDITY,
+            k.CONF_NOISE,
+            k.CONF_CLIMATE,
+        ):
             if key in new and not match.get(key):
                 match[key] = new[key]
                 changed = True

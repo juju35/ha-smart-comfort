@@ -63,6 +63,7 @@ from .const import (
     CONF_FAULT_AFTER,
     CONF_FROST,
     CONF_FROST_PRESET,
+    CONF_HCHO,
     CONF_HEATING,
     CONF_HUMIDITY,
     CONF_HYSTERESIS,
@@ -168,6 +169,7 @@ from .const import (
     CONF_TRANSITION,
     CONF_TYPE,
     CONF_URL,
+    CONF_VOC,
     CONF_WAIT_COVERS,
     CONF_WARMTH,
     CONF_WIND,
@@ -183,6 +185,7 @@ from .const import (
     DEFAULT_TAG,
     FACING_HALF_WIDTH,
     FACINGS,
+    GAS_PPB,
     KINDS,
     ROOM_TYPE_ANNEX,
     ROOM_TYPE_LIVING,
@@ -229,6 +232,23 @@ def _merge(base: dict[str, Any], *overrides: dict[str, Any] | None) -> dict[str,
 
 def _float(value: Any) -> float | None:
     return None if value is None else float(value)
+
+
+def concentration(key: str, value: float | None, unit: str | None) -> float | None:
+    """A VOC or formaldehyde reading in µg/m³: the unit of its sensor converted to that of the thresholds.
+
+    Sensors report µg/m³, ppb, ppm or mg/m³; a unit not recognised here leaves the value as is.
+    """
+    if value is None:
+        return None
+    text = (unit or "").strip().lower().replace("μ", "µ")
+    if text.startswith("ppb"):
+        return value * GAS_PPB[key]
+    if text.startswith("ppm"):
+        return value * GAS_PPB[key] * 1000
+    if text in ("mg/m3", "mg/m³"):
+        return value * 1000
+    return value
 
 
 @dataclass(frozen=True)
@@ -575,6 +595,9 @@ class Room:
     type: str = ROOM_TYPE_LIVING
     temperature: str | None = None
     co2: str | None = None
+    # Volatile organic compounds and formaldehyde (µg/m³): a sensor each, normalised before the thresholds.
+    voc: str | None = None
+    hcho: str | None = None
     humidity: str | None = None
     noise: str | None = None
     # Indoor air: fine particles (µg/m³) and air quality index sensors, the worst one counts.
@@ -657,7 +680,19 @@ class Room:
 
     @property
     def sensors(self) -> list[str]:
-        sensors = [e for e in (self.temperature, self.co2, self.humidity, self.noise, self.surface_temperature) if e]
+        sensors = [
+            e
+            for e in (
+                self.temperature,
+                self.co2,
+                self.voc,
+                self.hcho,
+                self.humidity,
+                self.noise,
+                self.surface_temperature,
+            )
+            if e
+        ]
         heating = [e for h in self.heating for e in h.entities]
         covers = [e for c in self.covers for e in (*c.entities, *c.openings)]
         return (
@@ -953,6 +988,8 @@ def _room(
         type=room_type,
         temperature=raw.get(CONF_TEMPERATURE) or None,
         co2=raw.get(CONF_CO2) or None,
+        voc=raw.get(CONF_VOC) or None,
+        hcho=raw.get(CONF_HCHO) or None,
         humidity=raw.get(CONF_HUMIDITY) or None,
         noise=raw.get(CONF_NOISE) or None,
         pm25=_ids(raw.get(CONF_PM25)),

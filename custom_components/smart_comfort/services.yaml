@@ -23,6 +23,8 @@ snooze:
             - too_cold
             - window_open_cold
             - co2_high
+            - voc_high
+            - hcho_high
             - polluted_air
             - humidity_high
             - condensation_risk

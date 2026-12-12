@@ -824,3 +824,40 @@ async def test_covers_of_an_outdoor_area(hass: HomeAssistant) -> None:
     assert found.rooms == [
         {"name": "Terrace", "area": terrace, "type": "annex", "covers": ["cover.terrace_awning"]},
     ]
+
+
+async def test_voc_and_formaldehyde_sensors(hass: HomeAssistant) -> None:
+    """A TVOC sensor (by device class) and a formaldehyde one (by name) are followed; the outdoor ones left out."""
+    h = House(hass)
+    study, attic, balcony = h.area("Study"), h.area("Attic"), h.area("Balcony")
+    monitor = h.device("Air monitor", study)
+    h.entity(
+        "sensor",
+        "study_tvoc",
+        "120",
+        monitor,
+        device_class="volatile_organic_compounds",
+        state_class="measurement",
+        unit_of_measurement="ppb",
+    )
+    h.entity("sensor", "study_formaldehyde", "30", monitor)
+    # An air quality monitor publishing an index only: still a TVOC sensor of its room.
+    index = h.device("Air quality index", attic)
+    h.entity(
+        "sensor",
+        "attic_voc_index",
+        "3",
+        index,
+        device_class="volatile_organic_compounds_parts",
+        state_class="measurement",
+    )
+    # Balcony: an outdoor place, its formaldehyde sensor says nothing about the air of a room.
+    h.entity("sensor", "balcony_temperature", "9", area=balcony, device_class="temperature")
+    h.entity("sensor", "balcony_formaldehyde", "5", area=balcony)
+    found = discover_rooms(hass)
+    rooms = {r["name"]: r for r in found.rooms}
+    assert rooms["Study"]["voc"] == "sensor.study_tvoc"
+    assert rooms["Study"]["hcho"] == "sensor.study_formaldehyde"
+    assert rooms["Attic"]["voc"] == "sensor.attic_voc_index"
+    assert [p["name"] for p in found.outdoors] == ["Balcony"]
+    assert "hcho" not in found.outdoors[0]

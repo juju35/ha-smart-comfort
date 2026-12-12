@@ -12,7 +12,7 @@ subtitle: Start here — what Smart Comfort does and how to set it up in a few m
 
 ## What Smart Comfort does
 
-Smart Comfort watches each room — temperature, humidity, CO₂, air quality, noise, open windows — and does two things:
+Smart Comfort watches each room — temperature, humidity, CO₂, volatile organic compounds, formaldehyde, air quality, noise, open windows — and does two things:
 
 1. **It tells you when something needs your attention**, without flooding your phone. One notification when a problem starts, a new one only if it gets worse, everything grouped in a single notification that disappears once all is fine again.
 2. **It acts for you**, if you let it: air conditioners, fans, purifiers, dehumidifiers, heating and shutters are turned on, adjusted and turned off according to the room, the windows and the time of day.

@@ -92,6 +92,8 @@ class RoomSensor(SmartComfortEntity, SensorEntity):
         {
             "temperature",
             "co2",
+            "voc",
+            "hcho",
             "humidity",
             "noise",
             "pm25",
