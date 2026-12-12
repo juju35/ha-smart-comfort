@@ -1,5 +1,16 @@
 // STRINGS — "pt"; a missing key falls back to English.
 export default {
+  seasonal: "Referências sazonais (ADEME)",
+  seasonal_help: "Demasiado frio / quente seguem a estação e o tipo de divisão, segundo a ADEME. Um limiar definido numa divisão prevalece.",
+  seasonal_enabled: "Usar as referências sazonais",
+  seasonal_heating_from: "Época de aquecimento de",
+  seasonal_heating_to: "Época de aquecimento até",
+  seasonal_date_help: "Mês-dia, ex. 10-15",
+  seasonal_room: "Tipo de divisão",
+  season_heating: "Aquecimento",
+  season_mid_season: "Meia-estação",
+  season_summer: "Verão",
+  seasonal_note: "Os 22 °C da casa de banho quando em uso: um setpoint mais baixo (eco sem ninguém) baixa-os. Vazio: o limiar do alerta.",
   annex_alerts: "Predefinições de anexos",
   annex_alerts_help: "Limites de alerta predefinidos para anexos — adega, garagem, oficina, lavandaria, sótão. Defina o tipo de uma divisão como Anexo no separador Divisões; cada divisão pode substituí-los.",
   outdoor_noise: "Ruído exterior",

@@ -2,7 +2,7 @@
 // The Alerts tab: each kind of alert (on or off, its threshold, its severity), by group of rooms. Methods of
 // SmartComfortPanel, copied onto its prototype at registration.
 import { KIND_ICONS, UNITS } from "./constants.js";
-import { diff, merged } from "./configuration.js";
+import { clone, diff, merged } from "./configuration.js";
 import { bool, minutes, num } from "./form.js";
 
 export class SmartComfortPanelAlerts {
@@ -72,6 +72,7 @@ export class SmartComfortPanelAlerts {
     card.append(this._el("div", "help", this._t("alerts_help")));
     this._alertGroup(card, this._config.defaults.alerts, "alerts", "alert");
     content.append(card);
+    this._renderSeasonal(content);
     // The annex defaults (cellar, garage…), tuned once for every annex room; same fields as the living-space ones.
     const annex = this._card(this._t("annex_alerts"), "mdi:home-roof");
     annex.append(this._el("div", "help", this._t("annex_alerts_help")));
@@ -101,5 +102,74 @@ export class SmartComfortPanelAlerts {
         )
       );
     }
+  }
+
+  /** The seasonal targets' options: DEFAULT_SEASONAL with the draft on top (targets nested two levels). */
+  _seasonalData() {
+    const defaults = this._config.defaults.seasonal || {};
+    const own = this._draft.seasonal || {};
+    const data = merged(defaults, own);
+    data.targets = clone(defaults.targets || {});
+    for (const [type, values] of Object.entries(own.targets || {})) data.targets[type] = { ...data.targets[type], ...values };
+    return data;
+  }
+
+  _setSeasonal(data) {
+    const changed = diff(data, this._config.defaults.seasonal || {});
+    if (Object.keys(changed).length) this._draft.seasonal = changed;
+    else delete this._draft.seasonal;
+  }
+
+  /** Seasonal targets (ADEME): too cold / too hot by season and room type, off by default. A threshold set on a
+   * room wins (Rooms tab), and the targets replace the defaults' too cold / too hot thresholds only while on. */
+  _renderSeasonal(content) {
+    const card = this._card(this._t("seasonal"), "mdi:sun-snowflake-variant");
+    card.append(this._el("div", "help", this._t("seasonal_help")));
+    const data = this._seasonalData();
+    const form = this._form(
+      [
+        { name: "enabled", selector: { boolean: {} } },
+        { type: "grid", name: "", schema: ["heating_from", "heating_to"].map((name) => ({ name, selector: { text: {} } })) },
+      ],
+      { enabled: data.enabled, heating_from: data.heating_from, heating_to: data.heating_to },
+      (value) => {
+        const next = { ...this._seasonalData(), ...value };
+        this._setSeasonal(next);
+        table.classList.toggle("off", !next.enabled);
+      },
+      (f) => this._t(`seasonal_${f.name}`),
+      (f) => (f.name === "enabled" ? "" : this._t("seasonal_date_help"))
+    );
+    card.append(form);
+    // The table: a row per room type, the heating season, mid-season and summer targets (°C, empty: unchanged).
+    const table = this._el("div", `seasonal-table${data.enabled ? "" : " off"}`);
+    const seasons = ["heating", "mid_season", "summer"];
+    table.append(this._el("span", "h", this._t("seasonal_room")), ...seasons.map((s) => this._el("span", "h", this._t(`season_${s}`))));
+    const types = this._options("room_type", this._config.room_types || ["living_space", "bedroom", "bathroom", "annex"]);
+    for (const { value: type, label } of types) {
+      table.append(this._el("span", "t", label));
+      for (const season of seasons) {
+        const input = this._el("input");
+        input.type = "number";
+        input.step = "0.5";
+        input.inputMode = "decimal";
+        const v = data.targets?.[type]?.[season];
+        input.value = typeof v === "number" ? String(v) : "";
+        input.placeholder = "—";
+        input.setAttribute("aria-label", `${label} · ${this._t(`season_${season}`)} (°C)`);
+        input.addEventListener("change", () => {
+          const next = this._seasonalData();
+          const n = input.value === "" ? null : Number(input.value);
+          next.targets[type] = { ...next.targets[type], [season]: Number.isFinite(n) ? n : null };
+          this._setSeasonal(next);
+          this._changed();
+        });
+        const cell = this._el("label", `cell ${season === "summer" ? "hot" : "cold"}`);
+        cell.append(this._el("span", "op", season === "summer" ? ">" : "<"), input, this._el("span", "u", "°C"));
+        table.append(cell);
+      }
+    }
+    card.append(table, this._el("div", "help seasonal-note", this._t("seasonal_note")));
+    content.append(card);
   }
 }

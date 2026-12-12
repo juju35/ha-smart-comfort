@@ -1,5 +1,16 @@
 // STRINGS — "fr"; a missing key falls back to English.
 export default {
+  seasonal: "Repères saisonniers (ADEME)",
+  seasonal_help: "Trop froid / trop chaud suivent la saison et le type de pièce, d'après les repères de l'ADEME. Un seuil réglé sur une pièce reste prioritaire.",
+  seasonal_enabled: "Utiliser les repères saisonniers",
+  seasonal_heating_from: "Saison de chauffe du",
+  seasonal_heating_to: "Saison de chauffe au",
+  seasonal_date_help: "Mois-jour, ex. 10-15",
+  seasonal_room: "Type de pièce",
+  season_heating: "Saison de chauffe",
+  season_mid_season: "Mi-saison",
+  season_summer: "Été",
+  seasonal_note: "Les 22 °C de la salle de bain quand elle est occupée : une consigne de chauffe plus basse (éco quand personne n'y est) l'abaisse. Vide : le seuil de l'alerte.",
   annex_alerts: "Réglages des annexes",
   annex_alerts_help: "Seuils d'alerte par défaut des annexes — cave, garage, atelier, buanderie, grenier. Réglez le type d'une pièce sur Annexe dans l'onglet Pièces ; chaque pièce peut toujours les remplacer.",
   outdoor_noise: "Bruit extérieur",

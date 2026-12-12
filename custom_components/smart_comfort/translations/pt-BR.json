@@ -502,6 +502,8 @@
     "room_type": {
       "options": {
         "living_space": "Cômodo habitável",
+        "bedroom": "Quarto",
+        "bathroom": "Banheiro",
         "annex": "Anexo (adega, garagem…)"
       }
     },

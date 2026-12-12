@@ -1,5 +1,16 @@
 // STRINGS — "en" (the source every other language follows).
 export default {
+  seasonal: "Seasonal targets (ADEME)",
+  seasonal_help: "Too cold / too hot follow the season and the room type, after the ADEME's guidance. A threshold set on a room wins.",
+  seasonal_enabled: "Use the seasonal targets",
+  seasonal_heating_from: "Heating season from",
+  seasonal_heating_to: "Heating season until",
+  seasonal_date_help: "Month-day, e.g. 10-15",
+  seasonal_room: "Room type",
+  season_heating: "Heating season",
+  season_mid_season: "Mid-season",
+  season_summer: "Summer",
+  seasonal_note: "The bathroom's 22 °C while it is in use: a lower heating setpoint (eco while nobody is in) lowers it. Empty: the alert's own threshold.",
   annex_alerts: "Annex defaults",
   annex_alerts_help: "Default alert thresholds for annex rooms — cellar, garage, workshop, laundry, attic. Set a room's type to Annex in the Rooms tab; each room can still override these.",
   outdoor_noise: "Outdoor noise",

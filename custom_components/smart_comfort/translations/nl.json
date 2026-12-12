@@ -502,6 +502,8 @@
     "room_type": {
       "options": {
         "living_space": "Leefruimte",
+        "bedroom": "Slaapkamer",
+        "bathroom": "Badkamer",
         "annex": "Bijruimte (kelder, garage…)"
       }
     },

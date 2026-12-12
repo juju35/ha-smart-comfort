@@ -502,6 +502,8 @@
     "room_type": {
       "options": {
         "living_space": "Opholdsrum",
+        "bedroom": "Soveværelse",
+        "bathroom": "Badeværelse",
         "annex": "Birum (kælder, garage…)"
       }
     },

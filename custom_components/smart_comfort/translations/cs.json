@@ -502,6 +502,8 @@
     "room_type": {
       "options": {
         "living_space": "Obytný prostor",
+        "bedroom": "Ložnice",
+        "bathroom": "Koupelna",
         "annex": "Vedlejší prostor (sklep, garáž…)"
       }
     },

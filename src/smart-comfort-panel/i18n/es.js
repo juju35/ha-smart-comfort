@@ -1,5 +1,16 @@
 // STRINGS — "es"; a missing key falls back to English.
 export default {
+  seasonal: "Referencias estacionales (ADEME)",
+  seasonal_help: "Demasiado frío / calor siguen la estación y el tipo de estancia, según la ADEME. Un umbral fijado en una estancia tiene prioridad.",
+  seasonal_enabled: "Usar las referencias estacionales",
+  seasonal_heating_from: "Temporada de calefacción desde",
+  seasonal_heating_to: "Temporada de calefacción hasta",
+  seasonal_date_help: "Mes-día, p. ej. 10-15",
+  seasonal_room: "Tipo de estancia",
+  season_heating: "Calefacción",
+  season_mid_season: "Entretiempo",
+  season_summer: "Verano",
+  seasonal_note: "Los 22 °C del baño cuando se usa: una consigna de calefacción más baja (eco si no hay nadie) la reduce. Vacío: el umbral de la alerta.",
   annex_alerts: "Valores por defecto de anexos",
   annex_alerts_help: "Umbrales de alerta por defecto para anexos: bodega, garaje, taller, lavadero, desván. Cambia el tipo de una estancia a Anexo en la pestaña Estancias; cada estancia puede anularlos.",
   outdoor_noise: "Ruido exterior",

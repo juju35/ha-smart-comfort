@@ -115,7 +115,7 @@ export class SmartComfortPanelRooms {
     card.append(header);
     if (!open) return card;
 
-    const typeOptions = this._options("room_type", this._config.room_types || ["living_space", "annex"]);
+    const typeOptions = this._options("room_type", this._config.room_types || ["living_space", "bedroom", "bathroom", "annex"]);
     card.append(
       this._form(
         [

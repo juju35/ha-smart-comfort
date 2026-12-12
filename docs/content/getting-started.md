@@ -66,7 +66,7 @@ For each room, have a quick look:
 - **Sensors** — is it the right temperature sensor? (Discover prefers a weather station over a device's built-in sensor.)
 - **Windows and doors** — are the right ones listed?
 - **Devices** — do you want Smart Comfort to drive them? Remove those you'd rather keep manual.
-- **Type** — living space or annex.
+- **Type** — living space, bedroom, bathroom or annex (bedrooms and bathrooms are living spaces, with their own seasonal targets).
 
 A room you don't care about can be removed with its bin. You can run Discover again later: it only adds what's new and keeps your changes.
 

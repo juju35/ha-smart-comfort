@@ -502,6 +502,8 @@
     "room_type": {
       "options": {
         "living_space": "Vardagsrum",
+        "bedroom": "Sovrum",
+        "bathroom": "Badrum",
         "annex": "Biutrymme (källare, garage…)"
       }
     },

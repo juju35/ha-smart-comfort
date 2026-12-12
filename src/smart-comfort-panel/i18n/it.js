@@ -1,5 +1,16 @@
 // STRINGS — "it"; a missing key falls back to English.
 export default {
+  seasonal: "Riferimenti stagionali (ADEME)",
+  seasonal_help: "Troppo freddo / caldo seguono la stagione e il tipo di stanza, secondo l'ADEME. Una soglia impostata su una stanza ha la precedenza.",
+  seasonal_enabled: "Usa i riferimenti stagionali",
+  seasonal_heating_from: "Stagione di riscaldamento dal",
+  seasonal_heating_to: "Stagione di riscaldamento al",
+  seasonal_date_help: "Mese-giorno, es. 10-15",
+  seasonal_room: "Tipo di stanza",
+  season_heating: "Riscaldamento",
+  season_mid_season: "Mezza stagione",
+  season_summer: "Estate",
+  seasonal_note: "I 22 °C del bagno quando è in uso: un setpoint più basso (eco quando non c'è nessuno) lo abbassa. Vuoto: la soglia dell'avviso.",
   annex_alerts: "Valori predefiniti per locali di servizio",
   annex_alerts_help: "Soglie di allerta predefinite per i locali di servizio — cantina, garage, officina, lavanderia, soffitta. Imposta il tipo di una stanza su Locale di servizio nella scheda Stanze; ogni stanza può comunque sovrascriverle.",
   outdoor_noise: "Rumore esterno",

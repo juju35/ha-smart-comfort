@@ -6,6 +6,7 @@ import copy
 import hashlib
 import json
 import logging
+from datetime import datetime
 from typing import Any
 
 import voluptuous as vol
@@ -16,14 +17,15 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
-from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.event import async_track_time_change, async_track_time_interval
 from homeassistant.helpers.reload import async_integration_yaml_config
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.util import dt as dt_util
 
 from . import websocket
-from .config import Settings, build_settings, slugify
+from .config import Settings, build_settings, season_of, slugify
 from .const import (
     CONF_FILE_WATCH,
     CONF_FILE_WRITE,
@@ -289,6 +291,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SmartComfortConfigEntry)
 
     entry.async_on_unload(async_at_started(hass, first))
     entry.async_on_unload(entry.add_update_listener(_async_reload))
+    if settings.heating_season is not None:
+        # Seasonal targets: the thresholds are built for the season, so the entry reloads when it changes (twice a
+        # year, just after midnight).
+        @callback
+        def season_check(_now: datetime) -> None:
+            if season_of(dt_util.now().date(), *settings.heating_season) != settings.season:
+                hass.config_entries.async_schedule_reload(entry.entry_id)
+
+        entry.async_on_unload(async_track_time_change(hass, season_check, hour=0, minute=0, second=30))
     file = hass.data.get(DOMAIN, {}).get("file")
     if file is not None and entry.options.get(CONF_FILE_WRITE, True):
         await file.async_write(dict(entry.options))  # Saved in the panel or the options flow: into the file too.
