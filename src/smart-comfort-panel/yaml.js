@@ -4,6 +4,31 @@
 import { DOMAIN } from "./constants.js";
 import { changedPaths, pathValue, toYaml } from "./configuration.js";
 
+// Copies text to the clipboard. The Clipboard API exists only in a secure context (HTTPS, localhost): over plain HTTP
+// (Home Assistant reached by its LAN address) it falls back to a hidden textarea and execCommand("copy"), then gives the
+// focus back. Throws when neither works, so that the caller never shows a false "Copied".
+export async function scCopyText(text, root) {
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable");
+    await navigator.clipboard.writeText(text);
+  } catch (error) {
+    const previous = root?.activeElement || document.activeElement;
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.readOnly = true;
+    field.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(field);
+    try {
+      field.focus({ preventScroll: true });
+      field.select();
+      if (!document.execCommand?.("copy")) throw error;
+    } finally {
+      field.remove();
+      previous?.focus?.({ preventScroll: true });
+    }
+  }
+}
+
 export class SmartComfortPanelYaml {
 
   // YAML: the configuration of the integration, as it goes under `smart_comfort:` in configuration.yaml.
@@ -19,9 +44,10 @@ export class SmartComfortPanelYaml {
     const pre = this._el("pre", "yaml", text);
     const copy = this._button(this._t("yaml_copy"), async () => {
       try {
-        await navigator.clipboard.writeText(text);
+        await scCopyText(text, this.shadowRoot);
         copy.textContent = this._t("yaml_copied");
       } catch (_err) {
+        // Neither the Clipboard API nor the fallback could copy: the YAML is selected, to copy by hand.
         const range = document.createRange();
         range.selectNodeContents(pre);
         const selection = this.shadowRoot.getSelection?.() || window.getSelection();

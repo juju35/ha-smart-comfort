@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.1 - 2026-12-13
+
+### Fixes
+- **YAML tab — Copy over plain HTTP**: with Home Assistant reached by its LAN address (no HTTPS), the browser has no Clipboard API, so the **Copy** button only selected the YAML. It now copies it through a hidden text field and shows *Copied*; the YAML is still selected, to copy by hand, if the browser refuses both.
+
 ## 2.10.0 - 2026-12-13
 
 ### Features
