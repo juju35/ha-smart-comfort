@@ -267,6 +267,19 @@
               "power": "Topidlo na chytré zásuvce: snímač výkonu ukazuje, zda opravdu topí."
             }
           },
+          "central_heating": {
+            "name": "Ústřední topení",
+            "data": {
+              "entity_id": "Ventil, kotel nebo oběhové čerpadlo",
+              "off_delay": "Vypnout bez požadavku po (min)",
+              "hysteresis": "Hystereze (radiátory bez hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Spínač zapnutý, dokud radiátor v místnosti opravdu topí, a vypnutý, když už netopí žádný.",
+              "off_delay": "Jak dlouho bez požadavku před vypnutím, aby se nepřepínal pořád dokola.",
+              "hysteresis": "Radiátor, který nehlásí, zda topí, žádá teplo, když místnost klesne o tolik pod nastavenou hodnotu, dokud ji nedosáhne."
+            }
+          },
           "covers": {
             "name": "Rolety",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Požadavek na teplo",
+        "state_attributes": {
+          "rooms": {
+            "name": "Místnosti"
+          },
+          "central_heating": {
+            "name": "Ústřední topení"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktivní upozornění",

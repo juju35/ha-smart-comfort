@@ -270,4 +270,11 @@ export default {
   facing_custom: "Pielāgots…",
   azimuth_from: "Saules azimuts no",
   azimuth_to: "Līdz",
+  central_on: "Centrālapkure ieslēgta",
+  central_on_rooms: "Centrālapkure ieslēgta · telpas: {n}",
+  central_off: "Centrālapkure izslēgta",
+  central_unavailable: "Centrālapkure nav pieejama",
+  central_manual: "manuāli",
+  a_t_central_on: "Centrālapkure ieslēgta",
+  a_t_central_off: "Centrālapkure izslēgta",
 };

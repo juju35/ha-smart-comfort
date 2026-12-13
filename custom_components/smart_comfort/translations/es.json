@@ -267,6 +267,19 @@
               "power": "Calefactor en un enchufe inteligente: su sensor de potencia indica si calienta de verdad."
             }
           },
+          "central_heating": {
+            "name": "Calefacción central",
+            "data": {
+              "entity_id": "Válvula, caldera o bomba",
+              "off_delay": "Apagar sin demanda tras (min)",
+              "hysteresis": "Histéresis (radiadores sin hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Interruptor que se enciende mientras un radiador de una habitación calienta de verdad y se apaga cuando ninguno lo hace.",
+              "off_delay": "Tiempo sin demanda antes de apagarlo, para que no conmute continuamente.",
+              "hysteresis": "Un radiador que no indica si calienta pide calor cuando su habitación baja de su consigna en esta diferencia, hasta alcanzarla."
+            }
+          },
           "covers": {
             "name": "Persianas",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Demanda de calor",
+        "state_attributes": {
+          "rooms": {
+            "name": "Habitaciones"
+          },
+          "central_heating": {
+            "name": "Calefacción central"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Alertas activas",

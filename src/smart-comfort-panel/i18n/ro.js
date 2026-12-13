@@ -270,4 +270,11 @@ export default {
   facing_custom: "Personalizat…",
   azimuth_from: "Azimutul soarelui de la",
   azimuth_to: "Până la",
+  central_on: "Încălzire centrală pornită",
+  central_on_rooms: "Încălzire centrală pornită · camere: {n}",
+  central_off: "Încălzire centrală oprită",
+  central_unavailable: "Încălzire centrală indisponibilă",
+  central_manual: "manual",
+  a_t_central_on: "Încălzire centrală pornită",
+  a_t_central_off: "Încălzire centrală oprită",
 };

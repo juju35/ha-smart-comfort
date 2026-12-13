@@ -66,4 +66,6 @@ export default {
   t_restore: "Vissza a helyzetébe",
   t_wind: "Behúzva: szél",
   outdoors: "{t} °C kint",
+  t_central_on: "Központi fűtés bekapcsolva",
+  t_central_off: "Központi fűtés kikapcsolva",
 };

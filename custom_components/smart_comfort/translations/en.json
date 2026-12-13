@@ -267,6 +267,19 @@
               "power": "Heater on a smart plug: its power sensor tells whether it really heats."
             }
           },
+          "central_heating": {
+            "name": "Central heating",
+            "data": {
+              "entity_id": "Valve, boiler or circulator",
+              "off_delay": "Off after no demand for (min)",
+              "hysteresis": "Hysteresis (heaters without hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "A switch turned on while a heater of a room really heats, and off once none does.",
+              "off_delay": "How long without demand before it is turned off, so it doesn't toggle.",
+              "hysteresis": "A heater that doesn't report whether it heats calls for heat once its room is this much below its setpoint, until it reaches it."
+            }
+          },
           "covers": {
             "name": "Covers",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Heat demand",
+        "state_attributes": {
+          "rooms": {
+            "name": "Rooms"
+          },
+          "central_heating": {
+            "name": "Central heating"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Active alerts",

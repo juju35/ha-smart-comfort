@@ -66,4 +66,6 @@ export default {
   t_restore: "Înapoi la poziția sa",
   t_wind: "Retras: vânt",
   outdoors: "{t} °C afară",
+  t_central_on: "Încălzire centrală pornită",
+  t_central_off: "Încălzire centrală oprită",
 };

@@ -270,4 +270,11 @@ export default {
   facing_custom: "Personalizado…",
   azimuth_from: "Acimut del sol desde",
   azimuth_to: "Hasta",
+  central_on: "Calefacción central encendida",
+  central_on_rooms: "Calefacción central encendida · {n} habitaciones",
+  central_off: "Calefacción central apagada",
+  central_unavailable: "Calefacción central no disponible",
+  central_manual: "manual",
+  a_t_central_on: "Calefacción central encendida",
+  a_t_central_off: "Calefacción central apagada",
 };

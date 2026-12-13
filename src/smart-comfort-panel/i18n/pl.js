@@ -270,4 +270,11 @@ export default {
   facing_custom: "Własny…",
   azimuth_from: "Azymut słońca od",
   azimuth_to: "Do",
+  central_on: "Ogrzewanie centralne włączone",
+  central_on_rooms: "Ogrzewanie centralne włączone · pomieszczenia: {n}",
+  central_off: "Ogrzewanie centralne wyłączone",
+  central_unavailable: "Ogrzewanie centralne niedostępne",
+  central_manual: "ręcznie",
+  a_t_central_on: "Ogrzewanie centralne włączone",
+  a_t_central_off: "Ogrzewanie centralne wyłączone",
 };

@@ -191,6 +191,13 @@ CONTROL = DEVICE_SECTIONS.extend(
         vol.Optional(k.CONF_DISPLAY_ON): time_string,
         vol.Optional(k.CONF_SHOWER_RISE): vol.Any(None, vol.All(NUMBER, vol.Range(min=0, max=100))),
         vol.Optional(k.CONF_SHOWER_BOOST): MINUTES,
+        vol.Optional(k.CONF_CENTRAL_HEATING): vol.Schema(
+            {
+                vol.Optional(k.CONF_ENTITY_ID): vol.Any(None, cv.entity_domain(["switch", "input_boolean"])),
+                vol.Optional(k.CONF_OFF_DELAY): MINUTES,
+                vol.Optional(k.CONF_HYSTERESIS): vol.All(NUMBER, vol.Range(min=0, max=5)),
+            }
+        ),
     }
 )
 

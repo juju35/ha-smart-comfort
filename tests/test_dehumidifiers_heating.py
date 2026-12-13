@@ -555,3 +555,85 @@ def test_switch_heater_ignores_stove_presets_and_default_power():
         None,
     )
     assert radiator.comfort_preset == "comfort" and radiator.power is None
+
+
+# Central heating (#151).
+
+
+def central_settings(**control):
+    return build_settings(
+        {
+            "control": {"central_heating": {"entity_id": "switch.valve", **control}},
+            "rooms": [
+                {"name": "Living", "temperature": "sensor.t1", "heating": ["climate.living"]},
+                {"name": "Bedroom", "temperature": "sensor.t2", "heating": ["climate.bedroom"]},
+            ],
+        }
+    )
+
+
+def test_central_heating_settings():
+    s = central_settings()
+    assert (s.central.entity_id, s.central.off_delay, s.central.hysteresis) == ("switch.valve", 5, 0.5)
+    assert build_settings({"rooms": []}).central is None
+    assert central_settings(off_delay=0, hysteresis=1).central.off_delay == 0
+
+
+def test_heat_demand_from_hvac_action_or_the_setpoint():
+    s = central_settings()
+    c, living = Controller(s), s.rooms[0]
+    heating = {"climate.living": DeviceState(on=True, hvac_mode="heat", hvac_action="heating", setpoint=20)}
+    idle = {"climate.living": DeviceState(on=True, hvac_mode="heat", hvac_action="idle", setpoint=20)}
+    # A heater in heat mode at its eco setpoint but idle: no demand, whatever the room.
+    assert c.heat_demand(living, ctx(temp=15), heating)
+    assert not c.heat_demand(living, ctx(temp=15), idle)
+    assert not c.heat_demand(living, ctx(temp=15), {"climate.living": DeviceState(on=False, hvac_mode="off")})
+    # Without hvac_action: below the setpoint minus the hysteresis, until the setpoint.
+    blind = {"climate.living": DeviceState(on=True, hvac_mode="heat", setpoint=20)}
+    assert not c.heat_demand(living, ctx(temp=19.6), blind)
+    assert c.heat_demand(living, ctx(temp=19.4), blind)
+    assert c.heat_demand(living, ctx(temp=19.8), blind), "kept until the setpoint"
+    assert not c.heat_demand(living, ctx(temp=20.0), blind)
+    assert not c.heat_demand(living, ctx(temp=19.8), blind), "not again before the hysteresis"
+
+
+def test_central_heating_on_with_demand_off_after_the_delay():
+    s = central_settings()
+    c = Controller(s)
+    off, on = DeviceState(on=False), DeviceState(on=True)
+    assert calls(c.central(T0, True, off, ["Living"])) == [("switch.valve", "switch.turn_on", {})]
+    cmd = Controller(s).central(T0, True, off, ["Living"])[0]
+    assert (cmd.target, cmd.info) == ("central_on", {"rooms": ["Living"]})
+    assert c.central(T0, True, on, ["Living"]) == []
+    # No demand: kept on 5 minutes, then off.
+    assert c.central(T0 + timedelta(minutes=1), False, on, []) == []
+    assert c.central(T0 + timedelta(minutes=5), False, on, []) == []
+    assert calls(c.central(T0 + timedelta(minutes=6), False, on, [])) == [("switch.valve", "switch.turn_off", {})]
+    # Demand again before the delay: the wait starts over.
+    assert calls(c.central(T0 + timedelta(minutes=7), True, off, ["Bedroom"])) == [
+        ("switch.valve", "switch.turn_on", {})
+    ]
+    assert c.central(T0 + timedelta(minutes=8), False, on, []) == []
+    assert c.central(T0 + timedelta(minutes=12), False, on, []) == []
+
+
+def test_central_heating_left_alone_when_changed_by_hand_or_unavailable():
+    s = central_settings(off_delay=0)
+    c = Controller(s)
+    assert c.central(T0, True, DeviceState(available=False), ["Living"]) == []
+    assert c.central(T0, True, DeviceState(on=True), ["Living"]) == []
+    c.manual_change("switch.valve", T0)
+    assert c.central(T0 + timedelta(minutes=1), False, DeviceState(on=True), []) == []
+    assert calls(c.central(T0 + timedelta(minutes=61), False, DeviceState(on=True), [])) == [
+        ("switch.valve", "switch.turn_off", {})
+    ]
+    # Control off in the settings: left alone.
+    quiet = build_settings(
+        {"control": {"enabled": False, "central_heating": {"entity_id": "switch.valve"}}, "rooms": []}
+    )
+    assert Controller(quiet).central(T0, True, DeviceState(on=False), []) == []
+    # An input_boolean works as well.
+    boolean = build_settings({"control": {"central_heating": {"entity_id": "input_boolean.boiler"}}, "rooms": []})
+    assert calls(Controller(boolean).central(T0, True, DeviceState(on=False), [])) == [
+        ("input_boolean.boiler", "input_boolean.turn_on", {})
+    ]

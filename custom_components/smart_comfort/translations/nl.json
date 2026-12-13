@@ -267,6 +267,19 @@
               "power": "Kachel op een slimme stekker: de vermogenssensor geeft aan of hij echt verwarmt."
             }
           },
+          "central_heating": {
+            "name": "Centrale verwarming",
+            "data": {
+              "entity_id": "Klep, ketel of circulatiepomp",
+              "off_delay": "Uit zonder vraag na (min)",
+              "hysteresis": "Hysterese (radiatoren zonder hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Een schakelaar die aangaat zolang een radiator in een ruimte echt verwarmt en uitgaat zodra geen enkele dat doet.",
+              "off_delay": "Zo lang zonder vraag voordat hij uitgaat, zodat hij niet blijft schakelen.",
+              "hysteresis": "Een radiator die niet meldt of hij verwarmt, vraagt om warmte zodra de ruimte zoveel onder het setpoint zit, tot hij het bereikt."
+            }
+          },
           "covers": {
             "name": "Rolluiken",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Warmtevraag",
+        "state_attributes": {
+          "rooms": {
+            "name": "Ruimtes"
+          },
+          "central_heating": {
+            "name": "Centrale verwarming"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Actieve waarschuwingen",

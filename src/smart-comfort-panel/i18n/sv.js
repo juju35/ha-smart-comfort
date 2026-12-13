@@ -270,4 +270,11 @@ export default {
   facing_custom: "Anpassad…",
   azimuth_from: "Solens azimut från",
   azimuth_to: "Till",
+  central_on: "Centralvärme på",
+  central_on_rooms: "Centralvärme på · {n} rum",
+  central_off: "Centralvärme av",
+  central_unavailable: "Centralvärme otillgänglig",
+  central_manual: "manuellt",
+  a_t_central_on: "Centralvärme på",
+  a_t_central_off: "Centralvärme av",
 };

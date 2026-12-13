@@ -270,4 +270,11 @@ export default {
   facing_custom: "Προσαρμοσμένο…",
   azimuth_from: "Αζιμούθιο ήλιου από",
   azimuth_to: "Έως",
+  central_on: "Κεντρική θέρμανση αναμμένη",
+  central_on_rooms: "Κεντρική θέρμανση αναμμένη · χώροι: {n}",
+  central_off: "Κεντρική θέρμανση σβηστή",
+  central_unavailable: "Κεντρική θέρμανση μη διαθέσιμη",
+  central_manual: "χειροκίνητα",
+  a_t_central_on: "Κεντρική θέρμανση αναμμένη",
+  a_t_central_off: "Κεντρική θέρμανση σβηστή",
 };

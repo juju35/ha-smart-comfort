@@ -270,4 +270,11 @@ export default {
   facing_custom: "Vlastní…",
   azimuth_from: "Azimut slunce od",
   azimuth_to: "Do",
+  central_on: "Ústřední topení zapnuto",
+  central_on_rooms: "Ústřední topení zapnuto · místnosti: {n}",
+  central_off: "Ústřední topení vypnuto",
+  central_unavailable: "Ústřední topení nedostupné",
+  central_manual: "ručně",
+  a_t_central_on: "Ústřední topení zapnuto",
+  a_t_central_off: "Ústřední topení vypnuto",
 };

@@ -66,4 +66,6 @@ export default {
   t_restore: "Πίσω στη θέση του",
   t_wind: "Μαζεμένη: άνεμος",
   outdoors: "{t} °C έξω",
+  t_central_on: "Κεντρική θέρμανση αναμμένη",
+  t_central_off: "Κεντρική θέρμανση σβηστή",
 };

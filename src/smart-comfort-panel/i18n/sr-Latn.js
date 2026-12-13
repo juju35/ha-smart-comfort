@@ -270,4 +270,11 @@ export default {
   facing_custom: "Prilagođeno…",
   azimuth_from: "Azimut sunca od",
   azimuth_to: "Do",
+  central_on: "Centralno grejanje uključeno",
+  central_on_rooms: "Centralno grejanje uključeno · prostorija: {n}",
+  central_off: "Centralno grejanje isključeno",
+  central_unavailable: "Centralno grejanje nedostupno",
+  central_manual: "ručno",
+  a_t_central_on: "Centralno grejanje uključeno",
+  a_t_central_off: "Centralno grejanje isključeno",
 };

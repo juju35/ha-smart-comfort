@@ -267,6 +267,19 @@
               "power": "Grejalica na pametnoj utičnici: senzor snage pokazuje da li zaista greje."
             }
           },
+          "central_heating": {
+            "name": "Centralno grejanje",
+            "data": {
+              "entity_id": "Ventil, kotao ili cirkulaciona pumpa",
+              "off_delay": "Isključi bez potražnje posle (min)",
+              "hysteresis": "Histereza (radijatori bez hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Prekidač uključen dok radijator u prostoriji zaista greje, isključen kada nijedan ne greje.",
+              "off_delay": "Koliko dugo bez potražnje pre isključivanja, da se ne bi stalno prebacivao.",
+              "hysteresis": "Radijator koji ne javlja da li greje traži toplotu kada prostorija padne toliko ispod zadate vrednosti, dok je ne dostigne."
+            }
+          },
           "covers": {
             "name": "Roletne",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Potražnja toplote",
+        "state_attributes": {
+          "rooms": {
+            "name": "Prostorije"
+          },
+          "central_heating": {
+            "name": "Centralno grejanje"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktivna upozorenja",

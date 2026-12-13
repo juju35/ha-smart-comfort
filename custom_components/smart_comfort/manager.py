@@ -261,6 +261,8 @@ class SmartComfort:
         # once per evaluation, not again by each of them); the outdoor readings of the last instant read.
         self.readings: dict[str, RoomReading] = {}
         self.states: dict[str, dict[str, DeviceState]] = {}
+        # The rooms calling for heat at the last evaluation (their names), for the heat demand sensor and the panel.
+        self.heat_demand: list[str] = []
         self._outdoor_cache: tuple[datetime, Any] | None = None
 
     # Lifecycle.
@@ -317,6 +319,8 @@ class SmartComfort:
         )
         sensors.update(s.presence)
         devices = {e for r in s.rooms for e in r.devices} | {light.entity_id for r in s.rooms for light in r.lights}
+        if s.central is not None:
+            devices.add(s.central.entity_id)
         selects = {p.mode_select for r in s.rooms for p in r.purifiers if p.mode_select}
         naps = {e for r in s.rooms for e in r.nap_entities}
         if entities := sorted(sensors | devices | selects | naps):
@@ -391,7 +395,8 @@ class SmartComfort:
                     # Its tank filled (the device stopped, maybe reported just before) or was emptied: no manual
                     # pause holds it back, it dries again as soon as it can.
                     del self.controller.overrides[dev.entity_id]
-        if any(entity_id in r.devices for r in self.settings.rooms):
+        central = self.settings.central
+        if any(entity_id in r.devices for r in self.settings.rooms) or (central and entity_id == central.entity_id):
             old, new = event.data.get("old_state"), event.data.get("new_state")
             self._device_changed(entity_id, old, new)
             if (
@@ -769,6 +774,16 @@ class SmartComfort:
             )
         return out
 
+    def central_state(self) -> DeviceState | None:
+        """The central heating switch: on or off (None without one, unavailable when it is)."""
+        central = self.settings.central
+        if central is None:
+            return None
+        state = self.hass.states.get(central.entity_id)
+        if state is None or state.state in BAD_STATES:
+            return DeviceState(available=False)
+        return DeviceState(on=state.state == "on")
+
     def _plug_heater_state(self, heater: HeatingDevice, on: bool, changed: datetime) -> DeviceState:
         """A heater on a smart plug, read as a thermostat: in heat mode while switched on, heating while its power
         sensor reads above SWITCH_HEATER_POWER watts, in W or kW (switched on, without a power sensor or with an unknown
@@ -897,6 +912,14 @@ class SmartComfort:
                 self.states[room.id] = states
             self.handled = handled
             self.readings = readings
+            # The rooms calling for heat (whoever set their heaters), and the central heating switch they drive.
+            self.heat_demand = [
+                room.name
+                for room in self.settings.rooms
+                if room.heating and self.controller.heat_demand(room, contexts[room.id], states_by_room[room.id])
+            ]
+            if self.control_enabled and self.families.get("heating", True):
+                commands += self.controller.central(now, bool(self.heat_demand), self.central_state(), self.heat_demand)
             sent = await self._run(commands, now)
             # A device fails when one of its commands failed or was not sent (unavailable, paused).
             ok = {id(c) for c, done in sent if done}
@@ -1206,6 +1229,9 @@ class SmartComfort:
     @callback
     def set_control(self, enabled: bool) -> None:
         self.control_enabled = enabled
+        if not enabled and self.settings.central is not None:
+            # Left alone meanwhile: its target applied again from scratch once the control is back.
+            self.controller.forget([self.settings.central.entity_id])
         self.save()
         self._update_listeners()
 
@@ -1242,6 +1268,9 @@ class SmartComfort:
                     on = dict.fromkeys(FAMILIES, False) | {family: True}
                     for room in self.settings.rooms:
                         self.controller.forget(d.entity_id for d in room.controlled(on))
+                    if family == "heating" and self.settings.central is not None:
+                        # The central heating switch is left as it is, and applied again once back.
+                        self.controller.forget([self.settings.central.entity_id])
                         for display in room.displays_of(on):
                             self.displays.wanted.pop(display, None)
                     self.save()

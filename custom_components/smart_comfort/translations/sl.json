@@ -267,6 +267,19 @@
               "power": "Grelec na pametni vtičnici: senzor moči pokaže, ali res greje."
             }
           },
+          "central_heating": {
+            "name": "Centralno ogrevanje",
+            "data": {
+              "entity_id": "Ventil, kotel ali obtočna črpalka",
+              "off_delay": "Izklop brez potrebe po (min)",
+              "hysteresis": "Histereza (radiatorji brez hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Stikalo, vklopljeno, dokler radiator v prostoru res greje, in izklopljeno, ko ne greje noben.",
+              "off_delay": "Koliko časa brez potrebe pred izklopom, da ne preklaplja ves čas.",
+              "hysteresis": "Radiator, ki ne sporoča, ali greje, zahteva toploto, ko prostor pade toliko pod nastavljeno vrednost, dokler je ne doseže."
+            }
+          },
           "covers": {
             "name": "Rolete",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Potreba po toploti",
+        "state_attributes": {
+          "rooms": {
+            "name": "Prostori"
+          },
+          "central_heating": {
+            "name": "Centralno ogrevanje"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktivna opozorila",

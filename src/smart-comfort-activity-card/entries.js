@@ -19,6 +19,8 @@ export const DEVICE_ICONS = {
 };
 // Targets of the heaters ("heat:<mode>:<setpoint>") and dehumidifiers: their own icon, whatever the entity domain.
 export const HEAT_ICON = "mdi:radiator";
+// The central heating switch (a valve, a boiler relay, a circulator), whatever its domain.
+export const CENTRAL_ICON = "mdi:valve";
 export const DRY_TARGETS = new Set(["dry", "dry_night", "off_night", "shower"]);
 /** A device target as a text key and its setpoint: "heat:eco:17" -> ["heat_eco", "17"]; "cool" -> ["cool", null]. */
 export const targetParts = (target) => {

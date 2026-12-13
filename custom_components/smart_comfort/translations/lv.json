@@ -267,6 +267,19 @@
               "power": "Sildītājs viedajā kontaktligzdā: jaudas sensors rāda, vai tas tiešām silda."
             }
           },
+          "central_heating": {
+            "name": "Centrālapkure",
+            "data": {
+              "entity_id": "Vārsts, katls vai cirkulācijas sūknis",
+              "off_delay": "Izslēgt bez pieprasījuma pēc (min)",
+              "hysteresis": "Histerēze (radiatori bez hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Slēdzis, kas ieslēgts, kamēr kādas telpas radiators tiešām silda, un izslēgts, kad neviens nesilda.",
+              "off_delay": "Cik ilgi bez pieprasījuma pirms izslēgšanas, lai tas nepārslēgtos visu laiku.",
+              "hysteresis": "Radiators, kas neziņo, vai silda, pieprasa siltumu, kad telpa ir par tik zem iestatījuma, līdz to sasniedz."
+            }
+          },
           "covers": {
             "name": "Žalūzijas",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Siltuma pieprasījums",
+        "state_attributes": {
+          "rooms": {
+            "name": "Telpas"
+          },
+          "central_heating": {
+            "name": "Centrālapkure"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktīvie brīdinājumi",

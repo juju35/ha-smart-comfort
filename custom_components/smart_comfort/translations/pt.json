@@ -267,6 +267,19 @@
               "power": "Aquecedor numa tomada inteligente: o sensor de potência indica se aquece mesmo."
             }
           },
+          "central_heating": {
+            "name": "Aquecimento central",
+            "data": {
+              "entity_id": "Válvula, caldeira ou circulador",
+              "off_delay": "Desligar sem procura após (min)",
+              "hysteresis": "Histerese (radiadores sem hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Interruptor ligado enquanto um radiador de uma divisão aquece de facto, e desligado quando nenhum aquece.",
+              "off_delay": "Tempo sem procura antes de o desligar, para não estar sempre a comutar.",
+              "hysteresis": "Um radiador que não indica se aquece pede calor quando a divisão fica abaixo do seu setpoint por esta diferença, até o atingir."
+            }
+          },
           "covers": {
             "name": "Estores",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Procura de calor",
+        "state_attributes": {
+          "rooms": {
+            "name": "Divisões"
+          },
+          "central_heating": {
+            "name": "Aquecimento central"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Alertas ativos",

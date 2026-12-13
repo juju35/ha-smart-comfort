@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.0 - 2026-12-13
+
+### Features
+- **Central heating** (#151): `control.central_heating` drives a valve, a boiler relay or a circulator (`switch` or `input_boolean`) from the heaters' demand — on while at least one heater really heats (`hvac_action: heating`; a heater without `hvac_action` while its room is `hysteresis` below its setpoint, until it reaches it; a plug heater switched on and drawing power), off once none has for `off_delay` minutes (5). A heater held in heat mode at its eco or frost setpoint without heating doesn't count. Manual override, activity entries (*Central heating on · rooms* / *off*) and a **Central heating** section in Settings → Device control, like the other devices; left as it is while the heating family or the control is off. The Overview shows a **Central heating** pill (amber with the rooms calling for heat while on), opening the switch's more-info.
+- **`binary_sensor.smart_comfort_heat_demand`**: on while a room calls for heat, with the `rooms` and the `central_heating` switch as attributes, for your own automations.
+
 ## 2.8.0 - 2026-12-12
 
 ### Features

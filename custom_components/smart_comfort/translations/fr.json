@@ -267,6 +267,19 @@
               "power": "Radiateur sur prise connectée : son capteur de puissance indique s'il chauffe vraiment."
             }
           },
+          "central_heating": {
+            "name": "Chauffage central",
+            "data": {
+              "entity_id": "Vanne, chaudière ou circulateur",
+              "off_delay": "Coupé sans demande depuis (min)",
+              "hysteresis": "Hystérésis (radiateurs sans hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Interrupteur allumé quand un radiateur d'une pièce chauffe vraiment, éteint quand plus aucun ne chauffe.",
+              "off_delay": "Durée sans demande avant de l'éteindre, pour éviter les bascules répétées.",
+              "hysteresis": "Un radiateur qui n'indique pas s'il chauffe demande du chauffage quand sa pièce passe sous sa consigne de cet écart, jusqu'à l'atteindre."
+            }
+          },
           "covers": {
             "name": "Volets",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Demande de chauffe",
+        "state_attributes": {
+          "rooms": {
+            "name": "Pièces"
+          },
+          "central_heating": {
+            "name": "Chauffage central"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Alertes actives",

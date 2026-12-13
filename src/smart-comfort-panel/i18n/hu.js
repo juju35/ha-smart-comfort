@@ -270,4 +270,11 @@ export default {
   facing_custom: "Egyéni…",
   azimuth_from: "A nap azimutja ettől",
   azimuth_to: "Eddig",
+  central_on: "Központi fűtés bekapcsolva",
+  central_on_rooms: "Központi fűtés bekapcsolva · {n} helyiség",
+  central_off: "Központi fűtés kikapcsolva",
+  central_unavailable: "Központi fűtés nem elérhető",
+  central_manual: "kézi",
+  a_t_central_on: "Központi fűtés bekapcsolva",
+  a_t_central_off: "Központi fűtés kikapcsolva",
 };

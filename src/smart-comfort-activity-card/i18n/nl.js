@@ -66,4 +66,6 @@ export default {
   t_restore: "Terug naar zijn stand",
   t_wind: "Ingetrokken: wind",
   outdoors: "{t} °C buiten",
+  t_central_on: "Centrale verwarming aan",
+  t_central_off: "Centrale verwarming uit",
 };

@@ -102,6 +102,7 @@ export class SmartComfortPanelOverview {
     filters.append(
       toggle(s.notifications_enabled, "mdi:bell", "mdi:bell-off", "notifications_on", "notifications_off", "notifications"),
       this._controlMenu(s, toggle),
+      ...(s.central_heating ? [this._centralPill(s)] : []),
       ...(rooms.some((r) => Object.keys(r.lights || {}).length)
         ? [toggle(s.lighting_enabled, "mdi:lightbulb-auto", "mdi:lightbulb-off-outline", "lighting_on", "lighting_off", "lighting")]
         : [])
@@ -282,6 +283,22 @@ export class SmartComfortPanelOverview {
     if (!place.sensors.length) list.append(this._el("div", "device-state", this._t("no_sensor")));
     card.append(list);
     return card;
+  }
+
+  // The central heating switch (#151): amber while on with the number of rooms calling for heat, plain while off,
+  // "paused" once changed by hand; a click opens its more-info.
+  _centralPill(s) {
+    const c = s.central_heating;
+    const on = c.on === true;
+    const b = this._el("button", `pill${on ? " part" : ""}`);
+    const i = document.createElement("ha-icon");
+    i.icon = on ? "mdi:fire" : "mdi:fire-off";
+    const n = (s.heat_demand || []).length;
+    const text = c.on == null ? this._t("central_unavailable") : on ? (n ? this._t("central_on_rooms", { n }) : this._t("central_on")) : this._t("central_off");
+    b.append(i, document.createTextNode(c.manual ? `${text} · ${this._t("central_manual")}` : text));
+    if (n) b.title = s.heat_demand.join(", ");
+    b.addEventListener("click", () => this._moreInfo(c.entity_id));
+    return b;
   }
 
   // Device control: one pill opening a menu, the general switch and one per device family set up.

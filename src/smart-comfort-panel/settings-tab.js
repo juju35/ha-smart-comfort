@@ -1,10 +1,10 @@
 // ── Settings tab ──
 // The Settings tab: notifications, device control, adaptive lighting. Methods of SmartComfortPanel, copied onto its
 // prototype at registration.
-import { LEVEL_KEYS, bool, grid, humidity, lightingLevels, minutes, num, percent, pick, text, time } from "./form.js";
+import { LEVEL_KEYS, bool, entity, grid, humidity, lightingLevels, minutes, num, percent, pick, text, time } from "./form.js";
 
 // Where the device control labels live: the step's own, then each device section's.
-const CONTROL_SECTIONS = [null, "climate", "fans", "purifiers", "dehumidifiers", "heating", "covers"];
+const CONTROL_SECTIONS = [null, "climate", "fans", "purifiers", "dehumidifiers", "heating", "central_heating", "covers"];
 
 export class SmartComfortPanelSettings {
 
@@ -174,6 +174,14 @@ export class SmartComfortPanelSettings {
             { name: "max_outdoor", selector: num("°C") },
             { name: "fault_after", selector: minutes(10) },
           ]),
+        ]),
+      ]),
+      // The home's central heating switch (#151): on while a heater heats, off after off_delay without demand.
+      sec("central_heating", "mdi:valve", [
+        { name: "entity_id", selector: entity(["switch", "input_boolean"]) },
+        grid([
+          { name: "off_delay", selector: minutes() },
+          { name: "hysteresis", selector: num("°C", { step: 0.1, min: 0, max: 5 }) },
         ]),
       ]),
       sec("covers", "mdi:window-shutter", [

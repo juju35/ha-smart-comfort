@@ -270,4 +270,11 @@ export default {
   facing_custom: "Custom…",
   azimuth_from: "Sun azimuth from",
   azimuth_to: "To",
+  central_on: "Central heating on",
+  central_on_rooms: "Central heating on · {n} rooms",
+  central_off: "Central heating off",
+  central_unavailable: "Central heating unavailable",
+  central_manual: "manual",
+  a_t_central_on: "Central heating on",
+  a_t_central_off: "Central heating off",
 };

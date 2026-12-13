@@ -267,6 +267,19 @@
               "power": "Grzejnik na inteligentnym gniazdku: czujnik mocy pokazuje, czy naprawdę grzeje."
             }
           },
+          "central_heating": {
+            "name": "Ogrzewanie centralne",
+            "data": {
+              "entity_id": "Zawór, kocioł lub pompa obiegowa",
+              "off_delay": "Wyłącz bez zapotrzebowania po (min)",
+              "hysteresis": "Histereza (grzejniki bez hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Przełącznik włączany, gdy grzejnik w pomieszczeniu naprawdę grzeje, i wyłączany, gdy żaden nie grzeje.",
+              "off_delay": "Czas bez zapotrzebowania przed wyłączeniem, aby nie przełączał się ciągle.",
+              "hysteresis": "Grzejnik, który nie podaje, czy grzeje, zgłasza zapotrzebowanie, gdy pomieszczenie spadnie o tyle poniżej nastawy, aż ją osiągnie."
+            }
+          },
           "covers": {
             "name": "Rolety",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Zapotrzebowanie na ciepło",
+        "state_attributes": {
+          "rooms": {
+            "name": "Pomieszczenia"
+          },
+          "central_heating": {
+            "name": "Ogrzewanie centralne"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktywne alerty",

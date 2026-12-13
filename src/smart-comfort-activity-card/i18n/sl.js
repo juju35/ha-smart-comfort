@@ -66,4 +66,6 @@ export default {
   t_restore: "Nazaj v svojem položaju",
   t_wind: "Zložena: veter",
   outdoors: "{t} °C zunaj",
+  t_central_on: "Centralno ogrevanje vklopljeno",
+  t_central_off: "Centralno ogrevanje izklopljeno",
 };

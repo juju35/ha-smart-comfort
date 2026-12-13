@@ -625,6 +625,9 @@ STATUS = {
     "control_enabled": True,
     # The air conditioners left alone: the device control pill shows "partial".
     "control_families": {"climate": False, "fans": True, "purifiers": True},
+    # The central heating switch (#151): off on a warm day, no room calling for heat.
+    "heat_demand": [],
+    "central_heating": {"entity_id": "switch.central_valve", "on": False, "manual": False},
     "lighting_enabled": True,
     "lighting_phase": "day",
     "last_notification": None,

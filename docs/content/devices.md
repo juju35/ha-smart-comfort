@@ -137,6 +137,23 @@ A small heater with no thermostat, plugged into a smart plug, can be added as a 
 > [!NOTE]
 > If you turn the plug on by hand, Smart Comfort leaves it alone for an hour (setting *Manual override*), like any device you change yourself, then takes over again: it turns it off once the room reaches the setpoint, and leaves it as you set it until then.
 
+### Central heating: a valve, a boiler or a circulator
+
+When your radiators share one hot-water supply, Smart Comfort can drive it: pick its switch in **Settings → Device control → Central heating** (a `switch` or an `input_boolean`: a valve relay, a boiler relay, a circulator pump). It turns it **on as soon as a heater really heats**, and **off once none has for 5 minutes**, so it doesn't toggle.
+
+"Really heats" means what the heater does, not its mode: a thermostat that reports *heating*, a plug heater switched on and drawing power. A radiator kept in heat mode at its eco or frost setpoint without heating doesn't count. For a heater that doesn't report whether it heats, the room's temperature decides: it calls for heat once the room is 0.5 °C below its setpoint (the hysteresis), until it reaches it.
+
+> [!EXAMPLE]
+> At 06:00 the bedroom's thermostat starts heating for comfort: the central valve opens. At 07:30 every radiator is at its setpoint and idle: five minutes later, the valve closes. In the activity: *Central heating on · Bedroom*, then *Central heating off*.
+
+- **Off after no demand for**: how long without demand before it's turned off (5 min).
+- **Hysteresis**: for heaters that don't report whether they heat (0.5 °C).
+
+The Overview shows it as a pill: amber with the number of rooms calling for heat while it's on. The `binary_sensor.smart_comfort_heat_demand` entity tells the demand too, with the rooms in its attributes, even without a switch to drive: use it in your own automations.
+
+> [!NOTE]
+> Switched by hand, it's left alone for an hour (*Manual override*), like any device. While you turn the heating family off, it stays as it is.
+
 ## Covers
 
 **Shutters, blinds and awnings close while the sun is on their facade and it's warm, then go back to where they were.** This is solar protection: it keeps the heat out before it gets in.

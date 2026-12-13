@@ -66,4 +66,6 @@ export default {
   t_restore: "Z powrotem w swojej pozycji",
   t_wind: "Zwinięta: wiatr",
   outdoors: "{t} °C na zewnątrz",
+  t_central_on: "Ogrzewanie centralne włączone",
+  t_central_off: "Ogrzewanie centralne wyłączone",
 };

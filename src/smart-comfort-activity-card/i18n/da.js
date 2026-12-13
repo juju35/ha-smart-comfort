@@ -66,4 +66,6 @@ export default {
   t_restore: "Tilbage på sin position",
   t_wind: "Trukket ind: vind",
   outdoors: "{t} °C ude",
+  t_central_on: "Centralvarme tændt",
+  t_central_off: "Centralvarme slukket",
 };

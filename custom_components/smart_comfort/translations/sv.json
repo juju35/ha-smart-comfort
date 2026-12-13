@@ -267,6 +267,19 @@
               "power": "Element på ett smart uttag: effektsensorn visar om det verkligen värmer."
             }
           },
+          "central_heating": {
+            "name": "Centralvärme",
+            "data": {
+              "entity_id": "Ventil, panna eller cirkulationspump",
+              "off_delay": "Av utan behov efter (min)",
+              "hysteresis": "Hysteres (element utan hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "En brytare som slås på medan ett element i ett rum verkligen värmer och slås av när inget gör det.",
+              "off_delay": "Hur länge utan behov innan den slås av, så att den inte slår av och på hela tiden.",
+              "hysteresis": "Ett element som inte rapporterar om det värmer begär värme när rummet är så mycket under börvärdet, tills det nås."
+            }
+          },
           "covers": {
             "name": "Rullgardiner",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Värmebehov",
+        "state_attributes": {
+          "rooms": {
+            "name": "Rum"
+          },
+          "central_heating": {
+            "name": "Centralvärme"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktiva varningar",

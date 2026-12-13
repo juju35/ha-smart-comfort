@@ -267,6 +267,19 @@
               "power": "Varmeapparat på et smart stik: effektsensoren viser, om det faktisk varmer."
             }
           },
+          "central_heating": {
+            "name": "Centralvarme",
+            "data": {
+              "entity_id": "Ventil, kedel eller cirkulationspumpe",
+              "off_delay": "Slukkes uden behov efter (min)",
+              "hysteresis": "Hysterese (radiatorer uden hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "En kontakt, der tændes, mens en radiator i et rum faktisk varmer, og slukkes, når ingen gør.",
+              "off_delay": "Hvor længe uden behov før den slukkes, så den ikke skifter hele tiden.",
+              "hysteresis": "En radiator, der ikke melder, om den varmer, beder om varme, når rummet er så meget under sætpunktet, indtil det nås."
+            }
+          },
           "covers": {
             "name": "Skodder",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Varmebehov",
+        "state_attributes": {
+          "rooms": {
+            "name": "Rum"
+          },
+          "central_heating": {
+            "name": "Centralvarme"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktive advarsler",

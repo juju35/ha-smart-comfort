@@ -176,6 +176,9 @@ CONF_AIRING_WAIT: Final = "airing_wait"
 # have a shower speed or preset) for shower_boost minutes.
 CONF_SHOWER_RISE: Final = "shower_rise"
 CONF_SHOWER_BOOST: Final = "shower_boost"
+# The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater heats.
+CONF_CENTRAL_HEATING: Final = "central_heating"
+CONF_OFF_DELAY: Final = "off_delay"
 CONF_SHOWER_PERCENTAGE: Final = "shower_percentage"
 CONF_SHOWER_PRESET: Final = "shower_preset"
 # Heating: setpoints by mode, the preset that stands for each mode (pilot wire), the schedule (on: comfort, off: eco).
@@ -582,6 +585,13 @@ DEFAULT_CONTROL: Final[dict] = {
     # Humidity rise of a shower (points within SHOWER_WINDOW minutes; None: no detection) and the boost it gets.
     CONF_SHOWER_RISE: 10.0,
     CONF_SHOWER_BOOST: 30,
+    # The central heating switch: on while a heater of a room heats, off once none has for off_delay minutes; a heater
+    # without hvac_action heats while its room is below its setpoint minus the hysteresis (until it reaches it).
+    CONF_CENTRAL_HEATING: {
+        CONF_ENTITY_ID: None,
+        CONF_OFF_DELAY: 5,
+        CONF_HYSTERESIS: 0.5,
+    },
     CONF_PURIFIERS: {
         CONF_OPEN_PERCENTAGE: 100,
         CONF_OPEN_PRESET: None,

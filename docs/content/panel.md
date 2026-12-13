@@ -36,7 +36,7 @@ The sidebar item carries a badge with the number of active alerts, coloured by t
 
 Your daily view.
 
-- **Switches** for the notifications, the device control and the adaptive lighting. The device control switch opens a menu to turn off one family only (air conditioners, fans, purifiers, dehumidifiers, heating, covers).
+- **Switches** for the notifications, the device control and the adaptive lighting. The device control switch opens a menu to turn off one family only (air conditioners, fans, purifiers, dehumidifiers, heating, covers). With a [central heating switch](devices.md), a **Central heating** pill shows whether it's on, amber with the number of rooms calling for heat; click it to see the switch.
 - **To handle**: the active alerts, with **Snooze** (no notification for 4 hours) and **Got it** (no more reminders for this problem).
 - **Rooms**: the readings and devices of each room, what each device is aiming for, and the devices currently left alone because you changed them by hand.
 - A **room filter** above: the rooms with alerts first, the fine ones grouped behind "+ N OK".
@@ -93,7 +93,7 @@ All the time windows on one 24-hour line, with the time now:
 
 ## Settings
 
-Notifications (where, presence, grouping, reminders), the default behaviour of each device family, adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
+Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
 
 ## YAML
 

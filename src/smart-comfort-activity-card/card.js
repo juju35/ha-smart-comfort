@@ -10,7 +10,7 @@
  * room: Séjour              # optional: only this room
  */
 import { el, intlLocale, stringsFor, translate } from "./helpers.js";
-import { DEVICE_ICONS, DRY_TARGETS, GROUPS, HEAT_ICON, ICONS, KIND_OPTIONS, entryKey, groupOf, matches, targetParts } from "./entries.js";
+import { DEVICE_ICONS, DRY_TARGETS, GROUPS, CENTRAL_ICON, HEAT_ICON, ICONS, KIND_OPTIONS, entryKey, groupOf, matches, targetParts } from "./entries.js";
 import { comfortMood, comfortScene, findEntities, fitPill, statusPill } from "./shared.js";
 import { STYLE } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
@@ -160,6 +160,8 @@ export class SmartComfortActivityCard extends HTMLElement {
         text = this._target(entry.target);
         icon = String(entry.target || "").startsWith("heat:")
           ? HEAT_ICON
+          : String(entry.target || "").startsWith("central_")
+            ? CENTRAL_ICON
           : DRY_TARGETS.has(entry.target)
             ? DEVICE_ICONS.humidifier
             : DEVICE_ICONS[(entry.entity_id || "").split(".")[0]] || icon;
@@ -169,6 +171,8 @@ export class SmartComfortActivityCard extends HTMLElement {
         // A cover: its position, and the outdoor temperature it closed at.
         if (data.position !== undefined) text += ` · ${data.position} %`;
         if (typeof entry.info?.outdoor === "number") text += ` · ${this._t("outdoors", { t: entry.info.outdoor })}`;
+        // The central heating turned on: the rooms calling for heat.
+        if (Array.isArray(entry.info?.rooms) && entry.info.rooms.length) text += ` · ${entry.info.rooms.join(", ")}`;
         break;
       case "lighting":
       case "presence_on":

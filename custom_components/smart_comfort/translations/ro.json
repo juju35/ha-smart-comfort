@@ -267,6 +267,19 @@
               "power": "Radiator pe o priză inteligentă: senzorul de putere arată dacă încălzește cu adevărat."
             }
           },
+          "central_heating": {
+            "name": "Încălzire centrală",
+            "data": {
+              "entity_id": "Vană, centrală sau pompă de circulație",
+              "off_delay": "Oprire fără cerere după (min)",
+              "hysteresis": "Histerezis (calorifere fără hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Comutator pornit cât timp un calorifer dintr-o cameră încălzește efectiv și oprit când niciunul nu încălzește.",
+              "off_delay": "Cât timp fără cerere înainte de a-l opri, ca să nu comute mereu.",
+              "hysteresis": "Un calorifer care nu raportează dacă încălzește cere căldură când camera scade cu atât sub consemn, până îl atinge."
+            }
+          },
           "covers": {
             "name": "Rulouri",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Cerere de căldură",
+        "state_attributes": {
+          "rooms": {
+            "name": "Camere"
+          },
+          "central_heating": {
+            "name": "Încălzire centrală"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Alerte active",

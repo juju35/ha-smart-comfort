@@ -29,6 +29,7 @@ from .const import (
     CONF_BACKUP,
     CONF_BACKUP_MARGIN,
     CONF_BOOST_MODE,
+    CONF_CENTRAL_HEATING,
     CONF_CLEAR_WHEN_RESOLVED,
     CONF_CLIMATE,
     CONF_CLOSE_ABOVE,
@@ -106,6 +107,7 @@ from .const import (
     CONF_NOISE,
     CONF_NOTIFY,
     CONF_OFF_BELOW,
+    CONF_OFF_DELAY,
     CONF_OFF_ON_OPEN,
     CONF_OFF_PRESET,
     CONF_OFFPEAK,
@@ -467,6 +469,17 @@ PRESET_FALLBACK: dict[str, tuple[str, ...]] = {"away": ("eco", "frost"), "frost"
 
 
 @dataclass(frozen=True)
+class CentralHeating:
+    """The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater of a room
+    heats, off once none has for `off_delay` minutes. A heater that doesn't report hvac_action heats while its room is
+    below its setpoint minus `hysteresis`, until it reaches the setpoint."""
+
+    entity_id: str
+    off_delay: int = 5
+    hysteresis: float = 0.5
+
+
+@dataclass(frozen=True)
 class HeatingDevice:
     """A heater (climate entity): thermostat, pilot wire radiator or pellet stove, by mode; or a plain heater on a
     smart plug (switch entity), turned off at the mode's setpoint and back on below it minus `hysteresis`."""
@@ -777,6 +790,8 @@ class Settings:
     # Shower detection: humidity rise (points within SHOWER_WINDOW minutes; None: off) and the boost minutes.
     shower_rise: float | None = 10.0
     shower_boost: int = 30
+    # The central heating switch driven from the heaters' demand (None: none).
+    central: CentralHeating | None = None
 
     def night(self, local: time) -> bool:
         """Quiet night hours (none when either bound is unset)."""
@@ -1097,7 +1112,15 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         alerts_by_type = {t: _seasonal_alerts(a, seasonal[CONF_TARGETS][t], season) for t, a in alerts_by_type.items()}
     raw_control = options.get(CONF_CONTROL) or {}
     control = _merge(DEFAULT_CONTROL, raw_control)
-    for section in (CONF_CLIMATE, CONF_FANS, CONF_PURIFIERS, CONF_DEHUMIDIFIERS, CONF_HEATING, CONF_COVERS):
+    for section in (
+        CONF_CLIMATE,
+        CONF_FANS,
+        CONF_PURIFIERS,
+        CONF_DEHUMIDIFIERS,
+        CONF_HEATING,
+        CONF_COVERS,
+        CONF_CENTRAL_HEATING,
+    ):
         control[section] = _merge(DEFAULT_CONTROL[section], raw_control.get(section))
     used: set[str] = set()
     lighting = _merge(DEFAULT_LIGHTING, options.get(CONF_LIGHTING))
@@ -1155,4 +1178,17 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         transition=int(lighting[CONF_TRANSITION]),
         shower_rise=_float(control[CONF_SHOWER_RISE]) or None,
         shower_boost=int(control[CONF_SHOWER_BOOST]),
+        central=_central(control[CONF_CENTRAL_HEATING]),
+    )
+
+
+def _central(raw: Mapping[str, Any]) -> CentralHeating | None:
+    """The central heating switch, None without one."""
+    entity_id = raw.get(CONF_ENTITY_ID)
+    if not entity_id:
+        return None
+    return CentralHeating(
+        entity_id=str(entity_id),
+        off_delay=int(raw.get(CONF_OFF_DELAY) or 0),
+        hysteresis=float(raw.get(CONF_HYSTERESIS) or 0),
     )

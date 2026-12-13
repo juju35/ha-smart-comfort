@@ -66,4 +66,6 @@ export default {
   t_restore: "Späť vo svojej polohe",
   t_wind: "Zasunutá: vietor",
   outdoors: "{t} °C vonku",
+  t_central_on: "Ústredné kúrenie zapnuté",
+  t_central_off: "Ústredné kúrenie vypnuté",
 };

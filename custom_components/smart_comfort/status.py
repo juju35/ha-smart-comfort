@@ -117,6 +117,20 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
     }
 
 
+def central_info(manager: SmartComfort, now: datetime) -> dict[str, Any] | None:
+    """The central heating switch: on or off (None: unavailable), paused by a change by hand; None without one."""
+    central = manager.settings.central
+    if central is None:
+        return None
+    state = manager.central_state()
+    until = manager.controller.overrides.get(central.entity_id)
+    return {
+        "entity_id": central.entity_id,
+        "on": state.on if state is not None and state.available else None,
+        "manual": until is not None and until > now,
+    }
+
+
 def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
     """Everything the panel shows about the current state."""
     engine = manager.engine
@@ -147,6 +161,8 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
             for family, on in manager.families.items()
             if any(getattr(r, family) for r in manager.settings.rooms)
         },
+        "heat_demand": list(manager.heat_demand),
+        "central_heating": central_info(manager, now),
         "lighting_enabled": manager.lighting_enabled,
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation()),
         "last_notification": manager.last_notification,

@@ -73,6 +73,9 @@ TARGET_SHADE_OPEN = "shade_open"
 TARGET_RESTORE = "restore"
 TARGET_WIND = "wind"
 SHADING = frozenset({TARGET_SHADE, TARGET_SHADE_OPEN})
+# The central heating switch: on while a heater heats, off once none has for its off_delay.
+TARGET_CENTRAL_ON = "central_on"
+TARGET_CENTRAL_OFF = "central_off"
 # Sun elevation (degrees) under min_elevation, and illuminance ratio of min_illuminance, at which a cover shading
 # reopens: not to toggle around the thresholds.
 ELEVATION_HYSTERESIS = 2.0
@@ -354,10 +357,17 @@ class Controller:
         # Covers: (shade wanted or not, since when), the end of an awning's wind retraction.
         self.cover_want: dict[str, tuple[bool, datetime]] = {}
         self.wind_until: dict[str, datetime] = {}
+        # Heat demand: the rooms whose heaters heat (by the hysteresis of those without hvac_action), and since when
+        # none does (the central heating switch goes off after its off_delay).
+        self.demanding: set[str] = set()
+        self.no_demand_since: datetime | None = None
 
     def update_settings(self, settings: Settings) -> None:
         self.settings = settings
         devices = {d for r in settings.rooms for d in r.devices}
+        if settings.central is not None:
+            devices.add(settings.central.entity_id)
+        self.demanding &= {r.id for r in settings.rooms}
         self.targets = {k: v for k, v in self.targets.items() if k in devices}
         self.overrides = {k: v for k, v in self.overrides.items() if k in devices}
         self.keep_on_sent = {k: v for k, v in self.keep_on_sent.items() if k in devices}
@@ -622,6 +632,64 @@ class Controller:
             if state.setpoint is not None:
                 setpoint = state.setpoint if setpoint is None else max(setpoint, state.setpoint)
         return Warming(active, setpoint)
+
+    def heat_demand(self, room: Room, ctx: RoomContext, states: dict[str, DeviceState]) -> bool:
+        """A heater of the room really heats, whoever set it: hvac_action heating (a heater on a smart plug: switched
+        on and drawing power); one in a heating mode that doesn't report hvac_action, while the room is below its
+        setpoint minus the central heating's hysteresis, and until it reaches it. Kept in `demanding`."""
+        central = self.settings.central
+        hysteresis = central.hysteresis if central is not None else 0.5
+        was = room.id in self.demanding
+        heats = False
+        for dev in room.heating:
+            state = states.get(dev.entity_id)
+            if state is None or not state.available or state.hvac_mode in (None, "off", "cool", "dry", "fan_only"):
+                continue
+            if state.hvac_action is not None:
+                heats = heats or state.hvac_action == "heating"
+                continue
+            setpoint = state.setpoint
+            if setpoint is None:
+                setpoint = heat_mode(self.targets.get(dev.entity_id))[1]
+            temp = ctx.temperature
+            if setpoint is None or temp is None:
+                continue
+            if temp < setpoint - hysteresis or (was and temp < setpoint):
+                heats = True
+        if heats:
+            self.demanding.add(room.id)
+        else:
+            self.demanding.discard(room.id)
+        return heats
+
+    def central(self, now: datetime, demand: bool, state: DeviceState | None, rooms: list[str]) -> list[Command]:
+        """The central heating switch: on while a room calls for heat, off once none has for its off_delay. Left as
+        it is when unavailable or changed by hand (for the manual override)."""
+        central = self.settings.central
+        if central is None or not self.settings.control_enabled:
+            return []
+        if demand:
+            self.no_demand_since = None
+            target = TARGET_CENTRAL_ON
+        else:
+            if self.no_demand_since is None:
+                self.no_demand_since = now
+            if now - self.no_demand_since < timedelta(minutes=central.off_delay):
+                return []
+            target = TARGET_CENTRAL_OFF
+        on = target == TARGET_CENTRAL_ON
+        domain = central.entity_id.split(".", 1)[0]
+
+        def commands(_state: DeviceState) -> list[Command]:
+            info = {"rooms": rooms} if on and rooms else None
+            return [Command(central.entity_id, domain, "turn_on" if on else "turn_off", info=info)]
+
+        return self._device(
+            now,
+            central.entity_id,
+            {central.entity_id: state} if state else {},
+            (target, commands, lambda s: s.on is on),
+        )
 
     def showering(self, room: Room, now: datetime, humidity: float | None) -> bool:
         """The room's humidity rose like after a shower (shower_rise within SHOWER_WINDOW): boosted for shower_boost."""

@@ -267,6 +267,19 @@
               "power": "Okoskonnektorra kötött fűtőtest: a teljesítményérzékelő mutatja, hogy valóban fűt-e."
             }
           },
+          "central_heating": {
+            "name": "Központi fűtés",
+            "data": {
+              "entity_id": "Szelep, kazán vagy keringtető szivattyú",
+              "off_delay": "Kikapcsolás igény nélkül ennyi után (min)",
+              "hysteresis": "Hiszterézis (hvac_action nélküli radiátorok)"
+            },
+            "data_description": {
+              "entity_id": "Kapcsoló, amely bekapcsol, amíg egy helyiség radiátora valóban fűt, és kikapcsol, amikor egyik sem fűt.",
+              "off_delay": "Ennyi ideig nincs igény a kikapcsolás előtt, hogy ne kapcsolgasson folyton.",
+              "hysteresis": "Az a radiátor, amely nem jelzi, hogy fűt-e, akkor kér fűtést, ha a helyiség ennyivel az alapjel alá esik, amíg el nem éri."
+            }
+          },
           "covers": {
             "name": "Redőnyök",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Fűtési igény",
+        "state_attributes": {
+          "rooms": {
+            "name": "Helyiségek"
+          },
+          "central_heating": {
+            "name": "Központi fűtés"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktív riasztások",

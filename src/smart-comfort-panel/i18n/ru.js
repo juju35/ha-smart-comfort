@@ -270,4 +270,11 @@ export default {
   facing_custom: "Свой…",
   azimuth_from: "Азимут солнца от",
   azimuth_to: "До",
+  central_on: "Центральное отопление включено",
+  central_on_rooms: "Центральное отопление включено · комнат: {n}",
+  central_off: "Центральное отопление выключено",
+  central_unavailable: "Центральное отопление недоступно",
+  central_manual: "вручную",
+  a_t_central_on: "Центральное отопление включено",
+  a_t_central_off: "Центральное отопление выключено",
 };

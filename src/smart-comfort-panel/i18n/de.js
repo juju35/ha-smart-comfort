@@ -270,4 +270,11 @@ export default {
   facing_custom: "Benutzerdefiniert…",
   azimuth_from: "Sonnenazimut von",
   azimuth_to: "Bis",
+  central_on: "Zentralheizung an",
+  central_on_rooms: "Zentralheizung an · {n} Räume",
+  central_off: "Zentralheizung aus",
+  central_unavailable: "Zentralheizung nicht verfügbar",
+  central_manual: "manuell",
+  a_t_central_on: "Zentralheizung an",
+  a_t_central_off: "Zentralheizung aus",
 };

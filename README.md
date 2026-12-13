@@ -376,6 +376,9 @@ General rules:
 | `night_start` / `night_end` | 22:00 / 07:00 | Quiet night hours |
 | `display_off` / `display_on` | the quiet night | Hours the indicator lights and displays are off |
 | `shower_rise` / `shower_boost` | 10 % / 30 min | A humidity rise of this many points in 10 minutes is a shower: dehumidifiers and extractor fans boosted this long. Empty: off |
+| `central_heating.entity_id` | none | Central heating switch (`switch` or `input_boolean`: a valve, a boiler relay, a circulator): on while a heater of a room really heats, off once none does. See [Central heating](#central-heating) |
+| `central_heating.off_delay` | 5 min | How long without demand before the central heating switch is turned off |
+| `central_heating.hysteresis` | 0.5 °C | A heater without `hvac_action` calls for heat once its room is this far below its setpoint, until it reaches it |
 
 On any device item:
 
@@ -475,6 +478,15 @@ A plain heater on a smart plug (a `switch` entity, no thermostat) follows the sa
 | `fault_after` | 90 min | Heating that doesn't warm the room this long: `heating_fault` |
 | `hysteresis` | 0.5 °C | Heater on a smart plug: back on this far below the setpoint |
 | `power` | none | Heater on a smart plug, per device only: its power sensor (W or kW). Below 5 W, the plug is on but the heater doesn't heat (switched off on itself, unplugged): "too cold" is notified all the same |
+
+<a id="central-heating"></a>**Central heating.** Radiators fed by one hot-water valve, a boiler or a circulator: set its switch as `control.central_heating.entity_id`. It is turned on while at least one heater really heats (`hvac_action: heating`; a heater that doesn't report it, while its room is `hysteresis` below its setpoint; a heater on a smart plug, while switched on and drawing power), and off once none has for `off_delay` minutes. A heater kept in heat mode at its eco or frost setpoint without heating doesn't count. Changed by hand, it is left alone for `manual_override`, like any device. Each switch is logged in the activity, and `binary_sensor.smart_comfort_heat_demand` tells the demand (with the rooms calling for heat), with or without a switch to drive.
+
+```yaml
+control:
+  central_heating:
+    entity_id: switch.central_valve   # NodOn relay, boiler relay, circulator…
+    off_delay: 5
+```
 
 </details>
 
@@ -689,6 +701,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts and device targets as attributes |
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
 | `sensor.smart_comfort_last_notification` | Time of the last notification, with its `title`, `message`, `severity` |
+| `binary_sensor.smart_comfort_heat_demand` | On while a heater of a room really heats; the `rooms` calling for heat and the `central_heating` switch as attributes |
 | `calendar.smart_comfort_comfort_alerts` | One event per alert, from its start to its end, kept 90 days |
 | `switch.smart_comfort_notifications` | Send notifications (problems are still tracked when off) |
 | `switch.smart_comfort_device_control` | Control the devices |

@@ -270,4 +270,11 @@ export default {
   facing_custom: "Personnalisé…",
   azimuth_from: "Azimut du soleil de",
   azimuth_to: "À",
+  central_on: "Chauffage central allumé",
+  central_on_rooms: "Chauffage central allumé · {n} pièces",
+  central_off: "Chauffage central éteint",
+  central_unavailable: "Chauffage central indisponible",
+  central_manual: "à la main",
+  a_t_central_on: "Chauffage central allumé",
+  a_t_central_off: "Chauffage central éteint",
 };

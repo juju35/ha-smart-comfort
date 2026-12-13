@@ -270,4 +270,11 @@ export default {
   facing_custom: "Aangepast…",
   azimuth_from: "Zonneazimut van",
   azimuth_to: "Tot",
+  central_on: "Centrale verwarming aan",
+  central_on_rooms: "Centrale verwarming aan · {n} ruimtes",
+  central_off: "Centrale verwarming uit",
+  central_unavailable: "Centrale verwarming niet beschikbaar",
+  central_manual: "handmatig",
+  a_t_central_on: "Centrale verwarming aan",
+  a_t_central_off: "Centrale verwarming uit",
 };

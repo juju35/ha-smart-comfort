@@ -135,6 +135,22 @@ test("device control: one pill opening a switch per family set up, partial while
   assert.equal(plain.all((e) => e.className === "more ctl").length, 0);
 });
 
+test("central heating (#151): a pill with the rooms calling for heat, opening the switch's more-info", () => {
+  const pillOf = (central, demand = []) =>
+    overview("", { ...STATUS, heat_demand: demand, central_heating: central }).content.all(
+      (e) => e.tagName === "BUTTON" && /Central heating/.test(e.textContent)
+    )[0];
+  const on = pillOf({ entity_id: "switch.valve", on: true, manual: false }, ["Living room", "Bedroom"]);
+  assert.equal(on.className, "pill part", "amber while on");
+  assert.match(on.textContent, /Central heating on · 2 rooms/);
+  assert.equal(on.title, "Living room, Bedroom");
+  const off = pillOf({ entity_id: "switch.valve", on: false, manual: true });
+  assert.equal(off.className, "pill");
+  assert.match(off.textContent, /Central heating off · manual/);
+  assert.match(pillOf({ entity_id: "switch.valve", on: null, manual: false }).textContent, /Central heating unavailable/);
+  assert.equal(pillOf(null), undefined, "no pill without a central heating switch");
+});
+
 test("the overview's card does not clip its popovers (device control menu, + N OK)", () => {
   // Every family switch must stay reachable: the card around the pills lets the menu open past it.
   const rule = source.match(/\.shtop \{([^}]*)\}/)?.[1] || "";

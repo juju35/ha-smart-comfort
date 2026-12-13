@@ -270,4 +270,11 @@ export default {
   facing_custom: "Персонализирано…",
   azimuth_from: "Азимут на слънцето от",
   azimuth_to: "До",
+  central_on: "Централното отопление е включено",
+  central_on_rooms: "Централното отопление е включено · стаи: {n}",
+  central_off: "Централното отопление е изключено",
+  central_unavailable: "Централното отопление не е достъпно",
+  central_manual: "ръчно",
+  a_t_central_on: "Централното отопление е включено",
+  a_t_central_off: "Централното отопление е изключено",
 };

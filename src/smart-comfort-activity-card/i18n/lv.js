@@ -66,4 +66,6 @@ export default {
   t_restore: "Atpakaļ savā pozīcijā",
   t_wind: "Ievilkta: vējš",
   outdoors: "{t} °C ārā",
+  t_central_on: "Centrālapkure ieslēgta",
+  t_central_off: "Centrālapkure izslēgta",
 };

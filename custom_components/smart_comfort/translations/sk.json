@@ -267,6 +267,19 @@
               "power": "Ohrievač na smart zásuvke: snímač výkonu ukazuje, či naozaj kúri."
             }
           },
+          "central_heating": {
+            "name": "Ústredné kúrenie",
+            "data": {
+              "entity_id": "Ventil, kotol alebo obehové čerpadlo",
+              "off_delay": "Vypnúť bez požiadavky po (min)",
+              "hysteresis": "Hysterézia (radiátory bez hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Spínač zapnutý, kým radiátor v miestnosti naozaj kúri, a vypnutý, keď už nekúri žiadny.",
+              "off_delay": "Ako dlho bez požiadavky pred vypnutím, aby sa neprepínal stále dokola.",
+              "hysteresis": "Radiátor, ktorý nehlási, či kúri, žiada teplo, keď miestnosť klesne o toľko pod nastavenú hodnotu, kým ju nedosiahne."
+            }
+          },
           "covers": {
             "name": "Rolety",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Požiadavka na teplo",
+        "state_attributes": {
+          "rooms": {
+            "name": "Miestnosti"
+          },
+          "central_heating": {
+            "name": "Ústredné kúrenie"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktívne upozornenia",

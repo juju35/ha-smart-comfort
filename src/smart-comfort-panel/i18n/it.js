@@ -270,4 +270,11 @@ export default {
   facing_custom: "Personalizzato…",
   azimuth_from: "Azimut del sole da",
   azimuth_to: "A",
+  central_on: "Riscaldamento centralizzato acceso",
+  central_on_rooms: "Riscaldamento centralizzato acceso · {n} stanze",
+  central_off: "Riscaldamento centralizzato spento",
+  central_unavailable: "Riscaldamento centralizzato non disponibile",
+  central_manual: "manuale",
+  a_t_central_on: "Riscaldamento centralizzato acceso",
+  a_t_central_off: "Riscaldamento centralizzato spento",
 };

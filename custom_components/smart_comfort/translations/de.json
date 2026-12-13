@@ -267,6 +267,19 @@
               "power": "Heizgerät an einer smarten Steckdose: sein Leistungssensor zeigt, ob es wirklich heizt."
             }
           },
+          "central_heating": {
+            "name": "Zentralheizung",
+            "data": {
+              "entity_id": "Ventil, Kessel oder Umwälzpumpe",
+              "off_delay": "Aus ohne Bedarf nach (min)",
+              "hysteresis": "Hysterese (Heizkörper ohne hvac_action)"
+            },
+            "data_description": {
+              "entity_id": "Ein Schalter, der eingeschaltet wird, solange ein Heizkörper eines Raums wirklich heizt, und ausgeschaltet, sobald keiner mehr heizt.",
+              "off_delay": "So lange ohne Bedarf, bevor er ausgeschaltet wird, damit er nicht ständig schaltet.",
+              "hysteresis": "Ein Heizkörper, der nicht meldet, ob er heizt, fordert Wärme an, sobald der Raum so weit unter dem Sollwert liegt, bis er ihn erreicht."
+            }
+          },
           "covers": {
             "name": "Rollläden",
             "data": {
@@ -516,6 +529,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "heat_demand": {
+        "name": "Wärmebedarf",
+        "state_attributes": {
+          "rooms": {
+            "name": "Räume"
+          },
+          "central_heating": {
+            "name": "Zentralheizung"
+          }
+        }
+      }
+    },
     "sensor": {
       "alerts": {
         "name": "Aktive Meldungen",
