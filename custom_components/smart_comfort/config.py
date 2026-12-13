@@ -5,6 +5,7 @@ Pure Python: no Home Assistant import, so the engine and its tests stay independ
 
 from __future__ import annotations
 
+import logging
 import re
 import unicodedata
 from collections.abc import Callable, Mapping
@@ -1178,14 +1179,22 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         transition=int(lighting[CONF_TRANSITION]),
         shower_rise=_float(control[CONF_SHOWER_RISE]) or None,
         shower_boost=int(control[CONF_SHOWER_BOOST]),
-        central=_central(control[CONF_CENTRAL_HEATING]),
+        central=_central(control[CONF_CENTRAL_HEATING], rooms),
     )
 
 
-def _central(raw: Mapping[str, Any]) -> CentralHeating | None:
-    """The central heating switch, None without one."""
+def _central(raw: Mapping[str, Any], rooms: tuple[Room, ...] = ()) -> CentralHeating | None:
+    """The central heating switch, None without one, or when it is a device of a room already (a heater on a smart
+    plug, say): one entity, one controller, the room's wins."""
     entity_id = raw.get(CONF_ENTITY_ID)
     if not entity_id:
+        return None
+    if room := next((r for r in rooms if entity_id in r.devices), None):
+        logging.getLogger(__name__).warning(
+            "Central heating %s is a device of %s already: left to the room, not driven as the central heating",
+            entity_id,
+            room.name,
+        )
         return None
     return CentralHeating(
         entity_id=str(entity_id),

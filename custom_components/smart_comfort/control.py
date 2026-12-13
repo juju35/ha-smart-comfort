@@ -73,6 +73,8 @@ TARGET_SHADE_OPEN = "shade_open"
 TARGET_RESTORE = "restore"
 TARGET_WIND = "wind"
 SHADING = frozenset({TARGET_SHADE, TARGET_SHADE_OPEN})
+# What a climate entity does while it really heats: heating, or preheating (thermostats that anticipate).
+HEATING_ACTIONS = frozenset({"heating", "preheating"})
 # The central heating switch: on while a heater heats, off once none has for its off_delay.
 TARGET_CENTRAL_ON = "central_on"
 TARGET_CENTRAL_OFF = "central_off"
@@ -636,7 +638,8 @@ class Controller:
     def heat_demand(self, room: Room, ctx: RoomContext, states: dict[str, DeviceState]) -> bool:
         """A heater of the room really heats, whoever set it: hvac_action heating (a heater on a smart plug: switched
         on and drawing power); one in a heating mode that doesn't report hvac_action, while the room is below its
-        setpoint minus the central heating's hysteresis, and until it reaches it. Kept in `demanding`."""
+        setpoint minus the central heating's hysteresis, and until it reaches it (preheating counts as heating). Kept in
+        `demanding`."""
         central = self.settings.central
         hysteresis = central.hysteresis if central is not None else 0.5
         was = room.id in self.demanding
@@ -646,7 +649,7 @@ class Controller:
             if state is None or not state.available or state.hvac_mode in (None, "off", "cool", "dry", "fan_only"):
                 continue
             if state.hvac_action is not None:
-                heats = heats or state.hvac_action == "heating"
+                heats = heats or state.hvac_action in HEATING_ACTIONS
                 continue
             setpoint = state.setpoint
             if setpoint is None:

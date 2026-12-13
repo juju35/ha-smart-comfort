@@ -637,3 +637,18 @@ def test_central_heating_left_alone_when_changed_by_hand_or_unavailable():
     assert calls(Controller(boolean).central(T0, True, DeviceState(on=False), [])) == [
         ("input_boolean.boiler", "input_boolean.turn_on", {})
     ]
+
+
+def test_central_heating_preheating_and_a_switch_used_by_a_room():
+    s = central_settings()
+    c, living = Controller(s), s.rooms[0]
+    pre = {"climate.living": DeviceState(on=True, hvac_mode="heat", hvac_action="preheating", setpoint=20)}
+    assert c.heat_demand(living, ctx(temp=15), pre), "preheating heats"
+    # The central switch also a room's plug heater: left to the room.
+    shared = build_settings(
+        {
+            "control": {"central_heating": {"entity_id": "switch.plug"}},
+            "rooms": [{"name": "Office", "temperature": "sensor.t", "heating": ["switch.plug"]}],
+        }
+    )
+    assert shared.central is None

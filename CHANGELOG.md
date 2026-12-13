@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.9.1 - 2026-12-13
+
+### Fixes
+- **Central heating**: a thermostat that reports `hvac_action: preheating` (anticipation) now calls for heat like one that reports `heating`, so the valve or boiler opens for it too.
+- **Central heating**: a switch that is also a device of a room (a heater on a smart plug) is no longer driven by both: it stays the room's, and a warning in the log says the central heating is ignored.
+
 ## 2.9.0 - 2026-12-13
 
 ### Features
