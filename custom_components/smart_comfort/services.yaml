@@ -51,3 +51,58 @@ acknowledge:
 notify_now:
 get_config:
 reload:
+pause_control:
+  fields:
+    duration: &hold_duration
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+    rooms: &rooms
+      selector:
+        text:
+          multiple: true
+    devices: &devices
+      selector:
+        entity:
+          multiple: true
+          domain:
+            - climate
+            - fan
+            - humidifier
+            - switch
+            - cover
+    families:
+      selector:
+        select:
+          multiple: true
+          translation_key: family
+          options:
+            - climate
+            - fans
+            - purifiers
+            - dehumidifiers
+            - heating
+            - covers
+resume_control:
+  fields:
+    rooms: *rooms
+    devices: *devices
+boost:
+  fields:
+    duration: *hold_duration
+    rooms: *rooms
+    devices: *devices
+    families:
+      selector:
+        select:
+          multiple: true
+          translation_key: family
+          options:
+            - climate
+            - fans
+            - purifiers
+            - dehumidifiers
+            - heating

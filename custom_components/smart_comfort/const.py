@@ -23,6 +23,8 @@ CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
 CONF_PRESENCE: Final = "presence"
 CONF_CLEAR_WHEN_RESOLVED: Final = "clear_when_resolved"
+# Minutes without a report after which a sensor's last value is no longer trusted (0: never).
+CONF_STALE_AFTER: Final = "stale_after"
 CONF_CRITICAL_VOLUME: Final = "critical_volume"
 CONF_URL: Final = "url"
 CONF_TAG: Final = "tag"
@@ -107,6 +109,9 @@ WEEKDAYS: Final = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 # Lights on presence of a room: moved to House Rules in 2.0 (its import reads them); a repair proposes the migration.
 CONF_PRESENCE_LIGHTS: Final = "presence"
 ISSUE_PRESENCE_MOVED: Final = "presence_moved"
+# Repairs: entities of the configuration that no longer exist (fixable: removed from it), sensors gone quiet.
+ISSUE_MISSING_ENTITIES: Final = "missing_entities"
+ISSUE_STALE_SENSORS: Final = "stale_sensors"
 HOUSE_RULES_URL: Final = "https://github.com/juju35/ha-house-rules"
 
 # Alert settings.
@@ -320,6 +325,9 @@ DEFAULT_STARTUP_GRACE: Final = 10
 DEFAULT_REMINDER: Final = 0
 DEFAULT_SNOOZE: Final = 240
 DEFAULT_MANUAL_OVERRIDE: Final = 60
+DEFAULT_STALE_AFTER: Final = 240
+# Pause and boost of the device control (actions): their default length.
+DEFAULT_HOLD: Final = 60
 DEFAULT_CRITICAL_VOLUME: Final = 0.5
 DEFAULT_TAG: Final = "smart_comfort"
 MAX_MINUTES: Final = 1440
@@ -743,6 +751,11 @@ SERVICE_ACKNOWLEDGE: Final = "acknowledge"
 SERVICE_NOTIFY_NOW: Final = "notify_now"
 SERVICE_GET_CONFIG: Final = "get_config"
 SERVICE_RELOAD: Final = "reload"
+SERVICE_PAUSE_CONTROL: Final = "pause_control"
+SERVICE_RESUME_CONTROL: Final = "resume_control"
+SERVICE_BOOST: Final = "boost"
+# The families a boost turns on (covers have no boost).
+BOOST_FAMILIES: Final = ("climate", "fans", "purifiers", "dehumidifiers", "heating")
 
 EVENT_NOTIFIED: Final = f"{DOMAIN}_notified"
 EVENT_CONTROL: Final = f"{DOMAIN}_control"

@@ -326,6 +326,7 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_QUIET_END): time_string,
         vol.Optional(k.CONF_PRESENCE): vol.Any(None, cv.entity_id, cv.entity_ids),
         vol.Optional(k.CONF_CLEAR_WHEN_RESOLVED): cv.boolean,
+        vol.Optional(k.CONF_STALE_AFTER): MINUTES,
         vol.Optional(k.CONF_CRITICAL_VOLUME): vol.All(NUMBER, vol.Range(min=0, max=1)),
         vol.Optional(k.CONF_URL): OPT_STR,
         vol.Optional(k.CONF_TAG): cv.string,

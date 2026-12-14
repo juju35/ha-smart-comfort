@@ -19,6 +19,7 @@ from .config import (
     ClimateDevice,
     CoverDevice,
     DehumidifierDevice,
+    Device,
     FanDevice,
     HeatingDevice,
     PurifierDevice,
@@ -110,6 +111,9 @@ FAULT_GAP = 1.0
 # Minutes over which a warm-up rate is measured; weight of a new measure in the learnt rate.
 RATE_SPAN = 20
 RATE_WEIGHT = 0.3
+# Holds set by an action: Smart Comfort leaves the device alone (pause), or keeps it on (boost), until a time.
+HOLD_PAUSE = "pause"
+HOLD_BOOST = "boost"
 
 
 def heat_target(mode: str, setpoint: float | None = None, idle: bool = False) -> str:
@@ -275,6 +279,11 @@ class Command:
     info: dict[str, Any] | None = None
 
 
+def _calm() -> RoomContext:
+    """A room with nothing to do about: what the rest state and the boost of a device are judged from."""
+    return RoomContext(temperature=None, any_open=False, closed_since=None, open_since=None, has_openings=False)
+
+
 def _fan_commands(entity_id: str, percentage: int | None, preset: str | None) -> list[Command]:
     cmds = [Command(entity_id, "fan", "turn_on")]
     if preset:
@@ -363,6 +372,10 @@ class Controller:
         # none does (the central heating switch goes off after its off_delay).
         self.demanding: set[str] = set()
         self.no_demand_since: datetime | None = None
+        # Paused or boosted by an action: (until, HOLD_PAUSE or HOLD_BOOST, the boost's target), kept across restarts.
+        self.holds: dict[str, tuple[datetime, str, str | None]] = {}
+        # Boosts just over, with their target: back to what the room needs, or to rest when it needs nothing.
+        self.ending: dict[str, str] = {}
 
     def update_settings(self, settings: Settings) -> None:
         self.settings = settings
@@ -378,6 +391,8 @@ class Controller:
         self.failures = {k: v for k, v in self.failures.items() if k in devices}
         self.cover_want = {k: v for k, v in self.cover_want.items() if k in devices}
         self.wind_until = {k: v for k, v in self.wind_until.items() if k in devices}
+        self.holds = {k: v for k, v in self.holds.items() if k in devices}
+        self.ending = {k: v for k, v in self.ending.items() if k in devices}
         rooms = {r.id for r in settings.rooms}
         for per_room in (
             self.humidity_log,
@@ -396,6 +411,7 @@ class Controller:
             "overrides": {k: v.isoformat() for k, v in self.overrides.items()},
             "before_boost": self.before_boost,
             "heat_rates": self.heat_rates,
+            "holds": {k: [until.isoformat(), kind, target] for k, (until, kind, target) in self.holds.items()},
         }
 
     def restore(self, data: dict[str, Any]) -> None:
@@ -407,6 +423,12 @@ class Controller:
                 continue
         saved = data.get("before_boost") or {}
         self.before_boost = {str(k): dict(v) for k, v in saved.items() if isinstance(v, dict)}
+        for k, v in (data.get("holds") or {}).items():
+            try:
+                until, kind, target = v
+                self.holds[str(k)] = (datetime.fromisoformat(until), str(kind), None if target is None else str(target))
+            except (TypeError, ValueError):
+                continue
         for k, v in (data.get("heat_rates") or {}).items():
             if isinstance(v, (int, float)):
                 self.heat_rates[str(k)] = min(HEAT_RATE_MAX, max(HEAT_RATE_MIN, float(v)))
@@ -486,51 +508,139 @@ class Controller:
         the end of the alert would do. Only the devices with a target of Smart Comfort's other than rest; those
         changed by hand (paused) and those already at rest are left as they are.
         """
-        calm = RoomContext(temperature=None, any_open=False, closed_since=None, open_since=None, has_openings=False)
         cmds: list[Command] = []
         on = dict.fromkeys(FAMILIES, False) | {family: True}
         for dev in room.controlled(on):
             current = self.targets.get(dev.entity_id)
             retry = self.retry.get(dev.entity_id)
             driven = current or (retry[0] if retry else None)
-            if isinstance(dev, CoverDevice):
-                # Closed for the sun: back to its position before. Retracted for the wind: left so.
-                if driven not in SHADING or (state := states.get(dev.entity_id)) is None:
-                    continue
-                decision = self._cover_restore(dev, state)
-            elif isinstance(dev, DehumidifierDevice):
-                if driven not in DRYING:
-                    continue
-                decision = self._dehumidifier_decision(dev, TARGET_OFF)
-            elif isinstance(dev, HeatingDevice):
-                # Back to comfort, its plain setpoint: never left at eco, frost or off by a family turned off.
-                mode, setpoint = heat_mode(driven)
-                if dev.switch:
-                    # A plain heater on a smart plug has no thermostat: never left on with nobody to turn it off.
-                    if not switched_on(driven):
-                        continue
-                    decision = self._heater_decision(dev, "off", None)
-                elif mode in (None, "off") or (mode == MODE_COMFORT and setpoint == dev.comfort):
-                    continue  # Off (warm outdoors, the AC cooling) stays off: never turned on by a family turned off.
-                else:
-                    decision = self._heater_decision(dev, MODE_COMFORT, dev.comfort)
-            elif isinstance(dev, ClimateDevice):
-                if driven not in COOLING:
-                    continue
-                decision = self._climate(dev, replace(calm, temperature=dev.off_below), now)
-            elif isinstance(dev, FanDevice):
-                if driven not in (TARGET_ON, TARGET_ON_NIGHT, TARGET_BOOST, TARGET_SHOWER):
-                    continue
-                # Off: below off_below with a temperature control, else as the end of its boost (on only
-                # with a temperature control, so a fan without one was boosted, read so by _fan).
-                temperature = dev.off_below if dev.on_above is not None and dev.off_below is not None else None
-                decision = self._fan(dev, replace(calm, temperature=temperature), False)
-            else:
-                if driven is None or driven == TARGET_NORMAL:
-                    continue
-                decision = self._purifier(dev, calm, False)
-            cmds += self._device(now, dev.entity_id, states, decision)
+            # Left alone from now on: a pause or a boost of an action is over too.
+            self.holds.pop(dev.entity_id, None)
+            self.ending.pop(dev.entity_id, None)
+            if (decision := self._rest_decision(now, dev, states, driven)) is not None:
+                cmds += self._device(now, dev.entity_id, states, decision)
         return cmds
+
+    def _rest_decision(self, now: datetime, dev: Device, states: dict[str, DeviceState], driven: str | None) -> Any:
+        """The rest state of a device Smart Comfort drove to `driven` (None: none to go back to, see `rest`)."""
+        calm = _calm()
+        if isinstance(dev, CoverDevice):
+            # Closed for the sun: back to its position before. Retracted for the wind: left so.
+            if driven not in SHADING or (state := states.get(dev.entity_id)) is None:
+                return None
+            return self._cover_restore(dev, state)
+        if isinstance(dev, DehumidifierDevice):
+            return self._dehumidifier_decision(dev, TARGET_OFF) if driven in DRYING else None
+        if isinstance(dev, HeatingDevice):
+            # Back to comfort, its plain setpoint: never left at eco, frost or off by a family turned off.
+            mode, setpoint = heat_mode(driven)
+            if dev.switch:
+                # A plain heater on a smart plug has no thermostat: never left on with nobody to turn it off.
+                return self._heater_decision(dev, "off", None) if switched_on(driven) else None
+            if mode in (None, "off") or (mode == MODE_COMFORT and setpoint == dev.comfort):
+                return None  # Off (warm outdoors, the AC cooling) stays off: never turned on by a family turned off.
+            return self._heater_decision(dev, MODE_COMFORT, dev.comfort)
+        if isinstance(dev, ClimateDevice):
+            if driven not in COOLING:
+                return None
+            return self._climate(dev, replace(calm, temperature=dev.off_below), now)
+        if isinstance(dev, FanDevice):
+            if driven not in (TARGET_ON, TARGET_ON_NIGHT, TARGET_BOOST, TARGET_SHOWER):
+                return None
+            # Off: below off_below with a temperature control, else as the end of its boost (on only
+            # with a temperature control, so a fan without one was boosted, read so by _fan).
+            temperature = dev.off_below if dev.on_above is not None and dev.off_below is not None else None
+            # Read as driven by Smart Comfort (a boost over has no target left): turned off, not left as it is.
+            self.targets.setdefault(dev.entity_id, driven)
+            return self._fan(dev, replace(calm, temperature=temperature), False)
+        if driven is None or driven == TARGET_NORMAL:
+            return None
+        return self._purifier(dev, calm, False)
+
+    # Pause and boost (actions).
+
+    def device(self, entity_id: str) -> Device | None:
+        """The controlled device of that entity, in any room."""
+        for room in self.settings.rooms:
+            for dev in room.controlled():
+                if dev.entity_id == entity_id:
+                    return dev
+        return None
+
+    def pause(self, now: datetime, entity_ids: Iterable[str], minutes: int) -> None:
+        """Leave the devices alone for a while, whatever the rooms need; then their targets are applied again."""
+        until = now + timedelta(minutes=minutes)
+        for entity_id in entity_ids:
+            self.ending.pop(entity_id, None)
+            self.holds[entity_id] = (until, HOLD_PAUSE, None)
+            self.targets.pop(entity_id, None)  # Applied again from scratch once the pause is over.
+
+    def boost(self, now: datetime, dev: Device, states: dict[str, DeviceState], minutes: int) -> list[Command]:
+        """Turn the device on at full effect for a while (an air conditioner cooling, a fan or a purifier at its
+        window boost, a dehumidifier drying, a heater at comfort); then back to what the room needs. No boost for a
+        cover, nor for a device unavailable."""
+        decision = self._boost_decision(now, dev)
+        state = states.get(dev.entity_id)
+        if decision is None or state is None or not state.available:
+            return []
+        self.holds.pop(dev.entity_id, None)
+        self.ending.pop(dev.entity_id, None)
+        self.overrides.pop(dev.entity_id, None)  # The action wins over a change by hand.
+        self.retry.pop(dev.entity_id, None)
+        self.targets.pop(dev.entity_id, None)
+        cmds = self._device(now, dev.entity_id, states, decision)
+        self.holds[dev.entity_id] = (now + timedelta(minutes=minutes), HOLD_BOOST, decision[0])
+        return cmds
+
+    def _boost_decision(self, now: datetime, dev: Device) -> Any:
+        calm = _calm()
+        if isinstance(dev, ClimateDevice):
+            return self._climate(dev, replace(calm, temperature=max(dev.cool_above, dev.off_below + 0.1)), now)
+        if isinstance(dev, FanDevice):
+
+            def fan_commands(_state: DeviceState) -> list[Command]:
+                return _fan_commands(dev.entity_id, *wanted)
+
+            wanted = (
+                dev.open_percentage if dev.open_percentage is not None else dev.percentage,
+                dev.open_preset or dev.preset,
+            )
+            return (
+                TARGET_BOOST,
+                fan_commands,
+                lambda state: (
+                    bool(state.on)
+                    and (wanted[0] is None or state.percentage == wanted[0])
+                    and (not wanted[1] or state.preset == wanted[1])
+                ),
+            )
+        if isinstance(dev, PurifierDevice):
+            return self._purifier(dev, replace(calm, any_open=True, has_openings=True), True)
+        if isinstance(dev, DehumidifierDevice):
+            return self._dehumidifier_decision(dev, TARGET_DRY)
+        if isinstance(dev, HeatingDevice):
+            return self._heater_decision(dev, MODE_COMFORT, dev.comfort)
+        return None
+
+    def resume(self, entity_ids: Iterable[str]) -> None:
+        """End the pauses and boosts of the devices now: what the rooms need is applied again."""
+        for entity_id in entity_ids:
+            if (hold := self.holds.pop(entity_id, None)) is None:
+                continue
+            self.targets.pop(entity_id, None)
+            if hold[1] == HOLD_BOOST and hold[2] is not None:
+                self.ending[entity_id] = hold[2]
+
+    def expire_holds(self, now: datetime) -> list[str]:
+        """The pauses and boosts over: their devices back to what the rooms need. Returns their entity ids."""
+        over = [entity_id for entity_id, (until, _kind, _target) in self.holds.items() if until <= now]
+        self.resume(over)
+        return over
+
+    def held(self, entity_id: str, now: datetime) -> bool:
+        """Paused or boosted by an action until later."""
+        hold = self.holds.get(entity_id)
+        return hold is not None and hold[0] > now
 
     def forget(self, entity_ids: Iterable[str]) -> None:
         """Devices left alone from now on: their targets are dropped, applied again from scratch once controlled."""
@@ -824,6 +934,12 @@ class Controller:
 
     def _device(self, now: datetime, entity_id: str, states: dict[str, DeviceState], decision: Any) -> list[Command]:
         state = states.get(entity_id)
+        if self.held(entity_id, now):
+            return []
+        if (boosted := self.ending.pop(entity_id, None)) is not None and (decision is None or decision[0] is None):
+            # A boost over and the room needs nothing of the device: back to rest, not left on.
+            dev = self.device(entity_id)
+            decision = None if dev is None else self._rest_decision(now, dev, states, boosted)
         if decision is None or state is None or not state.available or self.overridden(entity_id, now):
             return []
         target, commands_for, satisfied = decision
@@ -1368,6 +1484,7 @@ class Controller:
             # Retracted for the wind whatever was done by hand, before or during the wind: an awning out in a gust is
             # damaged. One deployed again since it was retracted gets the command again.
             self.overrides.pop(dev.entity_id, None)
+            self.holds.pop(dev.entity_id, None)
             if not _cover_at(0, state) and state.cover_state not in ("opening", "closing"):
                 self.targets.pop(dev.entity_id, None)
         return self._device(now, dev.entity_id, states, decision)
@@ -1501,8 +1618,8 @@ class Controller:
         """Turn a purifier back on when it has been off for a few seconds (power cut, glitch…)."""
         if not dev.keep_on or state is None or not state.available or state.on is not False:
             return []
-        if self.overridden(dev.entity_id, now):
-            return []  # Turned off by hand: left alone for the manual override.
+        if self.overridden(dev.entity_id, now) or self.held(dev.entity_id, now):
+            return []  # Turned off by hand (left alone for the manual override), or paused by an action.
         if state.off_since is None or now - state.off_since < timedelta(seconds=KEEP_ON_DELAY):
             return []
         last = self.keep_on_sent.get(dev.entity_id)

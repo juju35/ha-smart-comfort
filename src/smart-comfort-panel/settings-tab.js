@@ -31,6 +31,7 @@ export class SmartComfortPanelSettings {
         this._advanced([
           { name: "snooze_duration", selector: minutes(1) },
           { name: "startup_grace", selector: minutes() },
+          { name: "stale_after", selector: minutes() },
           { name: "clear_when_resolved", selector: bool },
           { name: "critical_volume", selector: { number: { mode: "slider", min: 0, max: 1, step: 0.05 } } },
           { name: "url", selector: text },

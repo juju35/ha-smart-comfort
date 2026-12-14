@@ -9,7 +9,7 @@ from homeassistant.util import dt as dt_util
 
 from .config import Room
 from .const import KIND_HUMIDITY, KIND_TOO_COLD, SEVERITY_INFO
-from .control import DeviceState
+from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
 from .engine import Episode, RoomReading, is_handled
 from .lighting import phase
 
@@ -74,6 +74,7 @@ def comfort_gap(
 def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any]:
     reading, states = manager.current(room)
     controller = manager.controller
+    held = {d: hold for d, hold in controller.holds.items() if hold[0] > now}
     return {
         "room_id": room.id,
         "is_annex": room.is_annex,
@@ -101,9 +102,14 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
                 "override_until": controller.overrides[d].isoformat()
                 if d in controller.overrides and controller.overrides[d] > now
                 else None,
+                # Paused or boosted by an action: until when.
+                "paused_until": hold[0].isoformat() if (hold := held.get(d)) and hold[1] == HOLD_PAUSE else None,
+                "boost_until": hold[0].isoformat() if hold and hold[1] == HOLD_BOOST else None,
             }
             for d in room.devices
         },
+        # Its sensors gone quiet at the last evaluation (their last value no longer trusted).
+        "stale_sensors": [e for e in room.sensors if e in (manager.stale_sensors or ())],
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation(), room),
         "lights": {
             light.entity_id: {

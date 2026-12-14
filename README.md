@@ -41,7 +41,7 @@ A comfort automation with a cooldown notifies again every hour or two while a ro
 - **covers** — closed for the sun, back where they were afterwards, awnings retracted in the wind
 - **device lights and displays** — off at night and during naps
 
-A device changed by hand is left alone for an hour, and a problem a device is already handling isn't notified.
+A device changed by hand is left alone for an hour, and a problem a device is already handling isn't notified. Actions **pause** the control of a room or a device, or **boost** it for a while, then hand it back to Smart Comfort.
 
 **And also**
 
@@ -50,6 +50,7 @@ A device changed by hand is left alone for an hour, and a problem a device is al
 - **Seasonal targets (ADEME)**, off by default: too cold / too hot follow the season and the room type
 - **Outdoor places** with their temperature, humidity, air quality and noise sensors
 - **Setup in one click**: **Discover** finds the rooms and their sensors and devices
+- **Repairs**: an entity of the configuration that no longer exists (removed in one click), a sensor that has gone quiet (its frozen value left out)
 - **A sidebar panel**, **three dashboard cards**, and YAML that stays in sync with the panel
 - 22 languages
 
@@ -267,6 +268,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `reminder` | 0 | Notify a problem still going on again after this many minutes. 0: never |
 | `snooze_duration` | 240 min | Duration of the **Snooze** button |
 | `startup_grace` | 10 min | Nothing is sent this long after Home Assistant starts |
+| `stale_after` | 240 min | A sensor that has reported nothing for this long has gone quiet: its last value is left out (as if unavailable) and a repair lists it. 0: never |
 | `quiet_start` / `quiet_end` | none | Quiet hours (may cross midnight): only critical alerts |
 | `presence` | none | Zones, persons, groups, trackers, booleans (nobody home when none says so) or calendars (away during their events). Away: only critical alerts, heating at its away setpoint |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
@@ -698,8 +700,10 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | Entity | Description |
 |---|---|
 | `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes` and outdoor values as attributes |
-| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts and device targets as attributes |
+| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`) and `stale_sensors` as attributes |
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
+| `sensor.smart_comfort_<room>_alert_since` | When the room's oldest current alert started (none without one), kept across restarts |
+| `sensor.smart_comfort_<room>_open_since` | When an opening of the room was opened (none while all are closed), kept across restarts; rooms with openings only |
 | `sensor.smart_comfort_last_notification` | Time of the last notification, with its `title`, `message`, `severity` |
 | `binary_sensor.smart_comfort_heat_demand` | On while a heater of a room really heats; the `rooms` calling for heat and the `central_heating` switch as attributes |
 | `calendar.smart_comfort_comfort_alerts` | One event per alert, from its start to its end, kept 90 days |
@@ -720,8 +724,11 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `smart_comfort.notify_now` | | Send a summary now; returns `sent` |
 | `smart_comfort.get_config` | | Returns the options in use |
 | `smart_comfort.reload` | | Reads the YAML again and applies what changed; returns `applied` and `conflicts` |
+| `smart_comfort.pause_control` | `duration` (min, 60), `rooms`, `devices`, `families` | Leave the devices alone for a while, whatever the rooms need; returns the `devices` paused |
+| `smart_comfort.boost` | `duration` (min, 60), `rooms`, `devices`, `families` | Full effect for a while: an air conditioner cooling, a fan or a purifier at its window boost, a dehumidifier drying, a heater at comfort. Then back to what the room needs (to rest when it needs nothing). Not for covers, nor for a family switched off; returns the `devices` boosted |
+| `smart_comfort.resume_control` | `rooms`, `devices` | End the pauses and boosts now; returns the `devices` resumed |
 
-Rooms are given by name or id (`Living room` or `living_room`).
+Rooms are given by name or id (`Living room` or `living_room`). Without `rooms` nor `devices`, every room. `families`: `climate`, `fans`, `purifiers`, `dehumidifiers`, `heating`, `covers` (no boost). Pauses and boosts are kept across restarts.
 
 ```yaml
 action: smart_comfort.snooze
@@ -729,6 +736,20 @@ data:
   rooms: [Bedroom]
   duration: 480
 ```
+
+```yaml
+# Cool the living room down before guests come, for 45 minutes.
+action: smart_comfort.boost
+data:
+  rooms: [Living room]
+  families: [climate, fans]
+  duration: 45
+```
+
+### Repairs
+
+- **Entities of the configuration no longer exist**: a sensor, device or outdoor entity removed, renamed or disabled. **Fix** removes them from the configuration (a device with its settings), and from `smart_comfort.yaml` too.
+- **Sensors have gone quiet**: nothing reported for `stale_after` minutes. Their last value is left out: the alerts that depend on them end, the devices of their rooms are left as they are. Gone once they report again.
 
 ### Events
 

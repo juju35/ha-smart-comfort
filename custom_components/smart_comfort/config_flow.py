@@ -192,6 +192,7 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
             vol.Required(
                 k.CONF_STARTUP_GRACE, default=o.get(k.CONF_STARTUP_GRACE, k.DEFAULT_STARTUP_GRACE)
             ): _minutes(),
+            vol.Required(k.CONF_STALE_AFTER, default=o.get(k.CONF_STALE_AFTER, k.DEFAULT_STALE_AFTER)): _minutes(),
             _opt(k.CONF_QUIET_START, o.get(k.CONF_QUIET_START)): TimeSelector(),
             _opt(k.CONF_QUIET_END, o.get(k.CONF_QUIET_END)): TimeSelector(),
             _opt(k.CONF_PRESENCE, _as_list(o.get(k.CONF_PRESENCE))): _pick(PRESENCE, multiple=True),

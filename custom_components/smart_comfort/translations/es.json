@@ -58,7 +58,8 @@
           "url": "Acción al tocar",
           "tag": "Etiqueta de notificación",
           "hide_header": "Ocultar la barra superior",
-          "outdoor_humidity": "Humedad exterior"
+          "outdoor_humidity": "Humedad exterior",
+          "stale_after": "Silencio de un sensor"
         },
         "data_description": {
           "notify": "Adónde van las alertas (notify.mobile_app_…, un grupo notify…).",
@@ -77,7 +78,8 @@
           "url": "Se abre al tocar la notificación, p. ej. homeassistant://navigate/lovelace/confort",
           "tag": "Cada notificación sustituye a la anterior con esta etiqueta en lugar de acumularse.",
           "hide_header": "La barra superior de los paneles (título, menú, botones de edición y búsqueda); las pestañas de las vistas se quedan. La barra superior de este panel también; sus pestañas se quedan. Añade ?show_header a la dirección de un panel para verla igualmente.",
-          "outdoor_humidity": "Sensores de humedad relativa exterior (%), añadidos a los de los lugares exteriores: indican si ventilar secaría una habitación húmeda."
+          "outdoor_humidity": "Sensores de humedad relativa exterior (%), añadidos a los de los lugares exteriores: indican si ventilar secaría una habitación húmeda.",
+          "stale_after": "Minutos sin lectura tras los que ya no se confía en el último valor de un sensor: las alertas y el control de los aparatos lo ignoran, y una reparación lo indica. 0: nunca."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "Para todos",
         "non_admins": "Para no administradores"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Aires acondicionados",
+        "fans": "Ventiladores",
+        "purifiers": "Purificadores",
+        "dehumidifiers": "Deshumidificadores",
+        "heating": "Calefacción",
+        "covers": "Persianas"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Última notificación"
+      },
+      "alert_since": {
+        "name": "{room} en alerta desde"
+      },
+      "open_since": {
+        "name": "{room} abierto desde"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Recargar el YAML",
       "description": "Vuelve a leer smart_comfort: en configuration.yaml y aplica solo lo que ha cambiado desde la última importación; los cambios hechos en el panel en los demás ajustes se mantienen. Devuelve los ajustes en los que el YAML sustituyó un cambio del panel."
+    },
+    "pause_control": {
+      "name": "Pausar el control de aparatos",
+      "description": "Deja los aparatos tranquilos un rato, necesiten lo que necesiten las habitaciones; después se vuelve a aplicar lo que necesitan.",
+      "fields": {
+        "duration": {
+          "name": "Duración",
+          "description": "Minutos; 60 por defecto."
+        },
+        "rooms": {
+          "name": "Estancias",
+          "description": "Nombres o ids de las estancias; todas por defecto."
+        },
+        "devices": {
+          "name": "Aparatos",
+          "description": "Aparatos controlados por Smart Comfort; por defecto, todos los de las habitaciones indicadas."
+        },
+        "families": {
+          "name": "Familias",
+          "description": "Si se indica, solo los aparatos de estas familias."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Reanudar el control de aparatos",
+      "description": "Termina ya las pausas y los boosts de los aparatos indicados (todos por defecto): se vuelve a aplicar lo que necesitan las habitaciones.",
+      "fields": {
+        "rooms": {
+          "name": "Estancias",
+          "description": "Nombres o ids de las estancias; todas por defecto."
+        },
+        "devices": {
+          "name": "Aparatos",
+          "description": "Aparatos controlados por Smart Comfort; por defecto, todos los de las habitaciones indicadas."
+        }
+      }
+    },
+    "boost": {
+      "name": "Boost",
+      "description": "Enciende los aparatos a pleno rendimiento un rato (aire acondicionado enfriando, ventilador o purificador en su boost de ventana, deshumidificador secando, calefacción en confort) y luego vuelve a lo que necesitan las habitaciones.",
+      "fields": {
+        "duration": {
+          "name": "Duración",
+          "description": "Minutos; 60 por defecto."
+        },
+        "rooms": {
+          "name": "Estancias",
+          "description": "Nombres o ids de las estancias; todas por defecto."
+        },
+        "devices": {
+          "name": "Aparatos",
+          "description": "Aparatos controlados por Smart Comfort; por defecto, todos los de las habitaciones indicadas."
+        },
+        "families": {
+          "name": "Familias",
+          "description": "Si se indica, solo los aparatos de estas familias."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "La configuración YAML de Smart Comfort no es válida: revisa los registros."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort no controla {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Nada que impulsar: ningún aparato de las habitaciones y familias indicadas está controlado ahora por Smart Comfort."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: las luces por presencia pasan a House Rules",
       "description": "Las luces por presencia ya no forman parte de Smart Comfort (2.0): ya no se aplican para:\n\n{rooms}\n\nPara conservarlas, instala [House Rules]({url}) (1.3.0 o posterior) y abre su panel: **Ajustes → Importar → Analizar** propone una regla por estancia, con los mismos sensores, luces, retardos, franjas y siestas. Después quita `presence:` de estas estancias aquí. Una luz cuyas franjas fijan su brillo o color a cualquier hora también puede salir de las `lights` de la estancia, para que la iluminación adaptativa no la cambie."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entidades de la configuración ya no existen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Quitar las entidades que faltan",
+            "description": "La configuración de Smart Comfort nombra entidades que ya no existen (eliminadas, renombradas o desactivadas):\n\n{entities}\n\nLo que depende de ellas se ignora. Repáralo para quitarlas de la configuración (un aparato se va con sus ajustes), o indica sus nuevos nombres en el panel."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort no está cargado.",
+          "invalid": "La configuración sin estas entidades no es válida: cámbiala en el panel."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: hay sensores que ya no informan",
+      "description": "Estos sensores no han enviado nada desde hace {hours} h o más:\n\n{entities}\n\nYa no se confía en su último valor: las alertas que dependen de ellos terminan y los aparatos de sus habitaciones se dejan como están. Revisa su batería o su conexión; la reparación desaparece en cuanto vuelvan a informar."
     }
   }
 }

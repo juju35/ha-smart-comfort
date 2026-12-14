@@ -58,7 +58,8 @@
           "url": "Tryk-handling",
           "tag": "Notifikationsmærke",
           "hide_header": "Skjul den øverste bjælke",
-          "outdoor_humidity": "Udendørs luftfugtighed"
+          "outdoor_humidity": "Udendørs luftfugtighed",
+          "stale_after": "Sensor-tavshed"
         },
         "data_description": {
           "notify": "Hvor advarslerne sendes hen (notify.mobile_app_…, en notify-gruppe…).",
@@ -77,7 +78,8 @@
           "url": "Åbnes, når der trykkes på notifikationen, f.eks. homeassistant://navigate/lovelace/comfort",
           "tag": "Hver notifikation erstatter den forrige med dette mærke i stedet for at hobe sig op.",
           "hide_header": "Dashboardenes øverste bjælke (titel, menu, redigerings- og søgeknapper); visningernes faner bliver. Også dette panels øverste bjælke; dets faner bliver. Tilføj ?show_header til et dashboards adresse for at se den alligevel.",
-          "outdoor_humidity": "Sensorer for relativ luftfugtighed udenfor (%), lagt til dem fra udendørs steder: viser, om udluftning ville tørre et fugtigt rum."
+          "outdoor_humidity": "Sensorer for relativ luftfugtighed udenfor (%), lagt til dem fra udendørs steder: viser, om udluftning ville tørre et fugtigt rum.",
+          "stale_after": "Minutter uden aflæsning, hvorefter en sensors sidste værdi ikke længere stoles på: advarslerne og styringen af apparaterne udelader den, og en reparation nævner den. 0: aldrig."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "For alle",
         "non_admins": "For ikke-administratorer"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Airconditionanlæg",
+        "fans": "Ventilatorer",
+        "purifiers": "Luftrensere",
+        "dehumidifiers": "Affugtere",
+        "heating": "Varme",
+        "covers": "Skodder"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Seneste notifikation"
+      },
+      "alert_since": {
+        "name": "{room} advarsel siden"
+      },
+      "open_since": {
+        "name": "{room} åben siden"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Genindlæs YAML",
       "description": "Læser smart_comfort: i configuration.yaml igen og anvender kun det, der er ændret siden sidste import; ændringer af andre indstillinger foretaget i panelet bevares. Returnerer de indstillinger, hvor YAML erstattede en ændring fra panelet."
+    },
+    "pause_control": {
+      "name": "Sæt apparatstyringen på pause",
+      "description": "Lader apparaterne være i fred et stykke tid, uanset hvad rummene har brug for; derefter anvendes det, de har brug for, igen.",
+      "fields": {
+        "duration": {
+          "name": "Varighed",
+          "description": "Minutter; 60 som standard."
+        },
+        "rooms": {
+          "name": "Rum",
+          "description": "Navne eller id'er på rummene; alle som standard."
+        },
+        "devices": {
+          "name": "Apparater",
+          "description": "Apparater styret af Smart Comfort; som standard alle i de angivne rum."
+        },
+        "families": {
+          "name": "Familier",
+          "description": "Hvis angivet, kun apparaterne i disse familier."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Genoptag apparatstyringen",
+      "description": "Afslutter nu pauserne og boostene for de angivne apparater (alle som standard): det, rummene har brug for, anvendes igen.",
+      "fields": {
+        "rooms": {
+          "name": "Rum",
+          "description": "Navne eller id'er på rummene; alle som standard."
+        },
+        "devices": {
+          "name": "Apparater",
+          "description": "Apparater styret af Smart Comfort; som standard alle i de angivne rum."
+        }
+      }
+    },
+    "boost": {
+      "name": "Boost",
+      "description": "Tænder apparaterne for fuld kraft et stykke tid (aircondition køler, ventilator eller luftrenser på vinduesboost, affugter tørrer, varme på komfort) og vender derefter tilbage til det, rummene har brug for.",
+      "fields": {
+        "duration": {
+          "name": "Varighed",
+          "description": "Minutter; 60 som standard."
+        },
+        "rooms": {
+          "name": "Rum",
+          "description": "Navne eller id'er på rummene; alle som standard."
+        },
+        "devices": {
+          "name": "Apparater",
+          "description": "Apparater styret af Smart Comfort; som standard alle i de angivne rum."
+        },
+        "families": {
+          "name": "Familier",
+          "description": "Hvis angivet, kun apparaterne i disse familier."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "Smart Comforts YAML-konfiguration er ugyldig: se logfilerne."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort styrer ikke {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Intet at booste: intet apparat i de angivne rum og familier styres lige nu af Smart Comfort."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: lys ved tilstedeværelse er flyttet til House Rules",
       "description": "Lys ved tilstedeværelse er ikke længere en del af Smart Comfort (2.0): det anvendes ikke længere for:\n\n{rooms}\n\nFor at beholde det, installer [House Rules]({url}) (1.3.0 eller nyere) og åbn dets panel: **Indstillinger → Import → Analysér** foreslår en regel pr. rum med de samme sensorer, lys, forsinkelser, tidsrum og lure. Fjern derefter `presence:` fra disse rum her. Et lys, hvis tidsrum fastsætter lysstyrke eller farve hele døgnet, kan også forlade rummets `lights`, så den adaptive belysning ikke ændrer det."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entiteter i konfigurationen findes ikke længere",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Fjern de manglende entiteter",
+            "description": "Smart Comfort-konfigurationen nævner entiteter, der ikke længere findes (fjernet, omdøbt eller deaktiveret):\n\n{entities}\n\nDet, der afhænger af dem, udelades. Reparér for at fjerne dem fra konfigurationen (et apparat med sine indstillinger), eller angiv deres nye navne i panelet."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort er ikke indlæst.",
+          "invalid": "Konfigurationen uden disse entiteter er ugyldig: ret den i panelet."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: sensorer er blevet tavse",
+      "description": "Disse sensorer har ikke sendt noget i {hours} t eller mere:\n\n{entities}\n\nDeres sidste værdi stoles ikke længere på: de advarsler, der afhænger af dem, slutter, og apparaterne i deres rum lades, som de er. Tjek batteri eller forbindelse; reparationen forsvinder, så snart de melder igen."
     }
   }
 }

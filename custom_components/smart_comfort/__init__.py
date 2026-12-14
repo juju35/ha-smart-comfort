@@ -27,17 +27,25 @@ from homeassistant.util import dt as dt_util
 from . import websocket
 from .config import Settings, build_settings, season_of, slugify
 from .const import (
+    BOOST_FAMILIES,
     CONF_FILE_WATCH,
     CONF_FILE_WRITE,
+    DEFAULT_HOLD,
     DOMAIN,
+    FAMILIES,
     HOUSE_RULES_URL,
+    ISSUE_MISSING_ENTITIES,
     ISSUE_PRESENCE_MOVED,
+    ISSUE_STALE_SENSORS,
     KINDS,
     MAX_MINUTES,
     SERVICE_ACKNOWLEDGE,
+    SERVICE_BOOST,
     SERVICE_GET_CONFIG,
     SERVICE_NOTIFY_NOW,
+    SERVICE_PAUSE_CONTROL,
     SERVICE_RELOAD,
+    SERVICE_RESUME_CONTROL,
     SERVICE_SNOOZE,
     SERVICE_UNSNOOZE,
     SIGNAL_UPDATE,
@@ -61,6 +69,7 @@ type SmartComfortConfigEntry = ConfigEntry[SmartComfort]
 
 ROOMS = vol.All(cv.ensure_list, [cv.string])
 KIND_LIST = vol.All(cv.ensure_list, [vol.In(KINDS)])
+HOLD_MINUTES = vol.All(vol.Coerce(int), vol.Range(min=1, max=MAX_MINUTES))
 
 
 def yaml_hash(options: dict[str, Any]) -> str:
@@ -226,6 +235,56 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         DOMAIN, SERVICE_NOTIFY_NOW, notify_now, vol.Schema({}), supports_response=SupportsResponse.OPTIONAL
     )
 
+    def hold(method: Any) -> Any:
+        """The pause or the boost: for a while, of the devices of the rooms, devices or families given."""
+
+        async def handler(call: ServiceCall) -> dict[str, Any]:
+            m = _manager(hass)
+            done = await method(
+                m,
+                call.data.get("duration", DEFAULT_HOLD),
+                _rooms(m, call.data.get("rooms")),
+                call.data.get("devices"),
+                call.data.get("families"),
+            )
+            return {"devices": done}
+
+        return handler
+
+    def hold_schema(families: tuple[str, ...]) -> vol.Schema:
+        return vol.Schema(
+            {
+                vol.Optional("duration"): HOLD_MINUTES,
+                vol.Optional("rooms"): ROOMS,
+                vol.Optional("devices"): cv.entity_ids,
+                vol.Optional("families"): vol.All(cv.ensure_list, [vol.In(families)]),
+            }
+        )
+
+    async def resume_control(call: ServiceCall) -> dict[str, Any]:
+        m = _manager(hass)
+        resumed = await m.async_resume_control(_rooms(m, call.data.get("rooms")), call.data.get("devices"))
+        return {"devices": resumed}
+
+    optional = SupportsResponse.OPTIONAL
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_PAUSE_CONTROL,
+        hold(SmartComfort.async_pause_control),
+        hold_schema(FAMILIES),
+        supports_response=optional,
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_BOOST, hold(SmartComfort.async_boost), hold_schema(BOOST_FAMILIES), supports_response=optional
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_RESUME_CONTROL,
+        resume_control,
+        vol.Schema({vol.Optional("rooms"): ROOMS, vol.Optional("devices"): cv.entity_ids}),
+        supports_response=optional,
+    )
+
     async def get_config(call: ServiceCall) -> dict[str, Any]:
         """The options in use, to copy into the YAML (`smart_comfort:`) or to check what is set."""
         for entry in hass.config_entries.async_entries(DOMAIN):
@@ -279,6 +338,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SmartComfortConfigEntry)
     settings = build_settings(dict(entry.options))
     _presence_moved_issue(hass, settings)
     manager = SmartComfort(hass, settings)
+    manager.options = dict(entry.options)
     await manager.async_start(starting=hass.state is not CoreState.running)
     entry.runtime_data = manager
     # Stops the manager when a later step of the setup fails; a normal unload stops it first (async_unload_entry),
@@ -322,6 +382,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: SmartComfortConfigEntry
     await async_remove_card(hass)
     ir.async_delete_issue(hass, DOMAIN, ISSUE_YAML_CONFLICTS)
     ir.async_delete_issue(hass, DOMAIN, ISSUE_PRESENCE_MOVED)
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_MISSING_ENTITIES)
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_STALE_SENSORS)
     hass.data.get(DOMAIN, {}).pop("state", None)
     await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_remove()
 

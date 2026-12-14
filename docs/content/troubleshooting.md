@@ -45,6 +45,7 @@ Smart Comfort leaves a device alone for an hour after you change it by hand (*Ma
 - Is **Device control** on, and its family on in the menu?
 - Is a window of the room open? Cooling and drying stop then.
 - Is it the quiet night, a nap, or is the device left alone after a change by hand? The Overview shows it ("manual until…").
+- Is it paused by `smart_comfort.pause_control`? The room's comfort sensor shows `paused_until`; `smart_comfort.resume_control` ends it.
 - For heating: is it warmer outside than *Off from (outdoors)* (16 °C)?
 
 ### Smart Comfort and an automation fight over a device
@@ -56,6 +57,17 @@ Don't drive the same device from both. Remove the device from the room in Smart 
 ### A window sensor seems ignored
 
 A window sensor unavailable for 10 minutes (empty battery…) is left out of its room so it doesn't block the alerts and devices. It comes back as soon as it reports again.
+
+### A repair says sensors have gone quiet
+
+A sensor that has reported nothing for 4 hours (*Sensor silence limit*, in Settings → Notifications → advanced) has probably lost its battery or its connection. Its last value is left out, as if it were unavailable: the alerts that depend on it end, and the devices of its room are left as they are, instead of running on a frozen reading. The repair goes away as soon as it reports again.
+
+> [!TIP]
+> Some sensors only report when their value changes. If one of yours is flagged although it works, raise the limit, or set it to 0 to never judge a sensor silent.
+
+### A repair says entities no longer exist
+
+An entity of the configuration was removed, renamed or disabled. **Fix** in the repair removes it from the configuration (a device goes with its settings). If you renamed it, pick the new one in the room instead (Rooms → the room), and the repair goes away.
 
 ### Discover picked the wrong sensor
 

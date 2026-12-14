@@ -58,7 +58,8 @@
           "url": "Tryckåtgärd",
           "tag": "Aviseringstagg",
           "hide_header": "Dölj det övre fältet",
-          "outdoor_humidity": "Luftfuktighet ute"
+          "outdoor_humidity": "Luftfuktighet ute",
+          "stale_after": "Sensortystnad"
         },
         "data_description": {
           "notify": "Vart varningarna skickas (notify.mobile_app_…, en notify-grupp…).",
@@ -77,7 +78,8 @@
           "url": "Öppnas när man trycker på aviseringen, t.ex. homeassistant://navigate/lovelace/comfort",
           "tag": "Varje avisering ersätter den föregående med denna tagg i stället för att samlas på hög.",
           "hide_header": "Instrumentpanelernas övre fält (titel, meny, redigerings- och sökknappar); vyernas flikar finns kvar. Även den här panelens övre fält; dess flikar finns kvar. Lägg till ?show_header i en instrumentpanels adress för att ändå se det.",
-          "outdoor_humidity": "Sensorer för relativ luftfuktighet ute (%), utöver de för utomhusplatserna: visar om vädring skulle torka ett fuktigt rum."
+          "outdoor_humidity": "Sensorer för relativ luftfuktighet ute (%), utöver de för utomhusplatserna: visar om vädring skulle torka ett fuktigt rum.",
+          "stale_after": "Minuter utan avläsning efter vilka en sensors senaste värde inte längre litas på: varningarna och styrningen av apparaterna utelämnar det, och en reparation listar den. 0: aldrig."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "För alla",
         "non_admins": "För icke-administratörer"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Luftkonditioneringar",
+        "fans": "Fläktar",
+        "purifiers": "Luftrenare",
+        "dehumidifiers": "Avfuktare",
+        "heating": "Värme",
+        "covers": "Persienner"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Senaste avisering"
+      },
+      "alert_since": {
+        "name": "{room} varning sedan"
+      },
+      "open_since": {
+        "name": "{room} öppen sedan"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Läs in YAML igen",
       "description": "Läser smart_comfort: i configuration.yaml igen och tillämpar bara det som ändrats sedan senaste importen; ändringar av andra inställningar gjorda i panelen behålls. Returnerar inställningarna där YAML ersatte en ändring från panelen."
+    },
+    "pause_control": {
+      "name": "Pausa apparatstyrningen",
+      "description": "Låter apparaterna vara ett tag, vad rummen än behöver; sedan tillämpas det de behöver igen.",
+      "fields": {
+        "duration": {
+          "name": "Varaktighet",
+          "description": "Minuter; 60 som standard."
+        },
+        "rooms": {
+          "name": "Rum",
+          "description": "Namn eller id för rummen; alla som standard."
+        },
+        "devices": {
+          "name": "Apparater",
+          "description": "Apparater som styrs av Smart Comfort; som standard alla i de angivna rummen."
+        },
+        "families": {
+          "name": "Familjer",
+          "description": "Om angivet, bara apparaterna i dessa familjer."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Återuppta apparatstyrningen",
+      "description": "Avslutar nu pauserna och boostarna för de angivna apparaterna (alla som standard): det rummen behöver tillämpas igen.",
+      "fields": {
+        "rooms": {
+          "name": "Rum",
+          "description": "Namn eller id för rummen; alla som standard."
+        },
+        "devices": {
+          "name": "Apparater",
+          "description": "Apparater som styrs av Smart Comfort; som standard alla i de angivna rummen."
+        }
+      }
+    },
+    "boost": {
+      "name": "Boost",
+      "description": "Sätter på apparaterna på full effekt ett tag (luftkonditionering kyler, fläkt eller luftrenare på fönsterboost, avfuktare torkar, värme på komfort) och återgår sedan till det rummen behöver.",
+      "fields": {
+        "duration": {
+          "name": "Varaktighet",
+          "description": "Minuter; 60 som standard."
+        },
+        "rooms": {
+          "name": "Rum",
+          "description": "Namn eller id för rummen; alla som standard."
+        },
+        "devices": {
+          "name": "Apparater",
+          "description": "Apparater som styrs av Smart Comfort; som standard alla i de angivna rummen."
+        },
+        "families": {
+          "name": "Familjer",
+          "description": "Om angivet, bara apparaterna i dessa familjer."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "Smart Comforts YAML-konfiguration är ogiltig: se loggarna."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort styr inte {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Inget att boosta: ingen apparat i de angivna rummen och familjerna styrs just nu av Smart Comfort."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: lampor vid närvaro har flyttat till House Rules",
       "description": "Lampor vid närvaro ingår inte längre i Smart Comfort (2.0): de tillämpas inte längre för:\n\n{rooms}\n\nFör att behålla dem, installera [House Rules]({url}) (1.3.0 eller senare) och öppna dess panel: **Inställningar → Import → Analysera** föreslår en regel per rum, med samma sensorer, lampor, fördröjningar, tidsluckor och tupplurar. Ta sedan bort `presence:` från dessa rum här. En lampa vars tidsluckor bestämmer ljusstyrka eller färg dygnet runt kan också lämna rummets `lights`, så att den adaptiva belysningen inte ändrar den."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entiteter i konfigurationen finns inte längre",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ta bort de saknade entiteterna",
+            "description": "Smart Comfort-konfigurationen nämner entiteter som inte längre finns (borttagna, omdöpta eller inaktiverade):\n\n{entities}\n\nDet som beror på dem utelämnas. Reparera för att ta bort dem ur konfigurationen (en apparat med sina inställningar), eller ange deras nya namn i panelen."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort är inte inläst.",
+          "invalid": "Konfigurationen utan dessa entiteter är ogiltig: ändra den i panelen."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: sensorer har tystnat",
+      "description": "Dessa sensorer har inte skickat något på {hours} h eller mer:\n\n{entities}\n\nDeras senaste värde litas inte längre på: varningarna som beror på dem upphör och apparaterna i deras rum lämnas som de är. Kontrollera batteri eller anslutning; reparationen försvinner så snart de rapporterar igen."
     }
   }
 }

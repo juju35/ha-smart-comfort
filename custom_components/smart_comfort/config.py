@@ -159,6 +159,7 @@ from .const import (
     CONF_SHOWER_PRESET,
     CONF_SHOWER_RISE,
     CONF_SNOOZE_DURATION,
+    CONF_STALE_AFTER,
     CONF_START,
     CONF_STARTUP_GRACE,
     CONF_STOVE,
@@ -191,6 +192,7 @@ from .const import (
     DEFAULT_REMINDER,
     DEFAULT_SEASONAL,
     DEFAULT_SNOOZE,
+    DEFAULT_STALE_AFTER,
     DEFAULT_STARTUP_GRACE,
     DEFAULT_TAG,
     FACING_HALF_WIDTH,
@@ -758,6 +760,7 @@ class Settings:
     outdoors: tuple[Outdoor, ...] = ()
     digest_window: int = DEFAULT_DIGEST_WINDOW
     startup_grace: int = DEFAULT_STARTUP_GRACE
+    stale_after: int = DEFAULT_STALE_AFTER
     reminder: int = DEFAULT_REMINDER
     snooze: int = DEFAULT_SNOOZE
     quiet_start: time | None = None
@@ -1153,6 +1156,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         outdoors=outdoors,
         digest_window=int(options.get(CONF_DIGEST_WINDOW, DEFAULT_DIGEST_WINDOW)),
         startup_grace=int(options.get(CONF_STARTUP_GRACE, DEFAULT_STARTUP_GRACE)),
+        stale_after=int(options.get(CONF_STALE_AFTER, DEFAULT_STALE_AFTER)),
         reminder=int(options.get(CONF_REMINDER, DEFAULT_REMINDER)),
         snooze=int(options.get(CONF_SNOOZE_DURATION, DEFAULT_SNOOZE)),
         quiet_start=parse_time(options.get(CONF_QUIET_START)),

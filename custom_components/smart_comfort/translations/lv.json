@@ -58,7 +58,8 @@
           "url": "Pieskāriena darbība",
           "tag": "Paziņojuma tags",
           "hide_header": "Paslēpt augšējo joslu",
-          "outdoor_humidity": "Āra mitrums"
+          "outdoor_humidity": "Āra mitrums",
+          "stale_after": "Sensora klusums"
         },
         "data_description": {
           "notify": "Kur nonāk brīdinājumi (notify.mobile_app_…, notify grupa…).",
@@ -77,7 +78,8 @@
           "url": "Tiek atvērts, pieskaroties paziņojumam, piem., homeassistant://navigate/lovelace/comfort",
           "tag": "Katrs paziņojums aizstāj iepriekšējo ar šo tagu, nevis tie krājas.",
           "hide_header": "Informācijas paneļu augšējā josla (virsraksts, izvēlne, rediģēšanas un meklēšanas pogas); skatu cilnes paliek. Arī šī paneļa augšējā josla; tā cilnes paliek. Pievienojiet ?show_header paneļa adresei, lai to tomēr redzētu.",
-          "outdoor_humidity": "Relatīvā mitruma sensori ārā (%), papildus āra vietu sensoriem: rāda, vai vēdināšana izžāvētu mitru telpu."
+          "outdoor_humidity": "Relatīvā mitruma sensori ārā (%), papildus āra vietu sensoriem: rāda, vai vēdināšana izžāvētu mitru telpu.",
+          "stale_after": "Minūtes bez rādījuma, pēc kurām sensora pēdējai vērtībai vairs neuzticas: brīdinājumi un ierīču vadība to izlaiž, un labojums to norāda. 0: nekad."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "Visiem",
         "non_admins": "Ne-administratoriem"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Kondicionieri",
+        "fans": "Ventilatori",
+        "purifiers": "Gaisa attīrītāji",
+        "dehumidifiers": "Mitruma savācēji",
+        "heating": "Apkure",
+        "covers": "Žalūzijas"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Pēdējais paziņojums"
+      },
+      "alert_since": {
+        "name": "{room} brīdinājums kopš"
+      },
+      "open_since": {
+        "name": "{room} atvērts kopš"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Pārlādēt YAML",
       "description": "Vēlreiz nolasa smart_comfort: failā configuration.yaml un piemēro tikai to, kas mainījies kopš pēdējā importa; panelī veiktās citu iestatījumu izmaiņas paliek. Atgriež iestatījumus, kuros YAML aizstāja paneļa izmaiņu."
+    },
+    "pause_control": {
+      "name": "Pauzēt ierīču vadību",
+      "description": "Kādu laiku liek ierīces mierā, lai ko telpām vajadzētu; pēc tam atkal tiek piemērots tas, kas tām vajadzīgs.",
+      "fields": {
+        "duration": {
+          "name": "Ilgums",
+          "description": "Minūtes; pēc noklusējuma 60."
+        },
+        "rooms": {
+          "name": "Telpas",
+          "description": "Telpu nosaukumi vai ID; pēc noklusējuma visas."
+        },
+        "devices": {
+          "name": "Ierīces",
+          "description": "Smart Comfort vadītās ierīces; pēc noklusējuma visas norādīto telpu ierīces."
+        },
+        "families": {
+          "name": "Saimes",
+          "description": "Ja iestatīts, tikai šo saimju ierīces."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Atsākt ierīču vadību",
+      "description": "Uzreiz beidz norādīto ierīču (pēc noklusējuma visu) pauzes un pastiprinājumus: atkal tiek piemērots tas, kas telpām vajadzīgs.",
+      "fields": {
+        "rooms": {
+          "name": "Telpas",
+          "description": "Telpu nosaukumi vai ID; pēc noklusējuma visas."
+        },
+        "devices": {
+          "name": "Ierīces",
+          "description": "Smart Comfort vadītās ierīces; pēc noklusējuma visas norādīto telpu ierīces."
+        }
+      }
+    },
+    "boost": {
+      "name": "Pastiprinājums",
+      "description": "Kādu laiku ieslēdz ierīces ar pilnu jaudu (kondicionieris dzesē, ventilators vai attīrītājs loga pastiprinājumā, mitruma savācējs žāvē, apkure komforta režīmā), pēc tam atgriežas pie tā, kas telpām vajadzīgs.",
+      "fields": {
+        "duration": {
+          "name": "Ilgums",
+          "description": "Minūtes; pēc noklusējuma 60."
+        },
+        "rooms": {
+          "name": "Telpas",
+          "description": "Telpu nosaukumi vai ID; pēc noklusējuma visas."
+        },
+        "devices": {
+          "name": "Ierīces",
+          "description": "Smart Comfort vadītās ierīces; pēc noklusējuma visas norādīto telpu ierīces."
+        },
+        "families": {
+          "name": "Saimes",
+          "description": "Ja iestatīts, tikai šo saimju ierīces."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "Smart Comfort YAML konfigurācija nav derīga: pārbaudiet žurnālus."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort nevada {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Nav ko pastiprināt: neviena norādīto telpu un saimju ierīce pašlaik netiek vadīta ar Smart Comfort."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: klātbūtnes gaismas pārceltas uz House Rules",
       "description": "Klātbūtnes gaismas vairs nav Smart Comfort (2.0) daļa: tās vairs netiek piemērotas:\n\n{rooms}\n\nLai tās saglabātu, instalējiet [House Rules]({url}) (1.3.0 vai jaunāku) un atveriet tā paneli: **Iestatījumi → Imports → Analizēt** piedāvā pa noteikumam katrai telpai ar tiem pašiem sensoriem, gaismām, aizturēm, laika logiem un diendusām. Pēc tam šeit noņemiet `presence:` no šīm telpām. Gaisma, kuras laika logi jebkurā laikā nosaka spilgtumu vai krāsu, var arī pamest telpas `lights`, lai adaptīvais apgaismojums to nemainītu."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: konfigurācijas entītijas vairs nepastāv",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Noņemt trūkstošās entītijas",
+            "description": "Smart Comfort konfigurācijā minētas entītijas, kuras vairs nepastāv (noņemtas, pārdēvētas vai atspējotas):\n\n{entities}\n\nTas, kas no tām atkarīgs, tiek izlaists. Izlabojiet, lai tās noņemtu no konfigurācijas (ierīce kopā ar iestatījumiem), vai norādiet to jaunos nosaukumus panelī."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort nav ielādēts.",
+          "invalid": "Konfigurācija bez šīm entītijām nav derīga: mainiet to panelī."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: sensori ir apklusuši",
+      "description": "Šie sensori neko nav sūtījuši {hours} h vai ilgāk:\n\n{entities}\n\nTo pēdējai vērtībai vairs neuzticas: no tiem atkarīgie brīdinājumi beidzas, un to telpu ierīces paliek, kā ir. Pārbaudiet bateriju vai savienojumu; labojums pazūd, tiklīdz tie atkal ziņo."
     }
   }
 }

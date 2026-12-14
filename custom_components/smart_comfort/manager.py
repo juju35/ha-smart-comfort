@@ -17,7 +17,9 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import CALLBACK_TYPE, Context, CoreState, Event, HomeAssistant, State, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 from homeassistant.helpers.json import json_bytes
@@ -28,10 +30,11 @@ from homeassistant.util.async_ import create_eager_task
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .activity import CLEARED, MANUAL, NOTIFIED, RESET, Activity
-from .config import HeatingDevice, Room, Settings, concentration, in_window, slugify
+from .config import Device, HeatingDevice, Room, Settings, concentration, in_window, slugify
 from .const import (
     ACTION_ACK,
     ACTION_SNOOZE,
+    BOOST_FAMILIES,
     DEBOUNCE,
     DOMAIN,
     EVALUATE_INTERVAL,
@@ -39,6 +42,8 @@ from .const import (
     EVENT_NOTIFIED,
     FAILURE_PAUSE,
     FAMILIES,
+    ISSUE_MISSING_ENTITIES,
+    ISSUE_STALE_SENSORS,
     KIND_AIR_TO_DRY,
     KIND_CONDENSATION,
     KIND_HUMIDITY,
@@ -55,9 +60,10 @@ from .const import (
     STORAGE_VERSION,
     SWITCH_HEATER_POWER,
 )
-from .control import Command, Controller, DeviceState, RoomContext
+from .control import HOLD_BOOST, Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
 from .engine import Clear, Digest, Engine, Gates, RoomReading
+from .health import referenced
 from .lighting import LightController, LightState
 from .message import format_text, render
 from .moisture import absolute_humidity, dew_point, surface_temperature
@@ -264,6 +270,16 @@ class SmartComfort:
         # The rooms calling for heat at the last evaluation (their names), for the heat demand sensor and the panel.
         self.heat_demand: list[str] = []
         self._outdoor_cache: tuple[datetime, Any] | None = None
+        # The options the settings were built from: the entities they name, checked for the repairs.
+        self.options: dict[str, Any] = {}
+        # Entities of the configuration gone (no state once settled), sensors gone quiet (no report for stale_after
+        # minutes, their last value no longer trusted): at the last evaluation, each a repair.
+        # None until the first check (a repair left by the previous instance is then updated or removed).
+        self.missing_entities: list[str] | None = None
+        self.stale_sensors: list[str] | None = None
+        self._stale_now: set[str] = set()
+        # Since when each room has an opening open, kept across restarts (an entity's last_changed is not).
+        self.open_since: dict[str, datetime] = {}
 
     # Lifecycle.
 
@@ -283,6 +299,11 @@ class SmartComfort:
         families = data.get("families") or {}
         self.families = {family: bool(families.get(family, True)) for family in FAMILIES}
         self.lighting_enabled = bool(data.get("lighting_enabled", True))
+        for room_id, since in (data.get("open_since") or {}).items():
+            try:
+                self.open_since[str(room_id)] = datetime.fromisoformat(since)
+            except (TypeError, ValueError):
+                continue
         self._saved = self._hash()
         await self._load_texts()
         # The startup grace period counts from now when Home Assistant is starting, not on a reload.
@@ -382,6 +403,7 @@ class SmartComfort:
             "control_enabled": self.control_enabled,
             "families": self.families,
             "lighting_enabled": self.lighting_enabled,
+            "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
         }
 
     # Triggers.
@@ -480,6 +502,22 @@ class SmartComfort:
             self._log(now, MANUAL, entity_id, until=_iso(self.lights.overrides.get(entity_id)))
         return False
 
+    def _live(self, entity_id: str | None, now: datetime | None = None) -> State | None:
+        """A sensor's state, None when it has gone quiet: no report for stale_after minutes (its last value is no
+        longer trusted, as if unavailable). Not judged before Home Assistant has settled, nor for a weather entity."""
+        if not entity_id:
+            return None
+        state = self.hass.states.get(entity_id)
+        minutes = self.settings.stale_after
+        if state is None or minutes <= 0 or state.domain == "weather" or state.state in BAD_STATES:
+            return state
+        now = now or dt_util.utcnow()
+        reported = getattr(state, "last_reported", None) or state.last_updated
+        if now - reported < timedelta(minutes=minutes) or not self._settled(now):
+            return state
+        self._stale_now.add(entity_id)
+        return None
+
     def light_states(self, room: Room) -> dict[str, LightState]:
         out: dict[str, LightState] = {}
         for entity_id in dict.fromkeys(light.entity_id for light in room.lights):
@@ -515,7 +553,7 @@ class SmartComfort:
     def outdoor(self, entities: tuple[str, ...] | None = None) -> float | None:
         """Outdoor temperature: the sensors combined as set (min by default), None without one available."""
         sensors = self.settings.outdoor if entities is None else entities
-        values = [v for e in sensors if (v := _temperature(self.hass.states.get(e))) is not None]
+        values = [v for e in sensors if (v := _temperature(self._live(e))) is not None]
         if not values:
             return None
         if self.settings.aggregate == "max":
@@ -527,19 +565,19 @@ class SmartComfort:
     def outdoor_noise(self, entities: tuple[str, ...] | None = None) -> float | None:
         """Mean of the outdoor noise sensors (dB), None without one available."""
         sensors = self.settings.outdoor_noise if entities is None else entities
-        values = [v for e in sensors if (v := _float(self.hass.states.get(e))) is not None]
+        values = [v for e in sensors if (v := _float(self._live(e))) is not None]
         return round(sum(values) / len(values), 1) if values else None
 
     def outdoor_air(self, entities: tuple[str, ...] | None = None) -> float | None:
         """Worst level of the outdoor air quality sensors, None without one available."""
         sensors = self.settings.outdoor_air if entities is None else entities
-        values = [v for e in sensors if (v := air_level(self.hass.states.get(e))) is not None]
+        values = [v for e in sensors if (v := air_level(self._live(e))) is not None]
         return max(values) if values else None
 
     def outdoor_humidity(self, entities: tuple[str, ...] | None = None) -> float | None:
         """Mean of the outdoor relative humidity sensors (%), None without one available."""
         sensors = self.settings.outdoor_humidity if entities is None else entities
-        values = [v for e in sensors if (v := _float(self.hass.states.get(e))) is not None]
+        values = [v for e in sensors if (v := _float(self._live(e))) is not None]
         return round(sum(values) / len(values), 1) if values else None
 
     def _tank_full(self, room: Room) -> bool | None:
@@ -655,7 +693,7 @@ class SmartComfort:
         now = now or dt_util.utcnow()
         outdoor, outdoor_noise, outdoor_air, outdoor_humidity, gone = self._outdoors(now)
         opened, open_since, closed_since = self._openings(room, now)
-        temperature = _temperature(self.hass.states.get(room.temperature)) if room.temperature else None
+        temperature = _temperature(self._live(room.temperature, now)) if room.temperature else None
         settled = self._settled(now)
         sources = (
             ("temperature", room.temperature),
@@ -665,20 +703,25 @@ class SmartComfort:
             ("humidity", room.humidity),
             ("noise", room.noise),
         )
-        missing = {n for n, entity_id in sources if entity_id and settled and self.hass.states.get(entity_id) is None}
+        # Gone, or gone quiet: an alert of theirs ends instead of holding on a value no longer known.
+        missing = {
+            n
+            for n, entity_id in sources
+            if entity_id and settled and (self.hass.states.get(entity_id) is None or entity_id in self._stale_now)
+        }
         if settled and room.indoor_air and all(self.hass.states.get(e) is None for e in room.indoor_air):
             missing.add("indoor_air")
         missing |= gone
         reading = RoomReading(
             temperature=temperature,
-            co2=_float(self.hass.states.get(room.co2)) if room.co2 else None,
-            tvoc=_gas(self.hass.states.get(room.tvoc), "tvoc") if room.tvoc else None,
-            hcho=_gas(self.hass.states.get(room.hcho), "hcho") if room.hcho else None,
-            humidity=_float(self.hass.states.get(room.humidity)) if room.humidity else None,
-            noise=_float(self.hass.states.get(room.noise)) if room.noise else None,
-            pm25=_worst([_float(self.hass.states.get(e)) for e in room.pm25]),
-            pm10=_worst([_float(self.hass.states.get(e)) for e in room.pm10]),
-            aqi=_worst([indoor_air_level(self.hass.states.get(e), self._homekit(e)) for e in room.air_quality]),
+            co2=_float(self._live(room.co2, now)) if room.co2 else None,
+            tvoc=_gas(self._live(room.tvoc, now), "tvoc") if room.tvoc else None,
+            hcho=_gas(self._live(room.hcho, now), "hcho") if room.hcho else None,
+            humidity=_float(self._live(room.humidity, now)) if room.humidity else None,
+            noise=_float(self._live(room.noise, now)) if room.noise else None,
+            pm25=_worst([_float(self._live(e, now)) for e in room.pm25]),
+            pm10=_worst([_float(self._live(e, now)) for e in room.pm10]),
+            aqi=_worst([indoor_air_level(self._live(e, now), self._homekit(e)) for e in room.air_quality]),
             outdoor_noise=outdoor_noise,
             outdoor_air=outdoor_air,
             tank_full=self._tank_full(room),
@@ -688,9 +731,7 @@ class SmartComfort:
             has_openings=bool(room.openings),
             missing=frozenset(missing),
         )
-        surface_sensor = (
-            _temperature(self.hass.states.get(room.surface_temperature)) if room.surface_temperature else None
-        )
+        surface_sensor = _temperature(self._live(room.surface_temperature, now)) if room.surface_temperature else None
         reading.surface = surface_temperature(temperature, outdoor, surface_sensor)
         reading.dew_point = dew_point(temperature, reading.humidity)
         if reading.surface is not None and reading.dew_point is not None:
@@ -854,7 +895,10 @@ class SmartComfort:
                 return
             now = dt_util.utcnow()
             local = dt_util.as_local(now).time()
+            self._stale_now = set()
+            self._outdoor_cache = None
             self.refresh_naps()
+            self.controller.expire_holds(now)
             readings: dict[str, RoomReading] = {}
             commands: list[Command] = []
             handled: set[str] = set()
@@ -874,6 +918,7 @@ class SmartComfort:
                     setpoints = self.controller.heater_setpoints(room, states_by_room[room.id])
                     readings[room.id].heat_setpoint = max(setpoints, default=None)
             self.engine.evaluate(now, readings, self.outdoor())
+            self._track_open(readings, contexts)
             away = self.nobody_home()
             stove = self.stove_heating()
             if not (self.control_enabled and self.families.get("heating", True)):
@@ -920,6 +965,7 @@ class SmartComfort:
             ]
             if self.control_enabled and self.families.get("heating", True):
                 commands += self.controller.central(now, bool(self.heat_demand), self.central_state(), self.heat_demand)
+            self._check_health(now)
             sent = await self._run(commands, now)
             # A device fails when one of its commands failed or was not sent (unavailable, paused).
             ok = {id(c) for c, done in sent if done}
@@ -936,6 +982,48 @@ class SmartComfort:
             await self._deliver(result, now)
         if not self._stopped:
             self._update_listeners()
+
+    def _track_open(self, readings: dict[str, RoomReading], contexts: dict[str, RoomContext]) -> None:
+        """Since when each room has an opening open: kept while it stays open, across restarts too."""
+        for room in self.settings.rooms:
+            opened = readings[room.id].open
+            if opened:
+                if room.id not in self.open_since and (since := contexts[room.id].open_since) is not None:
+                    self.open_since[room.id] = since
+            elif opened is not None:
+                self.open_since.pop(room.id, None)  # Closed (unknown: left as it is).
+        rooms = {room.id for room in self.settings.rooms}
+        self.open_since = {k: v for k, v in self.open_since.items() if k in rooms}
+
+    def _check_health(self, now: datetime) -> None:
+        """The repairs: entities of the configuration gone, sensors gone quiet (each listed, gone once fine again)."""
+        if not self._settled(now):
+            return
+        missing = sorted(e for e in referenced(self.options) if self.hass.states.get(e) is None)
+        stale = sorted(self._stale_now)
+        if missing != self.missing_entities:
+            self.missing_entities = missing
+            self._issue(ISSUE_MISSING_ENTITIES, missing, fixable=True)
+        if stale != self.stale_sensors:
+            self.stale_sensors = stale
+            self._issue(ISSUE_STALE_SENSORS, stale, hours=f"{self.settings.stale_after / 60:g}")
+
+    def _issue(self, issue: str, entities: list[str], fixable: bool = False, **placeholders: str) -> None:
+        if not entities:
+            ir.async_delete_issue(self.hass, DOMAIN, issue)
+            return
+        _LOGGER.warning("%s: %s", issue.replace("_", " ").capitalize(), ", ".join(entities))
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            issue,
+            is_fixable=fixable,
+            is_persistent=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=issue,
+            translation_placeholders={"entities": "\n".join(f"- `{e}`" for e in entities), **placeholders},
+            data={"entities": entities} if fixable else None,
+        )
 
     async def _run(self, commands: list[Command], now: datetime) -> list[tuple[Command, bool]]:
         """Run the commands, in their order: the lights first, then the other devices.
@@ -1283,3 +1371,77 @@ class SmartComfort:
             self.lights.targets.clear()  # Applied again from scratch when turned back on.
         self.save()
         self._update_listeners()
+
+    # Pause and boost of the device control (actions).
+
+    def selected(
+        self,
+        rooms: list[str] | None,
+        devices: list[str] | None,
+        families: list[str] | None,
+        allowed: tuple[str, ...] = FAMILIES,
+    ) -> list[tuple[Room, Device]]:
+        """The controlled devices of the rooms (all by default), of the families (all allowed by default), or the
+        devices named; a device named that Smart Comfort doesn't control is refused."""
+        for entity_id in devices or ():
+            if self.controller.device(entity_id) is None:
+                raise ServiceValidationError(
+                    translation_domain=DOMAIN,
+                    translation_key="unknown_device",
+                    translation_placeholders={"entity": entity_id},
+                )
+        out: list[tuple[Room, Device]] = []
+        for room in self.settings.rooms:
+            if rooms is not None and room.id not in rooms:
+                continue
+            for family in allowed:
+                if families and family not in families:
+                    continue
+                on = dict.fromkeys(FAMILIES, False) | {family: True}
+                out.extend((room, dev) for dev in room.controlled(on) if not devices or dev.entity_id in devices)
+        return out
+
+    async def async_pause_control(
+        self, minutes: int, rooms: list[str] | None, devices: list[str] | None, families: list[str] | None
+    ) -> list[str]:
+        """Leave the devices alone for a while (no command, whatever the rooms need). Returns their entity ids."""
+        async with self._lock:
+            paused = [dev.entity_id for _room, dev in self.selected(rooms, devices, families)]
+            self.controller.pause(dt_util.utcnow(), paused, minutes)
+            self.save()
+        self._update_listeners()
+        return paused
+
+    async def async_resume_control(self, rooms: list[str] | None, devices: list[str] | None) -> list[str]:
+        """End the pauses and boosts now: the devices back to what the rooms need."""
+        async with self._lock:
+            holds = self.controller.holds
+            held = [dev.entity_id for _room, dev in self.selected(rooms, devices, None) if dev.entity_id in holds]
+            self.controller.resume(held)
+            self.save()
+        await self.async_evaluate()
+        return held
+
+    async def async_boost(
+        self, minutes: int, rooms: list[str] | None, devices: list[str] | None, families: list[str] | None
+    ) -> list[str]:
+        """Turn the devices on at full effect for a while, then back to what the rooms need. The families left alone
+        (their switch off) are not boosted; nothing to boost is refused. Returns the boosted entity ids."""
+        async with self._lock:
+            now = dt_util.utcnow()
+            allowed = tuple(f for f in BOOST_FAMILIES if self.control_enabled and self.families.get(f, True))
+            commands: list[Command] = []
+            boosted: list[str] = []
+            states: dict[str, dict[str, DeviceState]] = {}
+            for room, dev in self.selected(rooms, devices, families, allowed):
+                room_states = states.setdefault(room.id, self.device_states(room))
+                commands += self.controller.boost(now, dev, room_states, minutes)
+                if (hold := self.controller.holds.get(dev.entity_id)) is not None and hold[1] == HOLD_BOOST:
+                    boosted.append(dev.entity_id)
+            if not boosted:
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="nothing_to_boost")
+            if sent := await self._run(commands, now):
+                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent))
+            self.save()
+        self._update_listeners()
+        return boosted

@@ -58,7 +58,8 @@
           "url": "Acțiune la atingere",
           "tag": "Etichetă notificare",
           "hide_header": "Ascunde bara de sus",
-          "outdoor_humidity": "Umiditate exterioară"
+          "outdoor_humidity": "Umiditate exterioară",
+          "stale_after": "Tăcerea unui senzor"
         },
         "data_description": {
           "notify": "Unde ajung alertele (notify.mobile_app_…, un grup notify…).",
@@ -77,7 +78,8 @@
           "url": "Se deschide la atingerea notificării, de ex. homeassistant://navigate/lovelace/comfort",
           "tag": "Fiecare notificare o înlocuiește pe cea anterioară cu această etichetă, în loc să se adune.",
           "hide_header": "Bara de sus a tablourilor de bord (titlu, meniu, butoanele de editare și căutare); filele vizualizărilor rămân. Și bara de sus a acestui panou; filele lui rămân. Adaugă ?show_header la adresa unui tablou de bord ca s-o vezi totuși.",
-          "outdoor_humidity": "Senzori de umiditate relativă afară (%), adăugați celor ale locurilor exterioare: arată dacă aerisirea ar usca o cameră umedă."
+          "outdoor_humidity": "Senzori de umiditate relativă afară (%), adăugați celor ale locurilor exterioare: arată dacă aerisirea ar usca o cameră umedă.",
+          "stale_after": "Minute fără citire după care ultima valoare a unui senzor nu mai este luată în calcul: alertele și controlul dispozitivelor o ignoră, iar o reparație îl semnalează. 0: niciodată."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "Pentru toți",
         "non_admins": "Pentru non-administratori"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Aparate de aer condiționat",
+        "fans": "Ventilatoare",
+        "purifiers": "Purificatoare",
+        "dehumidifiers": "Dezumidificatoare",
+        "heating": "Încălzire",
+        "covers": "Rulouri"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Ultima notificare"
+      },
+      "alert_since": {
+        "name": "{room} în alertă din"
+      },
+      "open_since": {
+        "name": "{room} deschis din"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Reîncarcă YAML",
       "description": "Recitește smart_comfort: din configuration.yaml și aplică doar ce s-a schimbat de la ultimul import; modificările făcute în panou la celelalte setări rămân. Returnează setările în care YAML a înlocuit o modificare din panou."
+    },
+    "pause_control": {
+      "name": "Pune pe pauză controlul dispozitivelor",
+      "description": "Lasă dispozitivele în pace o vreme, orice ar avea nevoie camerele; apoi se aplică din nou ce le trebuie.",
+      "fields": {
+        "duration": {
+          "name": "Durată",
+          "description": "Minute; implicit 60."
+        },
+        "rooms": {
+          "name": "Camere",
+          "description": "Numele sau ID-urile camerelor; implicit toate."
+        },
+        "devices": {
+          "name": "Dispozitive",
+          "description": "Dispozitive controlate de Smart Comfort; implicit toate cele din camerele date."
+        },
+        "families": {
+          "name": "Familii",
+          "description": "Dacă este setat, doar dispozitivele acestor familii."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Reia controlul dispozitivelor",
+      "description": "Încheie acum pauzele și boost-urile dispozitivelor date (toate implicit): se aplică din nou ce le trebuie camerelor.",
+      "fields": {
+        "rooms": {
+          "name": "Camere",
+          "description": "Numele sau ID-urile camerelor; implicit toate."
+        },
+        "devices": {
+          "name": "Dispozitive",
+          "description": "Dispozitive controlate de Smart Comfort; implicit toate cele din camerele date."
+        }
+      }
+    },
+    "boost": {
+      "name": "Boost",
+      "description": "Pornește dispozitivele la putere maximă o vreme (aerul condiționat răcește, ventilatorul sau purificatorul la boost-ul de fereastră, dezumidificatorul usucă, încălzirea pe confort), apoi revine la ce le trebuie camerelor.",
+      "fields": {
+        "duration": {
+          "name": "Durată",
+          "description": "Minute; implicit 60."
+        },
+        "rooms": {
+          "name": "Camere",
+          "description": "Numele sau ID-urile camerelor; implicit toate."
+        },
+        "devices": {
+          "name": "Dispozitive",
+          "description": "Dispozitive controlate de Smart Comfort; implicit toate cele din camerele date."
+        },
+        "families": {
+          "name": "Familii",
+          "description": "Dacă este setat, doar dispozitivele acestor familii."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "Configurația YAML Smart Comfort nu este validă: verificați jurnalele."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort nu controlează {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Nimic de stimulat: niciun dispozitiv din camerele și familiile date nu este controlat acum de Smart Comfort."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: luminile la prezență trec în House Rules",
       "description": "Luminile la prezență nu mai fac parte din Smart Comfort (2.0): nu mai sunt aplicate pentru:\n\n{rooms}\n\nPentru a le păstra, instalează [House Rules]({url}) (1.3.0 sau mai nou), apoi deschide-i panoul: **Setări → Import → Analizează** propune câte o regulă pe cameră, cu aceiași senzori, lumini, întârzieri, intervale și somnuri de prânz. Apoi elimină aici `presence:` din aceste camere. O lumină ale cărei intervale îi fixează luminozitatea sau culoarea la orice oră poate ieși și din `lights` ale camerei, ca iluminarea adaptivă să nu o schimbe."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entități din configurație nu mai există",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Elimină entitățile lipsă",
+            "description": "Configurația Smart Comfort numește entități care nu mai există (eliminate, redenumite sau dezactivate):\n\n{entities}\n\nCe depinde de ele este ignorat. Reparați pentru a le elimina din configurație (un dispozitiv cu setările lui), sau indicați noile nume în panou."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort nu este încărcat.",
+          "invalid": "Configurația fără aceste entități nu este validă: modificați-o în panou."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: unii senzori nu mai raportează",
+      "description": "Acești senzori nu au trimis nimic de {hours} h sau mai mult:\n\n{entities}\n\nUltima lor valoare nu mai este luată în calcul: alertele care depind de ei se încheie, iar dispozitivele camerelor lor rămân cum sunt. Verificați bateria sau conexiunea; reparația dispare când raportează din nou."
     }
   }
 }

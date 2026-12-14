@@ -58,7 +58,8 @@
           "url": "Actie bij tikken",
           "tag": "Meldingstag",
           "hide_header": "Bovenste balk verbergen",
-          "outdoor_humidity": "Buitenluchtvochtigheid"
+          "outdoor_humidity": "Buitenluchtvochtigheid",
+          "stale_after": "Stilte van een sensor"
         },
         "data_description": {
           "notify": "Waar de waarschuwingen naartoe gaan (notify.mobile_app_…, een meldingsgroep…).",
@@ -77,7 +78,8 @@
           "url": "Geopend bij tikken op de melding, bijv. homeassistant://navigate/lovelace/comfort",
           "tag": "Elke melding vervangt de vorige met deze tag in plaats van zich op te stapelen.",
           "hide_header": "De bovenste balk van de dashboards (titel, menu, bewerk- en zoekknoppen); de tabbladen van de weergaven blijven. Ook de bovenbalk van dit paneel; de tabbladen blijven. Voeg ?show_header toe aan het adres van een dashboard om hem toch te zien.",
-          "outdoor_humidity": "Sensoren voor de relatieve luchtvochtigheid buiten (%), naast die van de buitenruimtes: geeft aan of luchten een vochtige ruimte zou drogen."
+          "outdoor_humidity": "Sensoren voor de relatieve luchtvochtigheid buiten (%), naast die van de buitenruimtes: geeft aan of luchten een vochtige ruimte zou drogen.",
+          "stale_after": "Minuten zonder melding waarna de laatste waarde van een sensor niet meer wordt vertrouwd: de meldingen en de apparaatsturing laten hem weg en een reparatie noemt hem. 0: nooit."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "Voor iedereen",
         "non_admins": "Voor niet-beheerders"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Airco's",
+        "fans": "Ventilatoren",
+        "purifiers": "Luchtreinigers",
+        "dehumidifiers": "Ontvochtigers",
+        "heating": "Verwarming",
+        "covers": "Rolluiken"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Laatste melding"
+      },
+      "alert_since": {
+        "name": "{room} melding sinds"
+      },
+      "open_since": {
+        "name": "{room} open sinds"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "YAML opnieuw laden",
       "description": "Leest smart_comfort: in configuration.yaml opnieuw en past alleen toe wat er sinds de laatste import is veranderd; wijzigingen in het paneel aan andere instellingen blijven. Geeft de instellingen terug waar de YAML een wijziging uit het paneel heeft vervangen."
+    },
+    "pause_control": {
+      "name": "Apparaatsturing pauzeren",
+      "description": "Laat de apparaten een tijdje met rust, wat de ruimtes ook nodig hebben; daarna wordt weer toegepast wat ze nodig hebben.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "Minuten; standaard 60."
+        },
+        "rooms": {
+          "name": "Kamers",
+          "description": "Namen of id's van de kamers; standaard alle."
+        },
+        "devices": {
+          "name": "Apparaten",
+          "description": "Door Smart Comfort gestuurde apparaten; standaard alle van de opgegeven ruimtes."
+        },
+        "families": {
+          "name": "Families",
+          "description": "Indien ingesteld, alleen de apparaten van deze families."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Apparaatsturing hervatten",
+      "description": "Beëindigt nu de pauzes en boosts van de opgegeven apparaten (standaard alle): wat de ruimtes nodig hebben wordt weer toegepast.",
+      "fields": {
+        "rooms": {
+          "name": "Kamers",
+          "description": "Namen of id's van de kamers; standaard alle."
+        },
+        "devices": {
+          "name": "Apparaten",
+          "description": "Door Smart Comfort gestuurde apparaten; standaard alle van de opgegeven ruimtes."
+        }
+      }
+    },
+    "boost": {
+      "name": "Boost",
+      "description": "Zet de apparaten een tijdje op vol vermogen (airco koelt, ventilator of luchtreiniger op zijn raamboost, ontvochtiger droogt, verwarming op comfort) en keert daarna terug naar wat de ruimtes nodig hebben.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "Minuten; standaard 60."
+        },
+        "rooms": {
+          "name": "Kamers",
+          "description": "Namen of id's van de kamers; standaard alle."
+        },
+        "devices": {
+          "name": "Apparaten",
+          "description": "Door Smart Comfort gestuurde apparaten; standaard alle van de opgegeven ruimtes."
+        },
+        "families": {
+          "name": "Families",
+          "description": "Indien ingesteld, alleen de apparaten van deze families."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "De YAML-configuratie van Smart Comfort is ongeldig: bekijk de logboeken."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort stuurt {entity} niet."
+    },
+    "nothing_to_boost": {
+      "message": "Niets te boosten: geen apparaat van de opgegeven ruimtes en families wordt nu door Smart Comfort gestuurd."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: lampen bij aanwezigheid zijn verhuisd naar House Rules",
       "description": "Lampen bij aanwezigheid horen niet meer bij Smart Comfort (2.0): ze worden niet meer toegepast voor:\n\n{rooms}\n\nOm ze te houden, installeer [House Rules]({url}) (1.3.0 of nieuwer) en open het paneel: **Instellingen → Importeren → Analyseren** stelt een regel per kamer voor, met dezelfde sensoren, lampen, vertragingen, tijdvakken en dutjes. Verwijder daarna `presence:` uit deze kamers hier. Een lamp waarvan de tijdvakken op elk uur helderheid of kleur vastleggen, kan ook uit de `lights` van de kamer, zodat de adaptieve verlichting hem niet verandert."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entiteiten uit de configuratie bestaan niet meer",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ontbrekende entiteiten verwijderen",
+            "description": "De Smart Comfort-configuratie noemt entiteiten die niet meer bestaan (verwijderd, hernoemd of uitgeschakeld):\n\n{entities}\n\nWat ervan afhangt wordt weggelaten. Repareer om ze uit de configuratie te verwijderen (een apparaat met zijn instellingen), of vul hun nieuwe namen in het paneel in."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort is niet geladen.",
+          "invalid": "De configuratie zonder deze entiteiten is ongeldig: pas haar aan in het paneel."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: sensoren zijn stilgevallen",
+      "description": "Deze sensoren hebben al {hours} u of langer niets gestuurd:\n\n{entities}\n\nHun laatste waarde wordt niet meer vertrouwd: de meldingen die ervan afhangen stoppen en de apparaten van hun ruimtes blijven zoals ze zijn. Controleer batterij of verbinding; de reparatie verdwijnt zodra ze weer melden."
     }
   }
 }

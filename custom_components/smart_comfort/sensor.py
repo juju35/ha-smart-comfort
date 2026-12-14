@@ -34,14 +34,17 @@ async def async_setup_entry(
     ]
     rooms = [RoomSensor(m, entry.entry_id, room) for room in m.settings.rooms]
     scores = [ComfortScoreSensor(m, entry.entry_id, room) for room in m.settings.rooms]
+    # How long a room has had an alert, an opening open: one per room (with openings).
+    since: list[SensorEntity] = [AlertSinceSensor(m, entry.entry_id, room) for room in m.settings.rooms]
+    since += [OpenSinceSensor(m, entry.entry_id, room) for room in m.settings.rooms if room.openings]
     # Sensors of removed rooms are removed from the registry instead of staying orphaned.
-    current = {sensor.unique_id for sensor in [*rooms, *scores]}
-    prefixes = (f"{entry.entry_id}_room_", f"{entry.entry_id}_comfort_")
+    current = {sensor.unique_id for sensor in [*rooms, *scores, *since]}
+    prefixes = tuple(f"{entry.entry_id}_{p}_" for p in ("room", "comfort", "alert_since", "open_since"))
     registry = er.async_get(hass)
     for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
         if reg.domain == "sensor" and reg.unique_id.startswith(prefixes) and reg.unique_id not in current:
             registry.async_remove(reg.entity_id)
-    async_add_entities([*entities, *rooms, *scores])
+    async_add_entities([*entities, *rooms, *scores, *since])
 
 
 class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
@@ -104,6 +107,7 @@ class RoomSensor(SmartComfortEntity, SensorEntity):
             "alerts",
             "handled",
             "devices",
+            "stale_sensors",
             "lights",
             "lighting_phase",
             "score_penalty",
@@ -162,6 +166,36 @@ class ComfortScoreSensor(SmartComfortEntity, SensorEntity):
     @property
     def native_value(self) -> int:
         return comfort_score(self.manager, self.room)
+
+
+class AlertSinceSensor(SmartComfortEntity, SensorEntity):
+    """Since when the room has an alert (its oldest one under way), kept across restarts; none without one."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, manager: Any, entry_id: str, room: Room) -> None:
+        super().__init__(manager, entry_id, "alert_since", f"alert_since_{room.id}")
+        self.room = room
+        self._attr_translation_placeholders = {"room": room.name}
+
+    @property
+    def native_value(self) -> datetime | None:
+        return min((ep.since for ep in self.manager.engine.active() if ep.room == self.room.id), default=None)
+
+
+class OpenSinceSensor(SmartComfortEntity, SensorEntity):
+    """Since when an opening of the room is open, kept across restarts; none while all are closed."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, manager: Any, entry_id: str, room: Room) -> None:
+        super().__init__(manager, entry_id, "open_since", f"open_since_{room.id}")
+        self.room = room
+        self._attr_translation_placeholders = {"room": room.name}
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self.manager.open_since.get(self.room.id)
 
 
 class LastNotificationSensor(SmartComfortEntity, SensorEntity):

@@ -58,7 +58,8 @@
           "url": "Akcia po ťuknutí",
           "tag": "Značka oznámenia",
           "hide_header": "Skryť horný panel",
-          "outdoor_humidity": "Vonkajšia vlhkosť"
+          "outdoor_humidity": "Vonkajšia vlhkosť",
+          "stale_after": "Ticho senzora"
         },
         "data_description": {
           "notify": "Kam idú upozornenia (notify.mobile_app_…, skupina notify…).",
@@ -77,7 +78,8 @@
           "url": "Otvorí sa po ťuknutí na oznámenie, napr. homeassistant://navigate/lovelace/comfort",
           "tag": "Každé oznámenie nahradí predchádzajúce s touto značkou namiesto hromadenia.",
           "hide_header": "Horný panel dashboardov (názov, ponuka, tlačidlá úprav a hľadania); karty zobrazení zostávajú. Aj horná lišta tohto panela; jeho karty zostávajú. Pridajte ?show_header k adrese dashboardu, ak ho chcete aj tak vidieť.",
-          "outdoor_humidity": "Snímače relatívnej vlhkosti vonku (%), pridané k snímačom vonkajších miest: ukazujú, či by vetranie vysušilo vlhkú miestnosť."
+          "outdoor_humidity": "Snímače relatívnej vlhkosti vonku (%), pridané k snímačom vonkajších miest: ukazujú, či by vetranie vysušilo vlhkú miestnosť.",
+          "stale_after": "Minúty bez hlásenia, po ktorých sa poslednej hodnote senzora už neverí: upozornenia a ovládanie zariadení ju vynechajú a oprava ho uvedie. 0: nikdy."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "Pre všetkých",
         "non_admins": "Pre neadministrátorov"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Klimatizácie",
+        "fans": "Ventilátory",
+        "purifiers": "Čističky",
+        "dehumidifiers": "Odvlhčovače",
+        "heating": "Kúrenie",
+        "covers": "Rolety"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Posledné oznámenie"
+      },
+      "alert_since": {
+        "name": "{room} upozornenie od"
+      },
+      "open_since": {
+        "name": "{room} otvorené od"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Znova načítať YAML",
       "description": "Znova načíta smart_comfort: v configuration.yaml a použije len to, čo sa zmenilo od posledného importu; zmeny ostatných nastavení urobené v paneli zostanú. Vráti nastavenia, v ktorých YAML nahradil zmenu z panela."
+    },
+    "pause_control": {
+      "name": "Pozastaviť ovládanie zariadení",
+      "description": "Nechá zariadenia na chvíľu na pokoji, nech miestnosti potrebujú čokoľvek; potom sa znova uplatní, čo potrebujú.",
+      "fields": {
+        "duration": {
+          "name": "Trvanie",
+          "description": "Minúty; predvolene 60."
+        },
+        "rooms": {
+          "name": "Miestnosti",
+          "description": "Názvy alebo ID miestností; predvolene všetky."
+        },
+        "devices": {
+          "name": "Zariadenia",
+          "description": "Zariadenia ovládané Smart Comfort; predvolene všetky z uvedených miestností."
+        },
+        "families": {
+          "name": "Rodiny",
+          "description": "Ak je nastavené, len zariadenia týchto rodín."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Obnoviť ovládanie zariadení",
+      "description": "Hneď ukončí pauzy a boosty uvedených zariadení (predvolene všetkých): znova sa uplatní, čo miestnosti potrebujú.",
+      "fields": {
+        "rooms": {
+          "name": "Miestnosti",
+          "description": "Názvy alebo ID miestností; predvolene všetky."
+        },
+        "devices": {
+          "name": "Zariadenia",
+          "description": "Zariadenia ovládané Smart Comfort; predvolene všetky z uvedených miestností."
+        }
+      }
+    },
+    "boost": {
+      "name": "Boost",
+      "description": "Zapne zariadenia na chvíľu na plný výkon (klimatizácia chladí, ventilátor alebo čistička na boost okna, odvlhčovač suší, kúrenie na komfort) a potom sa vráti k tomu, čo miestnosti potrebujú.",
+      "fields": {
+        "duration": {
+          "name": "Trvanie",
+          "description": "Minúty; predvolene 60."
+        },
+        "rooms": {
+          "name": "Miestnosti",
+          "description": "Názvy alebo ID miestností; predvolene všetky."
+        },
+        "devices": {
+          "name": "Zariadenia",
+          "description": "Zariadenia ovládané Smart Comfort; predvolene všetky z uvedených miestností."
+        },
+        "families": {
+          "name": "Rodiny",
+          "description": "Ak je nastavené, len zariadenia týchto rodín."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "Konfigurácia YAML Smart Comfort je neplatná: pozrite si záznamy."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort neovláda {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Nie je čo boostovať: žiadne zariadenie uvedených miestností a rodín teraz Smart Comfort neovláda."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: svetlá pri prítomnosti sa presúvajú do House Rules",
       "description": "Svetlá pri prítomnosti už nie sú súčasťou Smart Comfort (2.0): už sa neuplatňujú pre:\n\n{rooms}\n\nAk ich chcete zachovať, nainštalujte [House Rules]({url}) (1.3.0 alebo novší) a otvorte jeho panel: **Nastavenia → Import → Analyzovať** navrhne pravidlo pre každú miestnosť s rovnakými senzormi, svetlami, oneskoreniami, časovými úsekmi a zdriemnutiami. Potom tu z týchto miestností odstráňte `presence:`. Svetlo, ktorého úseky určujú jas alebo farbu v každom čase, môže tiež opustiť `lights` miestnosti, aby ho adaptívne osvetlenie nemenilo."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entity z konfigurácie už neexistujú",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Odstrániť chýbajúce entity",
+            "description": "Konfigurácia Smart Comfort uvádza entity, ktoré už neexistujú (odstránené, premenované alebo vypnuté):\n\n{entities}\n\nTo, čo od nich závisí, sa vynechá. Opravte, aby sa odstránili z konfigurácie (zariadenie aj s nastaveniami), alebo zadajte ich nové názvy v paneli."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort nie je načítaný.",
+          "invalid": "Konfigurácia bez týchto entít je neplatná: zmeňte ju v paneli."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: senzory stíchli",
+      "description": "Tieto senzory nič neposlali {hours} h alebo dlhšie:\n\n{entities}\n\nIch poslednej hodnote sa už neverí: upozornenia, ktoré od nich závisia, končia a zariadenia ich miestností zostávajú, ako sú. Skontrolujte batériu alebo pripojenie; oprava zmizne, keď sa znova ozvú."
     }
   }
 }

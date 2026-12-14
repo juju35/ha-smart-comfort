@@ -58,7 +58,8 @@
           "url": "Akcija na dodir",
           "tag": "Oznaka obaveštenja",
           "hide_header": "Sakrij gornju traku",
-          "outdoor_humidity": "Spoljna vlažnost"
+          "outdoor_humidity": "Spoljna vlažnost",
+          "stale_after": "Tišina senzora"
         },
         "data_description": {
           "notify": "Gde se šalju obaveštenja (notify.mobile_app_…, grupa za obaveštenja…).",
@@ -77,7 +78,8 @@
           "url": "Otvara se kada se dodirne obaveštenje, npr. homeassistant://navigate/lovelace/comfort",
           "tag": "Svako obaveštenje zamenjuje prethodno sa ovom oznakom umesto da se gomilaju.",
           "hide_header": "Gornja traka kontrolnih tabli (naslov, meni, dugmad za uređivanje i pretragu); kartice prikaza ostaju. Takođe i gornja traka ovog panela; njegove kartice ostaju. Dodajte ?show_header na adresu table da biste je ipak videli.",
-          "outdoor_humidity": "Senzori relativne vlažnosti napolju (%), pored onih iz spoljnih mesta: pokazuju da li bi provetravanje isušilo vlažnu prostoriju."
+          "outdoor_humidity": "Senzori relativne vlažnosti napolju (%), pored onih iz spoljnih mesta: pokazuju da li bi provetravanje isušilo vlažnu prostoriju.",
+          "stale_after": "Minuti bez očitavanja nakon kojih se poslednjoj vrednosti senzora više ne veruje: upozorenja i upravljanje uređajima je izostavljaju, a popravka ga navodi. 0: nikad."
         }
       },
       "alerts": {
@@ -526,6 +528,16 @@
         "everyone": "Za sve",
         "non_admins": "Za korisnike koji nisu administratori"
       }
+    },
+    "family": {
+      "options": {
+        "climate": "Klima uređaji",
+        "fans": "Ventilatori",
+        "purifiers": "Prečišćivači",
+        "dehumidifiers": "Odvlaživači",
+        "heating": "Grejanje",
+        "covers": "Roletne"
+      }
     }
   },
   "entity": {
@@ -592,6 +604,12 @@
       },
       "last_notification": {
         "name": "Poslednje obaveštenje"
+      },
+      "alert_since": {
+        "name": "{room} upozorenje od"
+      },
+      "open_since": {
+        "name": "{room} otvoreno od"
       }
     },
     "switch": {
@@ -691,6 +709,64 @@
     "reload": {
       "name": "Ponovo učitaj YAML",
       "description": "Ponovo čita smart_comfort: u configuration.yaml i primenjuje samo ono što se promenilo od poslednjeg uvoza; izmene ostalih podešavanja napravljene u panelu ostaju. Vraća podešavanja u kojima je YAML zamenio izmenu iz panela."
+    },
+    "pause_control": {
+      "name": "Pauziraj upravljanje uređajima",
+      "description": "Ostavlja uređaje na miru neko vreme, šta god prostorijama trebalo; zatim se ponovo primenjuje ono što im treba.",
+      "fields": {
+        "duration": {
+          "name": "Trajanje",
+          "description": "Minuti; podrazumevano 60."
+        },
+        "rooms": {
+          "name": "Sobe",
+          "description": "Imena ili ID-ovi soba; podrazumevano za sve."
+        },
+        "devices": {
+          "name": "Uređaji",
+          "description": "Uređaji kojima upravlja Smart Comfort; podrazumevano svi iz navedenih prostorija."
+        },
+        "families": {
+          "name": "Porodice",
+          "description": "Ako je postavljeno, samo uređaji ovih porodica."
+        }
+      }
+    },
+    "resume_control": {
+      "name": "Nastavi upravljanje uređajima",
+      "description": "Odmah završava pauze i pojačanja navedenih uređaja (podrazumevano svih): ponovo se primenjuje ono što prostorijama treba.",
+      "fields": {
+        "rooms": {
+          "name": "Sobe",
+          "description": "Imena ili ID-ovi soba; podrazumevano za sve."
+        },
+        "devices": {
+          "name": "Uređaji",
+          "description": "Uređaji kojima upravlja Smart Comfort; podrazumevano svi iz navedenih prostorija."
+        }
+      }
+    },
+    "boost": {
+      "name": "Pojačanje",
+      "description": "Uključuje uređaje punim kapacitetom neko vreme (klima hladi, ventilator ili prečišćivač na pojačanju za prozor, odvlaživač suši, grejanje na komfor), pa se vraća na ono što prostorijama treba.",
+      "fields": {
+        "duration": {
+          "name": "Trajanje",
+          "description": "Minuti; podrazumevano 60."
+        },
+        "rooms": {
+          "name": "Sobe",
+          "description": "Imena ili ID-ovi soba; podrazumevano za sve."
+        },
+        "devices": {
+          "name": "Uređaji",
+          "description": "Uređaji kojima upravlja Smart Comfort; podrazumevano svi iz navedenih prostorija."
+        },
+        "families": {
+          "name": "Porodice",
+          "description": "Ako je postavljeno, samo uređaji ovih porodica."
+        }
+      }
     }
   },
   "common": {
@@ -735,6 +811,12 @@
     },
     "invalid_yaml": {
       "message": "YAML konfiguracija za Smart Comfort nije ispravna: pogledajte zapise."
+    },
+    "unknown_device": {
+      "message": "Smart Comfort ne upravlja uređajem {entity}."
+    },
+    "nothing_to_boost": {
+      "message": "Nema šta da se pojača: nijednim uređajem navedenih prostorija i porodica Smart Comfort trenutno ne upravlja."
     }
   },
   "issues": {
@@ -749,6 +831,25 @@
     "presence_moved": {
       "title": "Smart Comfort: svetla na prisustvo prelaze u House Rules",
       "description": "Svetla na prisustvo više nisu deo Smart Comfort-a (2.0): više se ne primenjuju za:\n\n{rooms}\n\nDa biste ih zadržali, instalirajte [House Rules]({url}) (1.3.0 ili noviji), pa otvorite njegov panel: **Podešavanja → Uvoz → Analiziraj** predlaže po jedno pravilo po prostoriji, sa istim senzorima, svetlima, kašnjenjima, terminima i dremkama. Zatim ovde uklonite `presence:` iz tih prostorija. Svetlo čiji termini u svako doba određuju jačinu ili boju može i da izađe iz `lights` prostorije, da ga prilagodljivo osvetljenje ne menja."
+    },
+    "missing_entities": {
+      "title": "Smart Comfort: entiteti iz konfiguracije više ne postoje",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Ukloni entitete koji nedostaju",
+            "description": "Konfiguracija Smart Comfort-a navodi entitete koji više ne postoje (uklonjeni, preimenovani ili onemogućeni):\n\n{entities}\n\nOno što od njih zavisi se izostavlja. Popravite da ih uklonite iz konfiguracije (uređaj sa svojim podešavanjima), ili unesite njihova nova imena u panelu."
+          }
+        },
+        "abort": {
+          "not_loaded": "Smart Comfort nije učitan.",
+          "invalid": "Konfiguracija bez ovih entiteta nije ispravna: izmenite je u panelu."
+        }
+      }
+    },
+    "stale_sensors": {
+      "title": "Smart Comfort: senzori su utihnuli",
+      "description": "Ovi senzori ništa nisu poslali {hours} h ili duže:\n\n{entities}\n\nNjihovoj poslednjoj vrednosti se više ne veruje: upozorenja koja od njih zavise se završavaju, a uređaji njihovih prostorija ostaju kakvi jesu. Proverite bateriju ili vezu; popravka nestaje čim se ponovo jave."
     }
   }
 }

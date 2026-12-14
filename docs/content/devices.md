@@ -181,6 +181,30 @@ The little lights and screens of your devices (a purifier's ring, a fan's displa
 > [!EXAMPLE]
 > The bedroom purifier's blue ring keeps you awake: it goes dark at 22:00 and lights up again at 07:00.
 
+## Pause or boost for a while
+
+Two actions take a device off Smart Comfort's hands for a while, then give it back. Call them from a script, an automation, a dashboard button or **Developer tools → Actions**.
+
+- **`smart_comfort.pause_control`** leaves the devices alone, whatever the rooms need: nothing is sent to them until the pause is over (60 minutes by default).
+- **`smart_comfort.boost`** runs the devices at full effect: the air conditioner cools, a fan or a purifier goes to its window boost, a dehumidifier dries, a heater goes to comfort. When it's over, Smart Comfort applies what the room needs again — and turns the device back to rest if the room needs nothing. Covers have no boost, and a family you switched off isn't boosted.
+- **`smart_comfort.resume_control`** ends the pauses and boosts now.
+
+Give them `rooms`, `devices` or `families` (`climate`, `fans`, `purifiers`, `dehumidifiers`, `heating`, `covers`); without any, every room. Pauses and boosts survive a restart, and the room's comfort sensor shows them (`paused_until`, `boost_until`).
+
+> [!EXAMPLE]
+> Guests arrive in 45 minutes: boost the living room's air conditioner and fans for 45 minutes. When they ring, the room is cool; if it's still warm afterwards, the air conditioner keeps cooling for the room, else it turns off.
+>
+> ```yaml
+> action: smart_comfort.boost
+> data:
+>   rooms: [Living room]
+>   families: [climate, fans]
+>   duration: 45
+> ```
+
+> [!TIP]
+> A pause is the clean way to keep Smart Comfort off a device during a party, a repair or a film night, without touching its settings: `smart_comfort.pause_control` with `devices: [fan.bedroom]` and a `duration`.
+
 ## Back to normal at a set time
 
 **Back to normal at** puts a device back to its normal state at a given time, even after a change by hand.
