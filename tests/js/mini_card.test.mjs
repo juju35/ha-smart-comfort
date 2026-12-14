@@ -615,7 +615,5 @@ test("Enter on an alert's button is the button's, not its row's (no more-info)",
   assert.equal(card.events.length, 0);
   row.fire("keydown", { key: "Enter", target: row });
   assert.equal(card.events.length, 1);
-  // The Devices button's chevron, hidden on a narrow card with the label.
-  assert.equal(byClass(card, "chev").length, 1);
   card.disconnectedCallback();
 });

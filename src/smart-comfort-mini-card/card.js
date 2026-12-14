@@ -534,9 +534,6 @@ export class SmartComfortMiniCard extends HTMLElement {
       if (key === "control") {
         // The Devices button opens its menu: the device control switch, a pause or a boost of every device.
         button.setAttribute("aria-expanded", String(this._menu));
-        const chevron = this._icon(this._menu ? "mdi:chevron-up" : "mdi:chevron-down");
-        chevron.classList.add("chev");
-        button.append(chevron);
         button.addEventListener("click", (ev) => {
           ev.stopPropagation();
           this._menu = !this._menu;

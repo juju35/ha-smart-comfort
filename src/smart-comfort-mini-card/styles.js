@@ -121,7 +121,7 @@ export const STYLE = `
   /* Narrow mini card (6 columns on a phone): the switches keep their icon only (their name stays in the tooltip). */
   @container (max-width: 300px) {
     .switch { padding: 0; width: 32px; justify-content: center; }
-    .slabel, .chev { display: none; }
+    .slabel { display: none; }
   }
 `;
 
