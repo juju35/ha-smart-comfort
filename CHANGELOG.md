@@ -1,18 +1,17 @@
 # Changelog
 
-## 2.12.0 - 2026-12-14
+## 3.0.0 - 2026-12-14
 
-### Features
-- **Mini card and card — pause and boost**: an alert a device of its room can work on gets a button — *Cool* (too hot: air conditioner and fans), *Heat* (too cold), *Purify* (polluted air, VOC, formaldehyde), *Dry* (humidity, condensation risk) — that boosts those devices for `hold_duration` (60 min); while they run it shows the time left, a tap ends it. No button without such a device, nor while its family is switched off. An **On hold** list shows the pauses and boosts under way (× ends one), the room tiles a *Boost* / *Paused* badge. The **Devices** button now opens a menu: the device control switch, a duration (30 min, 1 h, 2 h and `hold_duration`), **Pause all** / **Boost all** (the card's rooms when `rooms` is set); amber while something is on hold.
-- **`sensor.smart_comfort_active_alerts`**: a `holds` attribute (device, name, room, family, pause or boost, until); the room comfort sensors a `families` attribute (the families a boost can run there).
-
-## 2.11.0 - 2026-12-14
+### Breaking changes
+- **Mini card and card — the Devices button opens a menu** instead of switching the device control at once: the switch is the menu's first line (two taps instead of one). Its other lines pause or boost every device for a while (below).
 
 ### Features
 - **Pause and boost the device control**: `smart_comfort.pause_control` leaves devices alone for a while (60 min by default), whatever the rooms need; `smart_comfort.boost` runs them at full effect for a while — an air conditioner cooling, a fan or a purifier at its window boost, a dehumidifier drying, a heater at comfort — then hands them back: what the room needs is applied again, and a device the room doesn't need goes back to rest. `smart_comfort.resume_control` ends both now. By `rooms`, `devices` or `families`; kept across restarts; shown on the room's comfort sensor (`paused_until`, `boost_until`). No boost for covers, nor for a family or the device control switched off (a boost running when it's switched off still ends on time); an awning is still retracted in the wind while paused.
 - **Repair — entities no longer exist**: an entity named in the configuration (sensor, device, outdoor entity, central heating…) that is gone once Home Assistant has settled is listed in a repair; **Fix** removes it from the configuration (a device with its settings), from `smart_comfort.yaml` too.
 - **Sensors gone quiet** (`stale_after`, 240 min, in Settings → Notifications → advanced): a room or outdoor sensor that has reported nothing for that long has its last value left out, as if unavailable — its alerts end (outdoor ones once every outdoor sensor of the kind is quiet), the devices of its room are left as they are instead of running on a frozen reading — and a repair lists it until it reports again. 0: never. The room's comfort sensor lists them (`stale_sensors`).
 - **`sensor.smart_comfort_<room>_alert_since`** and **`sensor.smart_comfort_<room>_open_since`** (rooms with openings): when the room's oldest current alert started, when an opening was opened; both kept across restarts.
+- **Mini card and card — pause and boost**: an alert a device of its room can work on gets a button — *Cool* (too hot: air conditioner and fans), *Heat* (too cold), *Purify* (polluted air, VOC, formaldehyde), *Dry* (humidity, condensation risk) — that boosts those devices for `hold_duration` (60 min); while they run it shows the time left, a tap ends it. No button without such a device, nor while its family is switched off. An **On hold** list shows the pauses and boosts under way (× ends one), the room tiles a *Boost* / *Paused* badge. The **Devices** button now opens a menu: the device control switch, a duration (30 min, 1 h, 2 h and `hold_duration`), **Pause all** / **Boost all** (the card's rooms when `rooms` is set); amber while something is on hold.
+- **`sensor.smart_comfort_active_alerts`**: a `holds` attribute (device, name, room, family, pause or boost, until); the room comfort sensors a `families` attribute (the families a boost can run there).
 
 ## 2.10.1 - 2026-12-13
 
