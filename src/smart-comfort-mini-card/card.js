@@ -534,7 +534,9 @@ export class SmartComfortMiniCard extends HTMLElement {
       if (key === "control") {
         // The Devices button opens its menu: the device control switch, a pause or a boost of every device.
         button.setAttribute("aria-expanded", String(this._menu));
-        button.append(this._icon(this._menu ? "mdi:chevron-up" : "mdi:chevron-down"));
+        const chevron = this._icon(this._menu ? "mdi:chevron-up" : "mdi:chevron-down");
+        chevron.classList.add("chev");
+        button.append(chevron);
         button.addEventListener("click", (ev) => {
           ev.stopPropagation();
           this._menu = !this._menu;
@@ -720,6 +722,8 @@ export class SmartComfortMiniCard extends HTMLElement {
     node.addEventListener("click", open);
     node.addEventListener("keydown", (ev) => {
       if (ev.key !== "Enter" && ev.key !== " ") return;
+      // A key on a button inside (an alert's boost) is that button's.
+      if (ev.target && ev.target !== node) return;
       ev.preventDefault();
       open();
     });

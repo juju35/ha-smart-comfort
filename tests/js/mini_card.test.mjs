@@ -605,3 +605,17 @@ test("device menu: the control switch, a duration, then a pause or a boost of ev
   assert.deepEqual(some.fake.calls, [["smart_comfort", "boost", { duration: 60, rooms: ["Living room"] }]]);
   for (const c of [card, some.card]) c.disconnectedCallback();
 });
+
+test("Enter on an alert's button is the button's, not its row's (no more-info)", () => {
+  const { card } = makeHeld();
+  const act = byClass(card, "act")[0];
+  const row = act.parent.parent;
+  card.events = [];
+  row.fire("keydown", { key: "Enter", target: act });
+  assert.equal(card.events.length, 0);
+  row.fire("keydown", { key: "Enter", target: row });
+  assert.equal(card.events.length, 1);
+  // The Devices button's chevron, hidden on a narrow card with the label.
+  assert.equal(byClass(card, "chev").length, 1);
+  card.disconnectedCallback();
+});
