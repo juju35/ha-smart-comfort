@@ -124,6 +124,8 @@ export class SmartComfortPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this._ovTimer) clearInterval(this._ovTimer);
+    this._ovTimer = null;
     this.shadowRoot?.removeEventListener?.("click", this._closePopovers, true);
     this._controlOpen = false;
     this._watchConnection(false);

@@ -60,6 +60,7 @@ export class SmartComfortPanelOverview {
     // it, as System Hub's Status tab: the score and the counts as tiles, the switches; the alerts to handle first, the
     // one that gains the most points first; the rooms by type in columns, each with its score, and the outdoor places.
     const score = this._ovScore(s);
+    this._ovClock(s);
     content.append(this._ovSummary(s, score), this._ovPriority(s, score), this._ovGroups(s, score));
 
     if (s.last_notification) {
@@ -72,27 +73,44 @@ export class SmartComfortPanelOverview {
   }
 
   /**
-   * The home's score, as the header's (_comfort): 100 less the rooms' mean gap short of an alert and each alert's
-   * penalty by its severity, the annexes left out. With each alert's gain (the points the score would win were it
-   * over), the counts by severity, each room's own score and the rooms short of an alert.
+   * The home's score and its tone, the header's (_comfort), so both always agree. With each alert's gain (the points
+   * its severity takes off: what the score wins back once it is over, also when the score is down to 0), the counts by
+   * severity, each room's own score, the rooms short of an alert, and the rooms fine (no alert, nothing short of one).
+   * The annexes stay out of it.
    */
   _ovScore(s) {
+    const { score, tone } = this._comfort(s);
     const rooms = s.rooms || [];
     const annex = new Set(rooms.filter((r) => r.is_annex).map((r) => r.room_id));
     const counted = (s.alerts || []).filter((a) => !annex.has(a.room));
     const living = rooms.filter((r) => !r.is_annex);
     const gaps = living.length ? Math.round(living.reduce((sum, r) => sum + (Number(r.score_penalty) || 0), 0) / living.length) : 0;
     const penalty = (a) => SCORE_PENALTY[a.severity] ?? SCORE_PENALTY.info;
-    const total = (list) => Math.max(0, 100 - gaps - list.reduce((sum, a) => sum + penalty(a), 0));
-    const score = total(counted);
-    const gains = new Map(counted.map((a) => [a, total(counted.filter((x) => x !== a)) - score]));
+    const gains = new Map(counted.map((a) => [a, penalty(a)]));
     const counts = { critical: 0, warning: 0, info: 0 };
     for (const a of counted) counts[a.severity in counts ? a.severity : "info"] += 1;
     const roomScore = (r) =>
       Math.max(0, 100 - (Number(r.score_penalty) || 0) - (s.alerts || []).filter((a) => a.room === r.room_id).reduce((sum, a) => sum + penalty(a), 0));
     const short = living.filter((r) => Number(r.score_penalty) > 0);
-    const tone = score >= 80 ? "good" : score >= 50 ? "warn" : "bad";
-    return { score, tone, gains, counts, roomScore, short, gaps, okRooms: living.filter((r) => !(r.alerts || []).length).length };
+    const okRooms = living.filter((r) => !(r.alerts || []).length && !(Number(r.score_penalty) > 0)).length;
+    return { score, tone, gains, counts, roomScore, short, gaps, annex, okRooms };
+  }
+
+  /**
+   * While a boost or a pause runs, the overview redrawn every minute, so the time left keeps counting down between two
+   * evaluations; stopped once none is left, or the panel is gone (disconnectedCallback).
+   */
+  _ovClock(s) {
+    const running = this._ovHolds(s).length > 0;
+    if (running && !this._ovTimer && typeof setInterval === "function") {
+      this._ovTimer = setInterval(() => {
+        if (this._tab === "overview") this._renderTab();
+      }, 60000);
+      this._ovTimer?.unref?.();
+    } else if (!running && this._ovTimer) {
+      clearInterval(this._ovTimer);
+      this._ovTimer = null;
+    }
   }
 
   /** A tile of the summary: a round badge in its tone, the number and what it counts. */
@@ -166,7 +184,8 @@ export class SmartComfortPanelOverview {
 
   /**
    * An alert's button when a device of its room can work on it (too hot: cool, too cold: heat, polluted: purify, damp:
-   * dry): a boost of an hour; while they run, the time left, and a tap ends it. None while the control is off.
+   * dry): a boost of an hour; while they run, the time left, and a tap ends it. None while the control is off. Too
+   * cold offers the heaters only: a boosted air conditioner cools (control.boost).
    */
   _ovAction(s, a) {
     const action = OV_BOOST[a.kind];
@@ -214,6 +233,8 @@ export class SmartComfortPanelOverview {
       parts.push(`${this._t("since")} ${this._time(a.since)}`);
       parts.push(a.notified_at ? `${this._t("notified")} ${this._time(a.notified_at)}` : this._t("pending"));
       for (const flag of ["snoozed", "acknowledged", "handled"]) if (a[flag]) parts.push(this._t(flag));
+      // An annex's alert: listed, but out of the score and of the counts above.
+      if (c.annex.has(a.room)) parts.push(this._t("ov_not_counted"));
       body.append(this._el("div", "alert-meta", parts.join(" · ")));
       row.append(badge, body);
       const gain = c.gains.get(a);
@@ -266,6 +287,7 @@ export class SmartComfortPanelOverview {
       for (const r of mine) {
         const tone = toneOf(r);
         const tile = this._el("button", `rtile ${tone}`);
+        const open = this._ovOpen?.has(r.room_id) ?? false;
         const badge = this._el("span", "kbadge");
         const conf = (this._config.options.rooms || []).find((x) => x.name === r.name);
         badge.append(this._iconOf(this._roomIcon(conf || r)));
@@ -287,13 +309,15 @@ export class SmartComfortPanelOverview {
         tile.append(badge, txt);
         if (!annex) tile.append(this._el("span", "rscore", String(c.roomScore(r))));
         tile.setAttribute("aria-label", `${r.name}: ${state}`);
+        tile.setAttribute("aria-expanded", String(open));
         tile.addEventListener("click", () => {
-          // The room opened in the Rooms tab.
-          const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
-          if (index >= 0) this._expanded?.add(index);
-          this._goTab("rooms");
+          this._ovOpen ??= new Set();
+          if (open) this._ovOpen.delete(r.room_id);
+          else this._ovOpen.add(r.room_id);
+          this._renderTab();
         });
         section.append(tile);
+        if (open) section.append(this._ovDetail(r));
       }
       wrap.append(section);
     }
@@ -324,6 +348,38 @@ export class SmartComfortPanelOverview {
     }
     wrap.setAttribute("style", `--gcols: ${Math.min(5, Math.max(1, wrap.children.length))}`);
     return wrap;
+  }
+
+  /**
+   * A room's tile unfolded: each of its devices and lights with its state, what Smart Comfort aims for and, changed by
+   * hand, until when it is left alone; then a link to its settings in the Rooms tab.
+   */
+  _ovDetail(r) {
+    const detail = this._el("div", "rdetail");
+    const devices = [...Object.entries(r.devices || {}), ...Object.entries(r.lights || {})];
+    if (devices.length) {
+      const list = this._el("div", "devices");
+      for (const [entityId, d] of devices) {
+        const state = this._hass.states?.[entityId];
+        const line = this._el("div", "device");
+        line.append(this._el("span", "device-name", state?.attributes?.friendly_name || entityId));
+        const info = [state ? (this._hass.formatEntityState?.(state) ?? state.state) : "–"];
+        if (d.target) info.push(`${this._t("target")} ${this._targetLabel(d.target) ?? d.target}`);
+        if (d.override_until) info.push(`${this._t("manual")} ${this._time(d.override_until)}`);
+        line.append(this._el("span", "device-state", info.join(" · ")));
+        list.append(line);
+      }
+      detail.append(list);
+    }
+    const link = this._el("button", "link", this._t("ov_settings"));
+    link.addEventListener("click", () => {
+      // The room opened in the Rooms tab.
+      const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
+      if (index >= 0) this._expanded?.add(index);
+      this._goTab("rooms");
+    });
+    detail.append(link);
+    return detail;
   }
 
   // The central heating switch (#151): amber while on with the number of rooms calling for heat, plain while off,

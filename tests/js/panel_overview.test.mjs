@@ -112,6 +112,40 @@ test("score: the counts as tiles, the alerts by the points they'd win, the rooms
   const scores = content.all((e) => e.className.startsWith("gscore")).map((e) => e.textContent);
   assert.deepEqual(scores, ["81/100", "100/100"]);
   assert.deepEqual(content.all((e) => e.className.startsWith("rhold")).map((e) => e.textContent), ["Boost · 40 min"]);
+  // The annex's alert: listed, out of the score
+  assert.match(rows[2].all((e) => e.className === "alert-meta")[0].textContent, / · not counted$/);
+});
+
+test("score down to 0: each alert still shows the points its severity takes off", () => {
+  const alerts = ["too_hot", "co2_high", "polluted_air"].map((kind) => ({ ...alert("living", "Living", kind), severity: "critical" }));
+  const status = { ...STATUS, alerts, rooms: [{ ...room("living", "Living", alerts.map((a) => a.kind)), type: "living_space" }] };
+  const { content } = overview("", status);
+  assert.equal(content.all((e) => e.className.startsWith("kpi "))[0].textContent, "0 / 100comfort");
+  assert.deepEqual(content.all((e) => e.className === "gain").map((g) => g.textContent), ["+50 pts", "+50 pts", "+50 pts"]);
+});
+
+test("a room's tile unfolds its devices (target, left alone until) and a link to its settings", () => {
+  const status = {
+    ...STATUS,
+    rooms: [{ ...room("living", "Living", []), type: "living_space", devices: { "fan.living": { target: "boost", override_until: "2026-10-24T15:20:00+00:00" } } }],
+  };
+  const { p, content } = overview("", status);
+  const tile = content.all((e) => e.className.startsWith("rtile"))[0];
+  assert.equal(tile.attrs["aria-expanded"], "false");
+  assert.equal(content.all((e) => e.className === "rdetail").length, 0);
+  tile.listeners.click();
+  const again = new El("div");
+  p._renderOverview(again);
+  const detail = again.all((e) => e.className === "rdetail")[0];
+  assert.ok(detail, "unfolded");
+  assert.match(detail.textContent, /fan\.living.*target .*manual until/);
+  let tab;
+  p._goTab = (t) => (tab = t);
+  p._expanded = new Set();
+  p._config.options.rooms = [{ name: "Living" }];
+  detail.all((e) => e.className === "link")[0].listeners.click();
+  assert.equal(tab, "rooms");
+  assert.ok(p._expanded.has(0), "the room opened in the Rooms tab");
 });
 
 test("device control: one pill opening a switch per family set up, partial while one is off", () => {
