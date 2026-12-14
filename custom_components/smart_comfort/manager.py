@@ -278,6 +278,8 @@ class SmartComfort:
         self.missing_entities: list[str] | None = None
         self.stale_sensors: list[str] | None = None
         self._stale_now: set[str] = set()
+        # The repairs already logged as a warning: their later changes are logged at debug level.
+        self._warned: set[str] = set()
         # Since when each room has an opening open, kept across restarts (an entity's last_changed is not).
         self.open_since: dict[str, datetime] = {}
 
@@ -1022,9 +1024,14 @@ class SmartComfort:
 
     def _issue(self, issue: str, entities: list[str], fixable: bool = False, **placeholders: str) -> None:
         if not entities:
+            self._warned.discard(issue)
             ir.async_delete_issue(self.hass, DOMAIN, issue)
             return
-        _LOGGER.warning("%s: %s", issue.replace("_", " ").capitalize(), ", ".join(entities))
+        # Once as a warning: a sensor going quiet and back again doesn't fill the log.
+        (_LOGGER.debug if issue in self._warned else _LOGGER.warning)(
+            "%s: %s", issue.replace("_", " ").capitalize(), ", ".join(entities)
+        )
+        self._warned.add(issue)
         ir.async_create_issue(
             self.hass,
             DOMAIN,
@@ -1479,13 +1486,24 @@ class SmartComfort:
             states: dict[str, dict[str, DeviceState]] = {}
             for room, dev in self.selected(rooms, devices, families, allowed):
                 room_states = states.setdefault(room.id, self.device_states(room))
+                before = self.controller.holds.get(dev.entity_id)
                 commands += self.controller.boost(now, dev, room_states, minutes)
-                if (hold := self.controller.holds.get(dev.entity_id)) is not None and hold[1] == HOLD_BOOST:
+                # Boosted now (a new hold): not one left from before for a device unavailable now.
+                if (hold := self.controller.holds.get(dev.entity_id)) is not before and hold and hold[1] == HOLD_BOOST:
                     boosted.append(dev.entity_id)
-            if not boosted:
-                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="nothing_to_boost")
             if sent := await self._run(commands, now):
                 async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent))
+            # A device whose boost failed or wasn't sent isn't boosted: no hold blocking it, not counted.
+            done = {id(cmd) for cmd, ok in sent if ok}
+            failed = {cmd.device or cmd.entity_id for cmd in commands if id(cmd) not in done}
+            for entity_id in failed & set(boosted):
+                self.controller.holds.pop(entity_id, None)
+            boosted = [entity_id for entity_id in boosted if entity_id not in failed]
+            for device in {cmd.device for cmd in commands if cmd.device} - failed:
+                self.controller.command_succeeded(device)
+            if not boosted:
+                self.save()
+                raise ServiceValidationError(translation_domain=DOMAIN, translation_key="nothing_to_boost")
             self.save()
         self._update_listeners()
         return boosted

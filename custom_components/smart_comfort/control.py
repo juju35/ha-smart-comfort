@@ -572,8 +572,9 @@ class Controller:
         until = now + timedelta(minutes=minutes)
         for entity_id in entity_ids:
             self.ending.pop(entity_id, None)
+            # Its target kept: a device still cooling or heating on Smart Comfort's command still handles its alert (no
+            # notification for a pause); dropped at the end of the pause, so what the room needs is applied again.
             self.holds[entity_id] = (until, HOLD_PAUSE, None)
-            self.targets.pop(entity_id, None)  # Applied again from scratch once the pause is over.
 
     def boost(self, now: datetime, dev: Device, states: dict[str, DeviceState], minutes: int) -> list[Command]:
         """Turn the device on at full effect for a while (an air conditioner cooling, a fan or a purifier at its

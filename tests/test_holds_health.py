@@ -299,3 +299,32 @@ async def test_stale_outdoor_sensors_are_gone(hass: HomeAssistant, notify, fan_c
 def test_names_are_not_entities() -> None:
     options = {"rooms": [{"name": "salon.tv", "area": "rez.bas", "temperature": "sensor.t"}]}
     assert referenced(options) == {"sensor.t"}
+
+
+async def test_pause_keeps_an_alert_handled(hass: HomeAssistant, notify, fan_calls) -> None:
+    _states(hass, sejour=27.0)
+    entry = await _setup(hass)
+    await _evaluate(hass, entry)
+    assert fan_calls["turn_on"]
+    _states(hass, sejour=27.0, fan="on")
+    await _evaluate(hass, entry)
+    assert "sejour" in entry.runtime_data.handled
+    await hass.services.async_call(DOMAIN, "pause_control", {"rooms": ["Séjour"]}, blocking=True)
+    await _evaluate(hass, entry)
+    # Still blowing on Smart Comfort's command: still handled, no notification for the pause.
+    assert "sejour" in entry.runtime_data.handled
+
+
+async def test_failed_boost_is_not_held(hass: HomeAssistant, notify) -> None:
+    async def fail(_call) -> None:
+        raise RuntimeError("cloud timeout")
+
+    for service in ("turn_off", "set_percentage", "set_preset_mode"):
+        async_mock_service(hass, "fan", service)
+    hass.services.async_register("fan", "turn_on", fail)
+    _states(hass)
+    entry = await _setup(hass)
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "boost", {}, blocking=True)
+    assert entry.runtime_data.controller.holds == {}
+    assert hass.states.get("sensor.smart_comfort_active_alerts").attributes["holds"] == []
