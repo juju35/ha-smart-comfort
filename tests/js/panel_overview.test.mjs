@@ -79,33 +79,39 @@ const overview = (selected = "", status = STATUS) => {
   return { p, content };
 };
 
-test("room filter: the rooms with alerts as chips, busiest first; the fine ones grouped behind + N OK", () => {
-  const { content } = overview();
-  const chips = content.all((e) => e.className.startsWith("fchip") && e.tagName === "BUTTON");
-  const top = chips.filter((c) => !c.dataset.room || ["living", "office"].includes(c.dataset.room));
-  assert.deepEqual(
-    top.map((c) => c.dataset.room),
-    ["", "living", "office"],
-    "All, then the rooms with alerts, the busiest first"
-  );
-  const more = content.all((e) => e.tagName === "SUMMARY")[0];
-  assert.equal(more.textContent, "+ 6 OK", "the six fine rooms behind one chip");
-  const pop = content.all((e) => e.className === "pop")[0];
-  assert.equal(pop.children.length, 6);
-  const tiles = content.all((e) => e.className.startsWith("otile"));
-  assert.match(tiles[0].textContent, /1 handled/, "the alerts tile counts the handled ones");
-});
-
-test("room filter: a room chosen keeps only its alerts and its room", () => {
-  const { content } = overview("office");
-  const rows = content.all((e) => e.className === "alert-title");
-  assert.equal(rows.length, 1, "only the office's alert");
-  assert.match(rows[0].textContent, /^Office · /);
-  const rooms = content.all((e) => e.className.includes("has-alert") || e.className.includes("is-ok"));
-  assert.equal(rooms.length, 1, "only the office's card");
-  // A room that no longer exists: back to all rooms
-  const gone = overview("cellar");
-  assert.equal(gone.p._room, "");
+test("score: the counts as tiles, the alerts by the points they'd win, the rooms by type with their score", () => {
+  const status = {
+    ...STATUS,
+    alerts: [
+      { ...alert("living", "Living", "too_hot", true), severity: "info" },
+      { ...alert("office", "Office", "too_cold"), severity: "warning" },
+      { ...alert("cellar", "Cellar", "condensation_risk"), severity: "critical" },
+    ],
+    rooms: [
+      { ...room("living", "Living", ["too_hot"]), type: "living_space", score_penalty: 4, temperature: 27.8 },
+      { ...room("office", "Office", ["too_cold"]), type: "living_space", families: ["heating"], temperature: 16.2 },
+      { ...room("bed", "Bed", []), type: "bedroom" },
+      { ...room("cellar", "Cellar", ["condensation_risk"]), type: "annex", is_annex: true },
+    ],
+    control_enabled: true,
+    control_families: { heating: true },
+    holds: [{ entity_id: "climate.office", room: "office", family: "heating", kind: "boost", until: new Date(Date.now() + 40 * 60000).toISOString() }],
+  };
+  const { content } = overview("", status);
+  const kpis = content.all((e) => e.className.startsWith("kpi ")).map((e) => e.textContent);
+  // 100 less the mean gap (4 / 3 rooms: 1) and the counted alerts (info 10, warning 25): the annex is left out
+  assert.deepEqual(kpis, ["64 / 100comfort", "0critical", "1to watch", "1info", "1rooms OK"]);
+  const rows = content.all((e) => e.className.startsWith("prow "));
+  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "alert-title")[0].textContent), ["Office — too_cold", "Living — too_hot", "Cellar — condensation_risk"]);
+  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "gain").map((g) => g.textContent).join("")), ["+25 pts", "+10 pts", ""]);
+  // The office's heating, boosted: the time left on its button
+  const act = rows[0].all((e) => e.className.startsWith("act"))[0];
+  assert.match(act.textContent, /^Boost · 40 min$/);
+  const groups = content.all((e) => e.className === "group").map((g) => g.all((e) => e.className === "gname")[0].textContent);
+  assert.deepEqual(groups, ["Living spaces", "Bedrooms", "Annexes · not counted"]);
+  const scores = content.all((e) => e.className.startsWith("gscore")).map((e) => e.textContent);
+  assert.deepEqual(scores, ["81/100", "100/100"]);
+  assert.deepEqual(content.all((e) => e.className.startsWith("rhold")).map((e) => e.textContent), ["Boost · 40 min"]);
 });
 
 test("device control: one pill opening a switch per family set up, partial while one is off", () => {

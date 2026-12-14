@@ -115,7 +115,7 @@ The heating season runs from October 15 to April 15 (change the dates under the 
 
 ## The comfort score
 
-Each room has a score from 0 to 100 %: 100 when everything is fine, lowered by each problem according to its severity. The home's score (in the top bar) is the average of the living spaces. Its history tells you how comfortable a room was over a day or a week.
+Each room has a score from 0 to 100 %: 100 when everything is fine, lowered by each problem according to its severity. The home's score (in the top bar and the **Overview**) is 100 less each problem of the living spaces (annexes aside) and a little for what is short of an alert; the Overview lists the alerts by the points they would win back. Its history tells you how comfortable a room was over a day or a week.
 
 ## The alert calendar
 

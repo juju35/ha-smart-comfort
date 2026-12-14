@@ -99,7 +99,7 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 
 | Tab | What it's for |
 |---|---|
-| **Overview** | Active alerts with **Snooze** / **Got it**, readings and devices of each room, the notifications / device control / lighting switches (device control also per family) |
+| **Overview** | The comfort score with the counts by severity; the alerts to handle first, by the points they'd win back, with **Snooze** / **Got it** and a boost button; the rooms by type with their score; the notifications / device control / lighting switches (device control also per family) |
 | **Activity** | What Smart Comfort did and why, live and by day, with filters |
 | **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |

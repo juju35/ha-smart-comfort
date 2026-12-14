@@ -89,6 +89,8 @@ COMMON = {
 
 # Material Design Icons paths used by the panel, the form fields and the sidebar (from @mdi/js 7.4.47).
 ICONS = {
+    "alert-outline": "M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16",
+    "arrow-up-bold-circle-outline": "M12,7L17,12H14V16H10V12H7L12,7M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20Z",
     "window-shutter": "M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9M8 12H16V14H8V12M8 15H16V17H8V15M8 18H16V20H8V18Z",
     "window-shutter-open": "M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9Z",
     "flash": "M7,2V13H10V22L17,10H13L17,2H7Z",
@@ -580,10 +582,20 @@ def room_status(name, alerts, devices=None, lights=None, **values):
 
 STATUS = {
     "alerts": [
-        alert("bedroom", "Bedroom", "bad_air_outside", 4),
-        alert("living_room", "Living Room", "too_hot", 27.8, handled=True),
-        alert("living_room", "Living Room", "polluted_air", 47, handled=True, metric="pm25", threshold=25, pm25=47),
-        alert("office", "Office", "too_cold", 16.2),
+        alert("bedroom", "Bedroom", "bad_air_outside", 4, severity="info"),
+        alert("living_room", "Living Room", "too_hot", 27.8, handled=True, severity="warning"),
+        alert(
+            "living_room",
+            "Living Room",
+            "polluted_air",
+            47,
+            handled=True,
+            metric="pm25",
+            threshold=25,
+            pm25=47,
+            severity="warning",
+        ),
+        alert("office", "Office", "too_cold", 16.2, severity="warning"),
     ],
     "snoozes": {},
     "outdoor_temperature": 22.4,
@@ -605,6 +617,7 @@ STATUS = {
             co2=950,
             pm25=47,
             families=["climate", "fans", "purifiers"],
+            type="living_space",
         ),
         room_status(
             "Bedroom",
@@ -615,10 +628,11 @@ STATUS = {
             noise=64,
             open=["binary_sensor.bedroom_window"],
             families=["purifiers"],
+            type="bedroom",
         ),
-        room_status("Bathroom", [], humidity=64),
-        room_status("Office", ["too_cold"], temperature=16.2, families=["heating"]),
-        room_status("Entrance", [], None, {"light.entrance": {"target": None}}),
+        room_status("Bathroom", [], humidity=64, type="bathroom", score_penalty=8),
+        room_status("Office", ["too_cold"], temperature=16.2, families=["heating"], type="living_space"),
+        room_status("Entrance", [], None, {"light.entrance": {"target": None}}, type="annex", is_annex=True),
     ],
     "outdoors": [
         {

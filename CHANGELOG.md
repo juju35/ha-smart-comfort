@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.0 - 2026-12-14
+
+### Features
+- **Panel — a new Overview with the comfort score**, laid out like the other dashboards of the series: the home's score out of 100 with the counts of critical, to watch and info alerts and the rooms that are fine; the rooms short of an alert and the points they cost; **To handle first**, every alert with the points it would win back, **Snooze** / **Got it** and a one-hour boost of the room's device (the time left while it runs, a click ends it); the rooms in columns by type (living spaces, bedrooms, bathrooms, annexes not counted) with each group's score and a tile per room, a click opening it in the Rooms tab; the outdoor places last. The tiles replace the room filter and the detailed room cards.
+
 ## 3.0.0 - 2026-12-14
 
 ### Breaking changes

@@ -108,6 +108,56 @@ export const STYLE = `
   .crow .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
   .crow .knob.on { background: var(--success-color, #43a047); } .crow .knob.on::after { left: 14px; }
   .pill.on { color: color-mix(in srgb, var(--success-color, #43a047) 60%, var(--primary-text-color)); background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); border-color: transparent; }
+  /* Overview, as System Hub's Status tab: the score and the counts as tiles, the alerts by gain, the rooms by type. */
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .kpi, .rtile, .prow { --c: var(--secondary-text-color); }
+  .kpi.bad, .rtile.bad, .prow.bad, .gscore.bad, .dot.bad { --c: var(--error-color, #db4437); }
+  .kpi.warn, .rtile.warn, .prow.warn, .gscore.warn, .dot.warn { --c: #f5a623; }
+  .kpi.info, .rtile.info, .prow.info, .dot.info { --c: #2f80ed; }
+  .kpi.good, .rtile.good, .gscore.good, .dot.good { --c: var(--success-color, #43a047); }
+  .kpi { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; min-width: 0;
+    background: var(--secondary-background-color, rgba(127,127,127,.08)); }
+  .kbadge { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; --mdc-icon-size: 22px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .ktxt { display: flex; flex-direction: column; min-width: 0; font-size: 13px; color: var(--secondary-text-color); }
+  .ktxt b { font-size: 22px; font-weight: 500; line-height: 28px; color: var(--primary-text-color); white-space: nowrap; }
+  .kpi.bad .ktxt b, .kpi.warn .ktxt b, .kpi:first-child .ktxt b { color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color)); }
+  .gapline { font-size: 13px; color: var(--secondary-text-color); }
+  .gain { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap;
+    color: color-mix(in srgb, var(--success-color, #43a047) 65%, var(--primary-text-color));
+    background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }
+  .prio .card-header .hint { margin-left: auto; font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+  .prow { display: flex; align-items: center; gap: 12px; padding: 8px 10px; margin-top: 8px; border-radius: 10px;
+    background: color-mix(in srgb, var(--c) 9%, transparent); border: 1px solid color-mix(in srgb, var(--c) 22%, transparent); }
+  .prow .alert-body { flex: 1; min-width: 0; }
+  .act { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 12px; border-radius: 16px; cursor: pointer;
+    font: inherit; font-size: 13px; font-weight: 500; --mdc-icon-size: 16px; background: transparent;
+    border: 1px solid color-mix(in srgb, var(--primary-color) 60%, transparent); color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color)); }
+  .act ha-icon { color: var(--primary-color); }
+  .act.on, .act:hover { background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
+  .groups { display: grid; grid-template-columns: repeat(var(--gcols, 4), minmax(0, 1fr)); gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .groups { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); } }
+  .group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .gtitle { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; min-width: 0; }
+  .gtitle .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--secondary-text-color)); }
+  .gname { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gscore { flex: none; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 10px;
+    color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color)); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .gscore small { font-weight: 400; opacity: .7; }
+  .rtile { all: unset; box-sizing: border-box; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    background: var(--ha-card-background, var(--card-background-color, #fff)); border: 1px solid var(--divider-color); }
+  .rtile:hover { border-color: color-mix(in srgb, var(--c) 45%, transparent); }
+  .rtile:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  .rtile .kbadge { width: 36px; height: 36px; --mdc-icon-size: 20px; }
+  .rtxt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .rname { font-size: 14px; font-weight: 500; }
+  .rstate { font-size: 13px; color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color)); overflow-wrap: anywhere; }
+  .rtile.idle .rstate { color: var(--secondary-text-color); }
+  .rdet { font-size: 12px; color: var(--secondary-text-color); }
+  .rhold { align-self: flex-start; margin-top: 4px; font-size: 11px; padding: 1px 8px; border-radius: 9px;
+    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); color: var(--secondary-text-color); }
+  .rhold.boost { background: color-mix(in srgb, var(--primary-color) 14%, transparent); color: color-mix(in srgb, var(--primary-color) 50%, var(--primary-text-color)); }
+  .rscore { flex: none; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   .otiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
   .otile { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 10px; box-sizing: border-box;
     background: var(--secondary-background-color, rgba(127,127,127,.08)); --c: #8a96a3; }

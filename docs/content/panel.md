@@ -34,12 +34,15 @@ The sidebar item carries a badge with the number of active alerts, coloured by t
 
 ## Overview
 
-Your daily view.
+Your daily view, laid out like System Hub's Status tab.
 
+- **The score**: the home's comfort out of 100, then how many alerts are critical, to watch and for information, and how many rooms are fine. Under it, the rooms short of an alert (a heated room below its setpoint, humidity out of range) and the points they cost.
 - **Switches** for the notifications, the device control and the adaptive lighting. The device control switch opens a menu to turn off one family only (air conditioners, fans, purifiers, dehumidifiers, heating, covers). With a [central heating switch](devices.md), a **Central heating** pill shows whether it's on, amber with the number of rooms calling for heat; click it to see the switch.
-- **To handle**: the active alerts, with **Snooze** (no notification for 4 hours) and **Got it** (no more reminders for this problem).
-- **Rooms**: the readings and devices of each room, what each device is aiming for, and the devices currently left alone because you changed them by hand.
-- A **room filter** above: the rooms with alerts first, the fine ones grouped behind "+ N OK".
+- **To handle first**: every alert, the one that would win the score the most points first (**+25 pts**), with **Snooze** (no notification for 4 hours), **Got it** (no more reminders for this problem) and, when a device of the room can work on it, a button to boost it for an hour (**Cool 1 h**, **Heat 1 h**, **Purify 1 h**, **Dry 1 h**; the time left while it runs, a click ends it).
+- **Rooms by type**: living spaces, bedrooms, bathrooms and annexes in columns, each with its score; a tile per room with its state, its readings and a *Boost* or *Paused* badge. Click a room to open it in the **Rooms** tab. The outdoor places come last.
+
+> [!EXAMPLE]
+> The score reads 55: the office is too cold (**+25 pts**) and the bedroom's windows should be closed (**+10 pts**). Click **Heat 1 h** on the office's line: the heating goes to comfort at once, and the office tile shows *Boost · 60 min*.
 
 ## Activity
 

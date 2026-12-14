@@ -1,8 +1,21 @@
 // ── Overview tab ──
 // The Overview tab: the home at a glance, its rooms, the outdoor places and the device control menu; the start card
 // when nothing is set up yet. Methods of SmartComfortPanel, copied onto its prototype at registration.
-import { DOMAIN, KIND_ICONS, unitOf } from "./constants.js";
+import { DOMAIN, KIND_ICONS, SCORE_PENALTY, unitOf } from "./constants.js";
+
 import { intlLocale } from "./language.js";
+
+// Each boost the overview offers (smart_comfort.boost): its button's label, the device families it runs, the alerts
+// it works on.
+const OV_BOOST_BY_ACTION = [
+  ["cool", ["climate", "fans"], ["too_hot"]],
+  ["heat", ["heating"], ["too_cold"]],
+  ["purify", ["purifiers"], ["polluted_air", "tvoc_high", "hcho_high"]],
+  ["dry", ["dehumidifiers"], ["humidity_high", "condensation_risk"]],
+];
+const OV_BOOST = Object.fromEntries(
+  OV_BOOST_BY_ACTION.flatMap(([label, families, kinds]) => kinds.map((kind) => [kind, [label, families]]))
+);
 
 export class SmartComfortPanelOverview {
 
@@ -43,199 +56,11 @@ export class SmartComfortPanelOverview {
       return;
     }
 
-    // The comfort score, the points to watch and the outdoor temperature are in the tab's header (scbBanner)
-
-    // Over the rest: the room filter (the rooms with alerts as chips, the fine ones behind "+ N OK"), the
-    // notifications / device control / lighting switches as pills, then four tiles of the chart.
-    const summary = this._el("div", "summary ov");
-    const annex = new Set((s.rooms || []).filter((r) => r.is_annex).map((r) => r.room_id));
-    const open = (s.alerts || []).filter((a) => !annex.has(a.room));
-    const rooms = s.rooms || [];
-    // A room by its id (its name in an older status), an alert in it by the same
-    const keyOf = (room) => room.room_id ?? room.name;
-    const inRoom = (a, room) => (room.room_id !== undefined ? a.room === room.room_id : a.room_name === room.name);
-    this._room = rooms.some((r) => keyOf(r) === this._room) ? this._room : "";
-    const countOf = (room) => s.alerts.filter((a) => inRoom(a, room)).length;
-    const watched = rooms.filter((r) => countOf(r) > 0).sort((x, y) => countOf(y) - countOf(x) || x.name.localeCompare(y.name));
-    const fine = rooms.filter((r) => countOf(r) === 0);
-    const filters = this._el("div", "filters");
-    const chip = (id, label, n, tone) => {
-      const c = this._el("button", `fchip${(this._room || "") === id ? " on" : ""}`);
-      c.dataset.room = id;
-      c.setAttribute("aria-pressed", String((this._room || "") === id));
-      if (tone) c.append(this._el("i", `dot ${tone}`));
-      c.append(document.createTextNode(label));
-      if (n) c.append(this._el("span", "cnt", String(n)));
-      c.addEventListener("click", () => {
-        this._room = this._room === id ? "" : id;
-        this._renderTab();
-      });
-      return c;
-    };
-    filters.append(chip("", this._t("all_rooms"), s.alerts.length));
-    const toneOf = (room) => (s.alerts.some((x) => inRoom(x, room) && x.severity === "critical") ? "bad" : "warn");
-    for (const r of watched) filters.append(chip(keyOf(r), r.name, countOf(r), toneOf(r)));
-    // The fine rooms: one chip when chosen, otherwise grouped in a popover (there can be many)
-    const chosenFine = this._room ? fine.find((r) => keyOf(r) === this._room) : null;
-    if (chosenFine) filters.append(chip(keyOf(chosenFine), chosenFine.name, 0, "good"));
-    const others = fine.filter((r) => r !== chosenFine);
-    if (others.length) {
-      const more = this._el("details", "more");
-      const sum = this._el("summary", "fchip", this._t("n_ok_rooms", { n: others.length }));
-      const pop = this._el("div", "pop");
-      for (const r of others) pop.append(chip(keyOf(r), r.name, 0, "good"));
-      more.append(sum, pop);
-      filters.append(more);
-    }
-    const spacer = this._el("span", "grow");
-    filters.append(spacer);
-    const toggle = (on, onIcon, offIcon, onKey, offKey, key) => {
-      const b = this._el("button", `pill${on ? " on" : ""}`);
-      const i = document.createElement("ha-icon");
-      i.icon = on ? onIcon : offIcon;
-      b.append(i, document.createTextNode(this._t(on ? onKey : offKey)));
-      b.addEventListener("click", () =>
-        this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: this._switch(key) })
-      );
-      return b;
-    };
-    filters.append(
-      toggle(s.notifications_enabled, "mdi:bell", "mdi:bell-off", "notifications_on", "notifications_off", "notifications"),
-      this._controlMenu(s, toggle),
-      ...(s.central_heating ? [this._centralPill(s)] : []),
-      ...(rooms.some((r) => Object.keys(r.lights || {}).length)
-        ? [toggle(s.lighting_enabled, "mdi:lightbulb-auto", "mdi:lightbulb-off-outline", "lighting_on", "lighting_off", "lighting")]
-        : [])
-    );
-    summary.append(filters);
-    const otile = (tone, icon, label, state, count) => {
-      const t = this._el("div", `otile ${count || tone !== "warn" ? tone : "rest"}`);
-      const past = this._el("span", "pastille");
-      const i = document.createElement("ha-icon");
-      i.icon = icon;
-      past.append(i);
-      if (count) past.append(this._el("span", "pbadge", String(count)));
-      const tl = this._el("span", "tl");
-      tl.append(this._el("span", "tn", label), this._el("span", "ts", state));
-      t.append(past, tl);
-      return t;
-    };
-    const handled = open.filter((a) => a.handled).length;
-    const c = this._comfort(s);
-    const tiles = this._el("div", "otiles");
-    tiles.append(
-      otile(c.tone === "good" ? "good" : c.tone, "mdi:alert-circle-outline", this._t("active_alerts"), open.length ? this._t("n_handled", { n: handled }) : this._t("no_alerts"), open.length),
-      otile("info", "mdi:home-thermometer-outline", this._t("outdoor"), `${this._format(s.outdoor_temperature)} °C`, 0),
-      ...(typeof s.outdoor_air === "number"
-        ? [otile(s.outdoor_air >= 4 ? "warn" : "good", "mdi:weather-hazy", this._t("outdoor_air"), `${this._format(s.outdoor_air, 0)}/6`, 0)]
-        : []),
-      ...(typeof s.outdoor_noise === "number" || s.night
-        ? [
-            otile(
-              "night",
-              s.night ? "mdi:weather-night" : "mdi:volume-medium",
-              this._t(typeof s.outdoor_noise === "number" ? "outdoor_noise" : "quiet_night"),
-              [typeof s.outdoor_noise === "number" ? `${this._format(s.outdoor_noise, 0)} dB` : "", s.night && typeof s.outdoor_noise === "number" ? this._t("quiet_night") : ""].filter(Boolean).join(" · ") || this._t("quiet_night"),
-              0
-            ),
-          ]
-        : [])
-    );
-    summary.append(tiles);
-    content.append(summary);
-
-    // To handle: the active alerts (of the room chosen), snooze and acknowledge on each, Notify now under them
-    const alerts = this._card(this._t("to_handle"), "mdi:bell-ring-outline");
-    const chosen = rooms.find((r) => keyOf(r) === this._room);
-    const shown = s.alerts.filter((a) => !chosen || inRoom(a, chosen));
-    if (!shown.length) {
-      alerts.append(this._el("div", "empty", this._t("no_alerts")));
-    }
-    for (const a of shown) {
-      const row = this._el("div", "alert");
-      const i = document.createElement("ha-icon");
-      i.icon = KIND_ICONS[a.kind] || "mdi:alert";
-      i.className = `kind ${a.kind}`;
-      const body = this._el("div", "alert-body");
-      body.append(this._el("div", "alert-title", `${a.room_name} · ${this._kindName(a.kind)}`));
-      const unit = unitOf(a);
-      const value = a.kind === "ventilate" || a.kind === "close_windows" ? a.temperature : a.value;
-      const digits = ["co2_high", "tvoc_high", "hcho_high", "polluted_air", "bad_air_outside"].includes(a.kind) ? 0 : 1;
-      const parts = [`${this._format(value, digits)}${unit === "/6" ? "" : " "}${unit}`];
-      parts.push(`${this._t("since")} ${this._time(a.since)}`);
-      parts.push(a.notified_at ? `${this._t("notified")} ${this._time(a.notified_at)}` : this._t("pending"));
-      body.append(this._el("div", "alert-meta", parts.join(" · ")));
-      const badges = this._el("div", "badges");
-      for (const flag of ["snoozed", "acknowledged", "handled"]) {
-        if (a[flag]) badges.append(this._el("span", `badge ${flag}`, this._t(flag)));
-      }
-      body.append(badges);
-      const actions = this._el("div", "row-actions");
-      actions.append(
-        this._iconButton("mdi:alarm-snooze", this._t("snooze"), () =>
-          this._service("snooze", { rooms: [a.room], kinds: [a.kind] })
-        ),
-        this._iconButton("mdi:check", this._t("acknowledge"), () =>
-          this._service("acknowledge", { rooms: [a.room], kinds: [a.kind] })
-        )
-      );
-      row.append(i, body, actions);
-      alerts.append(row);
-    }
-    const footer = this._el("div", "card-actions");
-    footer.append(this._button(this._t("notify_now"), () => this._service("notify_now")));
-    if (Object.keys(s.snoozes || {}).length || s.alerts.some((a) => a.snoozed)) {
-      footer.append(this._button(this._t("unsnooze"), () => this._service("unsnooze")));
-    }
-    alerts.append(footer);
-    content.append(alerts);
-
-    const grid = this._el("div", "grid");
-    for (const room of s.rooms.filter((r) => !chosen || r === chosen)) {
-      const conf = (this._config.options.rooms || []).find((r) => r.name === room.name);
-      const card = this._card(room.name, this._roomIcon(conf || room));
-      card.classList.add(room.alerts.length ? "has-alert" : "is-ok");
-      card.append(
-        this._chips([
-          ["mdi:thermometer", room.temperature, (v) => `${this._format(v)} °C`],
-          ["mdi:molecule-co2", room.co2, (v) => `${this._format(v, 0)} ppm`],
-          ["mdi:spray", room.tvoc, (v) => `${this._label("room", "tvoc")} ${this._format(v, 0)} µg/m³`],
-          ["mdi:molecule", room.hcho, (v) => `HCHO ${this._format(v, 0)} µg/m³`],
-          ["mdi:blur", room.pm25, (v) => `PM2.5 ${this._format(v, 0)} µg/m³`],
-          ["mdi:blur-radial", room.pm10, (v) => `PM10 ${this._format(v, 0)} µg/m³`],
-          ["mdi:air-filter", room.air_quality, (v) => `${this._format(v, 0)}/6`],
-          ["mdi:water-percent", room.humidity, (v) => `${this._format(v, 0)} %`],
-          ["mdi:volume-medium", room.noise, (v) => `${this._format(v, 0)} dB`],
-          ["mdi:window-open-variant", room.open?.length || null, (n) => `${this._t("open")} (${n})`],
-        ])
-      );
-      card.append(
-        this._el(
-          "div",
-          "room-status",
-          room.alerts.length ? room.alerts.map((k) => this._kindName(k)).join(", ") : this._t("ok")
-        )
-      );
-      const devices = [...Object.entries(room.devices || {}), ...Object.entries(room.lights || {})];
-      if (devices.length) {
-        const list = this._el("div", "devices");
-        for (const [entityId, d] of devices) {
-          const state = this._hass.states[entityId];
-          const line = this._el("div", "device");
-          const name = state?.attributes?.friendly_name || entityId;
-          line.append(this._el("span", "device-name", name));
-          const info = [state ? this._hass.formatEntityState?.(state) ?? state.state : "–"];
-          if (d.target) info.push(`${this._t("target")} ${this._targetLabel(d.target) ?? d.target}`);
-          if (d.override_until) info.push(`${this._t("manual")} ${this._time(d.override_until)}`);
-          line.append(this._el("span", "device-state", info.join(" · ")));
-          list.append(line);
-        }
-        card.append(list);
-      }
-      grid.append(card);
-    }
-    if (!chosen) for (const place of s.outdoors || []) grid.append(this._outdoorStatus(place));
-    content.append(grid);
+    // The comfort score, the points to watch and the outdoor temperature are in the tab's header (scbBanner). Under
+    // it, as System Hub's Status tab: the score and the counts as tiles, the switches; the alerts to handle first, the
+    // one that gains the most points first; the rooms by type in columns, each with its score, and the outdoor places.
+    const score = this._ovScore(s);
+    content.append(this._ovSummary(s, score), this._ovPriority(s, score), this._ovGroups(s, score));
 
     if (s.last_notification) {
       const last = this._card(this._t("last_notification"), "mdi:bell-outline");
@@ -246,43 +71,259 @@ export class SmartComfortPanelOverview {
     }
   }
 
-  /** Chips of the values that are numbers: [icon, value, text of the value]. */
-  _chips(entries) {
-    const chips = this._el("div", "chips");
-    for (const [icon, value, text] of entries) {
-      if (typeof value !== "number") continue;
-      const c = this._el("span", "chip");
-      const i = document.createElement("ha-icon");
-      i.icon = icon;
-      c.append(i, document.createTextNode(text(value)));
-      chips.append(c);
-    }
-    return chips;
+  /**
+   * The home's score, as the header's (_comfort): 100 less the rooms' mean gap short of an alert and each alert's
+   * penalty by its severity, the annexes left out. With each alert's gain (the points the score would win were it
+   * over), the counts by severity, each room's own score and the rooms short of an alert.
+   */
+  _ovScore(s) {
+    const rooms = s.rooms || [];
+    const annex = new Set(rooms.filter((r) => r.is_annex).map((r) => r.room_id));
+    const counted = (s.alerts || []).filter((a) => !annex.has(a.room));
+    const living = rooms.filter((r) => !r.is_annex);
+    const gaps = living.length ? Math.round(living.reduce((sum, r) => sum + (Number(r.score_penalty) || 0), 0) / living.length) : 0;
+    const penalty = (a) => SCORE_PENALTY[a.severity] ?? SCORE_PENALTY.info;
+    const total = (list) => Math.max(0, 100 - gaps - list.reduce((sum, a) => sum + penalty(a), 0));
+    const score = total(counted);
+    const gains = new Map(counted.map((a) => [a, total(counted.filter((x) => x !== a)) - score]));
+    const counts = { critical: 0, warning: 0, info: 0 };
+    for (const a of counted) counts[a.severity in counts ? a.severity : "info"] += 1;
+    const roomScore = (r) =>
+      Math.max(0, 100 - (Number(r.score_penalty) || 0) - (s.alerts || []).filter((a) => a.room === r.room_id).reduce((sum, a) => sum + penalty(a), 0));
+    const short = living.filter((r) => Number(r.score_penalty) > 0);
+    const tone = score >= 80 ? "good" : score >= 50 ? "warn" : "bad";
+    return { score, tone, gains, counts, roomScore, short, gaps, okRooms: living.filter((r) => !(r.alerts || []).length).length };
   }
 
-  /** An outdoor place in the overview: its values, and each of its sensors with its state. */
-  _outdoorStatus(place) {
-    const conf = (this._config.options.outdoors || []).find((p) => p.name === place.name);
-    const card = this._card(place.name, this._roomIcon(conf || place, true));
-    card.classList.add("outdoor");
-    card.append(
-      this._chips([
-        ["mdi:thermometer", place.temperature, (v) => `${this._format(v)} °C`],
-        ["mdi:weather-hazy", place.air_quality, (v) => `${this._format(v, 0)}/6`],
-        ["mdi:volume-medium", place.noise, (v) => `${this._format(v, 0)} dB`],
-      ])
+  /** A tile of the summary: a round badge in its tone, the number and what it counts. */
+  _ovKpi(icon, value, label, tone) {
+    const t = this._el("div", `kpi ${tone}`);
+    const b = this._el("span", "kbadge");
+    b.append(this._iconOf(icon));
+    const txt = this._el("span", "ktxt");
+    txt.append(this._el("b", "", value), this._el("span", "", label));
+    t.append(b, txt);
+    return t;
+  }
+
+  /** The summary card: the score and the counts as tiles; what is short of an alert, then the switches. */
+  _ovSummary(s, c) {
+    const card = this._el("div", "summary ov");
+    const kpis = this._el("div", "kpis");
+    kpis.append(
+      this._ovKpi("mdi:home-thermometer-outline", `${c.score} / 100`, this._t("ov_comfort"), c.tone),
+      this._ovKpi("mdi:alert-circle-outline", String(c.counts.critical), this._t("ov_critical"), c.counts.critical ? "bad" : "idle"),
+      this._ovKpi("mdi:alert-outline", String(c.counts.warning), this._t("ov_watch"), c.counts.warning ? "warn" : "idle"),
+      this._ovKpi("mdi:information-outline", String(c.counts.info), this._t("ov_info"), c.counts.info ? "info" : "idle"),
+      this._ovKpi("mdi:check-circle-outline", String(c.okRooms), this._t("ov_rooms_ok"), c.okRooms ? "good" : "idle")
     );
-    const list = this._el("div", "devices");
-    for (const entityId of place.sensors) {
-      const state = this._hass.states[entityId];
-      const line = this._el("div", "device");
-      line.append(this._el("span", "device-name", state?.attributes?.friendly_name || entityId));
-      line.append(this._el("span", "device-state", state ? (this._hass.formatEntityState?.(state) ?? state.state) : "–"));
-      list.append(line);
+    card.append(kpis);
+    const row = this._el("div", "filters");
+    if (c.gaps > 0) {
+      const gap = this._el("span", "gapline", `${this._t("ov_gap")} · ${c.short.map((r) => r.name).join(", ")}`);
+      row.append(gap, this._el("span", "gain", this._t("ov_gain", { n: c.gaps })));
     }
-    if (!place.sensors.length) list.append(this._el("div", "device-state", this._t("no_sensor")));
-    card.append(list);
+    row.append(this._el("span", "grow"));
+    const toggle = (on, onIcon, offIcon, onKey, offKey, key) => {
+      const b = this._el("button", `pill${on ? " on" : ""}`);
+      const i = document.createElement("ha-icon");
+      i.icon = on ? onIcon : offIcon;
+      b.append(i, document.createTextNode(this._t(on ? onKey : offKey)));
+      b.addEventListener("click", () =>
+        this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: this._switch(key) })
+      );
+      return b;
+    };
+    row.append(
+      toggle(s.notifications_enabled, "mdi:bell", "mdi:bell-off", "notifications_on", "notifications_off", "notifications"),
+      this._controlMenu(s, toggle),
+      ...(s.central_heating ? [this._centralPill(s)] : []),
+      ...((s.rooms || []).some((r) => Object.keys(r.lights || {}).length)
+        ? [toggle(s.lighting_enabled, "mdi:lightbulb-auto", "mdi:lightbulb-off-outline", "lighting_on", "lighting_off", "lighting")]
+        : [])
+    );
+    card.append(row);
     return card;
+  }
+
+  /** A duration in minutes, in words: "45 min", "1 h", "1 h 10". */
+  _ovDuration(minutes) {
+    if (minutes < 60) return this._t("dur_min", { n: minutes });
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m ? this._t("dur_hm", { h, m: String(m).padStart(2, "0") }) : this._t("dur_h", { h });
+  }
+
+  _ovLeft(iso) {
+    return this._ovDuration(Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60000)));
+  }
+
+  /** The boosts and pauses under way (of the room, when given), the time left still to come. */
+  _ovHolds(s, roomId) {
+    const now = Date.now();
+    return (s.holds || []).filter((h) => Date.parse(h.until) > now && (roomId === undefined || h.room === roomId));
+  }
+
+  /**
+   * An alert's button when a device of its room can work on it (too hot: cool, too cold: heat, polluted: purify, damp:
+   * dry): a boost of an hour; while they run, the time left, and a tap ends it. None while the control is off.
+   */
+  _ovAction(s, a) {
+    const action = OV_BOOST[a.kind];
+    if (!action || !s.control_enabled) return null;
+    const room = (s.rooms || []).find((r) => r.room_id === a.room);
+    const families = action[1].filter((f) => (room?.families || []).includes(f) && (s.control_families || {})[f] !== false);
+    if (!families.length) return null;
+    const boosted = this._ovHolds(s, a.room).filter((h) => h.kind === "boost" && families.includes(h.family));
+    const b = this._el("button", `act${boosted.length ? " on" : ""}`);
+    b.append(
+      this._iconOf("mdi:rocket-launch-outline"),
+      document.createTextNode(
+        boosted.length ? this._t("ov_boost_left", { left: this._ovLeft(boosted[0].until) }) : this._t(`act_${action[0]}`, { d: this._ovDuration(60) })
+      )
+    );
+    b.setAttribute("aria-pressed", String(boosted.length > 0));
+    b.addEventListener("click", () =>
+      boosted.length
+        ? this._service("resume_control", { devices: boosted.map((h) => h.entity_id) })
+        : this._service("boost", { rooms: [a.room], families, duration: 60 })
+    );
+    return b;
+  }
+
+  /** To handle first: every alert, tinted by its severity, the one that gains the most points first. */
+  _ovPriority(s, c) {
+    const alerts = [...(s.alerts || [])];
+    const card = this._card(`${this._t("ov_first")} · ${alerts.length}`, "mdi:arrow-up-bold-circle-outline");
+    card.classList.add("prio");
+    card.children[0]?.append(this._el("span", "muted hint", this._t("ov_first_hint")));
+    if (!alerts.length) card.append(this._el("div", "empty", this._t("no_alerts")));
+    const rank = { critical: 3, warning: 2, info: 1 };
+    alerts.sort((x, y) => (c.gains.get(y) ?? 0) - (c.gains.get(x) ?? 0) || (rank[y.severity] ?? 1) - (rank[x.severity] ?? 1));
+    for (const a of alerts) {
+      const tone = a.severity === "critical" ? "bad" : a.severity === "warning" ? "warn" : "info";
+      const row = this._el("div", `prow ${tone}`);
+      const badge = this._el("span", "kbadge");
+      badge.append(this._iconOf(KIND_ICONS[a.kind] || "mdi:alert"));
+      const body = this._el("div", "alert-body");
+      body.append(this._el("div", "alert-title", `${a.room_name} — ${this._kindName(a.kind)}`));
+      const unit = unitOf(a);
+      const value = a.kind === "ventilate" || a.kind === "close_windows" ? a.temperature : a.value;
+      const digits = ["co2_high", "tvoc_high", "hcho_high", "polluted_air", "bad_air_outside"].includes(a.kind) ? 0 : 1;
+      const parts = [`${this._format(value, digits)}${unit === "/6" ? "" : " "}${unit}`];
+      parts.push(`${this._t("since")} ${this._time(a.since)}`);
+      parts.push(a.notified_at ? `${this._t("notified")} ${this._time(a.notified_at)}` : this._t("pending"));
+      for (const flag of ["snoozed", "acknowledged", "handled"]) if (a[flag]) parts.push(this._t(flag));
+      body.append(this._el("div", "alert-meta", parts.join(" · ")));
+      row.append(badge, body);
+      const gain = c.gains.get(a);
+      if (gain > 0) row.append(this._el("span", "gain", this._t("ov_gain", { n: gain })));
+      const act = this._ovAction(s, a);
+      if (act) row.append(act);
+      row.append(
+        this._iconButton("mdi:alarm-snooze", this._t("snooze"), () => this._service("snooze", { rooms: [a.room], kinds: [a.kind] })),
+        this._iconButton("mdi:check", this._t("acknowledge"), () => this._service("acknowledge", { rooms: [a.room], kinds: [a.kind] }))
+      );
+      card.append(row);
+    }
+    const footer = this._el("div", "card-actions");
+    footer.append(this._button(this._t("notify_now"), () => this._service("notify_now")));
+    if (Object.keys(s.snoozes || {}).length || alerts.some((a) => a.snoozed)) {
+      footer.append(this._button(this._t("unsnooze"), () => this._service("unsnooze")));
+    }
+    card.append(footer);
+    return card;
+  }
+
+  /** The rooms by type in columns (living spaces, bedrooms, bathrooms, annexes not counted), then the outdoors. */
+  _ovGroups(s, c) {
+    const rooms = s.rooms || [];
+    const wrap = this._el("div", "groups");
+    const toneOf = (r) =>
+      (r.alerts || []).length
+        ? (s.alerts || []).some((a) => a.room === r.room_id && a.severity === "critical")
+          ? "bad"
+          : (s.alerts || []).some((a) => a.room === r.room_id && a.severity === "warning")
+            ? "warn"
+            : "info"
+        : "good";
+    for (const type of ["living_space", "bedroom", "bathroom", "annex"]) {
+      const mine = rooms.filter((r) => (r.type || (r.is_annex ? "annex" : "living_space")) === type);
+      if (!mine.length) continue;
+      const annex = type === "annex";
+      const scores = mine.map(c.roomScore);
+      const gscore = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      const gtone = annex ? "idle" : gscore >= 80 ? "good" : gscore >= 50 ? "warn" : "bad";
+      const section = this._el("section", "group");
+      const h = this._el("h2", "gtitle");
+      h.append(this._el("i", `dot ${gtone}`), this._el("span", "gname", annex ? `${this._t("grp_annex")} · ${this._t("ov_not_counted")}` : this._t(`grp_${type}`)));
+      if (!annex) {
+        const pill = this._el("span", `gscore ${gtone}`, String(gscore));
+        pill.append(this._el("small", "", "/100"));
+        h.append(pill);
+      }
+      section.append(h);
+      for (const r of mine) {
+        const tone = toneOf(r);
+        const tile = this._el("button", `rtile ${tone}`);
+        const badge = this._el("span", "kbadge");
+        const conf = (this._config.options.rooms || []).find((x) => x.name === r.name);
+        badge.append(this._iconOf(this._roomIcon(conf || r)));
+        const txt = this._el("span", "rtxt");
+        txt.append(this._el("span", "rname", r.name));
+        const state = (r.alerts || []).length ? r.alerts.map((k) => this._kindName(k)).join(", ") : this._t("ok");
+        txt.append(this._el("span", "rstate", state));
+        const values = [
+          typeof r.temperature === "number" ? `${this._format(r.temperature)} °C` : "",
+          typeof r.humidity === "number" ? `${this._format(r.humidity, 0)} %` : "",
+          typeof r.co2 === "number" ? `${this._format(r.co2, 0)} ppm` : "",
+        ].filter(Boolean);
+        if (values.length) txt.append(this._el("span", "rdet", values.join(" · ")));
+        const holds = this._ovHolds(s, r.room_id);
+        const hold = holds.find((x) => x.kind === "boost") || holds[0];
+        if (hold) {
+          txt.append(this._el("span", `rhold ${hold.kind}`, this._t(hold.kind === "boost" ? "ov_boost_left" : "ov_paused_left", { left: this._ovLeft(hold.until) })));
+        }
+        tile.append(badge, txt);
+        if (!annex) tile.append(this._el("span", "rscore", String(c.roomScore(r))));
+        tile.setAttribute("aria-label", `${r.name}: ${state}`);
+        tile.addEventListener("click", () => {
+          // The room opened in the Rooms tab.
+          const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
+          if (index >= 0) this._expanded?.add(index);
+          this._goTab("rooms");
+        });
+        section.append(tile);
+      }
+      wrap.append(section);
+    }
+    const places = s.outdoors || [];
+    if (places.length) {
+      const section = this._el("section", "group");
+      const h = this._el("h2", "gtitle");
+      h.append(this._el("i", "dot idle"), this._el("span", "gname", this._t("outdoors")));
+      section.append(h);
+      for (const place of places) {
+        const conf = (this._config.options.outdoors || []).find((p) => p.name === place.name);
+        const tile = this._el("button", `rtile ${typeof place.air_quality === "number" && place.air_quality >= 4 ? "warn" : "idle"}`);
+        const badge = this._el("span", "kbadge");
+        badge.append(this._iconOf(this._roomIcon(conf || place, true)));
+        const txt = this._el("span", "rtxt");
+        txt.append(this._el("span", "rname", place.name));
+        txt.append(this._el("span", "rstate", typeof place.temperature === "number" ? `${this._format(place.temperature)} °C` : "–"));
+        const det = [
+          typeof place.air_quality === "number" ? `${this._t("outdoor_air")} ${this._format(place.air_quality, 0)}/6` : "",
+          typeof place.noise === "number" ? `${this._format(place.noise, 0)} dB` : "",
+        ].filter(Boolean);
+        if (det.length) txt.append(this._el("span", "rdet", det.join(" · ")));
+        tile.append(badge, txt);
+        tile.addEventListener("click", () => this._goTab("outdoors"));
+        section.append(tile);
+      }
+      wrap.append(section);
+    }
+    wrap.setAttribute("style", `--gcols: ${Math.min(5, Math.max(1, wrap.children.length))}`);
+    return wrap;
   }
 
   // The central heating switch (#151): amber while on with the number of rooms calling for heat, plain while off,

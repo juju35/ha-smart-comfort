@@ -78,6 +78,8 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
     return {
         "room_id": room.id,
         "is_annex": room.is_annex,
+        # Living space, bedroom, bathroom or annex: the overview groups the rooms by it.
+        "type": room.type,
         "temperature": reading.temperature,
         "co2": reading.co2,
         "tvoc": reading.tvoc,
@@ -170,6 +172,8 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
             if any(getattr(r, family) for r in manager.settings.rooms)
         },
         "heat_demand": list(manager.heat_demand),
+        # The pauses and boosts under way (smart_comfort.pause_control, boost).
+        "holds": manager.holds(now),
         "central_heating": central_info(manager, now),
         "lighting_enabled": manager.lighting_enabled,
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation()),
