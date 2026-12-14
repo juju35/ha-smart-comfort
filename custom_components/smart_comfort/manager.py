@@ -672,14 +672,23 @@ class SmartComfort:
         if self._outdoor_cache is not None and self._outdoor_cache[0] == now:
             return self._outdoor_cache[1]
         settled = self._settled(now)
+        # Read first: the sensors gone quiet are known once read (_live).
+        readings = (self.outdoor(), self.outdoor_noise(), self.outdoor_air(), self.outdoor_humidity())
         gone = {"outdoor"} if self._outdoor_gone(settled) else set()
         for name, outdoor_sensors in (
+            ("outdoor", self.settings.outdoor),
             ("outdoor_noise", self.settings.outdoor_noise),
             ("outdoor_air", self.settings.outdoor_air),
+            ("outdoor_humidity", self.settings.outdoor_humidity),
         ):
-            if settled and outdoor_sensors and all(self.hass.states.get(e) is None for e in outdoor_sensors):
+            # Every sensor of the kind gone or gone quiet: its alerts end instead of holding on a value no longer known.
+            if (
+                settled
+                and outdoor_sensors
+                and all(self.hass.states.get(e) is None or e in self._stale_now for e in outdoor_sensors)
+            ):
                 gone.add(name)
-        values = (self.outdoor(), self.outdoor_noise(), self.outdoor_air(), self.outdoor_humidity(), frozenset(gone))
+        values = (*readings, frozenset(gone))
         self._outdoor_cache = (now, values)
         return values
 
@@ -942,6 +951,9 @@ class SmartComfort:
                     ctx.airing_since = min(damp, default=None)
                 ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
                 states = states_by_room[room.id]
+                if not (self.control_enabled and self.settings.control_enabled):
+                    # The control off: a boost over still goes back to rest (nothing else would turn it off).
+                    commands += self.controller.finish_boosts(now, room, states)
                 if self.control_enabled:
                     commands += self.controller.evaluate(now, local, room, ctx, states, self.families)
                     if room.displays:
@@ -1459,7 +1471,9 @@ class SmartComfort:
         (their switch off) are not boosted; nothing to boost is refused. Returns the boosted entity ids."""
         async with self._lock:
             now = dt_util.utcnow()
-            allowed = tuple(f for f in BOOST_FAMILIES if self.control_enabled and self.families.get(f, True))
+            # The control off (its switch, or control.enabled: false): nothing would end the boost.
+            control = self.control_enabled and self.settings.control_enabled
+            allowed = tuple(f for f in BOOST_FAMILIES if control and self.families.get(f, True))
             commands: list[Command] = []
             boosted: list[str] = []
             states: dict[str, dict[str, DeviceState]] = {}

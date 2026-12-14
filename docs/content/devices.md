@@ -189,7 +189,7 @@ Two actions take a device off Smart Comfort's hands for a while, then give it ba
 - **`smart_comfort.boost`** runs the devices at full effect: the air conditioner cools, a fan or a purifier goes to its window boost, a dehumidifier dries, a heater goes to comfort. When it's over, Smart Comfort applies what the room needs again — and turns the device back to rest if the room needs nothing. Covers have no boost, and a family you switched off isn't boosted.
 - **`smart_comfort.resume_control`** ends the pauses and boosts now.
 
-Give them `rooms`, `devices` or `families` (`climate`, `fans`, `purifiers`, `dehumidifiers`, `heating`, `covers`); without any, every room. Pauses and boosts survive a restart, and the room's comfort sensor shows them (`paused_until`, `boost_until`).
+Give them `rooms`, `devices` or `families` (`climate`, `fans`, `purifiers`, `dehumidifiers`, `heating`, `covers`); without any, every room. Pauses and boosts survive a restart, and the room's comfort sensor shows them (`paused_until`, `boost_until`). A boost's commands are listed in the **Activity** tab; a pause sends nothing, so it isn't. With the device control off, there's no boost, and one already running still ends on time.
 
 > [!EXAMPLE]
 > Guests arrive in 45 minutes: boost the living room's air conditioner and fans for 45 minutes. When they ring, the room is cool; if it's still warm afterwards, the air conditioner keeps cooling for the room, else it turns off.

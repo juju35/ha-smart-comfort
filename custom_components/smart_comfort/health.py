@@ -8,11 +8,11 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from .const import CONF_ENTITY_ID, CONF_NOTIFY, CONF_PRESENCE_LIGHTS, CONF_TAG, CONF_URL
+from .const import CONF_AREA, CONF_ENTITY_ID, CONF_NAME, CONF_NOTIFY, CONF_PRESENCE_LIGHTS, CONF_TAG, CONF_URL
 
 ENTITY_ID = re.compile(r"^[a-z0-9_]+\.[a-z0-9_]+$")
-# Keys whose values look like entity ids without being entities (notify actions).
-SKIPPED = frozenset({CONF_NOTIFY, CONF_URL, CONF_TAG})
+# Keys whose values may look like entity ids without being entities (notify actions, names of rooms and areas).
+SKIPPED = frozenset({CONF_NOTIFY, CONF_URL, CONF_TAG, CONF_NAME, CONF_AREA})
 
 
 def _skipped(key: str | None, value: Any) -> bool:
