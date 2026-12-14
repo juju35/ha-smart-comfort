@@ -703,7 +703,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`) and `stale_sensors` as attributes |
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
 | `sensor.smart_comfort_<room>_alert_since` | When the room's oldest current alert started (none without one), kept across restarts |
-| `sensor.smart_comfort_<room>_open_since` | When an opening of the room was opened (none while all are closed), kept across restarts; rooms with openings only |
+| `sensor.smart_comfort_<room>_open_since` | When an opening of the room was opened (none while all are closed), kept across restarts — closed and opened again while Home Assistant was off, the first opening still counts; rooms with openings only |
 | `sensor.smart_comfort_last_notification` | Time of the last notification, with its `title`, `message`, `severity` |
 | `binary_sensor.smart_comfort_heat_demand` | On while a heater of a room really heats; the `rooms` calling for heat and the `central_heating` switch as attributes |
 | `calendar.smart_comfort_comfort_alerts` | One event per alert, from its start to its end, kept 90 days |
@@ -725,7 +725,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `smart_comfort.get_config` | | Returns the options in use |
 | `smart_comfort.reload` | | Reads the YAML again and applies what changed; returns `applied` and `conflicts` |
 | `smart_comfort.pause_control` | `duration` (min, 60), `rooms`, `devices`, `families` | Leave the devices alone for a while, whatever the rooms need; returns the `devices` paused |
-| `smart_comfort.boost` | `duration` (min, 60), `rooms`, `devices`, `families` | Full effect for a while: an air conditioner cooling, a fan or a purifier at its window boost, a dehumidifier drying, a heater at comfort. Then back to what the room needs (to rest when it needs nothing). Not for covers, nor for a family switched off; returns the `devices` boosted |
+| `smart_comfort.boost` | `duration` (min, 60), `rooms`, `devices`, `families` | Full effect for a while: an air conditioner cooling, a fan or a purifier at its window boost, a dehumidifier drying, a heater at comfort. Then back to what the room needs (to rest when it needs nothing). Not for covers, nor for a family or the device control switched off; returns the `devices` boosted. A boost running when the control is switched off still ends on time |
 | `smart_comfort.resume_control` | `rooms`, `devices` | End the pauses and boosts now; returns the `devices` resumed |
 
 Rooms are given by name or id (`Living room` or `living_room`). Without `rooms` nor `devices`, every room. `families`: `climate`, `fans`, `purifiers`, `dehumidifiers`, `heating`, `covers` (no boost). Pauses and boosts are kept across restarts.

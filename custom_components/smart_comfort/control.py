@@ -637,6 +637,16 @@ class Controller:
         self.resume(over)
         return over
 
+    def finish_boosts(self, now: datetime, room: Room, states: dict[str, DeviceState]) -> list[Command]:
+        """The boosts of the room over while the control is off: their devices back to rest, not left on."""
+        cmds: list[Command] = []
+        for dev in room.controlled():
+            if (boosted := self.ending.pop(dev.entity_id, None)) is None:
+                continue
+            if (decision := self._rest_decision(now, dev, states, boosted)) is not None:
+                cmds += self._device(now, dev.entity_id, states, decision)
+        return cmds
+
     def held(self, entity_id: str, now: datetime) -> bool:
         """Paused or boosted by an action until later."""
         hold = self.holds.get(entity_id)

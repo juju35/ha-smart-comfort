@@ -253,3 +253,43 @@ async def test_time_in_state_sensors(hass: HomeAssistant, notify, fan_calls, fre
     _states(hass)
     await _evaluate(hass, entry)
     assert hass.states.get("sensor.smart_comfort_sejour_open_since").state == "unknown"
+
+
+async def test_boost_over_with_the_control_off(hass: HomeAssistant, notify, fan_calls, freezer) -> None:
+    _states(hass)
+    entry = await _setup(hass)
+    await hass.services.async_call(DOMAIN, "boost", {"duration": 20}, blocking=True)
+    _states(hass, fan="on")
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": "switch.smart_comfort_device_control"}, blocking=True
+    )
+    freezer.tick(timedelta(minutes=21))
+    await _evaluate(hass, entry)
+    assert len(fan_calls["turn_off"]) == 1  # Not left on with nobody to turn it off.
+    await _evaluate(hass, entry)
+    assert len(fan_calls["turn_off"]) == 1
+
+
+async def test_no_boost_with_the_control_off_in_the_yaml(hass: HomeAssistant, notify, fan_calls) -> None:
+    _states(hass)
+    await _setup(hass, {**OPTIONS, "control": {"enabled": False}})
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "boost", {}, blocking=True)
+    assert fan_calls["turn_on"] == []
+
+
+async def test_stale_outdoor_sensors_are_gone(hass: HomeAssistant, notify, fan_calls, freezer) -> None:
+    _states(hass)
+    entry = await _setup(hass, {**OPTIONS, "stale_after": 60})
+    freezer.tick(timedelta(minutes=61))
+    for entity_id in ("sensor.t_sejour", "sensor.t_chambre"):
+        hass.states.async_set(entity_id, "21", force_update=True)
+    await _evaluate(hass, entry)
+    reading = entry.runtime_data.readings["sejour"]
+    assert "outdoor" in reading.missing
+    assert entry.runtime_data.outdoor() is None
+
+
+def test_names_are_not_entities() -> None:
+    options = {"rooms": [{"name": "salon.tv", "area": "rez.bas", "temperature": "sensor.t"}]}
+    assert referenced(options) == {"sensor.t"}
