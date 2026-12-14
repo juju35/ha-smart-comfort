@@ -601,6 +601,7 @@ STATUS = {
             temperature=27.8,
             co2=950,
             pm25=47,
+            families=["climate", "fans", "purifiers"],
         ),
         room_status(
             "Bedroom",
@@ -610,9 +611,10 @@ STATUS = {
             temperature=21.3,
             noise=64,
             open=["binary_sensor.bedroom_window"],
+            families=["purifiers"],
         ),
         room_status("Bathroom", [], humidity=64),
-        room_status("Office", ["too_cold"], temperature=16.2),
+        room_status("Office", ["too_cold"], temperature=16.2, families=["heating"]),
         room_status("Entrance", [], None, {"light.entrance": {"target": None}}),
     ],
     "outdoors": [
@@ -634,6 +636,18 @@ STATUS = {
     "lighting_enabled": True,
     "lighting_phase": "day",
     "last_notification": None,
+    # Paused by smart_comfort.pause_control: the mini card's "On hold" line and the room tile's badge.
+    "holds": [
+        {
+            "entity_id": "fan.bedroom_purifier",
+            "name": "Bedroom purifier",
+            "room": "bedroom",
+            "room_name": "Bedroom",
+            "family": "purifiers",
+            "kind": "pause",
+            "until": "2026-10-24T12:55:00+00:00",
+        }
+    ],
 }
 
 # Nothing set up yet: no room, nothing measured, the last notification of an earlier setup.
@@ -975,7 +989,12 @@ def card_mock(status):
         "sensor.smart_comfort_active_alerts",
         "alerts",
         str(len(status["alerts"])),
-        {"alerts": status["alerts"], "snoozes": {}, "outdoor_temperature": status["outdoor_temperature"]},
+        {
+            "alerts": status["alerts"],
+            "snoozes": {},
+            "holds": status.get("holds", []),
+            "outdoor_temperature": status["outdoor_temperature"],
+        },
     )
     for room in status["rooms"]:
         slug = room["name"].lower().replace(" ", "_")

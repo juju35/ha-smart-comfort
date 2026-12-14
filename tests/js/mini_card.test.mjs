@@ -233,8 +233,10 @@ test("switches: tinted when on, a tap turns them off or on", () => {
   assert.equal(switches.length, 3);
   assert.deepEqual(
     switches.map((s) => s.attributes["aria-pressed"]),
-    ["true", "true", "false"]
+    ["true", undefined, "false"]
   );
+  // The Devices button opens its menu instead of switching.
+  assert.equal(switches[1].attributes["aria-expanded"], "false");
   switches[0].fire("click");
   switches[2].fire("click");
   assert.deepEqual(fake.calls, [
@@ -327,8 +329,8 @@ test("smart-comfort-card: the mini card's full view, standalone, never folded", 
   assert.equal(card.getCardSize(), 8);
   // Editor: the mini card's options but the compact view's.
   assert.deepEqual(Full.getStubConfig(), {});
-  assert.deepEqual(Full.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "illustration_theme", "rooms", "activity"]);
-  assert.deepEqual(Mini.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "illustration_theme", "rooms", "alerts", "activity", "zoom"]);
+  assert.deepEqual(Full.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "illustration_theme", "rooms", "activity", "hold_duration"]);
+  assert.deepEqual(Mini.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "illustration_theme", "rooms", "alerts", "activity", "zoom", "hold_duration"]);
   card.disconnectedCallback();
   mini.disconnectedCallback();
 });
@@ -512,4 +514,94 @@ test("TVOC and formaldehyde: the alerts read in µg/m³, the room tile shows the
   byClass(card, "zoom")[0].fire("click");
   assert.ok(byClass(card, "room")[0].classList.contains("alerting"));
   card.disconnectedCallback();
+});
+
+// Pause and boost: the alerts' buttons, the holds under way, the device menu, the room tiles' badges.
+function holdHass({ holds = [], families = ["climate", "fans"], switches } = {}) {
+  const alerts = [{ room: "living_room", room_name: "Living room", kind: "too_hot", value: 27.8, since: "2026-10-24T11:00:00Z" }];
+  const fake = fakeHass({ alerts, switches });
+  const room = fake.hass.states["sensor.smart_comfort_living_room"];
+  room.attributes = { ...room.attributes, room_id: "living_room", families };
+  fake.hass.states["sensor.smart_comfort_active_alerts"].attributes.holds = holds;
+  return fake;
+}
+const inAnHour = () => new Date(Date.now() + 59.5 * 60000).toISOString();
+
+function makeHeld(config = {}, options = {}) {
+  const fake = holdHass(options);
+  const card = new Mini();
+  card.setConfig(config);
+  card.hass = fake.hass;
+  card.connectedCallback();
+  return { card, fake };
+}
+
+test("alert button: boosts the room's devices that work on it, for hold_duration", () => {
+  const { card, fake } = makeHeld({ hold_duration: 45 });
+  const act = byClass(card, "act");
+  assert.equal(act.length, 1);
+  assert.equal(walk(act[0]).map((n) => n.textContent).join(""), "Cool 45 min");
+  act[0].fire("click");
+  assert.deepEqual(fake.calls, [["smart_comfort", "boost", { rooms: ["living_room"], families: ["climate", "fans"], duration: 45 }]]);
+  // No device of the room for it, or its family left alone: no button.
+  assert.equal(byClass(makeHeld({}, { families: ["heating"] }).card, "act").length, 0);
+  const alone = { notifications: "on", control: "on", lighting: "off", control_climate: "off", control_fans: "off" };
+  assert.equal(byClass(makeHeld({}, { switches: alone }).card, "act").length, 0);
+  // Only the family on is boosted.
+  const one = makeHeld({}, { switches: { ...alone, control_fans: "on" } });
+  byClass(one.card, "act")[0].fire("click");
+  assert.deepEqual(one.fake.calls[0][2].families, ["fans"]);
+  for (const c of [card, one.card]) c.disconnectedCallback();
+});
+
+test("holds: the time left on the alert, a line per room and kind, a tap ends it; badges on the room tiles", () => {
+  const until = inAnHour();
+  const holds = [
+    { entity_id: "climate.ac", name: "AC", room: "living_room", room_name: "Living room", family: "climate", kind: "boost", until },
+    { entity_id: "fan.living", name: "Fan", room: "living_room", room_name: "Living room", family: "fans", kind: "boost", until },
+  ];
+  const { card, fake } = makeHeld({}, { holds });
+  const act = byClass(card, "act")[0];
+  assert.ok(act.classList.contains("on"));
+  assert.equal(walk(act).map((n) => n.textContent).join(""), "Boost · 1 h");
+  assert.deepEqual(text(card, "htext"), ["Living room · AC, Fan · boost · 1 h"]);
+  const control = byClass(card, "switch").find((s) => s.dataset.key === "switch:control");
+  assert.ok(control.classList.contains("part"));
+  byClass(card, "hend")[0].fire("click");
+  act.fire("click");
+  assert.deepEqual(fake.calls, [
+    ["smart_comfort", "resume_control", { devices: ["climate.ac", "fan.living"] }],
+    ["smart_comfort", "resume_control", { devices: ["climate.ac", "fan.living"] }],
+  ]);
+  byClass(card, "zoom")[0].fire("click");
+  assert.deepEqual(text(card, "rhold"), ["Boost · 1 h"]);
+  // Over: gone.
+  const done = makeHeld({}, { holds: [{ ...holds[0], until: "2020-01-01T00:00:00Z" }] }).card;
+  assert.equal(byClass(done, "hold").length, 0);
+  for (const c of [card, done]) c.disconnectedCallback();
+});
+
+test("device menu: the control switch, a duration, then a pause or a boost of every device", () => {
+  const { card, fake } = makeHeld({ hold_duration: 90 });
+  const devices = () => byClass(card, "switch").find((s) => s.dataset.key === "switch:control");
+  devices().fire("click");
+  assert.equal(devices().attributes["aria-expanded"], "true");
+  assert.deepEqual(text(card, "chip"), ["30 min", "1 h", "1 h 30", "2 h"]);
+  assert.ok(byClass(card, "chip")[2].classList.contains("sel"));
+  byClass(card, "chip")[0].fire("click");
+  byClass(card, "mbtn").find((b) => b.dataset.key === "menu:pause_all").fire("click");
+  assert.deepEqual(fake.calls, [["smart_comfort", "pause_control", { duration: 30 }]]);
+  assert.equal(byClass(card, "menu").length, 0, "closed after the action");
+  devices().fire("click");
+  byClass(card, "mtoggle")[0].fire("click");
+  assert.deepEqual(fake.calls[1], ["switch", "turn_off", { entity_id: "switch.smart_comfort_control" }]);
+  // A click outside closes it.
+  tap({ composedPath: () => [new FakeNode("div")] });
+  assert.equal(byClass(card, "menu").length, 0);
+  // Some rooms only: their boost.
+  const some = makeHeld({ rooms: ["Living room"] });
+  byClass(some.card, "switch").find((s) => s.dataset.key === "switch:control").fire("click");
+  byClass(some.card, "mbtn").find((b) => b.dataset.key === "menu:boost_all").fire("click");
+  assert.deepEqual(some.fake.calls, [["smart_comfort", "boost", { duration: 60, rooms: ["Living room"] }]]);
+  for (const c of [card, some.card]) c.disconnectedCallback();
 });

@@ -1374,6 +1374,36 @@ class SmartComfort:
 
     # Pause and boost of the device control (actions).
 
+    def family_of(self, entity_id: str) -> tuple[Room, str] | None:
+        """The room and the family of a controlled device."""
+        for room in self.settings.rooms:
+            for family in FAMILIES:
+                on = dict.fromkeys(FAMILIES, False) | {family: True}
+                if any(d.entity_id == entity_id for d in room.controlled(on)):
+                    return room, family
+        return None
+
+    def holds(self, now: datetime) -> list[dict[str, Any]]:
+        """The pauses and boosts under way, for the sensors and the cards: device, room, family, kind, until."""
+        out = []
+        for entity_id, (until, kind, _target) in sorted(self.controller.holds.items(), key=lambda h: h[1][0]):
+            if until <= now or (found := self.family_of(entity_id)) is None:
+                continue
+            room, family = found
+            state = self.hass.states.get(entity_id)
+            out.append(
+                {
+                    "entity_id": entity_id,
+                    "name": state.name if state is not None else entity_id,
+                    "room": room.id,
+                    "room_name": room.name,
+                    "family": family,
+                    "kind": kind,
+                    "until": until.isoformat(),
+                }
+            )
+        return out
+
     def selected(
         self,
         rooms: list[str] | None,

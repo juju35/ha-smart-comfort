@@ -21,6 +21,19 @@ export const KIND_ICONS = {
 };
 export const NBSP = " ";
 
+// The alerts a boost works on: the label of its button and the device families it runs (smart_comfort.boost).
+export const BOOST_ACTIONS = {
+  too_hot: ["cool", ["climate", "fans"]],
+  too_cold: ["heat", ["heating"]],
+  polluted_air: ["purify", ["purifiers"]],
+  tvoc_high: ["purify", ["purifiers"]],
+  hcho_high: ["purify", ["purifiers"]],
+  humidity_high: ["dry", ["dehumidifiers"]],
+  condensation_risk: ["dry", ["dehumidifiers"]],
+};
+// The durations offered in the device menu (minutes), with the card's hold_duration.
+export const HOLD_CHOICES = [30, 60, 120];
+
 // A click inside a dialog (more-info opened from the card, say) is not a click outside the card.
 export const inDialog = (ev) => ev.composedPath().some((n) => ["ha-more-info-dialog", "ha-dialog", "dialog"].includes(n.localName));
 

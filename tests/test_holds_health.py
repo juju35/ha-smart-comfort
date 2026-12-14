@@ -106,6 +106,12 @@ async def test_boost_then_back_to_rest(hass: HomeAssistant, notify, fan_calls, f
     await _evaluate(hass, entry)
     assert fan_calls["turn_off"] == []  # Cool room, but boosted: kept on.
     assert hass.states.get("sensor.smart_comfort_sejour_comfort").attributes["devices"]["fan.sejour"]["boost_until"]
+    holds = hass.states.get("sensor.smart_comfort_active_alerts").attributes["holds"]
+    assert [(h["entity_id"], h["room"], h["room_name"], h["family"], h["kind"]) for h in holds] == [
+        ("fan.sejour", "sejour", "Séjour", "fans", "boost")
+    ]
+    assert hass.states.get("sensor.smart_comfort_sejour_comfort").attributes["families"] == ["fans"]
+    assert hass.states.get("sensor.smart_comfort_chambre_comfort").attributes["families"] == []
     freezer.tick(timedelta(minutes=21))
     await _evaluate(hass, entry)
     assert len(fan_calls["turn_off"]) == 1  # Over: the room needs nothing, the fan goes back to rest.

@@ -52,7 +52,7 @@ class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _unrecorded_attributes = frozenset(
-        {"alerts", "snoozes", "outdoor_temperature", "outdoor_noise", "outdoor_air_quality"}
+        {"alerts", "snoozes", "holds", "outdoor_temperature", "outdoor_noise", "outdoor_air_quality"}
     )
 
     @property
@@ -68,6 +68,8 @@ class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
             "alerts": [episode_info(self.manager, ep, now) for ep in active],
             "severity": self._worst_severity(active),
             "snoozes": {k: v.isoformat() for k, v in engine.snoozes.items() if v > now},
+            # Devices paused or boosted by an action, until when.
+            "holds": self.manager.holds(now),
             "outdoor_temperature": self.manager.outdoor(),
             "outdoor_noise": self.manager.outdoor_noise(),
             "outdoor_air_quality": self.manager.outdoor_air(),
@@ -108,6 +110,7 @@ class RoomSensor(SmartComfortEntity, SensorEntity):
             "handled",
             "devices",
             "stale_sensors",
+            "families",
             "lights",
             "lighting_phase",
             "score_penalty",

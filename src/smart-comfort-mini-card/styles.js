@@ -62,6 +62,53 @@ export const STYLE = `
   .switch:disabled { opacity: 0.5; cursor: default; }
   .switch:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
   .slabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* An alert's button (cool, heat, purify, dry for a while): an outline in the accent color, tinted while it runs. */
+  .act { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; height: 28px; padding: 0 10px; border-radius: 14px; cursor: pointer;
+    box-sizing: border-box; border: 1px solid color-mix(in srgb, var(--primary-color) 60%, transparent); background: transparent; font: inherit;
+    font-size: 12px; font-weight: 500; color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color, #212121)); --mdc-icon-size: 16px; }
+  .act ha-icon { color: var(--primary-color); }
+  .act.on { background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+  .act:hover { background: color-mix(in srgb, var(--primary-color) 10%, transparent); }
+  .act:focus-visible, .hend:focus-visible, .chip:focus-visible, .mbtn:focus-visible, .mtoggle:focus-visible {
+    outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 2px; }
+  /* The pauses and boosts under way: one tinted line each (the accent for a boost, grey for a pause), a round button to end it. */
+  .holds { display: flex; flex-direction: column; gap: 6px; }
+  .hold { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 10px; font-size: 13px; --mdc-icon-size: 18px;
+    background: var(--secondary-background-color, rgba(127,127,127,.08)); color: var(--primary-text-color); }
+  .hold.boost { background: color-mix(in srgb, var(--primary-color) 12%, transparent); }
+  .hold.boost > ha-icon { color: var(--primary-color); }
+  .hold.pause > ha-icon { color: var(--secondary-text-color); }
+  .htext { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .hend { all: unset; flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    color: var(--secondary-text-color); --mdc-icon-size: 18px; }
+  .hend:hover { background: color-mix(in srgb, var(--primary-text-color) 10%, transparent); color: var(--primary-text-color); }
+  .rhold { display: inline-block; margin-top: 4px; max-width: 100%; padding: 1px 8px; border-radius: 9px; font-size: 11px; line-height: 16px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-sizing: border-box;
+    background: color-mix(in srgb, var(--primary-text-color) 8%, transparent); color: var(--secondary-text-color); }
+  .rhold.boost { background: color-mix(in srgb, var(--primary-color) 14%, transparent);
+    color: color-mix(in srgb, var(--primary-color) 50%, var(--primary-text-color, #212121)); }
+  /* The Devices button's menu, under the switches. */
+  .menu { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--divider-color); }
+  .mtoggle { all: unset; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; cursor: pointer;
+    font-size: 14px; font-weight: 500; color: var(--primary-text-color); }
+  .knob { flex: none; position: relative; width: 36px; height: 20px; border-radius: 10px;
+    background: color-mix(in srgb, var(--primary-text-color) 24%, transparent); transition: background .15s; }
+  .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: left .15s; }
+  .mtoggle.on .knob { background: var(--primary-color); }
+  .mtoggle.on .knob::after { left: 19px; }
+  .mtitle { font-size: 12px; font-weight: 500; color: var(--secondary-text-color); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { height: 32px; padding: 0 12px; border-radius: 16px; cursor: pointer; font: inherit; font-size: 13px; background: transparent; color: var(--primary-text-color);
+    border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .chip.sel { border-color: color-mix(in srgb, var(--primary-color) 60%, transparent); background: color-mix(in srgb, var(--primary-color) 12%, transparent);
+    color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color, #212121)); font-weight: 500; }
+  .mbtns { display: flex; gap: 8px; }
+  .mbtn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; border-radius: 10px; cursor: pointer;
+    font: inherit; font-size: 13px; font-weight: 500; background: transparent; color: var(--primary-text-color); --mdc-icon-size: 18px;
+    border: 1px solid color-mix(in srgb, var(--primary-text-color, #212121) 18%, transparent); }
+  .mbtn.boost_all { border-color: color-mix(in srgb, var(--primary-color) 60%, transparent);
+    color: color-mix(in srgb, var(--primary-color) 40%, var(--primary-text-color, #212121)); }
+  .mbtn.boost_all ha-icon { color: var(--primary-color); }
   .extra:empty { display: none; }
   .extra { display: flex; flex-direction: column; border-top: 1px solid var(--divider-color); }
   .extra > .section-title { padding: 16px 16px 0; }

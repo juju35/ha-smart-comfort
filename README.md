@@ -618,6 +618,8 @@ The integration registers its cards itself (no resource to add): the **card**, t
 
 Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.
 
+**Pause and boost**: an alert a device of its room can work on has a button — *Cool* (too hot: air conditioner, fans), *Heat* (too cold), *Purify* (polluted air, VOC, formaldehyde), *Dry* (humidity, condensation risk) — that boosts those devices for `hold_duration` (`smart_comfort.boost`); while they run it shows the time left, and a tap ends it. No button when the room has no such device or its family is switched off. The **On hold** section lists the pauses and boosts under way (a tap on × ends one), and the room tiles show them. The **Devices** button opens a menu: the device control switch, a duration, **Pause all** / **Boost all** (the card's rooms only, when `rooms` is set); it turns amber while something is on hold.
+
 | Light | Dark |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/card.png" alt="The card: alerts, rooms, switches and activity" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/card-dark.png" alt="The card, dark mode" width="400"> |
@@ -631,6 +633,7 @@ illustration: false         # optional: classic header, no illustration (shown b
 illustration_theme: night   # optional: auto (default, follows the theme), day or night
 rooms: [Living room]        # optional: only these rooms
 activity: 5                 # activity entries (5 by default, 0 for none)
+hold_duration: 60           # minutes of the alert buttons' boost and of the device menu (60 by default)
 ```
 
 In a Sections view the card is a whole section wide.
@@ -658,7 +661,7 @@ In a Sections view the card is a whole section wide.
 
 #### Mini card (`custom:smart-comfort-mini-card`)
 
-The alerts of the moment, the outdoor temperature and the switches. The button at the top right switches to the full card and back (a click outside the card also brings it back).
+The alerts of the moment (with their pause and boost buttons), what is on hold, the outdoor temperature and the switches. The button at the top right switches to the full card and back (a click outside the card also brings it back).
 
 | Light | Dark |
 |---|---|
@@ -699,8 +702,8 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 
 | Entity | Description |
 |---|---|
-| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes` and outdoor values as attributes |
-| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`) and `stale_sensors` as attributes |
+| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes`, `holds` (pauses and boosts under way) and outdoor values as attributes |
+| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`), `families` and `stale_sensors` as attributes |
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
 | `sensor.smart_comfort_<room>_alert_since` | When the room's oldest current alert started (none without one), kept across restarts |
 | `sensor.smart_comfort_<room>_open_since` | When an opening of the room was opened (none while all are closed), kept across restarts; rooms with openings only |

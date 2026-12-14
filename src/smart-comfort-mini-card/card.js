@@ -11,9 +11,10 @@
  * alerts: 3                 # alerts listed in the compact view
  * activity: 5               # activity entries in the full card (0: none)
  * zoom: false               # optional: no full card button
+ * hold_duration: 60         # minutes of the alert buttons' boost and the device menu's pause and boost
  */
 import { DOMAIN, SWITCHES, comfortMood, comfortScene, el, findEntities, fitPill, intlLocale, resolvedLanguage, statusPill, stringsFor, translate } from "./shared.js";
-import { KIND_ICONS, NBSP, holdUnderPress, keepsFocus, roomName, watchOutside } from "./helpers.js";
+import { BOOST_ACTIONS, HOLD_CHOICES, KIND_ICONS, NBSP, holdUnderPress, keepsFocus, roomName, watchOutside } from "./helpers.js";
 import { STYLE } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -45,6 +46,7 @@ export class SmartComfortMiniCard extends HTMLElement {
         { name: "alerts", selector: { number: { min: 0, max: 10, mode: "box" } } },
         { name: "activity", selector: { number: { min: 0, max: 20, mode: "box" } } },
         { name: "zoom", default: true, selector: { boolean: {} } },
+        { name: "hold_duration", default: 60, selector: { number: { min: 1, max: 1440, mode: "box", unit_of_measurement: "min" } } },
       ],
       computeLabel: (schema) => t(`f_${schema.name}`) || schema.name,
       computeHelper: (schema) => t(`h_${schema.name}`),
@@ -56,8 +58,16 @@ export class SmartComfortMiniCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     holdUnderPress(this, () => this._render());
     this._zoomed = false;
-    // A tap or click outside the card, and not in a dialog opened from it, brings it back to the compact view.
+    // The device menu (under the Devices button) open, and the duration picked in it (minutes).
+    this._menu = false;
+    this._menuDuration = null;
+    // A tap or click outside the card, and not in a dialog opened from it, closes the device menu and brings the card
+    // back to the compact view.
     this._outside = watchOutside(this, () => {
+      if (this._menu) {
+        this._menu = false;
+        if (!this._zoomed) this._render();
+      }
       if (this._zoomed) this._setZoom(false);
     });
   }
@@ -83,12 +93,20 @@ export class SmartComfortMiniCard extends HTMLElement {
   connectedCallback() {
     this._outside.on();
     this._watchPill();
+    // The time left of the pauses and boosts, drawn again each minute (only when it changed: see _signature).
+    this._tick = setInterval(() => {
+      if (this._hass && this._config && this._signature() !== this._shown) this._render();
+    }, 30000);
+    // Never what keeps a process alive (the tests run the card in Node).
+    this._tick?.unref?.();
     // Back on the page after leaving it: rendered again in the compact view.
     if (this._hass && this._config) this._render();
   }
 
   disconnectedCallback() {
     this._outside.off();
+    clearInterval(this._tick);
+    this._menu = false;
     this._unwatchPill();
     this._dropPress();
     // Left (another dashboard view, a conditional card hidden): back to the compact view on return.
@@ -211,7 +229,9 @@ export class SmartComfortMiniCard extends HTMLElement {
       const s = this._state(id);
       return s ? [s.state, s.last_updated, s.attributes] : null;
     });
-    return JSON.stringify([this._hass?.language, this._zoomed, ids, states, this._night()]);
+    // The minute too while something is on hold: its time left shows.
+    const minute = this._holds().length ? Math.floor(Date.now() / 60000) : 0;
+    return JSON.stringify([this._hass?.language, this._zoomed, this._menu, ids, states, this._night(), minute]);
   }
 
   /** Whether the header has the illustration (`illustration: false`: the classic header). */
@@ -276,16 +296,19 @@ export class SmartComfortMiniCard extends HTMLElement {
     }
     const alerts = this._alerts();
     const children = [];
+    const holds = this._holds();
     if (this._zoomed) {
       children.push(this._section("alerts_title", this._alertList(alerts, alerts.length, true), "mdi:bell-alert-outline"));
+      if (holds.length) children.push(this._section("holds_title", this._holdList(holds), "mdi:timer-sand"));
       const rooms = this._rooms();
       if (rooms.length) children.push(this._section("rooms", this._roomGrid(rooms), "mdi:home-outline"));
-      children.push(this._switches(found));
     } else {
       const shown = Math.max(0, this._config.alerts ?? 3);
       if (alerts.length && shown) children.push(this._alertList(alerts, shown, false));
-      children.push(this._switches(found));
+      if (holds.length) children.push(this._holdList(holds));
     }
+    children.push(this._switches(found));
+    if (this._menu && this._state(found.switches.control)) children.push(this._deviceMenu(found));
     place(this._header(alerts), children);
     this._showActivity(this._zoomed && this._config.activity > 0);
     if (focusZoom) root.querySelector(".zoom")?.focus({ preventScroll: true });
@@ -430,6 +453,8 @@ export class SmartComfortMiniCard extends HTMLElement {
         if (alert.acknowledged) meta.push(this._t("acknowledged"));
         main.append(this._el("div", "ameta", meta.filter(Boolean).join(" · ")));
       }
+      const action = this._alertAction(alert);
+      if (action) main.append(action);
       row.append(badge, main, this._el("span", "avalue", this._value(alert)));
       const sensor = rooms.find((id) => roomName(this._state(id)) === alert.room_name);
       if (sensor) this._clickable(row, sensor);
@@ -466,6 +491,13 @@ export class SmartComfortMiniCard extends HTMLElement {
         line.classList.add("ok");
       }
       tile.append(line);
+      const held = this._holds().filter((h) => h.room_name === roomName(state));
+      const boost = held.find((h) => h.kind === "boost");
+      const hold = boost || held[0];
+      if (hold) {
+        const key = boost ? "badge_boost" : "badge_pause";
+        tile.append(this._el("span", `rhold ${hold.kind}`, this._t(key, { left: this._left(hold.until) })));
+      }
       this._clickable(tile, id);
       grid.append(tile);
     }
@@ -488,22 +520,191 @@ export class SmartComfortMiniCard extends HTMLElement {
               .filter(([, familyId]) => this._state(familyId)?.state === "off")
               .map(([family]) => this._t(`fam_${family}`))
           : [];
-      const button = this._el("button", `switch${on ? " on" : ""}${alone.length ? " part" : ""}`);
+      // Devices paused or boosted: partial too.
+      const held = key === "control" && on && this._holds().length > 0;
+      const button = this._el("button", `switch${on ? " on" : ""}${alone.length || held ? " part" : ""}`);
       button.dataset.key = `switch:${key}`;
-      button.title = alone.length
-        ? `${name} — ${this._t("sw_partial", { families: alone.join(", ") })}`
-        : `${name} — ${this._t(on ? "on" : "off")}`;
-      button.setAttribute("aria-pressed", String(on));
+      const notes = [];
+      if (alone.length) notes.push(this._t("sw_partial", { families: alone.join(", ") }));
+      if (held) notes.push(this._t("sw_held"));
+      button.title = notes.length ? `${name} — ${notes.join(" · ")}` : `${name} — ${this._t(on ? "on" : "off")}`;
       button.setAttribute("aria-label", name);
       button.disabled = state.state === "unavailable";
       button.append(this._icon(on ? iconOn : iconOff), this._el("span", "slabel", name));
-      button.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: id });
-      });
+      if (key === "control") {
+        // The Devices button opens its menu: the device control switch, a pause or a boost of every device.
+        button.setAttribute("aria-expanded", String(this._menu));
+        button.append(this._icon(this._menu ? "mdi:chevron-up" : "mdi:chevron-down"));
+        button.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this._menu = !this._menu;
+          this._render();
+        });
+      } else {
+        button.setAttribute("aria-pressed", String(on));
+        button.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: id });
+        });
+      }
       row.append(button);
     }
     return row;
+  }
+
+  /** The pauses and boosts under way (of the configured rooms), soonest over first. */
+  _holds() {
+    const list = this._state(findEntities(this._hass).alerts)?.attributes?.holds;
+    if (!Array.isArray(list)) return [];
+    const only = this._config?.rooms;
+    const now = Date.now();
+    return list.filter((h) => Date.parse(h.until) > now && (!only?.length || only.includes(h.room_name)));
+  }
+
+  /** Minutes of a pause or a boost: the card's hold_duration (60 by default). */
+  _holdMinutes() {
+    const minutes = Number(this._config?.hold_duration);
+    return Number.isFinite(minutes) && minutes >= 1 ? Math.min(1440, Math.round(minutes)) : 60;
+  }
+
+  /** A duration in minutes, in words: "45 min", "1 h", "1 h 10". */
+  _duration(minutes) {
+    if (minutes < 60) return this._t("dur_min", { n: this._number(minutes, 0) });
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return m ? this._t("dur_hm", { h: this._number(h, 0), m: String(m).padStart(2, "0") }) : this._t("dur_h", { h: this._number(h, 0) });
+  }
+
+  /** The time left until `iso`, in words (at least a minute). */
+  _left(iso) {
+    return this._duration(Math.max(1, Math.ceil((Date.parse(iso) - Date.now()) / 60000)));
+  }
+
+  /** Call an action of Smart Comfort; a refusal (nothing to boost…) leaves the card as it is. */
+  _call(service, data) {
+    Promise.resolve(this._hass.callService(DOMAIN, service, data)).catch(() => {});
+  }
+
+  /** The families of a room the device control runs now: those the room has, their switch and the control's on. */
+  _runnable(roomId, families) {
+    const found = findEntities(this._hass);
+    if (this._state(found.switches.control)?.state !== "on") return [];
+    const sensor = found.rooms.map((id) => this._state(id)).find((st) => st?.attributes?.room_id === roomId);
+    const has = sensor?.attributes?.families || [];
+    return families.filter((f) => has.includes(f) && this._state(found.families[f])?.state !== "off");
+  }
+
+  /**
+   * The button of an alert a device of its room can work on (too hot: cool, too cold: heat, polluted: purify, damp:
+   * dry): a boost of those devices for hold_duration. While they're boosted, the time left; a tap ends it.
+   */
+  _alertAction(alert) {
+    const action = BOOST_ACTIONS[alert.kind];
+    if (!action || !alert.room) return null;
+    const [label, wanted] = action;
+    const families = this._runnable(alert.room, wanted);
+    if (!families.length) return null;
+    const boosted = this._holds().filter((h) => h.kind === "boost" && h.room === alert.room && families.includes(h.family));
+    const button = this._el("button", `act${boosted.length ? " on" : ""}`);
+    button.dataset.key = `act:${alert.room}:${alert.kind}`;
+    if (boosted.length) {
+      button.append(this._icon("mdi:rocket-launch-outline"), this._el("span", "", this._t("boosting", { left: this._left(boosted[0].until) })));
+      button.title = this._t("hold_end");
+      button.setAttribute("aria-pressed", "true");
+    } else {
+      button.append(this._icon("mdi:rocket-launch-outline"), this._el("span", "", this._t(`act_${label}`, { d: this._duration(this._holdMinutes()) })));
+      button.setAttribute("aria-pressed", "false");
+    }
+    button.addEventListener("click", (ev) => {
+      // Not the row's click (its room's more-info).
+      ev.stopPropagation();
+      if (boosted.length) this._call("resume_control", { devices: boosted.map((h) => h.entity_id) });
+      else this._call("boost", { rooms: [alert.room], families, duration: this._holdMinutes() });
+    });
+    return button;
+  }
+
+  /** The pauses and boosts under way, one line per room and kind: its devices, the time left, a button to end it. */
+  _holdList(holds) {
+    const list = this._el("div", "holds");
+    const groups = new Map();
+    for (const hold of holds) {
+      const key = `${hold.room}|${hold.kind}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(hold);
+    }
+    for (const group of groups.values()) {
+      const first = group[0];
+      const row = this._el("div", `hold ${first.kind}`);
+      row.append(this._icon(first.kind === "boost" ? "mdi:rocket-launch-outline" : "mdi:pause"));
+      const what = this._t(first.kind === "boost" ? "hold_boost" : "hold_pause");
+      const names = group.map((h) => h.name).join(", ");
+      row.append(this._el("span", "htext", `${first.room_name} · ${names} · ${what} · ${this._left(first.until)}`));
+      const end = this._el("button", "hend");
+      end.dataset.key = `hold:${first.room}:${first.kind}`;
+      end.setAttribute("aria-label", this._t("hold_end"));
+      end.title = this._t("hold_end");
+      end.append(this._icon("mdi:close"));
+      end.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._call("resume_control", { devices: group.map((h) => h.entity_id) });
+      });
+      row.append(end);
+      list.append(row);
+    }
+    return list;
+  }
+
+  /** The Devices button's menu: the device control switch, then a pause or a boost of every device, for a while. */
+  _deviceMenu(found) {
+    const menu = this._el("div", "menu");
+    const control = this._state(found.switches.control);
+    const on = control?.state === "on";
+    const toggle = this._el("button", `mtoggle${on ? " on" : ""}`);
+    toggle.dataset.key = "menu:control";
+    toggle.setAttribute("role", "switch");
+    toggle.setAttribute("aria-checked", String(on));
+    toggle.append(this._el("span", "mlabel", this._t("menu_control")), this._el("span", "knob"));
+    toggle.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: found.switches.control });
+    });
+    menu.append(toggle);
+    if (!on) return menu;
+    const only = this._config?.rooms;
+    menu.append(this._el("div", "mtitle", this._t(only?.length ? "menu_rooms" : "menu_home")));
+    const minutes = this._menuDuration ?? this._holdMinutes();
+    const chips = this._el("div", "chips");
+    for (const choice of [...new Set([...HOLD_CHOICES, this._holdMinutes()])].sort((a, b) => a - b)) {
+      const chip = this._el("button", `chip${choice === minutes ? " sel" : ""}`, this._duration(choice));
+      chip.dataset.key = `menu:${choice}`;
+      chip.setAttribute("aria-pressed", String(choice === minutes));
+      chip.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._menuDuration = choice;
+        this._render();
+      });
+      chips.append(chip);
+    }
+    menu.append(chips);
+    const buttons = this._el("div", "mbtns");
+    for (const [service, key, icon] of [
+      ["pause_control", "pause_all", "mdi:pause"],
+      ["boost", "boost_all", "mdi:rocket-launch-outline"],
+    ]) {
+      const button = this._el("button", `mbtn ${key}`);
+      button.dataset.key = `menu:${key}`;
+      button.append(this._icon(icon), this._el("span", "", this._t(key)));
+      button.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        this._call(service, { duration: minutes, ...(only?.length ? { rooms: only } : {}) });
+        this._menu = false;
+        this._render();
+      });
+      buttons.append(button);
+    }
+    menu.append(buttons);
+    return menu;
   }
 
   /** Opens the more-info dialog of `entityId` on a click, Enter or Space. */

@@ -20,13 +20,25 @@ To add one: edit a dashboard → **Add card** → search for *Smart Comfort*. Th
 
 ## Mini card
 
-The alerts to deal with, the outdoor temperature, and the notifications / device control / lighting switches (a tap toggles them). The button at the top right opens the full card; a click elsewhere brings it back.
+The alerts to deal with, the outdoor temperature, and the notifications / devices / lighting buttons. Notifications and lighting toggle with a tap; **Devices** opens its menu. The button at the top right opens the full card; a click elsewhere brings it back.
 
 ![The mini card](shot:card-mini|400)
 
 ```yaml
 type: custom:smart-comfort-mini-card
 ```
+
+### Act on an alert, pause or boost
+
+- **On an alert**: when a device of the room can work on it, the alert has a button — **Cool 1 h** for too hot (air conditioner, fans), **Heat 1 h** for too cold, **Purify 1 h** for polluted air, **Dry 1 h** for damp air. A tap runs those devices at full effect for an hour, then Smart Comfort takes them back. While they run, the button shows the time left; tap it again to stop.
+- **On hold**: the pauses and boosts under way, one line per room, with the time left. Tap **×** to end one now.
+- **Devices menu**: the device control switch, then a duration and **Pause all** or **Boost all** — for a party, a film night, or to cool the whole home before you come back.
+
+> [!EXAMPLE]
+> 18:30, the living room is at 27 °C and you have guests at 19:00. Tap **Cool 1 h** on the alert: the air conditioner and the fan start at once. At 19:30 the boost ends; if it's still warm, the air conditioner keeps cooling for the room, else it turns off.
+
+> [!TIP]
+> One hour is the default: set `hold_duration` (minutes) on the card to change it. No button on an alert means the room has no device for it, or its family is switched off.
 
 ## Card
 
@@ -59,6 +71,7 @@ room: Living room   # optional: one room only
 | `illustration: false` | all | A plain header instead of the illustration |
 | `illustration_theme` | all | `day` or `night` to force the illustration |
 | `alerts` | mini card | Number of alerts in the compact view (3) |
+| `hold_duration` | card, mini card | Minutes of the alert buttons' boost and of the Devices menu (60) |
 | `activity` / `limit` | card / activity card | Number of activity lines |
 
 The full list is in the [README](https://github.com/juju35/ha-smart-comfort#cards).

@@ -183,7 +183,7 @@ The little lights and screens of your devices (a purifier's ring, a fan's displa
 
 ## Pause or boost for a while
 
-Two actions take a device off Smart Comfort's hands for a while, then give it back. Call them from a script, an automation, a dashboard button or **Developer tools → Actions**.
+Two actions take a device off Smart Comfort's hands for a while, then give it back. The quickest way is the mini card: the button on an alert, or its **Devices** menu (see cards.md). You can also call them from a script, an automation, a dashboard button or **Developer tools → Actions**.
 
 - **`smart_comfort.pause_control`** leaves the devices alone, whatever the rooms need: nothing is sent to them until the pause is over (60 minutes by default).
 - **`smart_comfort.boost`** runs the devices at full effect: the air conditioner cools, a fan or a purifier goes to its window boost, a dehumidifier dries, a heater goes to comfort. When it's over, Smart Comfort applies what the room needs again — and turns the device back to rest if the room needs nothing. Covers have no boost, and a family you switched off isn't boosted.

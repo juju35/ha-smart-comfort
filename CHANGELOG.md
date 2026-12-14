@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.12.0 - 2026-12-14
+
+### Features
+- **Mini card and card — pause and boost**: an alert a device of its room can work on gets a button — *Cool* (too hot: air conditioner and fans), *Heat* (too cold), *Purify* (polluted air, VOC, formaldehyde), *Dry* (humidity, condensation risk) — that boosts those devices for `hold_duration` (60 min); while they run it shows the time left, a tap ends it. No button without such a device, nor while its family is switched off. An **On hold** list shows the pauses and boosts under way (× ends one), the room tiles a *Boost* / *Paused* badge. The **Devices** button now opens a menu: the device control switch, a duration (30 min, 1 h, 2 h and `hold_duration`), **Pause all** / **Boost all** (the card's rooms when `rooms` is set); amber while something is on hold.
+- **`sensor.smart_comfort_active_alerts`**: a `holds` attribute (device, name, room, family, pause or boost, until); the room comfort sensors a `families` attribute (the families a boost can run there).
+
 ## 2.11.0 - 2026-12-14
 
 ### Features
