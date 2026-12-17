@@ -730,9 +730,9 @@ class SmartComfort:
             hcho=_gas(self._live(room.hcho, now), "hcho") if room.hcho else None,
             humidity=_float(self._live(room.humidity, now)) if room.humidity else None,
             noise=_float(self._live(room.noise, now)) if room.noise else None,
-            pm25=_worst([_float(self._live(e, now)) for e in room.pm25]),
-            pm10=_worst([_float(self._live(e, now)) for e in room.pm10]),
-            aqi=_worst([indoor_air_level(self._live(e, now), self._homekit(e)) for e in room.air_quality]),
+            pm25=_worst([_float(self._air_state(e, now)) for e in room.pm25]),
+            pm10=_worst([_float(self._air_state(e, now)) for e in room.pm10]),
+            aqi=_worst([indoor_air_level(self._air_state(e, now), self._homekit(e)) for e in room.air_quality]),
             outdoor_noise=outdoor_noise,
             outdoor_air=outdoor_air,
             tank_full=self._tank_full(room),
@@ -775,6 +775,13 @@ class SmartComfort:
                 for e in c.entities
             }
         return reading, ctx
+
+    def _air_state(self, entity_id: str, now: datetime) -> State | None:
+        """HomeKit air readings can report only changes. Rely on accessory availability."""
+        if self._homekit(entity_id):
+            state = self.hass.states.get(entity_id)
+            return state if state is not None and state.state not in BAD_STATES else None
+        return self._live(entity_id, now)
 
     def _homekit(self, entity_id: str) -> bool:
         """A HomeKit air quality index (1 to 5), told by its integration."""

@@ -62,6 +62,8 @@ A window sensor unavailable for 10 minutes (empty battery…) is left out of its
 
 A sensor that has reported nothing for 4 hours (*Sensor silence limit*, in Settings → Notifications → advanced) has probably lost its battery or its connection. Its last value is left out, as if it were unavailable: the alerts that depend on it end, and the devices of its room are left as they are, instead of running on a frozen reading. The repair goes away as soon as it reports again.
 
+HomeKit indoor PM2.5, PM10 and air quality sensors can report only when the value changes. The silence limit does not apply to these readings. Smart Comfort keeps using them until Home Assistant marks them unknown or unavailable, or the entity disappears.
+
 > [!TIP]
 > Some sensors only report when their value changes. If one of yours is flagged although it works, raise the limit, or set it to 0 to never judge a sensor silent.
 

@@ -7,6 +7,7 @@ from datetime import timedelta
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
@@ -328,3 +329,28 @@ async def test_failed_boost_is_not_held(hass: HomeAssistant, notify) -> None:
         await hass.services.async_call(DOMAIN, "boost", {}, blocking=True)
     assert entry.runtime_data.controller.holds == {}
     assert hass.states.get("sensor.smart_comfort_active_alerts").attributes["holds"] == []
+
+
+async def test_homekit_air_availability(hass: HomeAssistant, notify, fan_calls, freezer) -> None:
+    _states(hass)
+    room = dict(OPTIONS["rooms"][0])
+    for key in ("pm25", "pm10", "air_quality"):
+        entity = er.async_get(hass).async_get_or_create("sensor", "homekit_controller", key, suggested_object_id=key)
+        room[key] = [entity.entity_id]
+        hass.states.async_set(entity.entity_id, "1")
+    room["pm25"].append("sensor.other_pm")
+    hass.states.async_set("sensor.other_pm", "8")
+    entry = await _setup(hass, {**OPTIONS, "rooms": [room], "stale_after": 240})
+    freezer.tick(timedelta(hours=5))
+    _states(hass)
+    await _evaluate(hass, entry)
+    manager = entry.runtime_data
+    assert manager._stale_now == {"sensor.other_pm"}
+    reading = manager.readings["sejour"]
+    assert reading.pm25 == reading.pm10 == 1
+    assert reading.aqi is not None
+    for key in ("pm25", "pm10", "air_quality"):
+        hass.states.async_set(room[key][0], "unavailable")
+    await _evaluate(hass, entry)
+    reading = manager.readings["sejour"]
+    assert reading.pm25 is reading.pm10 is reading.aqi is None

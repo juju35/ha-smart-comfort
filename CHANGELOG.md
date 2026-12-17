@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.1 - 2026-12-17
+
+### Fixes
+- Stable HomeKit indoor PM2.5, PM10 and air quality readings no longer trigger a silent sensor repair. Smart Comfort ignores these readings when Home Assistant marks them unknown or unavailable.
+
 ## 3.1.0 - 2026-12-14
 
 ### Features
