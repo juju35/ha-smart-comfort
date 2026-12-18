@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.1.2 - 2026-12-18
+
+### Fixes
+- Document the `stale_after` silence limit exemption for HomeKit indoor PM2.5, PM10, and air quality sensors in the README.
+
 ## 3.1.1 - 2026-12-17
 
 ### Fixes

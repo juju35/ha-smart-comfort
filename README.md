@@ -268,7 +268,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `reminder` | 0 | Notify a problem still going on again after this many minutes. 0: never |
 | `snooze_duration` | 240 min | Duration of the **Snooze** button |
 | `startup_grace` | 10 min | Nothing is sent this long after Home Assistant starts |
-| `stale_after` | 240 min | A sensor that has reported nothing for this long has gone quiet: its last value is left out (as if unavailable) and a repair lists it. 0: never |
+| `stale_after` | 240 min | A sensor that has reported nothing for this long has gone quiet: its last value is left out (as if unavailable) and a repair lists it (HomeKit indoor PM2.5, PM10 and air quality sensors follow Home Assistant availability instead). 0: never |
 | `quiet_start` / `quiet_end` | none | Quiet hours (may cross midnight): only critical alerts |
 | `presence` | none | Zones, persons, groups, trackers, booleans (nobody home when none says so) or calendars (away during their events). Away: only critical alerts, heating at its away setpoint |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
@@ -752,7 +752,7 @@ data:
 ### Repairs
 
 - **Entities of the configuration no longer exist**: a sensor, device or outdoor entity removed, renamed or disabled. **Fix** removes them from the configuration (a device with its settings), and from `smart_comfort.yaml` too.
-- **Sensors have gone quiet**: nothing reported for `stale_after` minutes. Their last value is left out: the alerts that depend on them end, the devices of their rooms are left as they are. Gone once they report again.
+- **Sensors have gone quiet**: nothing reported for `stale_after` minutes. Their last value is left out: the alerts that depend on them end, the devices of their rooms are left as they are. Gone once they report again. HomeKit indoor PM2.5, PM10 and air quality sensors can report only when the value changes, so Smart Comfort ignores the silence limit for them and keeps using them until Home Assistant marks them unknown or unavailable.
 
 ### Events
 
