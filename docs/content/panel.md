@@ -74,23 +74,29 @@ This is the first place to look when you wonder "why did my fan just turn on?". 
 
 ## Rooms
 
-Where each room is set up. Each room folds into sections:
+Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right: its name, type and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
 
-| Section | What you set |
+| Sub-tab | What you set |
 |---|---|
 | **Sensors** | Temperature, humidity, CO₂, volatile organic compounds, formaldehyde, noise, air quality |
 | **Windows and doors** | The openings that hold back or trigger window alerts and boosts |
-| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers, covers |
+| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers |
+| **Shutters** | Shutters, blinds, curtains, awnings |
 | **Lighting** | Dimmable lights, quiet morning, naps |
 | **Alerts** | Alerts customised for this room only |
 
-Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
+**Devices** and **Shutters** open with what each one does now and why (*Cooling: the room is too warm*, *Closed for the sun*). Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
 
 ![A room](shot:panel-room|591)
 
 ## Outdoors
 
-At the top, **Outdoors now**: the temperature, humidity, dew point, air quality and noise. Beside **Forecast and day type** (the next five days from the weather entity, each with its type: cold, cool, mild, hot, very hot), **Weather warnings** lists the warning entities your covers follow (*Weather lock*) and whether one is on.
+At the top, **Outdoors now**: the temperature, humidity, dew point, air quality and noise, and the light, solar production and wind sensors your covers use. Under them, what it means: whether airing helps in some rooms now, and each of those sensors against its cover threshold (*sunny*, *not sunny*, *windy, awnings retracted*, *calm*).
+
+> [!EXAMPLE]
+> *Living room light: sunny (from 20,000)* and *Garden wind: calm (up to 40)*: the shutters close for the sun, the awning stays out.
+
+ Beside **Forecast and day type** (the next five days from the weather entity, each with its type: cold, cool, mild, hot, very hot), **Weather warnings** lists the warning entities your covers follow (*Weather lock*) and whether one is on.
 
 Then the places: garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
 
@@ -102,13 +108,13 @@ At the top, the **alerts under way** and the **household mode**, one button per 
 
 **Kinds of alert** is a table: each alert with its threshold, its priority (its severity), its delay, its reminders (the critical ones until you acknowledge them) and whether it is on. **Living spaces** and **Annexes** switch between the defaults of the living spaces and those of the cellars, garages and the like. Open a line to change it; hysteresis and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)).
 
-Below, three cards sum up the **household alerts**, the **flood guard** (both set in Settings → Notifications) and **what each mode sends**: every severity at home and with guests, only the critical alerts when away or on vacation.
+Below, three cards sum up the **household alerts**, the **flood guard** (both set in Settings → Notifications) and **what each mode sends**: every severity at home and with guests, only the critical alerts when away or on vacation. The flood guard card lists each room it holds back now (*Bedroom: 6 alerts held back since 11:10*); unfold it to see the kinds of alert and when the summary goes out at the latest.
 
 See [Alerts and notifications](alerts.md) for what each setting does.
 
 ## Schedule
 
-All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
+All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **energy** (with a `tariff` entity: today's expensive hours, read back from its history so a restart loses none, and hatched the likely rest of the day — yesterday's tariff changes a day later, told with today's Tempo colour: yesterday's peak hours on a blue day are expensive today if today is red; after the day's colour change (06:00 for Tempo), with **Tomorrow's tariff**), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
 
 | Window | Effect |
 |---|---|
@@ -117,6 +123,14 @@ All the time windows on one 24-hour line, with the time now, grouped: **quiet** 
 | **Quiet morning** | Bedroom lights stay dimmer |
 | **Window boost** | Fans and purifiers at full speed while a window is open |
 | **Displays off** | Indicator lights and screens of the devices off |
+
+**Week** shows the next days from the forecast instead: each one's type, high / low and household mode, and on tomorrow's column the **Tomorrow's tariff** state (red when it has expensive hours). Today shows the mode in force; the next days the mode you chose when it isn't **Auto** (it stays until you change it), **Vacation** where your `vacation` calendar has an event, else **Auto** (presence will decide).
+
+> [!EXAMPLE]
+> Your `vacation` entity is `calendar.holidays` with an event from Monday to Wednesday: those days read *Vacation*, the others *Auto*.
+
+> [!NOTE]
+> Hours read from the history need the recorder (on by default). A `vacation` boolean or binary sensor only tells about today: the days ahead read *Auto*.
 
 ![The Schedule tab](shot:panel-schedule|698)
 

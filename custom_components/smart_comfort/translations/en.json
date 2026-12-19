@@ -71,6 +71,7 @@
           "forecast": "Forecast",
           "day_cutoffs": "Day types",
           "tariff": "Electricity tariff",
+          "tariff_tomorrow": "Tomorrow's tariff",
           "tariff_expensive": "Expensive states",
           "tariff_reduce": "Expensive hours: heating",
           "tariff_cool_offset": "Expensive hours: cooling",
@@ -106,6 +107,7 @@
           "forecast": "Weather entity whose forecast the briefing reads (the first weather entity of the outdoor temperature by default).",
           "day_cutoffs": "Forecast highs (°C) under which a day is cold, cool, mild, hot; very hot above the last one, e.g. 7, 15, 24, 30.",
           "tariff": "A sensor or select giving the current electricity tariff (peak / off-peak, Tempo…), or a binary sensor on during the expensive hours.",
+          "tariff_tomorrow": "Optional: a sensor or select giving tomorrow's tariff (a Tempo colour…). The Schedule's week shows it, and after the day changes the expensive hours ahead take its colour.",
           "tariff_expensive": "Its states that mean expensive, e.g. hp, rouge.",
           "tariff_reduce": "During the expensive hours, the heaters' comfort and eco setpoints are this much lower.",
           "tariff_cool_offset": "During the expensive hours, the air conditioners start cooling this much later.",
@@ -457,7 +459,8 @@
           "heating": "Heating",
           "dehumidifiers": "Dehumidifiers",
           "lights": "Lights",
-          "type": "Type"
+          "type": "Type",
+          "area": "Area"
         },
         "description": "Sensors and devices of the room. Leave empty what it doesn't have.",
         "sections": {

@@ -71,6 +71,7 @@
           "forecast": "Prognoze",
           "day_cutoffs": "Dienu veidi",
           "tariff": "Elektrības tarifs",
+          "tariff_tomorrow": "Rītdienas tarifs",
           "tariff_expensive": "Dārgie stāvokļi",
           "tariff_reduce": "Dārgās stundas: apkure",
           "tariff_cool_offset": "Dārgās stundas: dzesēšana",
@@ -106,6 +107,7 @@
           "forecast": "Laikapstākļu entītija, kuras prognozi lasa pārskats (pēc noklusējuma pirmā āra temperatūras laikapstākļu entītija).",
           "day_cutoffs": "Prognozētās augstākās temperatūras (°C), zem kurām diena ir auksta, vēsa, maiga, silta; ļoti silta virs pēdējās, piem., 7, 15, 24, 30.",
           "tariff": "Sensors vai izvēle ar pašreizējo tarifu (maksimuma / ārpus maksimuma, Tempo…), vai binārs sensors, kas ieslēgts dārgajās stundās.",
+          "tariff_tomorrow": "Neobligāti: sensors vai izvēle ar rītdienas tarifu (Tempo krāsa…). Grafika nedēļa to rāda, un pēc dienas maiņas nākamās dārgās stundas iegūst tā krāsu.",
           "tariff_expensive": "Tā stāvokļi, kas nozīmē dārgi, piem., hp, rouge.",
           "tariff_reduce": "Dārgajās stundās radiatoru komforta un eko iestatījumi ir par tik zemāki.",
           "tariff_cool_offset": "Dārgajās stundās kondicionieri sāk dzesēt par tik vēlāk.",
@@ -457,7 +459,8 @@
           "heating": "Apkure",
           "dehumidifiers": "Mitruma savācēji",
           "lights": "Gaismas",
-          "type": "Tips"
+          "type": "Tips",
+          "area": "Zona"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
         "sections": {

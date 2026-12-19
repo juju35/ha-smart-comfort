@@ -40,6 +40,8 @@ CONF_DAY_CUTOFFS: Final = "day_cutoffs"
 # are lowered and the air conditioners start later. Pre-cooling: on hot days they start this much earlier.
 CONF_TARIFF: Final = "tariff"
 CONF_TARIFF_EXPENSIVE: Final = "tariff_expensive"
+# Tomorrow's tariff (a Tempo colour…): shown on the Schedule's week, and the day ahead of the expensive hours.
+CONF_TARIFF_TOMORROW: Final = "tariff_tomorrow"
 CONF_TARIFF_REDUCE: Final = "tariff_reduce"
 CONF_TARIFF_COOL: Final = "tariff_cool_offset"
 CONF_PRECOOL_MARGIN: Final = "precool_margin"

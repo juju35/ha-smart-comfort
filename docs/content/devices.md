@@ -116,6 +116,9 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 - **Anticipation**: comfort starts early enough for the room to be warm on time — Smart Comfort learns how fast each room warms up.
 - **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
 - **Expensive hours** (any tariff, set once for the home in Settings → Morning briefing and tariff): comfort and eco 1.5 °C lower while the tariff is expensive.
+
+> [!TIP]
+> On a Tempo contract, set **Electricity tariff** to a sensor of the current period and colour (*HP Rouge*, *HC Bleu*…), keep `hp_rouge` in **Expensive states** for red peak hours only, and set **Tomorrow's tariff** to the sensor giving tomorrow's colour: the Schedule then knows a red day is coming.
 - Works with thermostats, pilot wire radiators (by their presets), pellet stoves, and plain heaters on a smart plug.
 
 > [!EXAMPLE]

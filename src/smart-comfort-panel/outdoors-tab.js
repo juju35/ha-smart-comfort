@@ -102,21 +102,38 @@ export class SmartComfortPanelOutdoors {
   /** Outdoors now (temperature, humidity, dew point, air quality, noise), the next days with their type, and the
    * weather warnings the covers follow. */
   _outdoorNow(content, s) {
+    const sensors = s.outdoor_sensors || {};
     const now = this._card(this._t("od_now"), "mdi:weather-partly-cloudy");
-    const kpis = this._el("div", "od-kpis");
-    for (const [key, value, unit, digits] of [
+    const kpis = this._kpis([
       ["od_temperature", s.outdoor_temperature, " °C", 1],
       ["od_humidity", s.outdoor_humidity, " %", 0],
       ["od_dew_point", s.outdoor_dew_point, " °C", 1],
       ["od_air", s.outdoor_air, "/6", 0],
       ["od_noise", s.outdoor_noise, " dB", 0],
-    ]) {
-      if (typeof value !== "number") continue;
-      const k = this._el("div", "act-kpi");
-      k.append(this._el("b", "", `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
-      kpis.append(k);
-    }
+      ["od_light", sensors.illuminance?.[0]?.value, " lx", 0],
+      ["od_solar", sensors.solar?.[0]?.value, " W", 0],
+      ["od_wind", sensors.wind?.[0]?.value, " km/h", 0],
+    ]);
     now.append(kpis.children.length ? kpis : this._el("div", "empty", this._t("od_nothing")));
+    // What it means: whether airing helps (the rooms' airing advice), the sunshine and the wind as the covers see them.
+    const airing = (s.rooms || []).map((r) => r.airing?.advice).filter(Boolean);
+    if (airing.length) {
+      const open = airing.filter((a) => a === "open" || a === "keep_open").length;
+      now.append(this._outdoorLine(open ? "good" : "info", "mdi:window-open-variant", open ? this._t("od_air_yes", { n: open }) : this._t("od_air_no")));
+    }
+    for (const [key, icon, sunny] of [
+      ["illuminance", "mdi:white-balance-sunny", (v, t) => v >= t],
+      ["solar", "mdi:solar-power-variant", (v, t) => v >= t],
+      ["wind", "mdi:weather-windy", (v, t) => v > t],
+    ]) {
+      for (const item of sensors[key] || []) {
+        if (typeof item.value !== "number") continue;
+        const over = sunny(item.value, item.threshold);
+        const name = this._hass?.states?.[item.entity_id]?.attributes?.friendly_name || item.entity_id;
+        const text = this._t(`od_${key}_${over ? "over" : "under"}`, { name, threshold: this._format(item.threshold, 0) });
+        now.append(this._outdoorLine(key === "wind" && over ? "bad" : over ? "warn" : "good", icon, text));
+      }
+    }
     content.append(now);
     const row = this._el("div", "alb-top");
     const days = this._card(this._t("od_forecast"), "mdi:calendar-week");
@@ -142,5 +159,14 @@ export class SmartComfortPanelOutdoors {
     }
     row.append(days, warnings);
     content.append(row);
+  }
+
+  /** One line of what outdoors means now: an icon in its tone, then the text. */
+  _outdoorLine(tone, icon, text) {
+    const line = this._el("div", `od-line ${tone}`);
+    const i = document.createElement("ha-icon");
+    i.icon = icon;
+    line.append(i, this._el("span", "", text));
+    return line;
   }
 }
