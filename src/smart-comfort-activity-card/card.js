@@ -188,7 +188,7 @@ export class SmartComfortActivityCard extends HTMLElement {
         text = entry.until ? this._t("manual_until", { time: this._time(entry.until) }) : this._t("manual");
         break;
       case "failed":
-        text = this._t("failed") + (entry.target ? ` · ${this._target(entry.target)}` : "");
+        text = this._t(entry.unconfirmed ? "unconfirmed" : "failed") + (entry.target ? ` · ${this._target(entry.target)}` : "");
         break;
       default:
         text = this._t(entry.kind);

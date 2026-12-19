@@ -191,6 +191,7 @@ export class SmartComfortMiniCard extends HTMLElement {
       case "window_open_cold":
         return `${ext} ${this._temp(alert.outdoor ?? alert.value)}`;
       case "co2_high":
+      case "can_close":
         return `${this._number(alert.value, 0)}${NBSP}ppm`;
       case "tvoc_high":
       case "hcho_high":

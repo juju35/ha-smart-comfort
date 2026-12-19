@@ -1774,3 +1774,45 @@ async def test_briefing_tariff_and_day_sensor(hass: HomeAssistant, notify) -> No
     await hass.services.async_call(DOMAIN, "send_briefing", {}, blocking=True)
     await hass.async_block_till_done()
     assert notify[-1].data["title"] == "Very hot day · 31.0 °C"
+
+
+async def test_can_close_airing_sensor_and_unresponsive_repair(hass: HomeAssistant, notify, freezer) -> None:
+    """A window opened to air out CO₂: "you can close it now" once back to the target in the cold, the airing sensor
+    telling to close; a fan that never shows its command: sent again, then listed in a repair."""
+    options = {
+        **OPTIONS,
+        "control": {"confirm_tries": 1},
+        "rooms": [{**OPTIONS["rooms"][0], "co2": "sensor.co2_sejour"}, OPTIONS["rooms"][1]],
+    }
+    _states(hass, sejour=24.0)
+    hass.states.async_set("sensor.out1", "8")
+    hass.states.async_set("sensor.out2", "9")
+    hass.states.async_set("sensor.co2_sejour", "1400")
+    fans = async_mock_service(hass, "fan", "turn_on")
+    async_mock_service(hass, "fan", "set_percentage")
+    entry = await _setup(hass, options)
+    manager = entry.runtime_data
+    await _evaluate(hass, entry)
+    assert hass.states.get("sensor.smart_comfort_sejour_airing").state == "open"
+    hass.states.async_set("binary_sensor.w_sejour", "on")
+    await _evaluate(hass, entry)
+    assert manager.aired["sejour"][1] == 1400.0
+    assert hass.states.get("sensor.smart_comfort_sejour_airing").state == "keep_open"
+    freezer.tick(timedelta(minutes=10))
+    hass.states.async_set("sensor.co2_sejour", "760")
+    await _evaluate(hass, entry)
+    state = hass.states.get("sensor.smart_comfort_sejour_airing")
+    assert state.state == "close" and state.attributes["reason"] == "cold" and state.attributes["ach"] > 0
+    assert "sejour|can_close" in manager.engine.episodes
+    assert any("you can close" in call.data["message"] for call in notify)
+    # The fan turned on for the heat never shows it: sent again once, then a repair.
+    hass.states.async_set("binary_sensor.w_sejour", "off")
+    await _evaluate(hass, entry)
+    assert "sejour|can_close" not in manager.engine.episodes
+    sent = len(fans)
+    for _ in range(2):
+        freezer.tick(timedelta(minutes=4))
+        await _evaluate(hass, entry)
+    assert len(fans) == sent + 1
+    assert manager.controller.unresponsive == {"fan.sejour"}
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "unresponsive_devices") is not None

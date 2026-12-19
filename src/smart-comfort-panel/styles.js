@@ -294,7 +294,7 @@ export const STYLE = `
   .alert:first-of-type { border-top: none; }
   .alert .kind { color: var(--warning-color, #ffa600); margin-top: 2px; }
   .alert .kind.too_cold, .alert .kind.window_open_cold { color: var(--info-color, #039be5); }
-  .alert .kind.co2_high, .alert .kind.humidity_high, .alert .kind.ventilate,
+  .alert .kind.co2_high, .alert .kind.can_close, .alert .kind.humidity_high, .alert .kind.ventilate,
   .alert .kind.noise_high, .alert .kind.noisy_outside, .alert .kind.bad_air_outside { color: var(--primary-color); }
   .alert .kind.condensation_risk, .alert .kind.air_to_dry, .alert .kind.tank_full { color: var(--info-color, #039be5); }
   .alert .kind.heating_fault, .alert .kind.pellets_low { color: var(--warning-color, #ffa600); }

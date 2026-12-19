@@ -167,7 +167,8 @@
           "display_off": "Voyants éteints à partir de",
           "display_on": "Voyants rallumés à partir de",
           "shower_rise": "Douche : hausse d'humidité",
-          "shower_boost": "Boost douche (min)"
+          "shower_boost": "Boost douche (min)",
+          "confirm_tries": "Renvois de commande"
         },
         "data_description": {
           "start": "Ventilateurs et purificateurs passent à fond à l'ouverture d'une fenêtre seulement entre ces heures. Les deux vides : toute la journée.",
@@ -176,7 +177,8 @@
           "night_start": "Entre ces heures, les appareils utilisent leurs réglages de nuit (vitesse, mode ou ventilation plus silencieux) et n'ont pas de boost fenêtre.",
           "display": "Éteint pendant les heures « Voyants éteints » de l'onglet Horaires et pendant les siestes de la pièce, rallumé après.",
           "reset_at": "À cette heure, l'appareil revient à son état normal, même après un changement à la main (un purificateur en auto…).",
-          "shower_rise": "Points d'humidité gagnés en 10 minutes qui signalent une douche : les déshumidificateurs de la pièce (et les ventilateurs ayant une vitesse douche) passent en boost. Vide : désactivé."
+          "shower_rise": "Points d'humidité gagnés en 10 minutes qui signalent une douche : les déshumidificateurs de la pièce (et les ventilateurs ayant une vitesse douche) passent en boost. Vide : désactivé.",
+          "confirm_tries": "Une commande que l'appareil n'affiche pas au bout de 3 minutes est renvoyée, au plus ce nombre de fois ; ensuite une réparation signale l'appareil. 0 : jamais."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Éteindre si ouvert depuis (min)",
               "min_outdoor": "Température extérieure min.",
               "night_fan_mode": "Ventilation la nuit",
-              "wait_covers": "Attendre les volets (min)"
+              "wait_covers": "Attendre les volets (min)",
+              "max_runtime": "Marche maximale (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Dessert aussi"
             },
             "data_description": {
               "min_outdoor": "Pas de climatisation tant qu'il fait plus frais que cela dehors : ouvrez plutôt les fenêtres. Vide : toujours.",
-              "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre."
+              "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre.",
+              "max_runtime": "Après avoir tourné aussi longtemps d'affilée sur ordre de Smart Comfort, il s'arrête pour sa pause. 0 : sans limite.",
+              "rest_time": "Combien de temps il reste arrêté après sa marche maximale.",
+              "serves": "Autres pièces que cet appareil dessert (gainable, purificateur partagé) : il tourne pour celle qui en a le plus besoin."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Mode la nuit",
               "shower_percentage": "Vitesse après une douche",
               "shower_preset": "Préréglage après une douche",
-              "wait_covers": "Attendre les volets (min)"
+              "wait_covers": "Attendre les volets (min)",
+              "max_runtime": "Marche maximale (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Dessert aussi"
             },
             "description": "Laissez « Allumer à partir de » et « Éteindre sous » vides pour des ventilateurs pilotés par les fenêtres seulement.",
             "data_description": {
-              "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre."
+              "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre.",
+              "max_runtime": "Après avoir tourné aussi longtemps d'affilée sur ordre de Smart Comfort, il s'arrête pour sa pause. 0 : sans limite.",
+              "rest_time": "Combien de temps il reste arrêté après sa marche maximale.",
+              "serves": "Autres pièces que cet appareil dessert (gainable, purificateur partagé) : il tourne pour celle qui en a le plus besoin."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Garder allumé",
               "night_percentage": "Vitesse la nuit",
               "night_preset": "Mode la nuit",
-              "night_mode": "Option du mode la nuit"
+              "night_mode": "Option du mode la nuit",
+              "serves": "Dessert aussi"
             },
             "data_description": {
-              "keep_on": "Rallume un purificateur éteint depuis 10 s (coupure, bug)."
+              "keep_on": "Rallume un purificateur éteint depuis 10 s (coupure, bug).",
+              "serves": "Autres pièces que cet appareil dessert (gainable, purificateur partagé) : il tourne pour celle qui en a le plus besoin."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Capteur réservoir plein",
               "off_on_open": "Arrêt si ouvert depuis (min)",
               "prefer_airing": "Préférer l'aération",
-              "airing_wait": "Attente de l'aération (min)"
+              "airing_wait": "Attente de l'aération (min)",
+              "max_runtime": "Marche maximale (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Dessert aussi"
             },
             "data_description": {
               "prefer_airing": "Quand l'air extérieur est plus sec, propose d'ouvrir les fenêtres et attend ce délai avant de déshumidifier.",
-              "tank": "Capteur de réservoir plein : une alerte, et le déshumidificateur laissé tranquille jusqu'à ce qu'il soit vidé."
+              "tank": "Capteur de réservoir plein : une alerte, et le déshumidificateur laissé tranquille jusqu'à ce qu'il soit vidé.",
+              "max_runtime": "Après avoir tourné aussi longtemps d'affilée sur ordre de Smart Comfort, il s'arrête pour sa pause. 0 : sans limite.",
+              "rest_time": "Combien de temps il reste arrêté après sa marche maximale.",
+              "serves": "Autres pièces que cet appareil dessert (gainable, purificateur partagé) : il tourne pour celle qui en a le plus besoin."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Aérer (plus frais dehors)",
         "too_cold": "Trop froid",
         "window_open_cold": "Fenêtre ouverte par temps froid",
+        "can_close": "Fenêtre à refermer",
         "co2_high": "CO₂ élevé",
         "tvoc_high": "COVT élevés",
         "hcho_high": "Formaldéhyde élevé",
@@ -621,6 +644,7 @@
           "ventilate": "Aérer (plus frais dehors)",
           "too_cold": "Trop froid",
           "window_open_cold": "Fenêtre ouverte par temps froid",
+          "can_close": "Fenêtre à refermer",
           "co2_high": "CO₂ élevé",
           "tvoc_high": "COVT élevés",
           "hcho_high": "Formaldéhyde élevé",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} ouvert depuis"
+      },
+      "airing": {
+        "name": "{room} aération",
+        "state": {
+          "open": "Ouvrir les fenêtres",
+          "keep_open": "Laisser les fenêtres ouvertes",
+          "close": "Fermer les fenêtres",
+          "keep_closed": "Laisser les fenêtres fermées"
+        }
       },
       "day": {
         "name": "Aujourd'hui",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C dedans, {outdoor} °C dehors — aérez",
     "line_close_windows": "{outdoor} °C dehors, {temperature} °C dedans — fermez {openings}",
     "line_window_open_cold": "{openings} ouvert, {outdoor} °C dehors",
+    "line_can_close": "CO₂ revenu à {value} ppm, {outdoor} °C dehors — vous pouvez refermer {openings}",
+    "line_can_close_rate": "CO₂ revenu à {value} ppm ({ach} renouvellements d'air par heure), {outdoor} °C dehors — vous pouvez refermer {openings}",
     "line_co2_high": "CO₂ {value} ppm — aérez",
     "line_tvoc_high": "COVT {value} µg/m³, au-dessus de {threshold} µg/m³ — aérez",
     "line_hcho_high": "Formaldéhyde {value} µg/m³, au-dessus de {threshold} µg/m³ — aérez",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort : des capteurs ne répondent plus",
       "description": "Ces capteurs n'ont rien envoyé depuis {hours} h ou plus :\n\n{entities}\n\nLeur dernière valeur n'est plus prise en compte : les alertes qui en dépendent se terminent et les appareils de leurs pièces sont laissés tels quels. Vérifiez leur pile ou leur connexion ; la réparation disparaît dès qu'ils envoient de nouveau."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort : appareils qui ne répondent pas",
+      "description": "Ces appareils n'ont jamais appliqué la commande de Smart Comfort, même renvoyée {tries} fois :\n\n{entities}\n\nVérifiez qu'ils sont connectés et qu'ils acceptent ces commandes. La réparation disparaît dès qu'ils en appliquent une."
     }
   }
 }

@@ -167,7 +167,8 @@
           "display_off": "Afișaje stinse de la",
           "display_on": "Afișaje aprinse de la",
           "shower_rise": "Duș: creșterea umidității",
-          "shower_boost": "Impuls după duș (min)"
+          "shower_boost": "Impuls după duș (min)",
+          "confirm_tries": "Retrimiteri ale comenzii"
         },
         "data_description": {
           "start": "Ventilatoarele și purificatoarele trec la viteză maximă când se deschide o fereastră sau o ușă doar între aceste ore. Ambele goale: toată ziua.",
@@ -176,7 +177,8 @@
           "night_start": "Între aceste ore aparatele folosesc setările de noapte (viteză mai silențioasă, presetare sau mod ventilator) și nu au impuls la fereastră.",
           "display": "Stins în orele „Afișaje stinse” din fila Program și în timpul siestelor din cameră, reaprins după.",
           "reset_at": "La această oră aparatul revine la starea normală, chiar și după o modificare manuală (un purificator înapoi pe auto…).",
-          "shower_rise": "Puncte de umiditate câștigate în 10 minute care indică un duș: dezumidificatoarele camerei (și ventilatoarele cu viteză de duș) trec pe impuls. Gol: oprit."
+          "shower_rise": "Puncte de umiditate câștigate în 10 minute care indică un duș: dezumidificatoarele camerei (și ventilatoarele cu viteză de duș) trec pe impuls. Gol: oprit.",
+          "confirm_tries": "O comandă pe care dispozitivul nu o arată după 3 minute este trimisă din nou, de cel mult atâtea ori; apoi o reparație indică dispozitivul. 0: niciodată."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Oprit când e deschis de (min)",
               "min_outdoor": "Temperatură exterioară min.",
               "night_fan_mode": "Mod ventilator noaptea",
-              "wait_covers": "Așteaptă rulourile (min)"
+              "wait_covers": "Așteaptă rulourile (min)",
+              "max_runtime": "Funcționare maximă (min)",
+              "rest_time": "Pauză (min)",
+              "serves": "Deservește și"
             },
             "data_description": {
               "min_outdoor": "Fără răcire cât timp afară e mai răcoare decât atât: deschideți ferestrele. Gol: mereu.",
-              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta."
+              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta.",
+              "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
+              "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Presetare noaptea",
               "shower_percentage": "Viteză după duș",
               "shower_preset": "Presetare după duș",
-              "wait_covers": "Așteaptă rulourile (min)"
+              "wait_covers": "Așteaptă rulourile (min)",
+              "max_runtime": "Funcționare maximă (min)",
+              "rest_time": "Pauză (min)",
+              "serves": "Deservește și"
             },
             "description": "Lăsați „Pornit de la” și „Oprit sub” goale pentru ventilatoarele controlate doar de ferestre.",
             "data_description": {
-              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta."
+              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta.",
+              "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
+              "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Menține pornit",
               "night_percentage": "Viteză noaptea",
               "night_preset": "Presetare noaptea",
-              "night_mode": "Opțiune de mod noaptea"
+              "night_mode": "Opțiune de mod noaptea",
+              "serves": "Deservește și"
             },
             "data_description": {
-              "keep_on": "Repornește un purificator când a fost oprit 10 s (pană de curent, defecțiune)."
+              "keep_on": "Repornește un purificator când a fost oprit 10 s (pană de curent, defecțiune).",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Senzor rezervor plin",
               "off_on_open": "Oprit dacă deschis de (min)",
               "prefer_airing": "Preferă aerisirea",
-              "airing_wait": "Așteaptă aerisirea (min)"
+              "airing_wait": "Așteaptă aerisirea (min)",
+              "max_runtime": "Funcționare maximă (min)",
+              "rest_time": "Pauză (min)",
+              "serves": "Deservește și"
             },
             "data_description": {
               "prefer_airing": "Când aerul de afară este mai uscat, propune deschiderea ferestrelor și așteaptă atât înainte de dezumidificare.",
-              "tank": "Senzor de rezervor de apă plin: o alertă, iar dezumidificatorul lăsat în pace până este golit."
+              "tank": "Senzor de rezervor de apă plin: o alertă, iar dezumidificatorul lăsat în pace până este golit.",
+              "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
+              "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Deschideți ferestrele (mai rece afară)",
         "too_cold": "Prea frig",
         "window_open_cold": "Fereastră deschisă în frig",
+        "can_close": "Fereastra se poate închide",
         "co2_high": "CO₂ ridicat",
         "tvoc_high": "COTV ridicați",
         "hcho_high": "Formaldehidă ridicată",
@@ -621,6 +644,7 @@
           "ventilate": "Deschideți ferestrele (mai rece afară)",
           "too_cold": "Prea frig",
           "window_open_cold": "Fereastră deschisă în frig",
+          "can_close": "Fereastra se poate închide",
           "co2_high": "CO₂ ridicat",
           "tvoc_high": "COTV ridicați",
           "hcho_high": "Formaldehidă ridicată",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} deschis din"
+      },
+      "airing": {
+        "name": "{room} aerisire",
+        "state": {
+          "open": "Deschideți ferestrele",
+          "keep_open": "Lăsați ferestrele deschise",
+          "close": "Închideți ferestrele",
+          "keep_closed": "Lăsați ferestrele închise"
+        }
       },
       "day": {
         "name": "Astăzi",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C înăuntru, {outdoor} °C afară — deschideți ferestrele",
     "line_close_windows": "{outdoor} °C afară, {temperature} °C înăuntru — închideți: {openings}",
     "line_window_open_cold": "deschis: {openings}, {outdoor} °C afară",
+    "line_can_close": "CO₂ din nou la {value} ppm, afară {outdoor} °C — puteți închide {openings}",
+    "line_can_close_rate": "CO₂ din nou la {value} ppm ({ach} schimburi de aer pe oră), afară {outdoor} °C — puteți închide {openings}",
     "line_co2_high": "CO₂ {value} ppm — aerisiți camera",
     "line_tvoc_high": "COTV {value} µg/m³, peste {threshold} µg/m³ — aerisiți camera",
     "line_hcho_high": "Formaldehidă {value} µg/m³, peste {threshold} µg/m³ — aerisiți camera",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: unii senzori nu mai raportează",
       "description": "Acești senzori nu au trimis nimic de {hours} h sau mai mult:\n\n{entities}\n\nUltima lor valoare nu mai este luată în calcul: alertele care depind de ei se încheie, iar dispozitivele camerelor lor rămân cum sunt. Verificați bateria sau conexiunea; reparația dispare când raportează din nou."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: dispozitive care nu răspund",
+      "description": "Aceste dispozitive nu au aplicat niciodată comanda Smart Comfort, nici după ce a fost retrimisă de {tries} ori:\n\n{entities}\n\nVerificați că sunt conectate și că acceptă aceste comenzi. Reparația dispare imediat ce aplică una."
     }
   }
 }

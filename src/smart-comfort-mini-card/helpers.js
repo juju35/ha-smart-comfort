@@ -5,6 +5,7 @@ export const KIND_ICONS = {
   ventilate: "mdi:window-open-variant",
   close_windows: "mdi:window-closed-variant",
   window_open_cold: "mdi:snowflake",
+  can_close: "mdi:window-closed-variant",
   co2_high: "mdi:molecule-co2",
   tvoc_high: "mdi:spray",
   hcho_high: "mdi:molecule",

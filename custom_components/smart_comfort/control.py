@@ -31,6 +31,7 @@ from .config import (
 from .const import (
     COMMAND_RETRY,
     COMMAND_RETRY_MAX,
+    CONFIRM_AFTER,
     FAMILIES,
     HEAT_RATE_DEFAULT,
     HEAT_RATE_MAX,
@@ -39,6 +40,7 @@ from .const import (
     KIND_AIR_TO_DRY,
     KIND_CONDENSATION,
     KIND_HUMIDITY,
+    KIND_POLLUTED,
     KIND_TOO_COLD,
     KIND_TOO_HOT,
     SHOWER_WINDOW,
@@ -67,6 +69,10 @@ COOLING = frozenset({TARGET_COOL, TARGET_COOL_NIGHT})
 BLOWING = frozenset({TARGET_ON, TARGET_ON_NIGHT, TARGET_BOOST})
 BOOSTING = frozenset({TARGET_BOOST, TARGET_PURIFY})
 DRYING = frozenset({TARGET_DRY, TARGET_DRY_NIGHT, TARGET_SHOWER})
+# Off for a rest after running max_runtime minutes in a row (device safety).
+TARGET_REST = "rest"
+# Targets of a device running on Smart Comfort's command, for its longest run in a row.
+RUNNING = COOLING | BLOWING | DRYING | {TARGET_SHOWER}
 # Covers: closed (deployed) for solar protection, partly with an opening open behind, back to their position before,
 # retracted for the wind (an awning).
 TARGET_SHADE = "shade"
@@ -297,6 +303,21 @@ def _fan_commands(entity_id: str, percentage: int | None, preset: str | None) ->
     return cmds
 
 
+def neediest(ctx: RoomContext, others: Iterable[RoomContext]) -> RoomContext:
+    """A device serving several rooms is driven by the one that needs it most: the warmest temperature, the highest
+    humidity, polluted or damp air in any of them. The openings, the heating and the rest stay those of its own room."""
+    every = [ctx, *others]
+    temperatures = [c.temperature for c in every if c.temperature is not None]
+    humidities = [c.humidity for c in every if c.humidity is not None]
+    return replace(
+        ctx,
+        temperature=max(temperatures, default=None),
+        humidity=max(humidities, default=None),
+        polluted=any(c.polluted for c in every),
+        damp=any(c.damp for c in every),
+    )
+
+
 def _number(value: Any) -> float | None:
     try:
         return float(value)
@@ -383,6 +404,14 @@ class Controller:
         self.holds: dict[str, tuple[datetime, str, str | None]] = {}
         # Boosts just over, with their target: back to what the room needs, or to rest when it needs nothing.
         self.ending: dict[str, str] = {}
+        # Device safety: since when each device runs on Smart Comfort's command, until when it rests after its
+        # max_runtime; commands sent and not shown by the device yet (when, times sent again since), and the devices
+        # that never showed one after confirm_tries tries.
+        self.on_since: dict[str, datetime] = {}
+        self.resting: dict[str, datetime] = {}
+        self.pending: dict[str, tuple[datetime, int]] = {}
+        self.unresponsive: set[str] = set()
+        self._index: dict[str, Device] = {d.entity_id: d for r in settings.rooms for d in r.controlled()}
 
     def update_settings(self, settings: Settings) -> None:
         self.settings = settings
@@ -400,6 +429,11 @@ class Controller:
         self.wind_until = {k: v for k, v in self.wind_until.items() if k in devices}
         self.holds = {k: v for k, v in self.holds.items() if k in devices}
         self.ending = {k: v for k, v in self.ending.items() if k in devices}
+        self.on_since = {k: v for k, v in self.on_since.items() if k in devices}
+        self.resting = {k: v for k, v in self.resting.items() if k in devices}
+        self.pending = {k: v for k, v in self.pending.items() if k in devices}
+        self.unresponsive &= devices
+        self._index = {d.entity_id: d for r in settings.rooms for d in r.controlled()}
         rooms = {r.id for r in settings.rooms}
         for per_room in (
             self.humidity_log,
@@ -422,6 +456,8 @@ class Controller:
             "heat_rates": self.heat_rates,
             "cool_rates": self.cool_rates,
             "holds": {k: [until.isoformat(), kind, target] for k, (until, kind, target) in self.holds.items()},
+            "on_since": {k: v.isoformat() for k, v in self.on_since.items()},
+            "resting": {k: v.isoformat() for k, v in self.resting.items()},
         }
 
     def restore(self, data: dict[str, Any]) -> None:
@@ -439,11 +475,26 @@ class Controller:
                 self.holds[str(k)] = (datetime.fromisoformat(until), str(kind), None if target is None else str(target))
             except (TypeError, ValueError):
                 continue
+        for key, times in (("on_since", self.on_since), ("resting", self.resting)):
+            for k, v in (data.get(key) or {}).items():
+                try:
+                    times[str(k)] = datetime.fromisoformat(v)
+                except (TypeError, ValueError):
+                    continue
         for key, rates in (("heat_rates", self.heat_rates), ("cool_rates", self.cool_rates)):
             for k, v in (data.get(key) or {}).items():
                 if isinstance(v, (int, float)):
                     rates[str(k)] = min(HEAT_RATE_MAX, max(HEAT_RATE_MIN, float(v)))
         self.update_settings(self.settings)
+
+    def _dropped(self, cmd: Command) -> str | None:
+        """The device of a command that failed or was not sent (None for keep_on and untargeted ones): no longer
+        waiting for it to show the command."""
+        if cmd.target == "keep_on" or cmd.target is None:
+            return None
+        device = cmd.device or cmd.entity_id
+        self.pending.pop(device, None)
+        return device
 
     def command_failed(self, cmd: Command, now: datetime) -> None:
         """A command could not be sent: forget the target so that it is tried again, after a delay.
@@ -451,9 +502,8 @@ class Controller:
         The delay doubles at each failure in a row, so that a lasting error (unsupported preset…) is
         not sent and logged again at every evaluation.
         """
-        if cmd.target == "keep_on" or cmd.target is None:
+        if (device := self._dropped(cmd)) is None:
             return
-        device = cmd.device or cmd.entity_id
         if self.targets.get(device) == cmd.target:
             # First failed command of the device in this evaluation (it may have sent several).
             self.targets.pop(device, None)
@@ -468,9 +518,8 @@ class Controller:
 
         No retry delay: once the device is back, the next evaluation sends it.
         """
-        if cmd.target == "keep_on" or cmd.target is None:
+        if (device := self._dropped(cmd)) is None:
             return
-        device = cmd.device or cmd.entity_id
         if self.targets.get(device) == cmd.target:
             self.targets.pop(device, None)
         if cmd.restores is not None:
@@ -598,6 +647,8 @@ class Controller:
         self.holds.pop(dev.entity_id, None)
         self.ending.pop(dev.entity_id, None)
         self.overrides.pop(dev.entity_id, None)  # The action wins over a change by hand.
+        self.resting.pop(dev.entity_id, None)  # And over a rest after the longest run.
+        self.on_since.pop(dev.entity_id, None)
         self.retry.pop(dev.entity_id, None)
         self.targets.pop(dev.entity_id, None)
         cmds = self._device(now, dev.entity_id, states, decision)
@@ -669,9 +720,11 @@ class Controller:
         for entity_id in entity_ids:
             self.targets.pop(entity_id, None)
             self.retry.pop(entity_id, None)
+            self.pending.pop(entity_id, None)
 
     def manual_change(self, entity_id: str, now: datetime) -> None:
-        """A device was changed by someone else than Smart Comfort."""
+        """A device was changed by someone else than Smart Comfort: a command not shown yet is not sent again."""
+        self.pending.pop(entity_id, None)
         if (self.before_boost.get(entity_id) or {}).get(RESTORE_PENDING):
             del self.before_boost[entity_id]  # A cover set by hand instead: no restore of its position before.
         if self.settings.manual_override > 0:
@@ -732,6 +785,26 @@ class Controller:
             ):
                 keys.add(f"{room.id}|{KIND_TOO_COLD}")
         return keys
+
+    def served(self, room: Room, states: dict[str, DeviceState]) -> set[str]:
+        """What the room's devices serving other rooms work on there, on Smart Comfort's command: the ids of the rooms
+        they cool or blow air into (too hot), "room|kind" keys of those they purify (polluted air) or dry (damp)."""
+        out: set[str] = set()
+        for dev in room.controlled():
+            serves = getattr(dev, "serves", ())
+            state = states.get(dev.entity_id)
+            if not serves or state is None or not state.available:
+                continue
+            target = self.targets.get(dev.entity_id)
+            if (isinstance(dev, ClimateDevice) and target in COOLING and state.hvac_mode == "cool") or (
+                isinstance(dev, FanDevice) and target in BLOWING and state.on
+            ):
+                out |= set(serves)
+            elif isinstance(dev, PurifierDevice) and target in BOOSTING and state.on:
+                out |= {f"{r}|{KIND_POLLUTED}" for r in serves}
+            elif isinstance(dev, DehumidifierDevice) and target in DRYING and state.on:
+                out |= {f"{r}|{kind}" for r in serves for kind in (KIND_HUMIDITY, KIND_CONDENSATION, KIND_AIR_TO_DRY)}
+        return out
 
     def heater_setpoints(self, room: Room, states: dict[str, DeviceState]) -> list[float]:
         """Setpoints of the heaters of the room heating on Smart Comfort's command: the one each device reports
@@ -949,11 +1022,18 @@ class Controller:
         ctx: RoomContext,
         states: dict[str, DeviceState],
         families: Mapping[str, bool] | None = None,
+        shared: Mapping[str, RoomContext] | None = None,
     ) -> list[Command]:
         """Commands for the devices of a room. `local` is the local time of day.
 
-        `families`: the device families controlled (climate, fans, purifiers); the others are left alone.
+        `families`: the device families controlled (climate, fans, purifiers); the others are left alone. `shared`: the
+        contexts of every room, for a device that also serves others (driven by the one that needs it most).
         """
+
+        def serving(dev: Any) -> RoomContext:
+            others = [shared[r] for r in dev.serves if r != room.id and r in shared] if shared else []
+            return neediest(ctx, others) if others else ctx
+
         if not self.settings.control_enabled:
             return []
         on = families or {}
@@ -971,7 +1051,7 @@ class Controller:
             ctx.covers_shading_at = self.covers_shading_at(room)
         warming = self.warming(room, ctx, states) if on.get("heating", True) else Warming(ctx.heating)
         if room.climate and on.get("climate", True):
-            decision = self._climate(room.climate, ctx, now, night, warming)
+            decision = self._climate(room.climate, serving(room.climate), now, night, warming)
             cmds += self._device(now, room.climate.entity_id, states, decision)
         ctx.cooling = (
             bool(room.climate) and on.get("climate", True) and self.targets.get(room.climate.entity_id) in COOLING
@@ -981,16 +1061,20 @@ class Controller:
             boost = boost_hours and not (night and fan.quiet)
             shower_now = shower and not (night and fan.quiet)
             cmds += self._device(
-                now, fan.entity_id, states, self._fan(fan, ctx, boost, night, shower_now, now, warming)
+                now, fan.entity_id, states, self._fan(fan, serving(fan), boost, night, shower_now, now, warming)
             )
         for purifier in room.purifiers if on.get("purifiers", True) else ():
             state = states.get(purifier.entity_id)
             boost = boost_hours and not (night and purifier.quiet)
             cmds += self._keep_on(now, purifier, state)
-            cmds += self._device(now, purifier.entity_id, states, self._purifier(purifier, ctx, boost, night))
+            decision = self._purifier(purifier, serving(purifier), boost, night)
+            cmds += self._device(now, purifier.entity_id, states, decision)
         for dehumidifier in room.dehumidifiers if on.get("dehumidifiers", True) else ():
             cmds += self._device(
-                now, dehumidifier.entity_id, states, self._dehumidifier(dehumidifier, ctx, now, night, shower)
+                now,
+                dehumidifier.entity_id,
+                states,
+                self._dehumidifier(dehumidifier, serving(dehumidifier), now, night, shower),
             )
         if on.get("heating", True):
             for heater in room.heating:
@@ -1011,15 +1095,18 @@ class Controller:
             decision = None if dev is None else self._rest_decision(now, dev, states, boosted)
         if decision is None or state is None or not state.available or self.overridden(entity_id, now):
             return []
-        target, commands_for, satisfied = decision
-        if target is None or self.targets.get(entity_id) == target:
+        target, commands_for, satisfied = self._safety(now, entity_id, state, decision)
+        if target is None:
             return []
+        if self.targets.get(entity_id) == target:
+            return self._confirm(now, entity_id, state, target, commands_for, satisfied)
         retry = self.retry.get(entity_id)
         if retry is not None and retry[0] != target:
             del self.retry[entity_id]  # Another target goes now, and holding the failed one is over.
             retry = None
         if satisfied(state):
             self.targets[entity_id] = target
+            self.pending.pop(entity_id, None)
             if retry is not None:
                 # The failed command was applied after all (slow cloud device timing out…): done.
                 self.command_succeeded(entity_id)
@@ -1027,6 +1114,76 @@ class Controller:
         if retry is not None and now < retry[1]:
             return []  # Failed a moment ago: tried again once the delay is over.
         self.targets[entity_id] = target
+        cmds = commands_for(state)
+        for c in cmds:
+            c.target, c.device = target, entity_id
+        if cmds:
+            self.pending[entity_id] = (now, 0)
+        return cmds
+
+    # Device safety.
+
+    def _safety(self, now: datetime, entity_id: str, state: DeviceState, decision: Any) -> Any:
+        """A device with a max_runtime that has run that long in a row on Smart Comfort's command goes off for its
+        rest_time, whatever the room needs; then what the room needs is applied again."""
+        dev = self._index.get(entity_id)
+        limit = getattr(dev, "max_runtime", 0) if dev is not None else 0
+        if not limit:
+            self.on_since.pop(entity_id, None)
+            self.resting.pop(entity_id, None)
+            return decision
+        if (until := self.resting.get(entity_id)) is not None:
+            if now < until:
+                return self._rest_now(dev)
+            del self.resting[entity_id]
+        if self.targets.get(entity_id) in RUNNING and state.on and decision[0] in RUNNING:
+            since = self.on_since.setdefault(entity_id, now)
+            if now - since >= timedelta(minutes=limit):
+                del self.on_since[entity_id]
+                self.resting[entity_id] = now + timedelta(minutes=dev.rest_time)  # type: ignore[union-attr]
+                return self._rest_now(dev)
+        else:
+            self.on_since.pop(entity_id, None)
+        return decision
+
+    def _rest_now(self, dev: Any) -> Any:
+        """Off for a rest: an air conditioner turned off, a fan (its off_preset first) or a dehumidifier."""
+        entity_id = dev.entity_id
+        if isinstance(dev, ClimateDevice):
+
+            def climate_off(_state: DeviceState) -> list[Command]:
+                return [Command(entity_id, "climate", "turn_off")]
+
+            return TARGET_REST, climate_off, lambda state: state.hvac_mode != "cool"
+        if isinstance(dev, FanDevice):
+
+            def fan_off(_state: DeviceState) -> list[Command]:
+                preset = [Command(entity_id, "fan", "set_preset_mode", {"preset_mode": dev.off_preset})]
+                return [*(preset if dev.off_preset else []), Command(entity_id, "fan", "turn_off")]
+
+            return TARGET_REST, fan_off, lambda state: state.on is False
+        _target, commands, satisfied = self._dehumidifier_decision(dev, TARGET_OFF)
+        return TARGET_REST, commands, satisfied
+
+    def _confirm(
+        self, now: datetime, entity_id: str, state: DeviceState, target: str, commands_for: Any, satisfied: Any
+    ) -> list[Command]:
+        """A command sent that the device doesn't show after CONFIRM_AFTER minutes: sent again, confirm_tries times at
+        most; then the device is unresponsive (a repair) until it shows one. Changed by hand since: left alone."""
+        if (pending := self.pending.get(entity_id)) is None:
+            return []
+        if satisfied(state):
+            del self.pending[entity_id]
+            self.unresponsive.discard(entity_id)
+            return []
+        sent, tries = pending
+        if state.cover_state in ("opening", "closing") or now - sent < timedelta(minutes=CONFIRM_AFTER):
+            return []
+        if tries >= self.settings.confirm_tries:
+            if self.settings.confirm_tries:
+                self.unresponsive.add(entity_id)
+            return []
+        self.pending[entity_id] = (now, tries + 1)
         cmds = commands_for(state)
         for c in cmds:
             c.target, c.device = target, entity_id

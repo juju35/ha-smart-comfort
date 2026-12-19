@@ -128,6 +128,8 @@ export class SmartComfortPanelSettings {
       // A shower: the dehumidifiers (and the fans with a shower speed) of the room boosted.
       { name: "shower_rise", selector: humidity },
       { name: "shower_boost", selector: minutes() },
+      // A command the device doesn't show is sent again, this many times; then a repair lists it.
+      { name: "confirm_tries", selector: num("", { step: 1, min: 0, max: 10 }) },
       sec("climate", "mdi:air-conditioner", [
         grid([
           { name: "cool_above", selector: num("°C") },
@@ -142,6 +144,10 @@ export class SmartComfortPanelSettings {
           { name: "min_outdoor", selector: num("°C") },
           { name: "wait_covers", selector: minutes() },
         ]),
+        grid([
+          { name: "max_runtime", selector: minutes() },
+          { name: "rest_time", selector: minutes() },
+        ]),
       ]),
       sec("fans", "mdi:fan", [
         grid([
@@ -152,6 +158,10 @@ export class SmartComfortPanelSettings {
         { name: "open_percentage", selector: percent },
         { name: "night_percentage", selector: percent },
         { name: "wait_covers", selector: minutes() },
+        grid([
+          { name: "max_runtime", selector: minutes() },
+          { name: "rest_time", selector: minutes() },
+        ]),
       ]),
       sec("purifiers", "mdi:air-purifier", [
         { name: "open_percentage", selector: percent },
@@ -168,6 +178,10 @@ export class SmartComfortPanelSettings {
         grid([
           { name: "airing_wait", selector: minutes() },
           { name: "off_on_open", selector: minutes() },
+        ]),
+        grid([
+          { name: "max_runtime", selector: minutes() },
+          { name: "rest_time", selector: minutes() },
         ]),
       ]),
       sec("heating", "mdi:radiator", [

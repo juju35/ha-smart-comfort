@@ -167,7 +167,8 @@
           "display_off": "Wyświetlacze wyłączone od",
           "display_on": "Wyświetlacze włączone od",
           "shower_rise": "Prysznic: wzrost wilgotności",
-          "shower_boost": "Wzmocnienie po prysznicu (min)"
+          "shower_boost": "Wzmocnienie po prysznicu (min)",
+          "confirm_tries": "Ponowienia polecenia"
         },
         "data_description": {
           "start": "Wentylatory i oczyszczacze przechodzą na pełną prędkość po otwarciu okna lub drzwi tylko między tymi godzinami. Oba puste: cały dzień.",
@@ -176,7 +177,8 @@
           "night_start": "Między tymi godzinami urządzenia używają ustawień nocnych (cichsza prędkość, ustawienie wstępne lub tryb wentylatora) i nie ma dla nich wzmocnienia przy oknie.",
           "display": "Wyłączane w godzinach \"Wyświetlacze wyłączone\" z karty Harmonogram i podczas drzemek w pomieszczeniu, potem włączane ponownie.",
           "reset_at": "O tej godzinie urządzenie wraca do normalnego stanu, nawet po ręcznej zmianie (oczyszczacz z powrotem w trybie auto…).",
-          "shower_rise": "Punkty wilgotności zyskane w 10 minut, które oznaczają prysznic: osuszacze pomieszczenia (i wentylatory z prędkością prysznicową) pracują mocniej. Puste: wyłączone."
+          "shower_rise": "Punkty wilgotności zyskane w 10 minut, które oznaczają prysznic: osuszacze pomieszczenia (i wentylatory z prędkością prysznicową) pracują mocniej. Puste: wyłączone.",
+          "confirm_tries": "Polecenie, którego urządzenie nie pokazuje po 3 minutach, jest wysyłane ponownie, najwyżej tyle razy; potem naprawa wskazuje urządzenie. 0: nigdy."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Wyłączony, gdy otwarte od (min)",
               "min_outdoor": "Min. temperatura zewnętrzna",
               "night_fan_mode": "Tryb wentylatora w nocy",
-              "wait_covers": "Czekaj na rolety (min)"
+              "wait_covers": "Czekaj na rolety (min)",
+              "max_runtime": "Najdłuższa praca (min)",
+              "rest_time": "Przerwa (min)",
+              "serves": "Obsługuje też"
             },
             "data_description": {
               "min_outdoor": "Bez chłodzenia, dopóki na zewnątrz jest chłodniej: otwórz raczej okna. Puste: zawsze.",
-              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj."
+              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj.",
+              "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
+              "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Ustawienie wstępne w nocy",
               "shower_percentage": "Prędkość po prysznicu",
               "shower_preset": "Ustawienie po prysznicu",
-              "wait_covers": "Czekaj na rolety (min)"
+              "wait_covers": "Czekaj na rolety (min)",
+              "max_runtime": "Najdłuższa praca (min)",
+              "rest_time": "Przerwa (min)",
+              "serves": "Obsługuje też"
             },
             "description": "Pozostaw „Włączony od” i „Wyłączony poniżej” puste dla wentylatorów sterowanych tylko przez okna.",
             "data_description": {
-              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj."
+              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj.",
+              "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
+              "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Utrzymuj włączony",
               "night_percentage": "Prędkość w nocy",
               "night_preset": "Ustawienie wstępne w nocy",
-              "night_mode": "Opcja trybu w nocy"
+              "night_mode": "Opcja trybu w nocy",
+              "serves": "Obsługuje też"
             },
             "data_description": {
-              "keep_on": "Włącz ponownie oczyszczacz, gdy był wyłączony przez 10 s (przerwa w zasilaniu, usterka)."
+              "keep_on": "Włącz ponownie oczyszczacz, gdy był wyłączony przez 10 s (przerwa w zasilaniu, usterka).",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Czujnik pełnego zbiornika",
               "off_on_open": "Wyłącz, gdy otwarte od (min)",
               "prefer_airing": "Preferuj wietrzenie",
-              "airing_wait": "Czekaj na wietrzenie (min)"
+              "airing_wait": "Czekaj na wietrzenie (min)",
+              "max_runtime": "Najdłuższa praca (min)",
+              "rest_time": "Przerwa (min)",
+              "serves": "Obsługuje też"
             },
             "data_description": {
               "prefer_airing": "Gdy powietrze na zewnątrz jest suchsze, proponuje otwarcie okien i czeka tyle przed osuszaniem.",
-              "tank": "Czujnik pełnego zbiornika na wodę: alert, a osuszacz pozostawiony w spokoju do opróżnienia."
+              "tank": "Czujnik pełnego zbiornika na wodę: alert, a osuszacz pozostawiony w spokoju do opróżnienia.",
+              "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
+              "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Otwórz okna (na zewnątrz chłodniej)",
         "too_cold": "Za zimno",
         "window_open_cold": "Okno otwarte przy chłodzie",
+        "can_close": "Można zamknąć okno",
         "co2_high": "Wysokie CO₂",
         "tvoc_high": "Wysoka suma LZO",
         "hcho_high": "Wysoki formaldehyd",
@@ -621,6 +644,7 @@
           "ventilate": "Otwórz okna (na zewnątrz chłodniej)",
           "too_cold": "Za zimno",
           "window_open_cold": "Okno otwarte przy chłodzie",
+          "can_close": "Można zamknąć okno",
           "co2_high": "Wysokie CO₂",
           "tvoc_high": "Wysoka suma LZO",
           "hcho_high": "Wysoki formaldehyd",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} otwarte od"
+      },
+      "airing": {
+        "name": "{room} wietrzenie",
+        "state": {
+          "open": "Otwórz okna",
+          "keep_open": "Zostaw okna otwarte",
+          "close": "Zamknij okna",
+          "keep_closed": "Zostaw okna zamknięte"
+        }
       },
       "day": {
         "name": "Dzisiaj",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C wewnątrz, {outdoor} °C na zewnątrz — otwórz okna",
     "line_close_windows": "{outdoor} °C na zewnątrz, {temperature} °C wewnątrz — zamknij: {openings}",
     "line_window_open_cold": "otwarte: {openings}, {outdoor} °C na zewnątrz",
+    "line_can_close": "CO₂ z powrotem {value} ppm, na zewnątrz {outdoor} °C — możesz zamknąć: {openings}",
+    "line_can_close_rate": "CO₂ z powrotem {value} ppm ({ach} wymian powietrza na godzinę), na zewnątrz {outdoor} °C — możesz zamknąć: {openings}",
     "line_co2_high": "CO₂ {value} ppm — przewietrz pomieszczenie",
     "line_tvoc_high": "Suma LZO {value} µg/m³, powyżej {threshold} µg/m³ — przewietrz pomieszczenie",
     "line_hcho_high": "Formaldehyd {value} µg/m³, powyżej {threshold} µg/m³ — przewietrz pomieszczenie",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: czujniki przestały się odzywać",
       "description": "Te czujniki nic nie wysłały od {hours} h lub dłużej:\n\n{entities}\n\nIch ostatnia wartość nie jest już brana pod uwagę: zależne od nich alerty się kończą, a urządzenia ich pomieszczeń zostają bez zmian. Sprawdź baterię lub połączenie; naprawa zniknie, gdy znów się odezwą."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: urządzenia nie odpowiadają",
+      "description": "Te urządzenia nigdy nie wykonały polecenia Smart Comfort, nawet po wysłaniu go ponownie {tries} razy:\n\n{entities}\n\nSprawdź, czy są połączone i czy przyjmują te polecenia. Naprawa znika, gdy tylko wykonają jedno."
     }
   }
 }

@@ -167,7 +167,8 @@
           "display_off": "Zasloni izklopljeni od",
           "display_on": "Zasloni vklopljeni od",
           "shower_rise": "Prha: porast vlažnosti",
-          "shower_boost": "Okrepitev po prhanju (min)"
+          "shower_boost": "Okrepitev po prhanju (min)",
+          "confirm_tries": "Ponovna pošiljanja ukaza"
         },
         "data_description": {
           "start": "Ventilatorji in čistilniki preklopijo na polno hitrost ob odprtju okna ali vrat le med temi urami. Obe prazni: ves dan.",
@@ -176,7 +177,8 @@
           "night_start": "Med temi urami naprave uporabljajo nočne nastavitve (tišja hitrost, prednastavitev ali način ventilatorja) in zanje ni okenske okrepitve.",
           "display": "Izklopi se v urah »Zasloni izklopljeni« na zavihku Urnik in med dremeži v prostoru, nato se znova vklopi.",
           "reset_at": "Ob tej uri se naprava vrne v običajno stanje, tudi po ročni spremembi (čistilnik nazaj na samodejno…).",
-          "shower_rise": "Točke vlažnosti v 10 minutah, ki kažejo na prhanje: razvlaževalniki prostora (in ventilatorji s hitrostjo za prho) delujejo okrepljeno. Prazno: izklopljeno."
+          "shower_rise": "Točke vlažnosti v 10 minutah, ki kažejo na prhanje: razvlaževalniki prostora (in ventilatorji s hitrostjo za prho) delujejo okrepljeno. Prazno: izklopljeno.",
+          "confirm_tries": "Ukaz, ki ga naprava po 3 minutah ne pokaže, se pošlje znova, največ tolikokrat; nato popravilo navede napravo. 0: nikoli."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Izklop, ko je odprto (min)",
               "min_outdoor": "Min. zunanja temperatura",
               "night_fan_mode": "Način ventilatorja ponoči",
-              "wait_covers": "Počakaj na rolete (min)"
+              "wait_covers": "Počakaj na rolete (min)",
+              "max_runtime": "Najdaljše delovanje (min)",
+              "rest_time": "Počitek (min)",
+              "serves": "Oskrbuje tudi"
             },
             "data_description": {
               "min_outdoor": "Brez hlajenja, dokler je zunaj hladneje: raje odprite okna. Prazno: vedno.",
-              "wait_covers": "Pred zagonom zaradi vročine počakaj toliko, ko se rolete prostora spustijo zaradi sonca. 0: ne čakaj."
+              "wait_covers": "Pred zagonom zaradi vročine počakaj toliko, ko se rolete prostora spustijo zaradi sonca. 0: ne čakaj.",
+              "max_runtime": "Ko tako dolgo neprekinjeno deluje na ukaz Smart Comfort, se izklopi za počitek. 0: brez omejitve.",
+              "rest_time": "Kako dolgo ostane izklopljena po najdaljšem delovanju.",
+              "serves": "Druge prostore, ki jih ta naprava oskrbuje (kanalna enota, skupni čistilnik): deluje za tistega, ki jo najbolj potrebuje."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Prednastavitev ponoči",
               "shower_percentage": "Hitrost po prhanju",
               "shower_preset": "Prednastavitev po prhanju",
-              "wait_covers": "Počakaj na rolete (min)"
+              "wait_covers": "Počakaj na rolete (min)",
+              "max_runtime": "Najdaljše delovanje (min)",
+              "rest_time": "Počitek (min)",
+              "serves": "Oskrbuje tudi"
             },
             "description": "Pri ventilatorjih, ki jih upravljajo le okna, pustite »Vklop od« in »Izklop pod« prazni.",
             "data_description": {
-              "wait_covers": "Pred zagonom zaradi vročine počakaj toliko, ko se rolete prostora spustijo zaradi sonca. 0: ne čakaj."
+              "wait_covers": "Pred zagonom zaradi vročine počakaj toliko, ko se rolete prostora spustijo zaradi sonca. 0: ne čakaj.",
+              "max_runtime": "Ko tako dolgo neprekinjeno deluje na ukaz Smart Comfort, se izklopi za počitek. 0: brez omejitve.",
+              "rest_time": "Kako dolgo ostane izklopljena po najdaljšem delovanju.",
+              "serves": "Druge prostore, ki jih ta naprava oskrbuje (kanalna enota, skupni čistilnik): deluje za tistega, ki jo najbolj potrebuje."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Ohrani vklopljeno",
               "night_percentage": "Hitrost ponoči",
               "night_preset": "Prednastavitev ponoči",
-              "night_mode": "Možnost načina ponoči"
+              "night_mode": "Možnost načina ponoči",
+              "serves": "Oskrbuje tudi"
             },
             "data_description": {
-              "keep_on": "Znova vklopi čistilnik, ko je bil 10 s izklopljen (izpad elektrike, napaka)."
+              "keep_on": "Znova vklopi čistilnik, ko je bil 10 s izklopljen (izpad elektrike, napaka).",
+              "serves": "Druge prostore, ki jih ta naprava oskrbuje (kanalna enota, skupni čistilnik): deluje za tistega, ki jo najbolj potrebuje."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Senzor polnega rezervoarja",
               "off_on_open": "Izklop, ko odprto (min)",
               "prefer_airing": "Daj prednost zračenju",
-              "airing_wait": "Čakaj na zračenje (min)"
+              "airing_wait": "Čakaj na zračenje (min)",
+              "max_runtime": "Najdaljše delovanje (min)",
+              "rest_time": "Počitek (min)",
+              "serves": "Oskrbuje tudi"
             },
             "data_description": {
               "prefer_airing": "Ko je zunanji zrak bolj suh, predlaga odpiranje oken in toliko počaka pred razvlaževanjem.",
-              "tank": "Senzor polnega rezervoarja za vodo: opozorilo, razvlaževalnik pa pri miru, dokler ni izpraznjen."
+              "tank": "Senzor polnega rezervoarja za vodo: opozorilo, razvlaževalnik pa pri miru, dokler ni izpraznjen.",
+              "max_runtime": "Ko tako dolgo neprekinjeno deluje na ukaz Smart Comfort, se izklopi za počitek. 0: brez omejitve.",
+              "rest_time": "Kako dolgo ostane izklopljena po najdaljšem delovanju.",
+              "serves": "Druge prostore, ki jih ta naprava oskrbuje (kanalna enota, skupni čistilnik): deluje za tistega, ki jo najbolj potrebuje."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Odprite okna (zunaj je hladneje)",
         "too_cold": "Prehladno",
         "window_open_cold": "Odprto okno v mrazu",
+        "can_close": "Okno lahko zaprete",
         "co2_high": "Visok CO₂",
         "tvoc_high": "Visoki skupni HOS",
         "hcho_high": "Visok formaldehid",
@@ -621,6 +644,7 @@
           "ventilate": "Odprite okna (zunaj je hladneje)",
           "too_cold": "Prehladno",
           "window_open_cold": "Odprto okno v mrazu",
+          "can_close": "Okno lahko zaprete",
           "co2_high": "Visok CO₂",
           "tvoc_high": "Visoki skupni HOS",
           "hcho_high": "Visok formaldehid",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} odprto od"
+      },
+      "airing": {
+        "name": "{room} zračenje",
+        "state": {
+          "open": "Odprite okna",
+          "keep_open": "Pustite okna odprta",
+          "close": "Zaprite okna",
+          "keep_closed": "Pustite okna zaprta"
+        }
       },
       "day": {
         "name": "Danes",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C notri, {outdoor} °C zunaj — odprite okna",
     "line_close_windows": "{outdoor} °C zunaj, {temperature} °C notri — zaprite: {openings}",
     "line_window_open_cold": "odprto: {openings}, {outdoor} °C zunaj",
+    "line_can_close": "CO₂ spet na {value} ppm, zunaj {outdoor} °C — lahko zaprete: {openings}",
+    "line_can_close_rate": "CO₂ spet na {value} ppm ({ach} izmenjav zraka na uro), zunaj {outdoor} °C — lahko zaprete: {openings}",
     "line_co2_high": "CO₂ {value} ppm — prezračite prostor",
     "line_tvoc_high": "Skupni HOS {value} µg/m³, nad {threshold} µg/m³ — prezračite prostor",
     "line_hcho_high": "Formaldehid {value} µg/m³, nad {threshold} µg/m³ — prezračite prostor",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: senzorji so utihnili",
       "description": "Ti senzorji niso poslali ničesar {hours} h ali dlje:\n\n{entities}\n\nNjihovi zadnji vrednosti se ne zaupa več: opozorila, ki so odvisna od njih, se končajo, naprave njihovih prostorov pa ostanejo, kot so. Preverite baterijo ali povezavo; popravilo izgine, ko se znova oglasijo."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: naprave se ne odzivajo",
+      "description": "Te naprave niso nikoli izvedle ukaza Smart Comfort, niti po ponovnem pošiljanju {tries}-krat:\n\n{entities}\n\nPreverite, ali so povezane in ali sprejemajo te ukaze. Popravilo izgine, takoj ko izvedejo enega."
     }
   }
 }

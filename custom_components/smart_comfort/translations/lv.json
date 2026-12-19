@@ -167,7 +167,8 @@
           "display_off": "Displeji izslēgti no",
           "display_on": "Displeji ieslēgti no",
           "shower_rise": "Duša: mitruma pieaugums",
-          "shower_boost": "Pastiprinājums pēc dušas (min)"
+          "shower_boost": "Pastiprinājums pēc dušas (min)",
+          "confirm_tries": "Komandas atkārtotas sūtīšanas"
         },
         "data_description": {
           "start": "Ventilatori un attīrītāji pāriet uz pilnu ātrumu, kad atveras logs vai durvis, tikai starp šiem laikiem. Abi tukši: visu dienu.",
@@ -176,7 +177,8 @@
           "night_start": "Starp šiem laikiem ierīces izmanto nakts iestatījumus (klusāks ātrums, iepriekšējs iestatījums vai ventilatora režīms), un tām nav loga pastiprinājuma.",
           "display": "Izslēgts cilnes Grafiks stundās „Displeji izslēgti“ un telpas diendusas laikā, pēc tam atkal ieslēgts.",
           "reset_at": "Šajā laikā ierīce atgriežas normālā stāvoklī, arī pēc manuālas maiņas (attīrītājs atpakaļ uz auto…).",
-          "shower_rise": "Mitruma punkti 10 minūtēs, kas norāda uz dušu: telpas mitruma savācēji (un ventilatori ar dušas ātrumu) darbojas pastiprināti. Tukšs: izslēgts."
+          "shower_rise": "Mitruma punkti 10 minūtēs, kas norāda uz dušu: telpas mitruma savācēji (un ventilatori ar dušas ātrumu) darbojas pastiprināti. Tukšs: izslēgts.",
+          "confirm_tries": "Komanda, ko ierīce neparāda pēc 3 minūtēm, tiek nosūtīta vēlreiz, ne vairāk kā tik reizes; pēc tam labojums norāda ierīci. 0: nekad."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Izslēgt, ja atvērts (min)",
               "min_outdoor": "Min. āra temperatūra",
               "night_fan_mode": "Ventilatora režīms naktī",
-              "wait_covers": "Gaidīt žalūzijas (min)"
+              "wait_covers": "Gaidīt žalūzijas (min)",
+              "max_runtime": "Ilgākā darbība (min)",
+              "rest_time": "Atpūta (min)",
+              "serves": "Apkalpo arī"
             },
             "data_description": {
               "min_outdoor": "Bez dzesēšanas, kamēr ārā ir vēsāks: labāk atveriet logus. Tukšs: vienmēr.",
-              "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt."
+              "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt.",
+              "max_runtime": "Pēc tik ilgas nepārtrauktas darbības pēc Smart Comfort komandas tā izslēdzas atpūtai. 0: bez ierobežojuma.",
+              "rest_time": "Cik ilgi tā paliek izslēgta pēc ilgākās darbības.",
+              "serves": "Citas telpas, ko šī ierīce apkalpo (kanālu iekārta, kopīgs attīrītājs): tā darbojas tai, kurai tas visvairāk vajadzīgs."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Iepriekšējs iestatījums naktī",
               "shower_percentage": "Ātrums pēc dušas",
               "shower_preset": "Iestatījums pēc dušas",
-              "wait_covers": "Gaidīt žalūzijas (min)"
+              "wait_covers": "Gaidīt žalūzijas (min)",
+              "max_runtime": "Ilgākā darbība (min)",
+              "rest_time": "Atpūta (min)",
+              "serves": "Apkalpo arī"
             },
             "description": "Atstājiet „Ieslēgt no“ un „Izslēgt zem“ tukšus ventilatoriem, kurus vada tikai logi.",
             "data_description": {
-              "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt."
+              "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt.",
+              "max_runtime": "Pēc tik ilgas nepārtrauktas darbības pēc Smart Comfort komandas tā izslēdzas atpūtai. 0: bez ierobežojuma.",
+              "rest_time": "Cik ilgi tā paliek izslēgta pēc ilgākās darbības.",
+              "serves": "Citas telpas, ko šī ierīce apkalpo (kanālu iekārta, kopīgs attīrītājs): tā darbojas tai, kurai tas visvairāk vajadzīgs."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Turēt ieslēgtu",
               "night_percentage": "Ātrums naktī",
               "night_preset": "Iepriekšējs iestatījums naktī",
-              "night_mode": "Režīma opcija naktī"
+              "night_mode": "Režīma opcija naktī",
+              "serves": "Apkalpo arī"
             },
             "data_description": {
-              "keep_on": "Atkal ieslēgt attīrītāju, ja tas bijis izslēgts 10 s (strāvas pārrāvums, kļūme)."
+              "keep_on": "Atkal ieslēgt attīrītāju, ja tas bijis izslēgts 10 s (strāvas pārrāvums, kļūme).",
+              "serves": "Citas telpas, ko šī ierīce apkalpo (kanālu iekārta, kopīgs attīrītājs): tā darbojas tai, kurai tas visvairāk vajadzīgs."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Pilnas tvertnes sensors",
               "off_on_open": "Izslēgt, ja atvērts (min)",
               "prefer_airing": "Dot priekšroku vēdināšanai",
-              "airing_wait": "Gaidīt vēdināšanu (min)"
+              "airing_wait": "Gaidīt vēdināšanu (min)",
+              "max_runtime": "Ilgākā darbība (min)",
+              "rest_time": "Atpūta (min)",
+              "serves": "Apkalpo arī"
             },
             "data_description": {
               "prefer_airing": "Ja āra gaiss ir sausāks, iesaka atvērt logus un tik ilgi gaida pirms mitruma savākšanas.",
-              "tank": "Pilnas ūdens tvertnes sensors: brīdinājums, un mitruma savācējs tiek atstāts mierā, līdz to iztukšo."
+              "tank": "Pilnas ūdens tvertnes sensors: brīdinājums, un mitruma savācējs tiek atstāts mierā, līdz to iztukšo.",
+              "max_runtime": "Pēc tik ilgas nepārtrauktas darbības pēc Smart Comfort komandas tā izslēdzas atpūtai. 0: bez ierobežojuma.",
+              "rest_time": "Cik ilgi tā paliek izslēgta pēc ilgākās darbības.",
+              "serves": "Citas telpas, ko šī ierīce apkalpo (kanālu iekārta, kopīgs attīrītājs): tā darbojas tai, kurai tas visvairāk vajadzīgs."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Atveriet logus (ārā ir vēsāks)",
         "too_cold": "Pārāk auksts",
         "window_open_cold": "Logs atvērts aukstumā",
+        "can_close": "Logu var aizvērt",
         "co2_high": "Augsts CO₂",
         "tvoc_high": "Augsts kopējais GOS",
         "hcho_high": "Augsts formaldehīda līmenis",
@@ -621,6 +644,7 @@
           "ventilate": "Atveriet logus (ārā ir vēsāks)",
           "too_cold": "Pārāk auksts",
           "window_open_cold": "Logs atvērts aukstumā",
+          "can_close": "Logu var aizvērt",
           "co2_high": "Augsts CO₂",
           "tvoc_high": "Augsts kopējais GOS",
           "hcho_high": "Augsts formaldehīda līmenis",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} atvērts kopš"
+      },
+      "airing": {
+        "name": "{room} vēdināšana",
+        "state": {
+          "open": "Atveriet logus",
+          "keep_open": "Atstājiet logus vaļā",
+          "close": "Aizveriet logus",
+          "keep_closed": "Atstājiet logus aizvērtus"
+        }
       },
       "day": {
         "name": "Šodien",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C iekšā, {outdoor} °C ārā — atveriet logus",
     "line_close_windows": "{outdoor} °C ārā, {temperature} °C iekšā — aizveriet: {openings}",
     "line_window_open_cold": "atvērts: {openings}, {outdoor} °C ārā",
+    "line_can_close": "CO₂ atkal {value} ppm, ārā {outdoor} °C — varat aizvērt: {openings}",
+    "line_can_close_rate": "CO₂ atkal {value} ppm ({ach} gaisa apmaiņas stundā), ārā {outdoor} °C — varat aizvērt: {openings}",
     "line_co2_high": "CO₂ {value} ppm — izvēdiniet telpu",
     "line_tvoc_high": "Kopējais GOS {value} µg/m³, virs {threshold} µg/m³ — izvēdiniet telpu",
     "line_hcho_high": "Formaldehīds {value} µg/m³, virs {threshold} µg/m³ — izvēdiniet telpu",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: sensori ir apklusuši",
       "description": "Šie sensori neko nav sūtījuši {hours} h vai ilgāk:\n\n{entities}\n\nTo pēdējai vērtībai vairs neuzticas: no tiem atkarīgie brīdinājumi beidzas, un to telpu ierīces paliek, kā ir. Pārbaudiet bateriju vai savienojumu; labojums pazūd, tiklīdz tie atkal ziņo."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: ierīces neatbild",
+      "description": "Šīs ierīces nekad neizpildīja Smart Comfort komandu, pat pēc tās atkārtotas nosūtīšanas {tries} reizes:\n\n{entities}\n\nPārbaudiet, vai tās ir savienotas un pieņem šīs komandas. Labojums pazūd, tiklīdz tās izpilda vienu."
     }
   }
 }

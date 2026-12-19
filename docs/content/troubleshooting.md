@@ -48,6 +48,10 @@ Smart Comfort leaves a device alone for an hour after you change it by hand (*Ma
 - Is it paused by `smart_comfort.pause_control`? The room's comfort sensor shows `paused_until`; `smart_comfort.resume_control` ends it.
 - For heating: is it warmer outside than *Off from (outdoors)* (16 °C)?
 
+### A repair says devices are not responding
+
+Smart Comfort sent a command, the device never showed it, and sending it again (3 times by default, *Command re-sends* in Settings → Device control) didn't help: a cloud device asleep, a preset or a mode it doesn't accept, a lost connection. The Activity tab shows "No response from the device". Check the device in Home Assistant and try the same action from **Developer tools → Actions**. The repair goes away as soon as the device shows a command. Set *Command re-sends* to 0 to never send a command again.
+
 ### Smart Comfort and an automation fight over a device
 
 Don't drive the same device from both. Remove the device from the room in Smart Comfort, or disable your automation.

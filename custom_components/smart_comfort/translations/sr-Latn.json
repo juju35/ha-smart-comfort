@@ -167,7 +167,8 @@
           "display_off": "Indikatori isključeni od",
           "display_on": "Indikatori ponovo uključeni od",
           "shower_rise": "Tuširanje: porast vlažnosti",
-          "shower_boost": "Pojačanje posle tuširanja (min)"
+          "shower_boost": "Pojačanje posle tuširanja (min)",
+          "confirm_tries": "Ponovna slanja komande"
         },
         "data_description": {
           "start": "Ventilatori i prečišćivači prelaze na maksimalnu brzinu kada se prozor/vrata otvori samo između ovih vremena. Ako su oba prazna: ceo dan.",
@@ -176,7 +177,8 @@
           "night_start": "Između ovih vremena uređaji koriste svoja noćna podešavanja (tiša brzina, predefinisani režim ili režim ventilatora) i za njih nema pojačanja zbog otvaranja prozora.",
           "display": "Isključuje se u periodu „Indikatori isključeni“ iz kartice Raspored i tokom dremke u sobi, a zatim se ponovo uključuje.",
           "reset_at": "U ovo vreme uređaj se vraća u normalno stanje, čak i nakon ručne promene (prečišćivač ponovo na automatski…).",
-          "shower_rise": "Porast vlažnosti za 10 minuta koji ukazuje na tuširanje: odvlaživači prostorije (i ventilatori sa brzinom za tuširanje) rade pojačano. Prazno: isključeno."
+          "shower_rise": "Porast vlažnosti za 10 minuta koji ukazuje na tuširanje: odvlaživači prostorije (i ventilatori sa brzinom za tuširanje) rade pojačano. Prazno: isključeno.",
+          "confirm_tries": "Komanda koju uređaj ne prikaže posle 3 minuta šalje se ponovo, najviše ovaj broj puta; zatim popravka navodi uređaj. 0: nikada."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Isključi kada je otvoreno (min)",
               "min_outdoor": "Min. spoljna temperatura",
               "night_fan_mode": "Režim ventilatora noću",
-              "wait_covers": "Sačekaj roletne (min)"
+              "wait_covers": "Sačekaj roletne (min)",
+              "max_runtime": "Najduži rad (min)",
+              "rest_time": "Odmor (min)",
+              "serves": "Opslužuje i"
             },
             "data_description": {
               "min_outdoor": "Bez hlađenja dok je napolju hladnije od ovoga: otvorite prozore. Prazno: uvek.",
-              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj."
+              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj.",
+              "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
+              "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Predefinisani režim noću",
               "shower_percentage": "Brzina posle tuširanja",
               "shower_preset": "Podešavanje posle tuširanja",
-              "wait_covers": "Sačekaj roletne (min)"
+              "wait_covers": "Sačekaj roletne (min)",
+              "max_runtime": "Najduži rad (min)",
+              "rest_time": "Odmor (min)",
+              "serves": "Opslužuje i"
             },
             "description": "Ostavite „Uključi iznad“ i „Isključi ispod“ praznim za ventilatore koji se pokreću isključivo otvaranjem prozora.",
             "data_description": {
-              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj."
+              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj.",
+              "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
+              "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Zadrži uključeno",
               "night_percentage": "Brzina noću",
               "night_preset": "Predefinisani režim noću",
-              "night_mode": "Opcija režima noću"
+              "night_mode": "Opcija režima noću",
+              "serves": "Opslužuje i"
             },
             "data_description": {
-              "keep_on": "Ponovo uključi prečišćivač kada je isključen 10 sekundi (prekid struje, greška u radu)."
+              "keep_on": "Ponovo uključi prečišćivač kada je isključen 10 sekundi (prekid struje, greška u radu).",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Senzor punog rezervoara",
               "off_on_open": "Isključi ako je otvoreno (min)",
               "prefer_airing": "Prednost provetravanju",
-              "airing_wait": "Čekaj provetravanje (min)"
+              "airing_wait": "Čekaj provetravanje (min)",
+              "max_runtime": "Najduži rad (min)",
+              "rest_time": "Odmor (min)",
+              "serves": "Opslužuje i"
             },
             "data_description": {
               "prefer_airing": "Kada je spoljni vazduh suvlji, predlaže otvaranje prozora i čeka toliko pre odvlaživanja.",
-              "tank": "Senzor punog rezervoara za vodu: upozorenje, a odvlaživač ostaje na miru dok se ne isprazni."
+              "tank": "Senzor punog rezervoara za vodu: upozorenje, a odvlaživač ostaje na miru dok se ne isprazni.",
+              "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
+              "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Otvorite prozore (svežije je napolju)",
         "too_cold": "Prehladno",
         "window_open_cold": "Prozor otvoren na hladnoći",
+        "can_close": "Prozor može da se zatvori",
         "co2_high": "Visok nivo CO₂",
         "tvoc_high": "Visoka ukupna IOJ",
         "hcho_high": "Visok nivo formaldehida",
@@ -621,6 +644,7 @@
           "ventilate": "Otvorite prozore (svežije je napolju)",
           "too_cold": "Prehladno",
           "window_open_cold": "Prozor otvoren na hladnoći",
+          "can_close": "Prozor može da se zatvori",
           "co2_high": "Visok nivo CO₂",
           "tvoc_high": "Visoka ukupna IOJ",
           "hcho_high": "Visok nivo formaldehida",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} otvoreno od"
+      },
+      "airing": {
+        "name": "{room} provetravanje",
+        "state": {
+          "open": "Otvorite prozore",
+          "keep_open": "Ostavite prozore otvorene",
+          "close": "Zatvorite prozore",
+          "keep_closed": "Ostavite prozore zatvorene"
+        }
       },
       "day": {
         "name": "Danas",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C unutra, {outdoor} °C napolju — otvorite prozore",
     "line_close_windows": "{outdoor} °C napolju, {temperature} °C unutra — zatvorite {openings}",
     "line_window_open_cold": "{openings} otvoreno, {outdoor} °C napolju",
+    "line_can_close": "CO₂ ponovo {value} ppm, napolju {outdoor} °C — možete da zatvorite: {openings}",
+    "line_can_close_rate": "CO₂ ponovo {value} ppm ({ach} izmena vazduha na sat), napolju {outdoor} °C — možete da zatvorite: {openings}",
     "line_co2_high": "CO₂ {value} ppm — provetrite sobu",
     "line_tvoc_high": "Ukupna IOJ {value} µg/m³, iznad {threshold} µg/m³ — provetrite sobu",
     "line_hcho_high": "Formaldehid {value} µg/m³, iznad {threshold} µg/m³ — provetrite sobu",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: senzori su utihnuli",
       "description": "Ovi senzori ništa nisu poslali {hours} h ili duže:\n\n{entities}\n\nNjihovoj poslednjoj vrednosti se više ne veruje: upozorenja koja od njih zavise se završavaju, a uređaji njihovih prostorija ostaju kakvi jesu. Proverite bateriju ili vezu; popravka nestaje čim se ponovo jave."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: uređaji ne odgovaraju",
+      "description": "Ovi uređaji nikada nisu primenili komandu Smart Comfort, ni nakon što je ponovo poslata {tries} puta:\n\n{entities}\n\nProverite da li su povezani i da li prihvataju ove komande. Popravka nestaje čim primene jednu."
     }
   }
 }

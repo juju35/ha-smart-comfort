@@ -167,7 +167,8 @@
           "display_off": "Anzeigen aus ab",
           "display_on": "Anzeigen an ab",
           "shower_rise": "Dusche: Feuchtigkeitsanstieg",
-          "shower_boost": "Duschboost (min)"
+          "shower_boost": "Duschboost (min)",
+          "confirm_tries": "Befehlswiederholungen"
         },
         "data_description": {
           "start": "Lüfter und Luftreiniger laufen beim Öffnen nur zwischen diesen Zeiten auf voller Stufe. Beide leer: ganztägig.",
@@ -176,7 +177,8 @@
           "night_start": "Zwischen diesen Zeiten nutzen die Geräte ihre Nachteinstellungen (leisere Stufe, Voreinstellung oder Lüftermodus) und es gibt keinen Fenster-Boost.",
           "display": "Aus in den Stunden „Anzeigen aus“ im Tab Zeitplan und während der Mittagsschläfchen im Raum, danach wieder an.",
           "reset_at": "Zu dieser Uhrzeit kehrt das Gerät in seinen Normalzustand zurück, auch nach einer manuellen Änderung (ein Luftreiniger wieder auf Auto…).",
-          "shower_rise": "Feuchtigkeitspunkte innerhalb von 10 Minuten, die eine Dusche anzeigen: Luftentfeuchter des Raums (und Ventilatoren mit Duschstufe) laufen im Boost. Leer: aus."
+          "shower_rise": "Feuchtigkeitspunkte innerhalb von 10 Minuten, die eine Dusche anzeigen: Luftentfeuchter des Raums (und Ventilatoren mit Duschstufe) laufen im Boost. Leer: aus.",
+          "confirm_tries": "Ein Befehl, den das Gerät nach 3 Minuten nicht zeigt, wird erneut gesendet, höchstens so oft; danach nennt eine Reparatur das Gerät. 0: nie."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Aus, wenn offen seit (min)",
               "min_outdoor": "Min. Außentemperatur",
               "night_fan_mode": "Lüftermodus nachts",
-              "wait_covers": "Auf die Rollläden warten (min)"
+              "wait_covers": "Auf die Rollläden warten (min)",
+              "max_runtime": "Längste Laufzeit (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Versorgt auch"
             },
             "data_description": {
               "min_outdoor": "Keine Kühlung, solange es draußen kühler ist: lieber die Fenster öffnen. Leer: immer.",
-              "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten."
+              "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten.",
+              "max_runtime": "Nachdem es so lange am Stück auf Befehl von Smart Comfort gelaufen ist, geht es in seine Pause. 0: keine Grenze.",
+              "rest_time": "Wie lange es nach seiner längsten Laufzeit aus bleibt.",
+              "serves": "Weitere Räume, die dieses Gerät versorgt (Kanalgerät, gemeinsamer Luftreiniger): es läuft für den, der es am meisten braucht."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Voreinstellung nachts",
               "shower_percentage": "Stufe nach dem Duschen",
               "shower_preset": "Voreinstellung nach dem Duschen",
-              "wait_covers": "Auf die Rollläden warten (min)"
+              "wait_covers": "Auf die Rollläden warten (min)",
+              "max_runtime": "Längste Laufzeit (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Versorgt auch"
             },
             "description": "„Ein ab“ und „Aus unter“ leer lassen für Lüfter, die nur über die Fenster gesteuert werden.",
             "data_description": {
-              "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten."
+              "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten.",
+              "max_runtime": "Nachdem es so lange am Stück auf Befehl von Smart Comfort gelaufen ist, geht es in seine Pause. 0: keine Grenze.",
+              "rest_time": "Wie lange es nach seiner längsten Laufzeit aus bleibt.",
+              "serves": "Weitere Räume, die dieses Gerät versorgt (Kanalgerät, gemeinsamer Luftreiniger): es läuft für den, der es am meisten braucht."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Eingeschaltet halten",
               "night_percentage": "Geschwindigkeit nachts",
               "night_preset": "Voreinstellung nachts",
-              "night_mode": "Modus-Option nachts"
+              "night_mode": "Modus-Option nachts",
+              "serves": "Versorgt auch"
             },
             "data_description": {
-              "keep_on": "Schaltet einen Luftreiniger wieder ein, der seit 10 s aus ist (Stromausfall, Störung)."
+              "keep_on": "Schaltet einen Luftreiniger wieder ein, der seit 10 s aus ist (Stromausfall, Störung).",
+              "serves": "Weitere Räume, die dieses Gerät versorgt (Kanalgerät, gemeinsamer Luftreiniger): es läuft für den, der es am meisten braucht."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Sensor Wassertank voll",
               "off_on_open": "Aus, wenn offen seit (min)",
               "prefer_airing": "Lüften bevorzugen",
-              "airing_wait": "Auf Lüften warten (min)"
+              "airing_wait": "Auf Lüften warten (min)",
+              "max_runtime": "Längste Laufzeit (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Versorgt auch"
             },
             "data_description": {
               "prefer_airing": "Ist die Außenluft trockener, wird Lüften vorgeschlagen und so lange gewartet, bevor entfeuchtet wird.",
-              "tank": "Sensor für vollen Wassertank: eine Warnung, und der Entfeuchter bleibt unangetastet, bis er geleert ist."
+              "tank": "Sensor für vollen Wassertank: eine Warnung, und der Entfeuchter bleibt unangetastet, bis er geleert ist.",
+              "max_runtime": "Nachdem es so lange am Stück auf Befehl von Smart Comfort gelaufen ist, geht es in seine Pause. 0: keine Grenze.",
+              "rest_time": "Wie lange es nach seiner längsten Laufzeit aus bleibt.",
+              "serves": "Weitere Räume, die dieses Gerät versorgt (Kanalgerät, gemeinsamer Luftreiniger): es läuft für den, der es am meisten braucht."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Lüften (draußen kühler)",
         "too_cold": "Zu kalt",
         "window_open_cold": "Fenster offen bei Kälte",
+        "can_close": "Fenster kann geschlossen werden",
         "co2_high": "Hoher CO₂-Wert",
         "tvoc_high": "Hoher TVOC-Wert",
         "hcho_high": "Hoher Formaldehyd-Wert",
@@ -621,6 +644,7 @@
           "ventilate": "Lüften (draußen kühler)",
           "too_cold": "Zu kalt",
           "window_open_cold": "Fenster offen bei Kälte",
+          "can_close": "Fenster kann geschlossen werden",
           "co2_high": "Hoher CO₂-Wert",
           "tvoc_high": "Hoher TVOC-Wert",
           "hcho_high": "Hoher Formaldehyd-Wert",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} offen seit"
+      },
+      "airing": {
+        "name": "{room} Lüften",
+        "state": {
+          "open": "Fenster öffnen",
+          "keep_open": "Fenster offen lassen",
+          "close": "Fenster schließen",
+          "keep_closed": "Fenster geschlossen lassen"
+        }
       },
       "day": {
         "name": "Heute",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C innen, {outdoor} °C außen — lüften",
     "line_close_windows": "{outdoor} °C außen, {temperature} °C innen — schließen: {openings}",
     "line_window_open_cold": "{openings} offen, {outdoor} °C außen",
+    "line_can_close": "CO₂ wieder bei {value} ppm, draußen {outdoor} °C — Sie können {openings} schließen",
+    "line_can_close_rate": "CO₂ wieder bei {value} ppm ({ach} Luftwechsel pro Stunde), draußen {outdoor} °C — Sie können {openings} schließen",
     "line_co2_high": "CO₂ {value} ppm — lüften",
     "line_tvoc_high": "TVOC {value} µg/m³, über {threshold} µg/m³ — lüften",
     "line_hcho_high": "Formaldehyd {value} µg/m³, über {threshold} µg/m³ — lüften",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: Sensoren sind verstummt",
       "description": "Diese Sensoren haben seit {hours} h oder länger nichts gesendet:\n\n{entities}\n\nIhrem letzten Wert wird nicht mehr vertraut: Die von ihnen abhängigen Warnungen enden und die Geräte ihrer Räume bleiben, wie sie sind. Prüfe Batterie oder Verbindung; die Reparatur verschwindet, sobald sie wieder melden."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: Geräte reagieren nicht",
+      "description": "Diese Geräte haben den Befehl von Smart Comfort nie übernommen, auch nicht nach {tries} weiteren Versuchen:\n\n{entities}\n\nPrüfen Sie, ob sie verbunden sind und diese Befehle annehmen. Die Reparatur verschwindet, sobald sie einen übernehmen."
     }
   }
 }

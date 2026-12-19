@@ -42,6 +42,7 @@ from .const import (
     CONF_CO2,
     CONF_COMFORT,
     CONF_COMFORT_PRESET,
+    CONF_CONFIRM_TRIES,
     CONF_CONTROL,
     CONF_COOL_ABOVE,
     CONF_COVERS,
@@ -90,6 +91,7 @@ from .const import (
     CONF_MAX_AIR,
     CONF_MAX_NOISE,
     CONF_MAX_OUTDOOR,
+    CONF_MAX_RUNTIME,
     CONF_MAX_WIND,
     CONF_MIN_ELEVATION,
     CONF_MIN_ILLUMINANCE,
@@ -157,11 +159,13 @@ from .const import (
     CONF_QUIET_START,
     CONF_REMINDER,
     CONF_RESET_AT,
+    CONF_REST_TIME,
     CONF_ROOM_ABOVE,
     CONF_ROOMS,
     CONF_SCHEDULE,
     CONF_SCHEDULE_OFF,
     CONF_SEASONAL,
+    CONF_SERVES,
     CONF_SETPOINT,
     CONF_SEVERITY,
     CONF_SHOWER_BOOST,
@@ -353,6 +357,10 @@ class ClimateDevice:
     min_outdoor: float | None = None
     # Minutes it waits, before cooling, for the room's covers closing for the sun.
     wait_covers: int = 15
+    # Other rooms it serves (ids), and its safety limit: off for rest_time minutes after max_runtime on (0: none).
+    serves: tuple[str, ...] = ()
+    max_runtime: int = 0
+    rest_time: int = 15
 
 
 @dataclass(frozen=True)
@@ -374,6 +382,9 @@ class FanDevice:
     shower_preset: str | None = None
     # Minutes it waits, before blowing for the heat, for the room's covers closing for the sun.
     wait_covers: int = 15
+    serves: tuple[str, ...] = ()
+    max_runtime: int = 0
+    rest_time: int = 15
 
     @property
     def quiet(self) -> bool:
@@ -400,6 +411,7 @@ class PurifierDevice:
     night_mode: str | None = None
     display: str | None = None
     reset_at: time | None = None
+    serves: tuple[str, ...] = ()
 
     @property
     def quiet(self) -> bool:
@@ -427,6 +439,9 @@ class DehumidifierDevice:
     airing_wait: int = 30
     display: str | None = None
     reset_at: time | None = None
+    serves: tuple[str, ...] = ()
+    max_runtime: int = 0
+    rest_time: int = 15
 
     @property
     def quiet(self) -> bool:
@@ -841,6 +856,8 @@ class Settings:
     # Shower detection: humidity rise (points within SHOWER_WINDOW minutes; None: off) and the boost minutes.
     shower_rise: float | None = 10.0
     shower_boost: int = 30
+    # A command sent again while the device doesn't show it, this many times at most (0: never).
+    confirm_tries: int = 3
     # The central heating switch driven from the heaters' demand (None: none).
     central: CentralHeating | None = None
 
@@ -930,6 +947,7 @@ def _room(
             reset_at=parse_time(c[CONF_RESET_AT]),
             min_outdoor=_float(c.get(CONF_MIN_OUTDOOR)),
             wait_covers=_wait(c[CONF_WAIT_COVERS]),
+            **_shared(c, own, safety=True),
         )
     fans = []
     for entity_id, own in _device_items(raw.get(CONF_FANS)):
@@ -951,6 +969,7 @@ def _room(
                 shower_percentage=_int(f[CONF_SHOWER_PERCENTAGE]),
                 shower_preset=f[CONF_SHOWER_PRESET] or None,
                 wait_covers=_wait(f[CONF_WAIT_COVERS]),
+                **_shared(f, own, safety=True),
             )
         )
     purifiers = []
@@ -971,6 +990,7 @@ def _room(
                 night_mode=p[CONF_NIGHT_MODE] or None,
                 display=p[CONF_DISPLAY] or None,
                 reset_at=parse_time(p[CONF_RESET_AT]),
+                **_shared(p, own, safety=False),
             )
         )
     dehumidifiers = []
@@ -992,6 +1012,7 @@ def _room(
                 airing_wait=int(d[CONF_AIRING_WAIT]),
                 display=d[CONF_DISPLAY] or None,
                 reset_at=parse_time(d[CONF_RESET_AT]),
+                **_shared(d, own, safety=True),
             )
         )
     heating = []
@@ -1101,6 +1122,17 @@ def _room(
         presence_moved=bool(raw.get(CONF_PRESENCE_LIGHTS)),
         alerts={kind: AlertSettings.from_dict(_merge(alerts[kind], room_alerts.get(kind))) for kind in KINDS},
     )
+
+
+def _shared(raw: Mapping[str, Any], own: Mapping[str, Any], safety: bool) -> dict[str, Any]:
+    """The rooms a device also serves (its own setting: ids, or names turned into ids) and, for those that run on
+    (`safety`), its longest run in a row and the rest after it (`raw`: its settings merged with the defaults)."""
+    out: dict[str, Any] = {"serves": tuple(dict.fromkeys(slugify(r) for r in _ids(own.get(CONF_SERVES))))}
+    if safety:
+        out["max_runtime"] = int(raw.get(CONF_MAX_RUNTIME) or 0)
+        rest = raw.get(CONF_REST_TIME)
+        out["rest_time"] = int(rest) if rest is not None else 15
+    return out
 
 
 def _wait(value: Any) -> int:
@@ -1283,6 +1315,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         transition=int(lighting[CONF_TRANSITION]),
         shower_rise=_float(control[CONF_SHOWER_RISE]) or None,
         shower_boost=int(control[CONF_SHOWER_BOOST]),
+        confirm_tries=int(control.get(CONF_CONFIRM_TRIES) or 0),
         central=_central(control[CONF_CENTRAL_HEATING], rooms),
     )
 

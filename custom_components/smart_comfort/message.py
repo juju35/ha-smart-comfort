@@ -8,6 +8,7 @@ from datetime import datetime
 from .const import (
     KIND_AIR_TO_DRY,
     KIND_BAD_AIR_OUTSIDE,
+    KIND_CAN_CLOSE,
     KIND_CLOSE_WINDOWS,
     KIND_CO2,
     KIND_CONDENSATION,
@@ -35,6 +36,7 @@ ICONS = {
     KIND_VENTILATE: "🪟",
     KIND_TOO_COLD: "❄️",
     KIND_WINDOW_OPEN_COLD: "🥶",
+    KIND_CAN_CLOSE: "✅",
     KIND_CO2: "🌬️",
     KIND_TVOC: "🧪",
     KIND_HCHO: "⚗️",
@@ -68,6 +70,10 @@ FALLBACK = {
     "line_ventilate": "{temperature} °C inside, {outdoor} °C outside — open the windows",
     "line_close_windows": "{outdoor} °C outside, {temperature} °C inside — close {openings}",
     "line_window_open_cold": "{openings} open, {outdoor} °C outside",
+    "line_can_close": "CO₂ back to {value} ppm, {outdoor} °C outside — you can close {openings}",
+    "line_can_close_rate": (
+        "CO₂ back to {value} ppm ({ach} air changes an hour), {outdoor} °C outside — you can close {openings}"
+    ),
     "line_co2_high": "CO₂ {value} ppm — air the room",
     "line_tvoc_high": "volatile organic compounds {value} µg/m³, above {threshold} µg/m³ — air the room",
     "line_hcho_high": "formaldehyde {value} µg/m³, above {threshold} µg/m³ — air the room",
@@ -95,6 +101,7 @@ FALLBACK = {
 
 DIGITS = {
     KIND_CO2: 0,
+    KIND_CAN_CLOSE: 0,
     KIND_TVOC: 0,
     KIND_HCHO: 0,
     KIND_POLLUTED: 0,
@@ -145,6 +152,8 @@ def problem_text(
         key = "line_polluted_air_index"
     elif kind == KIND_CONDENSATION and isinstance(value, (int, float)) and value <= 0:
         key = "line_condensation"  # At or below the dew point: condensing already.
+    elif kind == KIND_CAN_CLOSE and isinstance(details.get("ach"), (int, float)):
+        key = "line_can_close_rate"  # How well the window aired the room.
     return format_text(
         texts,
         key,
@@ -154,6 +163,7 @@ def problem_text(
         temperature=number(texts, details.get("temperature")),
         openings=openings,
         pollutant=POLLUTANTS.get(str(details.get("metric")), "PM2.5"),
+        ach=number(texts, details.get("ach")),
     )
 
 

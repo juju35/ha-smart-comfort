@@ -14,6 +14,7 @@
           "ventilate": "mdi:window-open-variant",
           "close_windows": "mdi:window-closed-variant",
           "window_open_cold": "mdi:snowflake-alert",
+          "can_close": "mdi:window-closed-variant",
           "co2_high": "mdi:molecule-co2",
           "tvoc_high": "mdi:spray",
           "hcho_high": "mdi:molecule",
@@ -30,6 +31,15 @@
         }
       },
       "comfort": { "default": "mdi:home-heart" },
+      "airing": {
+        "default": "mdi:window-open-variant",
+        "state": {
+          "open": "mdi:window-open-variant",
+          "keep_open": "mdi:window-open",
+          "close": "mdi:window-closed-variant",
+          "keep_closed": "mdi:window-closed"
+        }
+      },
       "last_notification": { "default": "mdi:bell-ring-outline" }
     },
     "switch": {

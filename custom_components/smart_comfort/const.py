@@ -137,6 +137,8 @@ ISSUE_PRESENCE_MOVED: Final = "presence_moved"
 # Repairs: entities of the configuration that no longer exist (fixable: removed from it), sensors gone quiet.
 ISSUE_MISSING_ENTITIES: Final = "missing_entities"
 ISSUE_STALE_SENSORS: Final = "stale_sensors"
+# Devices that never confirmed a command after it was sent again confirm_tries times.
+ISSUE_UNRESPONSIVE: Final = "unresponsive_devices"
 HOUSE_RULES_URL: Final = "https://github.com/juju35/ha-house-rules"
 
 # Alert settings.
@@ -206,6 +208,13 @@ CONF_AIRING_WAIT: Final = "airing_wait"
 # have a shower speed or preset) for shower_boost minutes.
 CONF_SHOWER_RISE: Final = "shower_rise"
 CONF_SHOWER_BOOST: Final = "shower_boost"
+# A device also serving other rooms (their ids): driven by the one that needs it most.
+CONF_SERVES: Final = "serves"
+# Device safety: off for rest_time minutes after max_runtime minutes on in a row (0: no limit); a command sent again
+# until the device shows it applied, confirm_tries times at most (0: never).
+CONF_MAX_RUNTIME: Final = "max_runtime"
+CONF_REST_TIME: Final = "rest_time"
+CONF_CONFIRM_TRIES: Final = "confirm_tries"
 # The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater heats.
 CONF_CENTRAL_HEATING: Final = "central_heating"
 CONF_OFF_DELAY: Final = "off_delay"
@@ -306,12 +315,15 @@ KIND_AIR_TO_DRY: Final = "air_to_dry"
 KIND_TANK_FULL: Final = "tank_full"
 KIND_HEATING_FAULT: Final = "heating_fault"
 KIND_PELLETS_LOW: Final = "pellets_low"
+# A window opened to air out CO₂ that is back to its target while it is cold outdoors: it can be closed.
+KIND_CAN_CLOSE: Final = "can_close"
 KINDS: Final = (
     KIND_TOO_HOT,
     KIND_CLOSE_WINDOWS,
     KIND_VENTILATE,
     KIND_TOO_COLD,
     KIND_WINDOW_OPEN_COLD,
+    KIND_CAN_CLOSE,
     KIND_CO2,
     KIND_TVOC,
     KIND_HCHO,
@@ -428,6 +440,16 @@ DEFAULT_ALERTS: Final[dict[str, dict]] = {
         CONF_MAX_OUTDOOR: 12.0,
         CONF_HYSTERESIS: 0.5,
         CONF_DELAY: 20,
+        CONF_SEVERITY: SEVERITY_INFO,
+        CONF_ESCALATION: 0,
+    },
+    # Opened while CO₂ was above the threshold (ppm), now back to it, outside at most max_outdoor: close it.
+    KIND_CAN_CLOSE: {
+        CONF_ENABLED: True,
+        CONF_THRESHOLD: 800.0,
+        CONF_MAX_OUTDOOR: 15.0,
+        CONF_HYSTERESIS: 50.0,
+        CONF_DELAY: 0,
         CONF_SEVERITY: SEVERITY_INFO,
         CONF_ESCALATION: 0,
     },
@@ -565,6 +587,7 @@ _ANNEX_OVERRIDES: Final[dict[str, dict]] = {
     KIND_VENTILATE: {CONF_ENABLED: False},
     KIND_CLOSE_WINDOWS: {CONF_ENABLED: False},
     KIND_WINDOW_OPEN_COLD: {CONF_ENABLED: False},
+    KIND_CAN_CLOSE: {CONF_ENABLED: False},
     KIND_CO2: {CONF_ENABLED: False},
     KIND_TVOC: {CONF_ENABLED: False},
     KIND_HCHO: {CONF_ENABLED: False},
@@ -618,6 +641,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_MIN_OUTDOOR: 18.0,
         CONF_NIGHT_FAN_MODE: None,
         CONF_WAIT_COVERS: 15,
+        CONF_MAX_RUNTIME: 0,
+        CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
@@ -634,12 +659,16 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_SHOWER_PERCENTAGE: None,
         CONF_SHOWER_PRESET: None,
         CONF_WAIT_COVERS: 15,
+        CONF_MAX_RUNTIME: 0,
+        CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
     # Humidity rise of a shower (points within SHOWER_WINDOW minutes; None: no detection) and the boost it gets.
     CONF_SHOWER_RISE: 10.0,
     CONF_SHOWER_BOOST: 30,
+    # A command sent again (after CONFIRM_AFTER minutes) while the device doesn't show it, this many times at most.
+    CONF_CONFIRM_TRIES: 3,
     # The central heating switch: on while a heater of a room heats, off once none has for off_delay minutes; a heater
     # without hvac_action heats while its room is below its setpoint minus the hysteresis (until it reaches it).
     CONF_CENTRAL_HEATING: {
@@ -673,6 +702,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_OFF_ON_OPEN: 5,
         CONF_PREFER_AIRING: True,
         CONF_AIRING_WAIT: 30,
+        CONF_MAX_RUNTIME: 0,
+        CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
@@ -780,6 +811,8 @@ OPENING_UNAVAILABLE: Final = 10
 # Minutes before a failed device command is tried again, doubled at each new failure up to the maximum.
 COMMAND_RETRY: Final = 5
 COMMAND_RETRY_MAX: Final = 60
+# Minutes a device has to show a command applied before it is sent again (confirm_tries).
+CONFIRM_AFTER: Final = 3
 # Minutes during which a device whose command failed gets no command at all (lights and displays included).
 FAILURE_PAUSE: Final = 5
 # Minutes before a clear that no phone got is tried again, doubled at each new failure; given up after CLEAR_RETRIES.

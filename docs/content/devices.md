@@ -14,6 +14,7 @@ subtitle: What Smart Comfort does with air conditioners, fans, purifiers, dehumi
 - **Your hand wins.** Change a device yourself and Smart Comfort leaves it alone for an hour (setting *Manual override*), then takes over again.
 - **Windows matter.** Cooling and drying stop when a window stays open; fans and purifiers get a boost instead.
 - **Nights are quiet.** From 22:00 to 07:00 (the *quiet night*), devices with night settings run quieter: a lower fan speed, a sleep preset, a silent mode.
+- **Checked, not assumed.** A command the device doesn't show after 3 minutes is sent again, up to 3 times (*Command re-sends*); a device that never responds is listed in a repair.
 - **Switch off what you want.** The *Device control* switch stops everything; its menu stops one family only. When you switch a family off, the devices Smart Comfort was running go back to rest — those you changed yourself are left as they are.
 
 > [!TIP]
@@ -190,6 +191,26 @@ The little lights and screens of your devices (a purifier's ring, a fan's displa
 
 > [!EXAMPLE]
 > The bedroom purifier's blue ring keeps you awake: it goes dark at 22:00 and lights up again at 07:00.
+
+## One device for several rooms
+
+A ducted air conditioner, a ventilation unit or a purifier in a hall often serves more than one room. Put it in the room where it is, and list the others in **Also serves** (its **Advanced** settings; `serves:` in YAML). Smart Comfort sends it one command, for the room that needs it most: the warmest for an air conditioner or a fan, the most humid for a dehumidifier, the polluted one for a purifier. The windows that stop it are those of its own room, and the alerts of the rooms it serves count as handled while it works for them.
+
+> [!EXAMPLE]
+> The ducted unit sits in the living room and also serves the bedroom and the office. At 16:00 the living room is at 23 °C but the office at 26 °C: the unit cools, for the office. No "too hot" alert for the office while it does.
+>
+> ```yaml
+> climate:
+>   entity_id: climate.ducted
+>   serves: [Bedroom, Office]
+> ```
+
+## A rest after a long run
+
+Some devices shouldn't run for hours on end (a portable air conditioner that overheats, a dehumidifier with a small compressor). Set **Longest run (min)** and **Rest (min)** on an air conditioner, a fan or a dehumidifier: after running that long in a row on Smart Comfort's command, it's turned off for its rest, then what the room needs applies again. 0 (the default) means no limit. Set it in **Settings → Device control** for a whole family, or on one device.
+
+> [!EXAMPLE]
+> The bedroom's portable air conditioner with *Longest run* 120 and *Rest* 15: it cools from 14:00, rests from 16:00 to 16:15, then cools again if the room is still warm. The Activity tab shows "Off: resting after its longest run".
 
 ## Pause or boost for a while
 

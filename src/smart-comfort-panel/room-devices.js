@@ -23,6 +23,17 @@ export class SmartComfortPanelRoomDevices {
     return Array.isArray(value) ? value : [];
   }
 
+  /** The other rooms a shared device serves: picked by name, stored as the room's id (its name until it has one). */
+  _servesField() {
+    const options = (this._draft.rooms || []).map((r) => ({ value: r.id || r.name, label: r.name }));
+    return { name: "serves", selector: { select: { mode: "dropdown", multiple: true, options } } };
+  }
+
+  /** The safety limit of a device that runs on: its longest run in a row, then its rest. */
+  _runtimeFields() {
+    return pair([{ name: "max_runtime", selector: minutes() }, { name: "rest_time", selector: minutes() }]);
+  }
+
   _choice(values, current) {
     const options = [...new Set([...values, ...(current ? [current] : [])])];
     return { select: { mode: "dropdown", custom_value: true, options } };
@@ -301,6 +312,8 @@ export class SmartComfortPanelRoomDevices {
         { name: "night_fan_mode", selector: this._choice(fanModes) },
         pair([{ name: "closed_for", selector: minutes() }, { name: "off_on_open", selector: minutes() }]),
         { name: "min_outdoor", selector: num("°C") },
+        this._runtimeFields(),
+        this._servesField(),
       ]
     );
   }
@@ -333,6 +346,8 @@ export class SmartComfortPanelRoomDevices {
         { name: "off_preset", selector: this._choice(presets) },
         pair([{ name: "night_percentage", selector: pct }, { name: "night_preset", selector: this._choice(presets) }]),
         pair([{ name: "shower_percentage", selector: pct }, { name: "shower_preset", selector: this._choice(presets) }]),
+        this._runtimeFields(),
+        this._servesField(),
       ]
     );
   }
@@ -355,6 +370,7 @@ export class SmartComfortPanelRoomDevices {
             ]
           : []),
         pair([{ name: "night_percentage", selector: pct }, { name: "night_preset", selector: this._choice(presets) }]),
+        this._servesField(),
       ]
     );
   }
@@ -390,6 +406,8 @@ export class SmartComfortPanelRoomDevices {
           : []),
         { name: "prefer_airing", selector: bool },
         pair([{ name: "airing_wait", selector: minutes() }, { name: "off_on_open", selector: minutes() }]),
+        this._runtimeFields(),
+        this._servesField(),
       ]
     );
   }

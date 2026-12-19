@@ -29,7 +29,8 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.async_ import create_eager_task
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from .activity import CLEARED, MANUAL, NOTIFIED, RESET, Activity
+from .activity import CLEARED, FAILED, MANUAL, NOTIFIED, RESET, Activity
+from .airing import Advice, advise, efficiency
 from .briefing import HOT_DAYS, Day, plan, render_briefing
 from .config import Device, HeatingDevice, Room, Settings, concentration, in_window, slugify
 from .const import (
@@ -46,10 +47,14 @@ from .const import (
     HOUSEHOLD_MODES,
     ISSUE_MISSING_ENTITIES,
     ISSUE_STALE_SENSORS,
+    ISSUE_UNRESPONSIVE,
     KIND_AIR_TO_DRY,
+    KIND_CAN_CLOSE,
+    KIND_CLOSE_WINDOWS,
     KIND_CONDENSATION,
     KIND_HUMIDITY,
     KIND_POLLUTED,
+    KIND_VENTILATE,
     MODE_AUTO,
     MODE_AWAY_HOUSEHOLD,
     MODE_GUESTS,
@@ -302,6 +307,11 @@ class SmartComfort:
         self._warned: set[str] = set()
         # Since when each room has an opening open, kept across restarts (an entity's last_changed is not).
         self.open_since: dict[str, datetime] = {}
+        # Airing: when each room's openings were opened and its CO₂ then (kept across restarts), the advice of each room
+        # with openings, and the unresponsive devices already logged.
+        self.aired: dict[str, tuple[datetime, float | None]] = {}
+        self.advice: dict[str, Advice] = {}
+        self._unresponsive: set[str] = set()
 
     # Lifecycle.
 
@@ -330,6 +340,11 @@ class SmartComfort:
         for room_id, since in (data.get("open_since") or {}).items():
             try:
                 self.open_since[str(room_id)] = datetime.fromisoformat(since)
+            except (TypeError, ValueError):
+                continue
+        for room_id, (since, co2) in (data.get("aired") or {}).items():
+            try:
+                self.aired[str(room_id)] = (datetime.fromisoformat(since), _number(co2))
             except (TypeError, ValueError):
                 continue
         self._saved = self._hash()
@@ -435,6 +450,7 @@ class SmartComfort:
             "daily_highs": self.daily_highs,
             "briefing_sent": self.briefing_sent,
             "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
+            "aired": {k: [since.isoformat(), co2] for k, (since, co2) in self.aired.items()},
         }
 
     # Triggers.
@@ -1119,17 +1135,16 @@ class SmartComfort:
             self._track_high(now)
             self.day = self.plan_day(now)
             cool_offset, heat_offset = self.offsets()
+            self._track_airing(now, readings)
             self.engine.evaluate(now, readings, self.outdoor())
             self._track_open(readings, contexts)
+            self._advise(readings)
             away = self.away()
             stove = self.stove_heating()
             if not (self.control_enabled and self.families.get("heating", True)):
                 self.controller.faults.clear()  # Its heaters left alone: no longer Smart Comfort's to judge.
+            # Every room's context first: a device serving several rooms is driven by the one that needs it most.
             for room in self.settings.rooms:
-                if lighting and room.lights:
-                    commands += self.lights.evaluate(
-                        now, dt_util.as_local(now), elevation, room, self.light_states(room)
-                    )
                 ctx = contexts[room.id]
                 ctx.polluted = self.engine.alerting(room.id, KIND_POLLUTED)
                 ctx.damp = self.engine.alerting(room.id, KIND_CONDENSATION)
@@ -1144,12 +1159,18 @@ class SmartComfort:
                     ctx.airing_since = min(damp, default=None)
                 ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
                 ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
+            for room in self.settings.rooms:
+                if lighting and room.lights:
+                    commands += self.lights.evaluate(
+                        now, dt_util.as_local(now), elevation, room, self.light_states(room)
+                    )
+                ctx = contexts[room.id]
                 states = states_by_room[room.id]
                 if not (self.control_enabled and self.settings.control_enabled):
                     # The control off: a boost over still goes back to rest (nothing else would turn it off).
                     commands += self.controller.finish_boosts(now, room, states)
                 if self.control_enabled:
-                    commands += self.controller.evaluate(now, local, room, ctx, states, self.families)
+                    commands += self.controller.evaluate(now, local, room, ctx, states, self.families, contexts)
                     if room.displays:
                         commands += self.displays.evaluate(
                             dt_util.as_local(now), room, self.display_states(room), self.families
@@ -1159,8 +1180,10 @@ class SmartComfort:
                 if ctx.polluted and self.controller.purifying(room, states):
                     handled.add(f"{room.id}|{KIND_POLLUTED}")
                 handled |= self.controller.handled_keys(room, states)
-                readings[room.id].handled = room.id in handled
+                handled |= self.controller.served(room, states)
                 self.states[room.id] = states
+            for room in self.settings.rooms:
+                readings[room.id].handled = room.id in handled
             self.handled = handled
             self.readings = readings
             # The rooms calling for heat (whoever set their heaters), and the central heating switch they drive.
@@ -1172,6 +1195,7 @@ class SmartComfort:
             if self.control_enabled and self.families.get("heating", True):
                 commands += self.controller.central(now, bool(self.heat_demand), self.central_state(), self.heat_demand)
             self._check_health(now)
+            self._check_unresponsive(now)
             sent = await self._run(commands, now)
             # A device fails when one of its commands failed or was not sent (unavailable, paused).
             ok = {id(c) for c, done in sent if done}
@@ -1200,6 +1224,56 @@ class SmartComfort:
                 self.open_since.pop(room.id, None)  # Closed (unknown: left as it is).
         rooms = {room.id for room in self.settings.rooms}
         self.open_since = {k: v for k, v in self.open_since.items() if k in rooms}
+
+    def _track_airing(self, now: datetime, readings: dict[str, RoomReading]) -> None:
+        """When each room's openings were opened and its CO₂ then; how well they air it since (airing.efficiency)."""
+        for room in self.settings.rooms:
+            reading = readings[room.id]
+            if reading.open is None:
+                continue  # Unknown: left as it is.
+            if not reading.open:
+                self.aired.pop(room.id, None)
+                continue
+            since, co2 = self.aired.setdefault(room.id, (self.open_since.get(room.id) or now, reading.co2))
+            reading.aired_co2 = co2
+            target = room.alerts[KIND_CAN_CLOSE].threshold
+            reading.airing = efficiency(since, co2, now, reading.co2, target)
+        rooms = {room.id for room in self.settings.rooms}
+        self.aired = {k: v for k, v in self.aired.items() if k in rooms}
+
+    def _advise(self, readings: dict[str, RoomReading]) -> None:
+        """What to do with each room's windows now: open, keep open, close or keep closed (airing.advise), from the
+        thresholds of its airing alerts."""
+        outdoor = self.outdoor()
+        self.advice = {}
+        for room in self.settings.rooms:
+            reading = readings[room.id]
+            if not room.openings or reading.open is None:
+                continue
+            ventilate, close = room.alerts[KIND_VENTILATE], room.alerts[KIND_CLOSE_WINDOWS]
+            self.advice[room.id] = advise(
+                open_now=bool(reading.open),
+                temperature=reading.temperature,
+                outdoor=outdoor,
+                co2=reading.co2,
+                co2_target=room.alerts[KIND_CAN_CLOSE].threshold,
+                drier=reading.drier,
+                damp=self.engine.alerting(room.id, KIND_HUMIDITY) or self.engine.alerting(room.id, KIND_CONDENSATION),
+                dry_margin=room.alerts[KIND_AIR_TO_DRY].threshold or 1.0,
+                warm_from=ventilate.min_indoor,
+                cool_margin=ventilate.threshold if ventilate.threshold is not None else 2.0,
+                hot_margin=close.threshold if close.threshold is not None else 0.5,
+                cold_below=room.alerts[KIND_CAN_CLOSE].max_outdoor,
+            )
+
+    def _check_unresponsive(self, now: datetime) -> None:
+        """Devices that never showed a command sent again confirm_tries times: logged once, listed in a repair."""
+        unresponsive = set(self.controller.unresponsive)
+        for entity_id in sorted(unresponsive - self._unresponsive):
+            self._log(now, FAILED, entity_id, target=self.controller.targets.get(entity_id), unconfirmed=True)
+        if unresponsive != self._unresponsive:
+            self._unresponsive = unresponsive
+            self._issue(ISSUE_UNRESPONSIVE, sorted(unresponsive), tries=str(self.settings.confirm_tries))
 
     def _check_health(self, now: datetime) -> None:
         """The repairs: entities of the configuration gone, sensors gone quiet (each listed, gone once fine again)."""

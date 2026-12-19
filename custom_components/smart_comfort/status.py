@@ -103,6 +103,9 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         # How long until the room reaches its setpoint (heating or cooling), from its learnt rate.
         "eta": controller.eta(room, reading.temperature, states),
         "shower": room.id in controller.shower_until,
+        # What to do with its windows now (open, keep open, close, keep closed) and why; how well they air it.
+        "airing": advice.as_dict() if (advice := manager.advice.get(room.id)) is not None else None,
+        "airing_rate": reading.airing,
         "handled": room.id in manager.handled or any(k.startswith(f"{room.id}|") for k in manager.handled),
         "devices": {
             d: {
@@ -113,6 +116,9 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
                 # Paused or boosted by an action: until when.
                 "paused_until": hold[0].isoformat() if (hold := held.get(d)) and hold[1] == HOLD_PAUSE else None,
                 "boost_until": hold[0].isoformat() if hold and hold[1] == HOLD_BOOST else None,
+                # Device safety: resting after its longest run (until when), never showing a command sent again.
+                "rest_until": until.isoformat() if (until := controller.resting.get(d)) and until > now else None,
+                "unresponsive": d in controller.unresponsive,
             }
             for d in room.devices
         },

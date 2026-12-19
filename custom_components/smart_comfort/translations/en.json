@@ -167,7 +167,8 @@
           "display_off": "Displays off from",
           "display_on": "Displays on from",
           "shower_rise": "Shower: humidity rise",
-          "shower_boost": "Shower boost (min)"
+          "shower_boost": "Shower boost (min)",
+          "confirm_tries": "Command re-sends"
         },
         "data_description": {
           "start": "Fans and purifiers go to full speed when an opening opens only between these times. Both empty: all day.",
@@ -176,7 +177,8 @@
           "night_start": "Between these times the devices use their night settings (quieter speed, preset or fan mode) and there is no window boost for them.",
           "display": "Turned off in the \"Displays off\" hours of the Schedule tab and during the naps of the room, back on after.",
           "reset_at": "At this time the device goes back to its normal state, even after a change by hand (a purifier back to auto…).",
-          "shower_rise": "Humidity points gained within 10 minutes that tell a shower: the room's dehumidifiers (and the fans with a shower speed) are boosted. Empty: off."
+          "shower_rise": "Humidity points gained within 10 minutes that tell a shower: the room's dehumidifiers (and the fans with a shower speed) are boosted. Empty: off.",
+          "confirm_tries": "A command the device doesn't show after 3 minutes is sent again, this many times at most; then a repair lists the device. 0: never."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Off when open for (min)",
               "min_outdoor": "Min. outdoor temperature",
               "night_fan_mode": "Fan mode at night",
-              "wait_covers": "Wait for the covers (min)"
+              "wait_covers": "Wait for the covers (min)",
+              "max_runtime": "Longest run (min)",
+              "rest_time": "Rest (min)",
+              "serves": "Also serves"
             },
             "data_description": {
               "min_outdoor": "No cooling while it is cooler than this outdoors: open the windows instead. Empty: always.",
-              "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait."
+              "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait.",
+              "max_runtime": "After running this long in a row on Smart Comfort's command, it goes off for its rest. 0: no limit.",
+              "rest_time": "How long it stays off after its longest run.",
+              "serves": "Other rooms this device serves (a ducted unit, a shared purifier): it runs for the one that needs it most."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Preset at night",
               "shower_percentage": "Speed after a shower",
               "shower_preset": "Preset after a shower",
-              "wait_covers": "Wait for the covers (min)"
+              "wait_covers": "Wait for the covers (min)",
+              "max_runtime": "Longest run (min)",
+              "rest_time": "Rest (min)",
+              "serves": "Also serves"
             },
             "description": "Leave “On from” and “Off below” empty for fans driven by the windows only.",
             "data_description": {
-              "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait."
+              "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait.",
+              "max_runtime": "After running this long in a row on Smart Comfort's command, it goes off for its rest. 0: no limit.",
+              "rest_time": "How long it stays off after its longest run.",
+              "serves": "Other rooms this device serves (a ducted unit, a shared purifier): it runs for the one that needs it most."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Keep on",
               "night_percentage": "Speed at night",
               "night_preset": "Preset at night",
-              "night_mode": "Mode option at night"
+              "night_mode": "Mode option at night",
+              "serves": "Also serves"
             },
             "data_description": {
-              "keep_on": "Turn a purifier back on when it has been off for 10 s (power cut, glitch)."
+              "keep_on": "Turn a purifier back on when it has been off for 10 s (power cut, glitch).",
+              "serves": "Other rooms this device serves (a ducted unit, a shared purifier): it runs for the one that needs it most."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Tank full sensor",
               "off_on_open": "Off when open for (min)",
               "prefer_airing": "Prefer airing",
-              "airing_wait": "Wait for airing (min)"
+              "airing_wait": "Wait for airing (min)",
+              "max_runtime": "Longest run (min)",
+              "rest_time": "Rest (min)",
+              "serves": "Also serves"
             },
             "data_description": {
               "prefer_airing": "When the outdoor air is drier, suggest opening the windows and wait this long before drying.",
-              "tank": "Water tank full sensor: an alert, and the dehumidifier left alone until it is emptied."
+              "tank": "Water tank full sensor: an alert, and the dehumidifier left alone until it is emptied.",
+              "max_runtime": "After running this long in a row on Smart Comfort's command, it goes off for its rest. 0: no limit.",
+              "rest_time": "How long it stays off after its longest run.",
+              "serves": "Other rooms this device serves (a ducted unit, a shared purifier): it runs for the one that needs it most."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Open the windows (cooler outside)",
         "too_cold": "Too cold",
         "window_open_cold": "Window open in the cold",
+        "can_close": "Window can be closed",
         "co2_high": "High CO₂",
         "tvoc_high": "High TVOC",
         "hcho_high": "High formaldehyde",
@@ -621,6 +644,7 @@
           "ventilate": "Open the windows (cooler outside)",
           "too_cold": "Too cold",
           "window_open_cold": "Window open in the cold",
+          "can_close": "Window can be closed",
           "co2_high": "High CO₂",
           "tvoc_high": "High TVOC",
           "hcho_high": "High formaldehyde",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} open since"
+      },
+      "airing": {
+        "name": "{room} airing",
+        "state": {
+          "open": "Open the windows",
+          "keep_open": "Keep the windows open",
+          "close": "Close the windows",
+          "keep_closed": "Keep the windows closed"
+        }
       },
       "day": {
         "name": "Today",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C inside, {outdoor} °C outside — open the windows",
     "line_close_windows": "{outdoor} °C outside, {temperature} °C inside — close {openings}",
     "line_window_open_cold": "{openings} open, {outdoor} °C outside",
+    "line_can_close": "CO₂ back to {value} ppm, {outdoor} °C outside — you can close {openings}",
+    "line_can_close_rate": "CO₂ back to {value} ppm ({ach} air changes an hour), {outdoor} °C outside — you can close {openings}",
     "line_co2_high": "CO₂ {value} ppm — air the room",
     "line_tvoc_high": "TVOC {value} µg/m³, above {threshold} µg/m³ — air the room",
     "line_hcho_high": "Formaldehyde {value} µg/m³, above {threshold} µg/m³ — air the room",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: sensors have gone quiet",
       "description": "These sensors have sent nothing for {hours} h or more:\n\n{entities}\n\nTheir last value is no longer trusted: the alerts that depend on them end and the devices of their rooms are left as they are. Check their battery or their connection; the repair goes away once they report again."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: devices not responding",
+      "description": "These devices never showed the command Smart Comfort sent, even after sending it again {tries} times:\n\n{entities}\n\nCheck that they are connected and that they accept these commands. The repair goes away as soon as they show one."
     }
   }
 }

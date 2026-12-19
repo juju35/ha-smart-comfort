@@ -167,7 +167,8 @@
           "display_off": "Ecrãs desligados a partir das",
           "display_on": "Ecrãs ligados a partir das",
           "shower_rise": "Duche: subida de humidade",
-          "shower_boost": "Reforço após o duche (min)"
+          "shower_boost": "Reforço após o duche (min)",
+          "confirm_tries": "Reenvios do comando"
         },
         "data_description": {
           "start": "As ventoinhas e os purificadores passam para a velocidade máxima quando uma abertura se abre só entre estas horas. Ambos vazios: todo o dia.",
@@ -176,7 +177,8 @@
           "night_start": "Entre estas horas os dispositivos usam as suas definições noturnas (velocidade mais silenciosa, predefinição ou modo de ventilação) e não há reforço de janela para eles.",
           "display": "Desligado nas horas \"Ecrãs desligados\" do separador Horário e durante as sestas da divisão, ligado de novo depois.",
           "reset_at": "A esta hora o dispositivo volta ao seu estado normal, mesmo após uma alteração à mão (um purificador de volta ao automático…).",
-          "shower_rise": "Pontos de humidade ganhos em 10 minutos que indicam um duche: os desumidificadores da divisão (e as ventoinhas com velocidade de duche) são reforçados. Vazio: desligado."
+          "shower_rise": "Pontos de humidade ganhos em 10 minutos que indicam um duche: os desumidificadores da divisão (e as ventoinhas com velocidade de duche) são reforçados. Vazio: desligado.",
+          "confirm_tries": "Um comando que o dispositivo não mostra ao fim de 3 minutos é enviado de novo, no máximo este número de vezes; depois uma reparação indica o dispositivo. 0: nunca."
         },
         "sections": {
           "climate": {
@@ -190,11 +192,17 @@
               "off_on_open": "Desligado se aberto há (min)",
               "min_outdoor": "Temperatura exterior mín.",
               "night_fan_mode": "Modo de ventilação à noite",
-              "wait_covers": "Esperar pelos estores (min)"
+              "wait_covers": "Esperar pelos estores (min)",
+              "max_runtime": "Funcionamento máximo (min)",
+              "rest_time": "Pausa (min)",
+              "serves": "Também serve"
             },
             "data_description": {
               "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre.",
-              "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar."
+              "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar.",
+              "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, desliga-se para a sua pausa. 0: sem limite.",
+              "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
+              "serves": "Outras divisões que este dispositivo serve (unidade de condutas, purificador partilhado): funciona para a que mais precisa."
             }
           },
           "fans": {
@@ -211,11 +219,17 @@
               "night_preset": "Predefinição à noite",
               "shower_percentage": "Velocidade após um duche",
               "shower_preset": "Predefinição após um duche",
-              "wait_covers": "Esperar pelos estores (min)"
+              "wait_covers": "Esperar pelos estores (min)",
+              "max_runtime": "Funcionamento máximo (min)",
+              "rest_time": "Pausa (min)",
+              "serves": "Também serve"
             },
             "description": "Deixe “Ligada a partir de” e “Desligada abaixo de” vazios para as ventoinhas comandadas apenas pelas janelas.",
             "data_description": {
-              "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar."
+              "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar.",
+              "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, desliga-se para a sua pausa. 0: sem limite.",
+              "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
+              "serves": "Outras divisões que este dispositivo serve (unidade de condutas, purificador partilhado): funciona para a que mais precisa."
             }
           },
           "purifiers": {
@@ -227,10 +241,12 @@
               "keep_on": "Manter ligado",
               "night_percentage": "Velocidade à noite",
               "night_preset": "Predefinição à noite",
-              "night_mode": "Opção de modo à noite"
+              "night_mode": "Opção de modo à noite",
+              "serves": "Também serve"
             },
             "data_description": {
-              "keep_on": "Voltar a ligar um purificador quando está desligado há 10 s (corte de energia, falha)."
+              "keep_on": "Voltar a ligar um purificador quando está desligado há 10 s (corte de energia, falha).",
+              "serves": "Outras divisões que este dispositivo serve (unidade de condutas, purificador partilhado): funciona para a que mais precisa."
             }
           },
           "dehumidifiers": {
@@ -246,11 +262,17 @@
               "tank": "Sensor de depósito cheio",
               "off_on_open": "Desligar se aberto há (min)",
               "prefer_airing": "Preferir arejar",
-              "airing_wait": "Esperar pelo arejamento (min)"
+              "airing_wait": "Esperar pelo arejamento (min)",
+              "max_runtime": "Funcionamento máximo (min)",
+              "rest_time": "Pausa (min)",
+              "serves": "Também serve"
             },
             "data_description": {
               "prefer_airing": "Quando o ar exterior é mais seco, sugere abrir as janelas e espera este tempo antes de desumidificar.",
-              "tank": "Sensor de depósito de água cheio: um alerta, e o desumidificador deixado em paz até ser esvaziado."
+              "tank": "Sensor de depósito de água cheio: um alerta, e o desumidificador deixado em paz até ser esvaziado.",
+              "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, desliga-se para a sua pausa. 0: sem limite.",
+              "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
+              "serves": "Outras divisões que este dispositivo serve (unidade de condutas, purificador partilhado): funciona para a que mais precisa."
             }
           },
           "heating": {
@@ -515,6 +537,7 @@
         "ventilate": "Abrir as janelas (mais fresco lá fora)",
         "too_cold": "Demasiado frio",
         "window_open_cold": "Janela aberta com frio",
+        "can_close": "Já pode fechar a janela",
         "co2_high": "CO₂ elevado",
         "tvoc_high": "COVT elevados",
         "hcho_high": "Formaldeído elevado",
@@ -621,6 +644,7 @@
           "ventilate": "Abrir as janelas (mais fresco lá fora)",
           "too_cold": "Demasiado frio",
           "window_open_cold": "Janela aberta com frio",
+          "can_close": "Já pode fechar a janela",
           "co2_high": "CO₂ elevado",
           "tvoc_high": "COVT elevados",
           "hcho_high": "Formaldeído elevado",
@@ -647,6 +671,15 @@
       },
       "open_since": {
         "name": "{room} aberto desde"
+      },
+      "airing": {
+        "name": "{room} arejamento",
+        "state": {
+          "open": "Abrir as janelas",
+          "keep_open": "Manter as janelas abertas",
+          "close": "Fechar as janelas",
+          "keep_closed": "Manter as janelas fechadas"
+        }
       },
       "day": {
         "name": "Hoje",
@@ -846,6 +879,8 @@
     "line_ventilate": "{temperature} °C dentro, {outdoor} °C fora — abra as janelas",
     "line_close_windows": "{outdoor} °C fora, {temperature} °C dentro — feche {openings}",
     "line_window_open_cold": "aberto: {openings}, {outdoor} °C fora",
+    "line_can_close": "CO₂ de volta a {value} ppm, {outdoor} °C lá fora — já pode fechar {openings}",
+    "line_can_close_rate": "CO₂ de volta a {value} ppm ({ach} renovações de ar por hora), {outdoor} °C lá fora — já pode fechar {openings}",
     "line_co2_high": "CO₂ {value} ppm — areje a divisão",
     "line_tvoc_high": "COVT {value} µg/m³, acima de {threshold} µg/m³ — areje a divisão",
     "line_hcho_high": "Formaldeído {value} µg/m³, acima de {threshold} µg/m³ — areje a divisão",
@@ -935,6 +970,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: há sensores que deixaram de comunicar",
       "description": "Estes sensores não enviam nada há {hours} h ou mais:\n\n{entities}\n\nO seu último valor deixa de ser considerado: os alertas que dependem deles terminam e os aparelhos das suas divisões ficam como estão. Verifique a bateria ou a ligação; a reparação desaparece assim que voltarem a comunicar."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: dispositivos que não respondem",
+      "description": "Estes dispositivos nunca aplicaram o comando do Smart Comfort, mesmo depois de o reenviar {tries} vezes:\n\n{entities}\n\nVerifique se estão ligados e se aceitam estes comandos. A reparação desaparece assim que aplicarem um."
     }
   }
 }

@@ -140,7 +140,8 @@ export class SmartComfortPanelActivity {
       const until = entry.until && new Date(entry.until).toLocaleTimeString(intlLocale(this._hass), { hour: "2-digit", minute: "2-digit" });
       text = until ? this._t("a_manual_until", { time: until }) : this._t("a_manual");
     } else if (entry.kind === "failed") {
-      text = this._t("a_failed") + (entry.target ? ` · ${target(entry.target)}` : "");
+      // Sent, but never shown by the device after confirm_tries tries; else a command that could not be sent.
+      text = this._t(entry.unconfirmed ? "a_unconfirmed" : "a_failed") + (entry.target ? ` · ${target(entry.target)}` : "");
     } else {
       text = this._t(`a_${entry.kind}`);
     }
