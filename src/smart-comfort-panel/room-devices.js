@@ -40,7 +40,13 @@ export class SmartComfortPanelRoomDevices {
   }
 
   /** Air conditioner, fans, purifiers, dehumidifiers, heaters and covers of a room, each with its settings. */
-  _roomDevices(body, room, index) {
+  /** The devices of a room; `covers`: only its covers (true), all but them (false), or everything (null). */
+  _roomDevices(body, room, index, covers = null) {
+    if (covers === true) {
+      this._deviceList(body, room, "covers");
+      this._addChips(body, [[this._t("cover"), () => this._addItem(room, "covers")]]);
+      return;
+    }
     if (room.climate || this._shown.has(`${index}:climate`)) {
       const climate = room.climate ? this._item(room.climate) : {};
       const defaults = this._effectiveControl(room, "climate");
@@ -66,7 +72,7 @@ export class SmartComfortPanelRoomDevices {
       );
       body.append(line);
     }
-    for (const key of ["fans", "purifiers", "dehumidifiers", "heating", "covers"]) this._deviceList(body, room, key);
+    for (const key of ["fans", "purifiers", "dehumidifiers", "heating", ...(covers === false ? [] : ["covers"])]) this._deviceList(body, room, key);
     this._addChips(body, [
       ...(room.climate || this._shown.has(`${index}:climate`)
         ? []
@@ -83,7 +89,7 @@ export class SmartComfortPanelRoomDevices {
       [this._t("purifier"), () => this._addItem(room, "purifiers")],
       [this._t("dehumidifier"), () => this._addItem(room, "dehumidifiers")],
       [this._t("heater"), () => this._addItem(room, "heating")],
-      [this._t("cover"), () => this._addItem(room, "covers")],
+      ...(covers === false ? [] : [[this._t("cover"), () => this._addItem(room, "covers")]]),
     ]);
   }
 

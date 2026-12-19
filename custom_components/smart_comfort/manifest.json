@@ -1,7 +1,7 @@
 {
   "domain": "smart_comfort",
   "name": "Smart Comfort",
-  "after_dependencies": ["frontend", "http", "lovelace", "mobile_app", "notify", "websocket_api"],
+  "after_dependencies": ["frontend", "http", "lovelace", "mobile_app", "notify", "recorder", "websocket_api"],
   "categories": ["climate"],
   "codeowners": ["@juju35"],
   "config_flow": true,

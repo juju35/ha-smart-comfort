@@ -577,7 +577,10 @@ export class SmartComfortPanelOverview {
     link.addEventListener("click", () => {
       // The room opened in the Rooms tab.
       const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
-      if (index >= 0) this._expanded?.add(index);
+      if (index >= 0) {
+        this._expanded?.add(index);
+        this._roomSel = index;
+      }
       this._goTab("rooms");
     });
     detail.append(link);

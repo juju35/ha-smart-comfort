@@ -9,6 +9,7 @@ export class SmartComfortPanelOutdoors {
   /** Outdoor places and the outdoor sensors in no place, together. */
   _renderOutdoors(content) {
     content.append(this._el("div", "help section-help", this._t("outdoors_help")));
+    if (this._status) this._outdoorNow(content, this._status);
     const places = (this._draft.outdoors = this._draft.outdoors || []);
     if (!places.length) content.append(this._el("div", "empty card", this._t("no_outdoors")));
     places.forEach((place, index) => {
@@ -96,5 +97,76 @@ export class SmartComfortPanelOutdoors {
       )
     );
     return card;
+  }
+
+  /** Outdoors now (temperature, humidity, dew point, air quality, noise), the next days with their type, and the
+   * weather warnings the covers follow. */
+  _outdoorNow(content, s) {
+    const sensors = s.outdoor_sensors || {};
+    const now = this._card(this._t("od_now"), "mdi:weather-partly-cloudy");
+    const kpis = this._kpis([
+      ["od_temperature", s.outdoor_temperature, " °C", 1],
+      ["od_humidity", s.outdoor_humidity, " %", 0],
+      ["od_dew_point", s.outdoor_dew_point, " °C", 1],
+      ["od_air", s.outdoor_air, "/6", 0],
+      ["od_noise", s.outdoor_noise, " dB", 0],
+      ["od_light", sensors.illuminance?.[0]?.value, " lx", 0],
+      ["od_solar", sensors.solar?.[0]?.value, " W", 0],
+      ["od_wind", sensors.wind?.[0]?.value, " km/h", 0],
+    ]);
+    now.append(kpis.children.length ? kpis : this._el("div", "empty", this._t("od_nothing")));
+    // What it means: whether airing helps (the rooms' airing advice), the sunshine and the wind as the covers see them.
+    const airing = (s.rooms || []).map((r) => r.airing?.advice).filter(Boolean);
+    if (airing.length) {
+      const open = airing.filter((a) => a === "open" || a === "keep_open").length;
+      now.append(this._outdoorLine(open ? "good" : "info", "mdi:window-open-variant", open ? this._t("od_air_yes", { n: open }) : this._t("od_air_no")));
+    }
+    for (const [key, icon, sunny] of [
+      ["illuminance", "mdi:white-balance-sunny", (v, t) => v >= t],
+      ["solar", "mdi:solar-power-variant", (v, t) => v >= t],
+      ["wind", "mdi:weather-windy", (v, t) => v > t],
+    ]) {
+      for (const item of sensors[key] || []) {
+        if (typeof item.value !== "number") continue;
+        const over = sunny(item.value, item.threshold);
+        const name = this._hass?.states?.[item.entity_id]?.attributes?.friendly_name || item.entity_id;
+        const text = this._t(`od_${key}_${over ? "over" : "under"}`, { name, threshold: this._format(item.threshold, 0) });
+        now.append(this._outdoorLine(key === "wind" && over ? "bad" : over ? "warn" : "good", icon, text));
+      }
+    }
+    content.append(now);
+    const row = this._el("div", "alb-top");
+    const days = this._card(this._t("od_forecast"), "mdi:calendar-week");
+    const list = this._el("div", "od-days");
+    for (const d of s.forecast || []) {
+      const day = this._el("div", `od-day ${["hot", "very_hot"].includes(d.type) ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good"}`);
+      const date = d.date ? new Date(d.date).toLocaleDateString(this._hass?.locale?.language || this._hass?.language, { weekday: "short" }) : "";
+      day.append(this._el("b", "", date), this._el("span", "od-high", `${this._format(d.high, 0)}°`), this._el("small", "", d.low != null ? `${this._format(d.low, 0)}°` : ""));
+      if (d.type) day.append(this._el("span", "od-type", this._t(`od_${d.type}`)));
+      list.append(day);
+    }
+    days.append(list.children.length ? list : this._el("div", "empty", this._t("od_no_forecast")));
+    const warnings = this._card(this._t("od_warnings"), "mdi:weather-lightning-rainy");
+    const items = s.weather_warnings || [];
+    if (!items.length) warnings.append(this._el("div", "empty", this._t("od_no_warnings")));
+    for (const w of items) {
+      const line = this._el("div", `prow ${w.on ? "bad" : "good"}`);
+      const body = this._el("div", "alert-body");
+      body.append(this._el("div", "alert-title", this._hass?.states?.[w.entity_id]?.attributes?.friendly_name || w.entity_id));
+      body.append(this._el("div", "alert-meta", this._t(w.on ? "od_warning_on" : "od_warning_off")));
+      line.append(body);
+      warnings.append(line);
+    }
+    row.append(days, warnings);
+    content.append(row);
+  }
+
+  /** One line of what outdoors means now: an icon in its tone, then the text. */
+  _outdoorLine(tone, icon, text) {
+    const line = this._el("div", `od-line ${tone}`);
+    const i = document.createElement("ha-icon");
+    i.icon = icon;
+    line.append(i, this._el("span", "", text));
+    return line;
   }
 }

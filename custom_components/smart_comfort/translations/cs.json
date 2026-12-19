@@ -71,6 +71,7 @@
           "forecast": "Předpověď",
           "day_cutoffs": "Typy dnů",
           "tariff": "Tarif elektřiny",
+          "tariff_tomorrow": "Zítřejší tarif",
           "tariff_expensive": "Drahé stavy",
           "tariff_reduce": "Drahé hodiny: topení",
           "tariff_cool_offset": "Drahé hodiny: chlazení",
@@ -106,6 +107,7 @@
           "forecast": "Entita počasí, jejíž předpověď přehled čte (výchozí je první entita počasí venkovní teploty).",
           "day_cutoffs": "Předpovídaná maxima (°C), pod kterými je den studený, chladný, mírný, teplý; velmi teplý nad posledním, např. 7, 15, 24, 30.",
           "tariff": "Senzor nebo výběr s aktuálním tarifem (vysoký / nízký, Tempo…), nebo binární senzor zapnutý během drahých hodin.",
+          "tariff_tomorrow": "Volitelné: senzor nebo výběr se zítřejším tarifem (barva Tempo…). Týden v Rozvrhu jej ukazuje a po změně dne převezmou následující drahé hodiny jeho barvu.",
           "tariff_expensive": "Jeho stavy, které znamenají draho, např. hp, rouge.",
           "tariff_reduce": "Během drahých hodin jsou požadované teploty komfort a eko radiátorů o tolik nižší.",
           "tariff_cool_offset": "Během drahých hodin začnou klimatizace chladit o tolik později.",
@@ -457,7 +459,8 @@
           "heating": "Topení",
           "dehumidifiers": "Odvlhčovače",
           "lights": "Světla",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Oblast"
         },
         "description": "Senzory a zařízení místnosti. Nechte prázdné, co nemá.",
         "sections": {

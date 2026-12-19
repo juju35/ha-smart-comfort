@@ -269,7 +269,11 @@ export class SmartComfortPanel extends HTMLElement {
           return;
         }
         if (this._tab === "overview") this._renderTab();
-        else this._renderHead();
+        else {
+          this._renderHead();
+          // The schedule's line shows today's night cooling, briefing and expensive hours: redrawn with each status.
+          if (this._tab === "schedule") this._renderSchedulePreview();
+        }
       },
       { type: `${DOMAIN}/subscribe` }
     );
@@ -477,6 +481,18 @@ export class SmartComfortPanel extends HTMLElement {
     if (cls) e.className = cls;
     if (content !== undefined) e.textContent = content;
     return e;
+  }
+
+  /** Readings as small tiles: [label key, value, unit, digits] each, only those with a number. */
+  _kpis(items) {
+    const kpis = this._el("div", "od-kpis");
+    for (const [key, value, unit, digits] of items) {
+      if (typeof value !== "number") continue;
+      const k = this._el("div", "act-kpi");
+      k.append(this._el("b", "", `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
+      kpis.append(k);
+    }
+    return kpis;
   }
 
   _card(title, icon) {
