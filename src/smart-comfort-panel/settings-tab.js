@@ -10,7 +10,9 @@ export class SmartComfortPanelSettings {
 
   // Settings: notifications, device control, adaptive lighting.
 
-  _renderSettings(content) {
+  _renderSettings(target) {
+    // The cards in a column, with a menu of their sections beside it (above it on a narrow screen).
+    const content = this._el("div", "setb-col");
     content.append(this._sourceCard());
     const notify = Object.keys(this._hass.services.notify || {})
       .filter((n) => !["send_message", "persistent_notification"].includes(n))
@@ -46,6 +48,28 @@ export class SmartComfortPanelSettings {
       ])
     );
     content.append(notifications);
+
+    // The morning briefing (its time, detail and forecast) and the electricity tariff (expensive hours, pre-cooling).
+    const briefing = this._card(this._t("briefing"), "mdi:weather-partly-cloudy");
+    briefing.append(
+      this._topForm([
+        { name: "briefing_time", selector: time },
+        {
+          name: "briefing_detail",
+          selector: { select: { mode: "dropdown", options: ["summary", "normal", "detailed"].map((value) => ({ value, label: this._t(`brief_${value}`) })) } },
+        },
+        { name: "forecast", selector: entity("weather") },
+        { name: "day_cutoffs", selector: text },
+        { name: "precool_margin", selector: num("°C", { min: 0, max: 5, step: 0.5 }) },
+        { name: "tariff", selector: entity(["sensor", "select", "input_select", "binary_sensor"]) },
+        { name: "tariff_tomorrow", selector: entity(["sensor", "select", "input_select"]) },
+        { name: "tariff_expensive", selector: text },
+        { name: "tariff_reduce", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
+        { name: "tariff_cool_offset", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
+      ])
+    );
+    briefing.append(this._button(this._t("send_briefing"), () => this._service("send_briefing")));
+    content.append(briefing);
 
     const control = this._card(this._t("control"), "mdi:air-conditioner");
     control.append(
@@ -90,6 +114,19 @@ export class SmartComfortPanelSettings {
       ])
     );
     content.append(dashboards);
+    const nav = this._el("nav", "setb-nav");
+    nav.setAttribute("aria-label", this._t("settings"));
+    for (const card of content.children) {
+      const title = card.querySelector?.(".card-header")?.textContent || "";
+      if (!title) continue;
+      const b = this._el("button", "setb-link", title);
+      b.type = "button";
+      b.addEventListener("click", () => card.scrollIntoView?.({ behavior: "smooth", block: "start" }));
+      nav.append(b);
+    }
+    const grid = this._el("div", "setb");
+    grid.append(nav, content);
+    target.append(grid);
   }
 
   // Device control.
@@ -107,6 +144,10 @@ export class SmartComfortPanelSettings {
       // A shower: the dehumidifiers (and the fans with a shower speed) of the room boosted.
       { name: "shower_rise", selector: humidity },
       { name: "shower_boost", selector: minutes() },
+      // A command the device doesn't show is sent again, this many times; then a repair lists it.
+      { name: "confirm_tries", selector: num("", { step: 1, min: 0, max: 10 }) },
+      // Simulation (its switch): off by itself after this long.
+      { name: "simulation_minutes", selector: minutes() },
       sec("climate", "mdi:air-conditioner", [
         grid([
           { name: "cool_above", selector: num("°C") },
@@ -121,6 +162,10 @@ export class SmartComfortPanelSettings {
           { name: "min_outdoor", selector: num("°C") },
           { name: "wait_covers", selector: minutes() },
         ]),
+        grid([
+          { name: "max_runtime", selector: minutes() },
+          { name: "rest_time", selector: minutes() },
+        ]),
       ]),
       sec("fans", "mdi:fan", [
         grid([
@@ -131,6 +176,10 @@ export class SmartComfortPanelSettings {
         { name: "open_percentage", selector: percent },
         { name: "night_percentage", selector: percent },
         { name: "wait_covers", selector: minutes() },
+        grid([
+          { name: "max_runtime", selector: minutes() },
+          { name: "rest_time", selector: minutes() },
+        ]),
       ]),
       sec("purifiers", "mdi:air-purifier", [
         { name: "open_percentage", selector: percent },
@@ -147,6 +196,10 @@ export class SmartComfortPanelSettings {
         grid([
           { name: "airing_wait", selector: minutes() },
           { name: "off_on_open", selector: minutes() },
+        ]),
+        grid([
+          { name: "max_runtime", selector: minutes() },
+          { name: "rest_time", selector: minutes() },
         ]),
       ]),
       sec("heating", "mdi:radiator", [
@@ -213,6 +266,23 @@ export class SmartComfortPanelSettings {
           { name: "wind", selector: pick("wind") },
           // In the unit of the wind sensor set for every cover (km/h without one).
           { name: "max_wind", selector: num(this._unitOf(this._draft.control?.covers?.wind) || "km/h", { step: 1, min: 0, max: 300 }) },
+        ]),
+        grid([
+          { name: "min_position", selector: percent },
+          { name: "max_position", selector: percent },
+        ]),
+        grid([
+          { name: "winter", selector: this._winterChoice() },
+          { name: "frost_below", selector: num("°C") },
+          { name: "preventive", selector: minutes() },
+        ]),
+        grid([
+          { name: "solar", selector: pick("power") },
+          { name: "min_solar", selector: num("W", { step: 100, min: 0, max: 100000 }) },
+        ]),
+        grid([
+          { name: "lock", selector: pick("weather_lock", { multiple: true }) },
+          { name: "lock_position", selector: percent },
         ]),
       ]),
     ];

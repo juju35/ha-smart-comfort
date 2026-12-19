@@ -65,7 +65,17 @@
           "flood_guard_minutes": "Ochrana pred záplavou: minúty",
           "household_min_rooms": "Upozornenia domácnosti: miestnosti",
           "vacation": "Dovolenka",
-          "guest_margin": "Rezerva pre hostí"
+          "guest_margin": "Rezerva pre hostí",
+          "briefing_time": "Ranný prehľad",
+          "briefing_detail": "Podrobnosť prehľadu",
+          "forecast": "Predpoveď",
+          "day_cutoffs": "Typy dní",
+          "tariff": "Tarifa elektriny",
+          "tariff_tomorrow": "Zajtrajšia tarifa",
+          "tariff_expensive": "Drahé stavy",
+          "tariff_reduce": "Drahé hodiny: kúrenie",
+          "tariff_cool_offset": "Drahé hodiny: chladenie",
+          "precool_margin": "Predchladenie"
         },
         "data_description": {
           "notify": "Kam idú upozornenia (notify.mobile_app_…, skupina notify…).",
@@ -91,7 +101,17 @@
           "flood_guard_minutes": "Okno ochrany pred záplavou.",
           "household_min_rooms": "Keď je toľko obytných miestností príliš teplých (alebo studených), jedno upozornenie domácnosti nahradí ich upozornenia. 0: vypnuté.",
           "vacation": "Zapnutý prepínač, kalendár alebo plán znamená dovolenku (režim domácnosti na Auto): posielajú sa len kritické upozornenia.",
-          "guest_margin": "Režim Hostia: upozornenia príliš teplo a príliš chladno prídu o toľko skôr."
+          "guest_margin": "Režim Hostia: upozornenia príliš teplo a príliš chladno prídu o toľko skôr.",
+          "briefing_time": "Čas ranného oznámenia: typ dňa, maximum a minimum a úkony dňa. Prázdne: vypnuté.",
+          "briefing_detail": "Stručne: len deň. Normálne: s úkonmi. Podrobne: aj teplota každej miestnosti.",
+          "forecast": "Entita počasia, ktorej predpoveď prehľad číta (predvolene prvá entita počasia vonkajšej teploty).",
+          "day_cutoffs": "Predpovedané maximá (°C), pod ktorými je deň studený, chladný, mierny, teplý; veľmi teplý nad posledným, napr. 7, 15, 24, 30.",
+          "tariff": "Snímač alebo výber s aktuálnou tarifou (vysoká / nízka, Tempo…), alebo binárny snímač zapnutý počas drahých hodín.",
+          "tariff_tomorrow": "Voliteľné: snímač alebo výber so zajtrajšou tarifou (farba Tempo…). Týždeň v Rozvrhu ju zobrazuje a po zmene dňa nasledujúce drahé hodiny preberú jej farbu.",
+          "tariff_expensive": "Jeho stavy, ktoré znamenajú drahé, napr. hp, rouge.",
+          "tariff_reduce": "Počas drahých hodín sú požadované teploty komfort a eko radiátorov o toľko nižšie.",
+          "tariff_cool_offset": "Počas drahých hodín začnú klimatizácie chladiť o toľko neskôr.",
+          "precool_margin": "V teplý deň začnú klimatizácie chladiť o toľko skôr, pred popoludňajšou špičkou."
         }
       },
       "alerts": {
@@ -149,7 +169,9 @@
           "display_off": "Displeje vypnuté od",
           "display_on": "Displeje zapnuté od",
           "shower_rise": "Sprcha: nárast vlhkosti",
-          "shower_boost": "Posilnenie po sprche (min)"
+          "shower_boost": "Posilnenie po sprche (min)",
+          "confirm_tries": "Opakované odoslania príkazu",
+          "simulation_minutes": "Dĺžka simulácie (min)"
         },
         "data_description": {
           "start": "Ventilátory a čističky prejdú na plný výkon pri otvorení okna alebo dverí len medzi týmito časmi. Obe prázdne: celý deň.",
@@ -158,7 +180,9 @@
           "night_start": "Medzi týmito časmi používajú zariadenia nočné nastavenia (tichšia rýchlosť, predvoľba alebo režim ventilátora) a nemajú posilnenie pri okne.",
           "display": "Vypne sa v hodinách „Displeje vypnuté“ na karte Plán a počas zdriemnutí v miestnosti, potom sa znova zapne.",
           "reset_at": "V tomto čase sa zariadenie vráti do normálneho stavu, aj po ručnej zmene (čistička späť na auto…).",
-          "shower_rise": "Body vlhkosti za 10 minút, ktoré naznačujú sprchovanie: odvlhčovače miestnosti (a ventilátory s rýchlosťou pre sprchu) bežia posilnene. Prázdne: vypnuté."
+          "shower_rise": "Body vlhkosti za 10 minút, ktoré naznačujú sprchovanie: odvlhčovače miestnosti (a ventilátory s rýchlosťou pre sprchu) bežia posilnene. Prázdne: vypnuté.",
+          "confirm_tries": "Príkaz, ktorý zariadenie neukáže po 3 minútach, sa odošle znova, najviac toľkokrát; potom oprava uvedie zariadenie. 0: nikdy.",
+          "simulation_minutes": "Simulácia sa po tomto čase sama vypne. 0: kým ju nevypnete."
         },
         "sections": {
           "climate": {
@@ -172,11 +196,17 @@
               "off_on_open": "Vypnúť pri otvorení na (min)",
               "min_outdoor": "Min. vonkajšia teplota",
               "night_fan_mode": "Režim ventilátora v noci",
-              "wait_covers": "Počkať na rolety (min)"
+              "wait_covers": "Počkať na rolety (min)",
+              "max_runtime": "Najdlhší chod (min)",
+              "rest_time": "Prestávka (min)",
+              "serves": "Obsluhuje aj"
             },
             "data_description": {
               "min_outdoor": "Bez chladenia, kým je vonku chladnejšie: radšej otvorte okná. Prázdne: vždy.",
-              "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať."
+              "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať.",
+              "max_runtime": "Po takto dlhom nepretržitom chode na príkaz Smart Comfort sa vypne na prestávku. 0: bez obmedzenia.",
+              "rest_time": "Ako dlho zostane vypnuté po najdlhšom chode.",
+              "serves": "Ďalšie miestnosti, ktoré toto zariadenie obsluhuje (potrubná jednotka, spoločná čistička): beží pre tú, ktorá to najviac potrebuje."
             }
           },
           "fans": {
@@ -193,11 +223,17 @@
               "night_preset": "Predvoľba v noci",
               "shower_percentage": "Rýchlosť po sprche",
               "shower_preset": "Predvoľba po sprche",
-              "wait_covers": "Počkať na rolety (min)"
+              "wait_covers": "Počkať na rolety (min)",
+              "max_runtime": "Najdlhší chod (min)",
+              "rest_time": "Prestávka (min)",
+              "serves": "Obsluhuje aj"
             },
             "description": "Nechajte „Zapnúť od“ a „Vypnúť pod“ prázdne pre ventilátory riadené len oknami.",
             "data_description": {
-              "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať."
+              "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať.",
+              "max_runtime": "Po takto dlhom nepretržitom chode na príkaz Smart Comfort sa vypne na prestávku. 0: bez obmedzenia.",
+              "rest_time": "Ako dlho zostane vypnuté po najdlhšom chode.",
+              "serves": "Ďalšie miestnosti, ktoré toto zariadenie obsluhuje (potrubná jednotka, spoločná čistička): beží pre tú, ktorá to najviac potrebuje."
             }
           },
           "purifiers": {
@@ -209,10 +245,12 @@
               "keep_on": "Nechať zapnuté",
               "night_percentage": "Rýchlosť v noci",
               "night_preset": "Predvoľba v noci",
-              "night_mode": "Voľba režimu v noci"
+              "night_mode": "Voľba režimu v noci",
+              "serves": "Obsluhuje aj"
             },
             "data_description": {
-              "keep_on": "Znova zapnúť čističku, keď bola 10 s vypnutá (výpadok prúdu, porucha)."
+              "keep_on": "Znova zapnúť čističku, keď bola 10 s vypnutá (výpadok prúdu, porucha).",
+              "serves": "Ďalšie miestnosti, ktoré toto zariadenie obsluhuje (potrubná jednotka, spoločná čistička): beží pre tú, ktorá to najviac potrebuje."
             }
           },
           "dehumidifiers": {
@@ -228,11 +266,17 @@
               "tank": "Snímač plnej nádrže",
               "off_on_open": "Vypnúť, keď otvorené (min)",
               "prefer_airing": "Uprednostniť vetranie",
-              "airing_wait": "Čakať na vetranie (min)"
+              "airing_wait": "Čakať na vetranie (min)",
+              "max_runtime": "Najdlhší chod (min)",
+              "rest_time": "Prestávka (min)",
+              "serves": "Obsluhuje aj"
             },
             "data_description": {
               "prefer_airing": "Keď je vonkajší vzduch suchší, navrhne otvoriť okná a čaká toľko pred odvlhčovaním.",
-              "tank": "Snímač plnej nádrže na vodu: upozornenie a odvlhčovač ponechaný na pokoji, kým sa nevyprázdni."
+              "tank": "Snímač plnej nádrže na vodu: upozornenie a odvlhčovač ponechaný na pokoji, kým sa nevyprázdni.",
+              "max_runtime": "Po takto dlhom nepretržitom chode na príkaz Smart Comfort sa vypne na prestávku. 0: bez obmedzenia.",
+              "rest_time": "Ako dlho zostane vypnuté po najdlhšom chode.",
+              "serves": "Ďalšie miestnosti, ktoré toto zariadenie obsluhuje (potrubná jednotka, spoločná čistička): beží pre tú, ktorá to najviac potrebuje."
             }
           },
           "heating": {
@@ -310,7 +354,16 @@
               "min_illuminance": "Svetlejšie ako",
               "wind": "Snímač vetra",
               "max_wind": "Zasunúť od",
-              "presence": "Prítomnosť"
+              "presence": "Prítomnosť",
+              "min_position": "Najnižšia poloha (%)",
+              "max_position": "Najvyššia poloha (%)",
+              "winter": "Zimný režim",
+              "frost_below": "Treskúca zima (°C)",
+              "preventive": "Preventívne zatvorenie (min)",
+              "solar": "Solárna výroba",
+              "min_solar": "Slnečno od (W)",
+              "lock": "Poveternostný zámok",
+              "lock_position": "Poloha zámku (%)"
             },
             "data_description": {
               "position": "0 % je zatiahnutá. Prázdne: zatiahnutá, markíza vysunutá.",
@@ -320,7 +373,16 @@
               "delay": "Minúty, počas ktorých musí podmienka trvať pred zatiahnutím či vytiahnutím.",
               "illuminance": "Zaťahuje sa len, kým je svetlejšie ako prah (skutočné slnko, nie mraky).",
               "wind": "Markíza sa zasúva od tejto rýchlosti vetra, až 15 min po jeho zoslabnutí, aj po ručnej zmene.",
-              "presence": "Nehýbe sa, kým je toto zapnuté (niekto v miestnosti). Ani počas tichej noci či zdriemnutí v miestnosti."
+              "presence": "Nehýbe sa, kým je toto zapnuté (niekto v miestnosti). Ani počas tichej noci či zdriemnutí v miestnosti.",
+              "min_position": "Smart Comfort ju nikdy nezatvorí viac (rastliny na parapete, vetracia škára). Prázdne: bez obmedzenia.",
+              "max_position": "Smart Comfort ju nikdy neotvorí viac. Prázdne: bez obmedzenia.",
+              "winter": "Otvorená, kým je slnko na fasáde, kvôli teplu zadarmo, zatvorená po západe slnka a v treskúcej zime. Auto: vo vykurovacej sezóne alebo v deň pod 12 °C.",
+              "frost_below": "V zimnom režime zatvorená mimo slnka pri tejto vonkajšej teplote alebo nižšej.",
+              "preventive": "V horúci deň zatvorená toľko pred tým, ako slnko dosiahne fasádu. 0: vypnuté.",
+              "solar": "Snímač solárneho výkonu (W), ktorý ukazuje, či svieti slnko, namiesto osvetlenia alebo spolu s ním.",
+              "min_solar": "Pod touto solárnou výrobou nie je dosť slnka na zatvorenie.",
+              "lock": "Entity výstrah počasia (zapnuté alebo oranžový či červený stupeň): roleta ide do polohy zámku a zostane tam.",
+              "lock_position": "Kam ide počas výstrahy počasia. Prázdne: markíza zatiahnutá, roleta ponechaná, kde je."
             }
           }
         }
@@ -397,7 +459,8 @@
           "heating": "Kúrenie",
           "dehumidifiers": "Odvlhčovače",
           "lights": "Svetlá",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Oblasť"
         },
         "description": "Senzory a zariadenia miestnosti. Nechajte prázdne, čo nemá.",
         "sections": {
@@ -497,6 +560,7 @@
         "ventilate": "Otvorte okná (vonku je chladnejšie)",
         "too_cold": "Príliš chladno",
         "window_open_cold": "Otvorené okno v chlade",
+        "can_close": "Okno môžete zavrieť",
         "co2_high": "Vysoké CO₂",
         "tvoc_high": "Vysoké celkové VOC",
         "hcho_high": "Vysoký formaldehyd",
@@ -550,6 +614,13 @@
         "heating": "Kúrenie",
         "covers": "Rolety"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Stručne",
+        "normal": "Normálne",
+        "detailed": "Podrobne"
+      }
     }
   },
   "entity": {
@@ -596,6 +667,7 @@
           "ventilate": "Otvorte okná (vonku je chladnejšie)",
           "too_cold": "Príliš chladno",
           "window_open_cold": "Otvorené okno v chlade",
+          "can_close": "Okno môžete zavrieť",
           "co2_high": "Vysoké CO₂",
           "tvoc_high": "Vysoké celkové VOC",
           "hcho_high": "Vysoký formaldehyd",
@@ -622,6 +694,25 @@
       },
       "open_since": {
         "name": "{room} otvorené od"
+      },
+      "airing": {
+        "name": "{room} vetranie",
+        "state": {
+          "open": "Otvorte okná",
+          "keep_open": "Nechajte okná otvorené",
+          "close": "Zatvorte okná",
+          "keep_closed": "Nechajte okná zatvorené"
+        }
+      },
+      "day": {
+        "name": "Dnes",
+        "state": {
+          "cold": "Studený",
+          "cool": "Chladný",
+          "mild": "Mierny",
+          "hot": "Teplý",
+          "very_hot": "Veľmi teplý"
+        }
       }
     },
     "switch": {
@@ -651,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptívne osvetlenie"
+      },
+      "simulation": {
+        "name": "Simulácia"
       }
     },
     "button": {
@@ -791,6 +885,10 @@
           "description": "Ak je nastavené, len zariadenia týchto rodín."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Odoslať prehľad",
+      "description": "Odošle ranný prehľad teraz."
     }
   },
   "common": {
@@ -807,6 +905,8 @@
     "line_ventilate": "{temperature} °C vnútri, {outdoor} °C vonku — otvorte okná",
     "line_close_windows": "{outdoor} °C vonku, {temperature} °C vnútri — zatvorte: {openings}",
     "line_window_open_cold": "otvorené: {openings}, {outdoor} °C vonku",
+    "line_can_close": "CO₂ opäť na {value} ppm, vonku {outdoor} °C — môžete zavrieť: {openings}",
+    "line_can_close_rate": "CO₂ opäť na {value} ppm ({ach} výmen vzduchu za hodinu), vonku {outdoor} °C — môžete zavrieť: {openings}",
     "line_co2_high": "CO₂ {value} ppm — vyvetrajte miestnosť",
     "line_tvoc_high": "Celkové VOC {value} µg/m³, nad {threshold} µg/m³ — vyvetrajte miestnosť",
     "line_hcho_high": "Formaldehyd {value} µg/m³, nad {threshold} µg/m³ — vyvetrajte miestnosť",
@@ -829,7 +929,51 @@
     "household_too_cold": "Vlna chladu doma",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} upozornení za {duration}",
-    "line_summary": "{icons} — zoskupené, aby vás ušetrili notifikácií, v miestnosti je opäť pokoj"
+    "line_summary": "{icons} — zoskupené, aby vás ušetrili notifikácií, v miestnosti je opäť pokoj",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Pohodlie na dnes",
+    "brief_change_up": "o {change} °C teplejšie ako včera",
+    "brief_change_down": "o {change} °C chladnejšie ako včera",
+    "brief_low": "minimum {low} °C",
+    "brief_tomorrow": "zajtra {high} °C",
+    "brief_air_morning": "Vyvetrajte teraz, zatvorte pred {at}",
+    "brief_shade": "Rolety sledujú slnko",
+    "brief_precool": "Predchladenie: {rooms} od {margin} °C pod prahom",
+    "brief_night_cooling": "Otvorte okná od {at}, aby ste dom na noc ochladili",
+    "brief_tariff": "Drahé hodiny: kúrenie o {reduce} °C nižšie",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Studený deň",
+    "day_cool": "Chladný deň",
+    "day_mild": "Mierny deň",
+    "day_hot": "Teplý deň",
+    "day_very_hot": "Veľmi teplý deň",
+    "reason_cooling": "Chladí: v miestnosti je príliš teplo",
+    "reason_off_open": "Vypnuté: okno zostáva otvorené",
+    "reason_blowing": "Fúka: v miestnosti je teplo",
+    "reason_night": "Tichšie na noc",
+    "reason_boost": "Naplno: okno je otvorené",
+    "reason_purify": "Čistí: vzduch je znečistený",
+    "reason_shower": "Zosilnené po sprche",
+    "reason_drying": "Odvlhčuje: v miestnosti je vlhko",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Ochrana pred mrazom",
+    "reason_heat_frost_open": "Ochrana pred mrazom: okno zostáva otvorené",
+    "reason_heat_away": "Neprítomnosť, {setpoint} °C",
+    "reason_heat_off": "Vypnuté: kúrenie netreba",
+    "reason_shade": "Zatvorená proti slnku",
+    "reason_glare": "Spustená proti oslneniu",
+    "reason_winter_open": "Otvorená pre zimné slnko",
+    "reason_winter_close": "Zatvorená na noc alebo pre chlad",
+    "reason_lock": "Zablokovaná výstrahou počasia",
+    "reason_wind": "Zatiahnutá kvôli vetru",
+    "reason_central_on": "Zapnuté: miestnosť žiada teplo",
+    "reason_idle": "Nič na práci",
+    "reason_manual": "Zmenené ručne: ponechané do {time}",
+    "reason_paused": "Pozastavené do {time}",
+    "reason_boosted": "Zosilnené do {time}",
+    "reason_rest": "Prestávka po najdlhšom chode, do {time}",
+    "reason_unresponsive": "Nereaguje na príkazy"
   },
   "exceptions": {
     "not_loaded": {
@@ -879,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: senzory stíchli",
       "description": "Tieto senzory nič neposlali {hours} h alebo dlhšie:\n\n{entities}\n\nIch poslednej hodnote sa už neverí: upozornenia, ktoré od nich závisia, končia a zariadenia ich miestností zostávajú, ako sú. Skontrolujte batériu alebo pripojenie; oprava zmizne, keď sa znova ozvú."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: zariadenia nereagujú",
+      "description": "Tieto zariadenia nikdy nevykonali príkaz Smart Comfort, ani po jeho opätovnom odoslaní {tries}-krát:\n\n{entities}\n\nSkontrolujte, či sú pripojené a či tieto príkazy prijímajú. Oprava zmizne, hneď ako jeden vykonajú."
     }
   }
 }

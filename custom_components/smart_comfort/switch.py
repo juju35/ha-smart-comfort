@@ -27,6 +27,7 @@ async def async_setup_entry(
             ControlSwitch(m, entry.entry_id, "control"),
             *(FamilySwitch(m, entry.entry_id, f"control_{family}", family) for family in FAMILIES),
             LightingSwitch(m, entry.entry_id, "lighting"),
+            SimulationSwitch(m, entry.entry_id, "simulation"),
         ]
     )
 
@@ -93,3 +94,23 @@ class LightingSwitch(_RestoredSwitch):
 
     def _set(self, enabled: bool) -> None:
         self.manager.set_lighting(enabled)
+
+
+class SimulationSwitch(SmartComfortEntity, SwitchEntity):
+    """Simulation: decided as usual, nothing sent (the Activity tab shows what would be); off by itself after a while.
+    Kept across restarts by the manager's state, not restored as a switch."""
+
+    @property
+    def is_on(self) -> bool:
+        return self.manager.simulation
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        until = self.manager.simulation_until
+        return {"until": until.isoformat() if until else None}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self.manager.set_simulation(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self.manager.set_simulation(False)

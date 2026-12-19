@@ -72,8 +72,11 @@ class Activity:
         self.entries.append(entry)
         return entry
 
-    def commands(self, now: datetime, sent: Iterable[tuple[Command, bool]]) -> list[dict[str, Any]]:
-        """One entry per device and target, with its actions; a failed one as such."""
+    def commands(
+        self, now: datetime, sent: Iterable[tuple[Command, bool]], simulated: bool = False
+    ) -> list[dict[str, Any]]:
+        """One entry per device and target, with its actions; a failed one as such; `simulated`: not sent (the
+        simulation mode)."""
         groups: dict[tuple[str, str | None], list[tuple[Command, bool]]] = {}
         for cmd, ok in sent:
             groups.setdefault((cmd.device or cmd.entity_id, cmd.target), []).append((cmd, ok))
@@ -97,6 +100,7 @@ class Activity:
                     data=data,
                     failed=f"{failed[0].domain}.{failed[0].service}" if failed else None,
                     info=info,
+                    simulated=simulated or None,
                 )
             )
         return added

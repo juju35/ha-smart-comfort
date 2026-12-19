@@ -65,7 +65,17 @@
           "flood_guard_minutes": "Anti-avalanșă: minute",
           "household_min_rooms": "Alerte ale locuinței: camere",
           "vacation": "Vacanță",
-          "guest_margin": "Marjă pentru oaspeți"
+          "guest_margin": "Marjă pentru oaspeți",
+          "briefing_time": "Briefing de dimineață",
+          "briefing_detail": "Detaliul briefingului",
+          "forecast": "Prognoză",
+          "day_cutoffs": "Tipuri de zi",
+          "tariff": "Tarif electricitate",
+          "tariff_tomorrow": "Tariful de mâine",
+          "tariff_expensive": "Stări scumpe",
+          "tariff_reduce": "Ore scumpe: încălzire",
+          "tariff_cool_offset": "Ore scumpe: răcire",
+          "precool_margin": "Prerăcire"
         },
         "data_description": {
           "notify": "Unde ajung alertele (notify.mobile_app_…, un grup notify…).",
@@ -91,7 +101,17 @@
           "flood_guard_minutes": "Fereastra anti-avalanșă.",
           "household_min_rooms": "Când atâtea camere de locuit sunt prea calde (sau prea reci), o singură alertă a locuinței le înlocuiește pe ale lor. 0: dezactivat.",
           "vacation": "Un boolean, calendar sau program pornit înseamnă vacanță (modul locuinței pe Auto): se trimit doar alertele critice.",
-          "guest_margin": "Modul Oaspeți: alertele prea cald și prea rece vin mai devreme cu atât."
+          "guest_margin": "Modul Oaspeți: alertele prea cald și prea rece vin mai devreme cu atât.",
+          "briefing_time": "Ora notificării de dimineață: tipul zilei, maxima și minima și gesturile zilei. Gol: dezactivat.",
+          "briefing_detail": "Rezumat: doar ziua. Normal: cu gesturile. Detaliat: și temperatura fiecărei camere.",
+          "forecast": "Entitatea meteo a cărei prognoză o citește briefingul (implicit prima entitate meteo a temperaturii exterioare).",
+          "day_cutoffs": "Maximele prognozate (°C) sub care o zi este rece, răcoroasă, blândă, caldă; foarte caldă peste ultima, de ex. 7, 15, 24, 30.",
+          "tariff": "Un senzor sau o selecție cu tariful curent (vârf / în afara vârfului, Tempo…), sau un senzor binar pornit în orele scumpe.",
+          "tariff_tomorrow": "Opțional: un senzor sau o selecție cu tariful de mâine (o culoare Tempo…). Săptămâna din Program îl afișează, iar după schimbarea zilei orele scumpe următoare îi iau culoarea.",
+          "tariff_expensive": "Stările lui care înseamnă scump, de ex. hp, rouge.",
+          "tariff_reduce": "În orele scumpe, consemnele confort și eco ale caloriferelor scad cu atât.",
+          "tariff_cool_offset": "În orele scumpe, aparatele de aer condiționat încep să răcească mai târziu cu atât.",
+          "precool_margin": "Într-o zi caldă, aparatele de aer condiționat încep să răcească mai devreme cu atât, înaintea vârfului de după-amiază."
         }
       },
       "alerts": {
@@ -149,7 +169,9 @@
           "display_off": "Afișaje stinse de la",
           "display_on": "Afișaje aprinse de la",
           "shower_rise": "Duș: creșterea umidității",
-          "shower_boost": "Impuls după duș (min)"
+          "shower_boost": "Impuls după duș (min)",
+          "confirm_tries": "Retrimiteri ale comenzii",
+          "simulation_minutes": "Durata simulării (min)"
         },
         "data_description": {
           "start": "Ventilatoarele și purificatoarele trec la viteză maximă când se deschide o fereastră sau o ușă doar între aceste ore. Ambele goale: toată ziua.",
@@ -158,7 +180,9 @@
           "night_start": "Între aceste ore aparatele folosesc setările de noapte (viteză mai silențioasă, presetare sau mod ventilator) și nu au impuls la fereastră.",
           "display": "Stins în orele „Afișaje stinse” din fila Program și în timpul siestelor din cameră, reaprins după.",
           "reset_at": "La această oră aparatul revine la starea normală, chiar și după o modificare manuală (un purificator înapoi pe auto…).",
-          "shower_rise": "Puncte de umiditate câștigate în 10 minute care indică un duș: dezumidificatoarele camerei (și ventilatoarele cu viteză de duș) trec pe impuls. Gol: oprit."
+          "shower_rise": "Puncte de umiditate câștigate în 10 minute care indică un duș: dezumidificatoarele camerei (și ventilatoarele cu viteză de duș) trec pe impuls. Gol: oprit.",
+          "confirm_tries": "O comandă pe care dispozitivul nu o arată după 3 minute este trimisă din nou, de cel mult atâtea ori; apoi o reparație indică dispozitivul. 0: niciodată.",
+          "simulation_minutes": "Simularea se oprește singură după acest timp. 0: până o opriți."
         },
         "sections": {
           "climate": {
@@ -172,11 +196,17 @@
               "off_on_open": "Oprit când e deschis de (min)",
               "min_outdoor": "Temperatură exterioară min.",
               "night_fan_mode": "Mod ventilator noaptea",
-              "wait_covers": "Așteaptă rulourile (min)"
+              "wait_covers": "Așteaptă rulourile (min)",
+              "max_runtime": "Funcționare maximă (min)",
+              "rest_time": "Pauză (min)",
+              "serves": "Deservește și"
             },
             "data_description": {
               "min_outdoor": "Fără răcire cât timp afară e mai răcoare decât atât: deschideți ferestrele. Gol: mereu.",
-              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta."
+              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta.",
+              "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
+              "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "fans": {
@@ -193,11 +223,17 @@
               "night_preset": "Presetare noaptea",
               "shower_percentage": "Viteză după duș",
               "shower_preset": "Presetare după duș",
-              "wait_covers": "Așteaptă rulourile (min)"
+              "wait_covers": "Așteaptă rulourile (min)",
+              "max_runtime": "Funcționare maximă (min)",
+              "rest_time": "Pauză (min)",
+              "serves": "Deservește și"
             },
             "description": "Lăsați „Pornit de la” și „Oprit sub” goale pentru ventilatoarele controlate doar de ferestre.",
             "data_description": {
-              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta."
+              "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta.",
+              "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
+              "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "purifiers": {
@@ -209,10 +245,12 @@
               "keep_on": "Menține pornit",
               "night_percentage": "Viteză noaptea",
               "night_preset": "Presetare noaptea",
-              "night_mode": "Opțiune de mod noaptea"
+              "night_mode": "Opțiune de mod noaptea",
+              "serves": "Deservește și"
             },
             "data_description": {
-              "keep_on": "Repornește un purificator când a fost oprit 10 s (pană de curent, defecțiune)."
+              "keep_on": "Repornește un purificator când a fost oprit 10 s (pană de curent, defecțiune).",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "dehumidifiers": {
@@ -228,11 +266,17 @@
               "tank": "Senzor rezervor plin",
               "off_on_open": "Oprit dacă deschis de (min)",
               "prefer_airing": "Preferă aerisirea",
-              "airing_wait": "Așteaptă aerisirea (min)"
+              "airing_wait": "Așteaptă aerisirea (min)",
+              "max_runtime": "Funcționare maximă (min)",
+              "rest_time": "Pauză (min)",
+              "serves": "Deservește și"
             },
             "data_description": {
               "prefer_airing": "Când aerul de afară este mai uscat, propune deschiderea ferestrelor și așteaptă atât înainte de dezumidificare.",
-              "tank": "Senzor de rezervor de apă plin: o alertă, iar dezumidificatorul lăsat în pace până este golit."
+              "tank": "Senzor de rezervor de apă plin: o alertă, iar dezumidificatorul lăsat în pace până este golit.",
+              "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
+              "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
             }
           },
           "heating": {
@@ -310,7 +354,16 @@
               "min_illuminance": "Mai luminos de",
               "wind": "Senzor de vânt",
               "max_wind": "Retrage de la",
-              "presence": "Prezență"
+              "presence": "Prezență",
+              "min_position": "Poziție minimă (%)",
+              "max_position": "Poziție maximă (%)",
+              "winter": "Mod iarnă",
+              "frost_below": "Ger (°C)",
+              "preventive": "Închidere preventivă (min)",
+              "solar": "Producție solară",
+              "min_solar": "Însorit de la (W)",
+              "lock": "Blocare meteo",
+              "lock_position": "Poziție de blocare (%)"
             },
             "data_description": {
               "position": "0 % înseamnă închis. Gol: închis, sau desfășurat pentru o copertină.",
@@ -320,7 +373,16 @@
               "delay": "Minutele cât o condiție trebuie să dureze înainte de a închide sau redeschide.",
               "illuminance": "Se închide doar cât e mai luminos decât pragul (soare adevărat, nu nori).",
               "wind": "O copertină e retrasă de la această viteză a vântului, până la 15 min după ce scade, chiar și după o schimbare manuală.",
-              "presence": "Nu se mișcă cât timp acesta e activ (cineva în cameră). Nici în noaptea liniștită sau în timpul somnului de zi din cameră."
+              "presence": "Nu se mișcă cât timp acesta e activ (cineva în cameră). Nici în noaptea liniștită sau în timpul somnului de zi din cameră.",
+              "min_position": "Smart Comfort nu o închide niciodată mai mult (plante pe pervaz, o fantă de aerisire). Gol: fără limită.",
+              "max_position": "Smart Comfort nu o deschide niciodată mai mult. Gol: fără limită.",
+              "winter": "Deschisă cât timp soarele bate pe fațadă pentru căldură gratuită, închisă după apus și pe ger. Auto: în sezonul de încălzire sau într-o zi sub 12 °C.",
+              "frost_below": "În modul iarnă, închisă în afara soarelui la această temperatură exterioară sau mai jos.",
+              "preventive": "Într-o zi caniculară, închisă cu atât timp înainte ca soarele să ajungă la fațadă. 0: oprit.",
+              "solar": "Un senzor de putere solară (W) care arată dacă e soare, în loc de luminozitate sau împreună cu ea.",
+              "min_solar": "Sub această producție solară nu e destul soare pentru a închide.",
+              "lock": "Entități de avertizare meteo (pornite, sau cod portocaliu ori roșu): jaluzeaua merge în poziția de blocare și rămâne acolo.",
+              "lock_position": "Unde merge în timpul unei avertizări meteo. Gol: o copertină retrasă, o jaluzea lăsată unde este."
             }
           }
         }
@@ -397,7 +459,8 @@
           "heating": "Încălzire",
           "dehumidifiers": "Dezumidificatoare",
           "lights": "Lumini",
-          "type": "Tip"
+          "type": "Tip",
+          "area": "Zonă"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
         "sections": {
@@ -497,6 +560,7 @@
         "ventilate": "Deschideți ferestrele (mai rece afară)",
         "too_cold": "Prea frig",
         "window_open_cold": "Fereastră deschisă în frig",
+        "can_close": "Fereastra se poate închide",
         "co2_high": "CO₂ ridicat",
         "tvoc_high": "COTV ridicați",
         "hcho_high": "Formaldehidă ridicată",
@@ -550,6 +614,13 @@
         "heating": "Încălzire",
         "covers": "Rulouri"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Rezumat",
+        "normal": "Normal",
+        "detailed": "Detaliat"
+      }
     }
   },
   "entity": {
@@ -596,6 +667,7 @@
           "ventilate": "Deschideți ferestrele (mai rece afară)",
           "too_cold": "Prea frig",
           "window_open_cold": "Fereastră deschisă în frig",
+          "can_close": "Fereastra se poate închide",
           "co2_high": "CO₂ ridicat",
           "tvoc_high": "COTV ridicați",
           "hcho_high": "Formaldehidă ridicată",
@@ -622,6 +694,25 @@
       },
       "open_since": {
         "name": "{room} deschis din"
+      },
+      "airing": {
+        "name": "{room} aerisire",
+        "state": {
+          "open": "Deschideți ferestrele",
+          "keep_open": "Lăsați ferestrele deschise",
+          "close": "Închideți ferestrele",
+          "keep_closed": "Lăsați ferestrele închise"
+        }
+      },
+      "day": {
+        "name": "Astăzi",
+        "state": {
+          "cold": "Rece",
+          "cool": "Răcoroasă",
+          "mild": "Blândă",
+          "hot": "Caldă",
+          "very_hot": "Foarte caldă"
+        }
       }
     },
     "switch": {
@@ -651,6 +742,9 @@
       },
       "lighting": {
         "name": "Iluminare adaptivă"
+      },
+      "simulation": {
+        "name": "Simulare"
       }
     },
     "button": {
@@ -791,6 +885,10 @@
           "description": "Dacă este setat, doar dispozitivele acestor familii."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Trimite briefingul",
+      "description": "Trimite acum briefingul de dimineață."
     }
   },
   "common": {
@@ -807,6 +905,8 @@
     "line_ventilate": "{temperature} °C înăuntru, {outdoor} °C afară — deschideți ferestrele",
     "line_close_windows": "{outdoor} °C afară, {temperature} °C înăuntru — închideți: {openings}",
     "line_window_open_cold": "deschis: {openings}, {outdoor} °C afară",
+    "line_can_close": "CO₂ din nou la {value} ppm, afară {outdoor} °C — puteți închide {openings}",
+    "line_can_close_rate": "CO₂ din nou la {value} ppm ({ach} schimburi de aer pe oră), afară {outdoor} °C — puteți închide {openings}",
     "line_co2_high": "CO₂ {value} ppm — aerisiți camera",
     "line_tvoc_high": "COTV {value} µg/m³, peste {threshold} µg/m³ — aerisiți camera",
     "line_hcho_high": "Formaldehidă {value} µg/m³, peste {threshold} µg/m³ — aerisiți camera",
@@ -829,7 +929,51 @@
     "household_too_cold": "Val de frig acasă",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} alerte în {duration}",
-    "line_summary": "{icons} — grupate ca să te scutească de notificări, camera e din nou liniștită"
+    "line_summary": "{icons} — grupate ca să te scutească de notificări, camera e din nou liniștită",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Confortul de azi",
+    "brief_change_up": "cu {change} °C mai cald decât ieri",
+    "brief_change_down": "cu {change} °C mai rece decât ieri",
+    "brief_low": "minima {low} °C",
+    "brief_tomorrow": "mâine {high} °C",
+    "brief_air_morning": "Aerisește acum, închide înainte de {at}",
+    "brief_shade": "Jaluzelele urmează soarele",
+    "brief_precool": "Prerăcire: {rooms} de la {margin} °C sub prag",
+    "brief_night_cooling": "Deschide ferestrele de la {at} ca să răcorești casa noaptea",
+    "brief_tariff": "Ore scumpe: încălzire cu {reduce} °C mai jos",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Zi rece",
+    "day_cool": "Zi răcoroasă",
+    "day_mild": "Zi blândă",
+    "day_hot": "Zi caldă",
+    "day_very_hot": "Zi foarte caldă",
+    "reason_cooling": "Răcește: camera e prea caldă",
+    "reason_off_open": "Oprit: o fereastră rămâne deschisă",
+    "reason_blowing": "Ventilează: camera e caldă",
+    "reason_night": "Mai silențios pentru noapte",
+    "reason_boost": "La maximum: o fereastră e deschisă",
+    "reason_purify": "Purifică: aerul e poluat",
+    "reason_shower": "Accelerat după un duș",
+    "reason_drying": "Dezumidifică: camera e umedă",
+    "reason_heat_comfort": "Confort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Protecție la îngheț",
+    "reason_heat_frost_open": "Protecție la îngheț: o fereastră rămâne deschisă",
+    "reason_heat_away": "Absență, {setpoint} °C",
+    "reason_heat_off": "Oprit: nu e nevoie de încălzire",
+    "reason_shade": "Închisă contra soarelui",
+    "reason_glare": "Coborâtă contra orbirii",
+    "reason_winter_open": "Deschisă pentru soarele de iarnă",
+    "reason_winter_close": "Închisă pentru noapte sau frig",
+    "reason_lock": "Blocată de o avertizare meteo",
+    "reason_wind": "Retrasă din cauza vântului",
+    "reason_central_on": "Pornit: o cameră cere căldură",
+    "reason_idle": "Nimic de făcut",
+    "reason_manual": "Schimbat manual: lăsat în pace până la {time}",
+    "reason_paused": "În pauză până la {time}",
+    "reason_boosted": "Accelerat până la {time}",
+    "reason_rest": "Pauză după funcționarea maximă, până la {time}",
+    "reason_unresponsive": "Nu răspunde la comenzi"
   },
   "exceptions": {
     "not_loaded": {
@@ -879,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: unii senzori nu mai raportează",
       "description": "Acești senzori nu au trimis nimic de {hours} h sau mai mult:\n\n{entities}\n\nUltima lor valoare nu mai este luată în calcul: alertele care depind de ei se încheie, iar dispozitivele camerelor lor rămân cum sunt. Verificați bateria sau conexiunea; reparația dispare când raportează din nou."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: dispozitive care nu răspund",
+      "description": "Aceste dispozitive nu au aplicat niciodată comanda Smart Comfort, nici după ce a fost retrimisă de {tries} ori:\n\n{entities}\n\nVerificați că sunt conectate și că acceptă aceste comenzi. Reparația dispare imediat ce aplică una."
     }
   }
 }

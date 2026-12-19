@@ -22,6 +22,7 @@ snooze:
             - ventilate
             - too_cold
             - window_open_cold
+            - can_close
             - co2_high
             - tvoc_high
             - hcho_high
@@ -49,6 +50,7 @@ acknowledge:
           multiple: true
     kinds: *kinds
 notify_now:
+send_briefing:
 get_config:
 reload:
 pause_control:

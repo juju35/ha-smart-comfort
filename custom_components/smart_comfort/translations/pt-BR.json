@@ -65,7 +65,17 @@
           "flood_guard_minutes": "Antirrepique: minutos",
           "household_min_rooms": "Alertas da casa: cômodos",
           "vacation": "Férias",
-          "guest_margin": "Margem de convidados"
+          "guest_margin": "Margem de convidados",
+          "briefing_time": "Resumo da manhã",
+          "briefing_detail": "Detalhe do resumo",
+          "forecast": "Previsão",
+          "day_cutoffs": "Tipos de dia",
+          "tariff": "Tarifa de energia",
+          "tariff_tomorrow": "Tarifa de amanhã",
+          "tariff_expensive": "Estados caros",
+          "tariff_reduce": "Horas caras: aquecimento",
+          "tariff_cool_offset": "Horas caras: resfriamento",
+          "precool_margin": "Pré-resfriamento"
         },
         "data_description": {
           "notify": "Para onde vão os alertas (notify.mobile_app_…, um grupo de notificação…).",
@@ -91,7 +101,17 @@
           "flood_guard_minutes": "A janela do antirrepique.",
           "household_min_rooms": "Quando este número de cômodos de convivência está quente (ou frio) demais, um único alerta da casa substitui os deles. 0: desligado.",
           "vacation": "Um booleano, calendário ou agenda ligado significa férias (modo da casa em Auto): só os alertas críticos são enviados.",
-          "guest_margin": "Modo Convidados: os alertas de quente e frio demais chegam mais cedo nesta medida."
+          "guest_margin": "Modo Convidados: os alertas de quente e frio demais chegam mais cedo nesta medida.",
+          "briefing_time": "Hora da notificação da manhã: o tipo de dia, máxima e mínima e as ações do dia. Vazio: desligado.",
+          "briefing_detail": "Resumo: só o dia. Normal: com as ações. Detalhado: também a temperatura de cada cômodo.",
+          "forecast": "Entidade de clima cuja previsão o resumo lê (por padrão a primeira entidade de clima da temperatura externa).",
+          "day_cutoffs": "Máximas previstas (°C) abaixo das quais um dia é frio, fresco, ameno, quente; muito quente acima da última, ex. 7, 15, 24, 30.",
+          "tariff": "Um sensor ou seletor com a tarifa atual (ponta / fora de ponta, Tempo…), ou um sensor binário ligado nas horas caras.",
+          "tariff_tomorrow": "Opcional: um sensor ou seleção com a tarifa de amanhã (uma cor Tempo…). A semana da Agenda a mostra e, depois da virada do dia, as horas caras seguintes assumem a sua cor.",
+          "tariff_expensive": "Os estados dele que significam caro, ex. hp, rouge.",
+          "tariff_reduce": "Nas horas caras, as temperaturas conforto e eco dos aquecedores ficam mais baixas nesta medida.",
+          "tariff_cool_offset": "Nas horas caras, os ar-condicionados começam a resfriar mais tarde nesta medida.",
+          "precool_margin": "Em um dia quente, os ar-condicionados começam a resfriar mais cedo nesta medida, antes do pico da tarde."
         }
       },
       "alerts": {
@@ -149,7 +169,9 @@
           "display_off": "Ecrãs desligados a partir das",
           "display_on": "Ecrãs ligados a partir das",
           "shower_rise": "Banho: aumento de umidade",
-          "shower_boost": "Reforço após o banho (min)"
+          "shower_boost": "Reforço após o banho (min)",
+          "confirm_tries": "Reenvios do comando",
+          "simulation_minutes": "Duração da simulação (min)"
         },
         "data_description": {
           "start": "As ventoinhas e os purificadores passam para a velocidade máxima quando uma abertura se abre só entre estas horas. Ambos vazios: todo o dia.",
@@ -158,7 +180,9 @@
           "night_start": "Entre estas horas os dispositivos usam as suas definições noturnas (velocidade mais silenciosa, predefinição ou modo de ventilação) e não há reforço de janela para eles.",
           "display": "Desligado nas horas \"Ecrãs desligados\" do separador Horário e durante as sestas da divisão, ligado de novo depois.",
           "reset_at": "A esta hora o dispositivo volta ao seu estado normal, mesmo após uma alteração à mão (um purificador de volta ao automático…).",
-          "shower_rise": "Pontos de umidade ganhos em 10 minutos que indicam um banho: os desumidificadores do cômodo (e os ventiladores com velocidade de banho) são reforçados. Vazio: desligado."
+          "shower_rise": "Pontos de umidade ganhos em 10 minutos que indicam um banho: os desumidificadores do cômodo (e os ventiladores com velocidade de banho) são reforçados. Vazio: desligado.",
+          "confirm_tries": "Um comando que o dispositivo não mostra após 3 minutos é enviado de novo, no máximo este número de vezes; depois um reparo indica o dispositivo. 0: nunca.",
+          "simulation_minutes": "A simulação desliga sozinha após esse tempo. 0: até você desligar."
         },
         "sections": {
           "climate": {
@@ -172,11 +196,17 @@
               "off_on_open": "Desligado se aberto há (min)",
               "min_outdoor": "Temperatura exterior mín.",
               "night_fan_mode": "Modo de ventilação à noite",
-              "wait_covers": "Esperar as persianas (min)"
+              "wait_covers": "Esperar as persianas (min)",
+              "max_runtime": "Funcionamento máximo (min)",
+              "rest_time": "Pausa (min)",
+              "serves": "Também atende"
             },
             "data_description": {
               "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre.",
-              "wait_covers": "Antes de ligar por causa do calor, esperar este tempo depois que as persianas do cômodo fecharem por causa do sol. 0: não esperar."
+              "wait_covers": "Antes de ligar por causa do calor, esperar este tempo depois que as persianas do cômodo fecharem por causa do sol. 0: não esperar.",
+              "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, ele desliga para a pausa. 0: sem limite.",
+              "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
+              "serves": "Outros cômodos que este dispositivo atende (um duto, um purificador compartilhado): ele funciona para o que mais precisa."
             }
           },
           "fans": {
@@ -193,11 +223,17 @@
               "night_preset": "Predefinição à noite",
               "shower_percentage": "Velocidade após um banho",
               "shower_preset": "Predefinição após um banho",
-              "wait_covers": "Esperar as persianas (min)"
+              "wait_covers": "Esperar as persianas (min)",
+              "max_runtime": "Funcionamento máximo (min)",
+              "rest_time": "Pausa (min)",
+              "serves": "Também atende"
             },
             "description": "Deixe “Ligada a partir de” e “Desligada abaixo de” vazios para as ventoinhas comandadas apenas pelas janelas.",
             "data_description": {
-              "wait_covers": "Antes de ligar por causa do calor, esperar este tempo depois que as persianas do cômodo fecharem por causa do sol. 0: não esperar."
+              "wait_covers": "Antes de ligar por causa do calor, esperar este tempo depois que as persianas do cômodo fecharem por causa do sol. 0: não esperar.",
+              "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, ele desliga para a pausa. 0: sem limite.",
+              "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
+              "serves": "Outros cômodos que este dispositivo atende (um duto, um purificador compartilhado): ele funciona para o que mais precisa."
             }
           },
           "purifiers": {
@@ -209,10 +245,12 @@
               "keep_on": "Manter ligado",
               "night_percentage": "Velocidade à noite",
               "night_preset": "Predefinição à noite",
-              "night_mode": "Opção de modo à noite"
+              "night_mode": "Opção de modo à noite",
+              "serves": "Também atende"
             },
             "data_description": {
-              "keep_on": "Voltar a ligar um purificador quando está desligado há 10 s (corte de energia, falha)."
+              "keep_on": "Voltar a ligar um purificador quando está desligado há 10 s (corte de energia, falha).",
+              "serves": "Outros cômodos que este dispositivo atende (um duto, um purificador compartilhado): ele funciona para o que mais precisa."
             }
           },
           "dehumidifiers": {
@@ -228,11 +266,17 @@
               "tank": "Sensor de reservatório cheio",
               "off_on_open": "Desligar se aberto há (min)",
               "prefer_airing": "Preferir ventilar",
-              "airing_wait": "Esperar pela ventilação (min)"
+              "airing_wait": "Esperar pela ventilação (min)",
+              "max_runtime": "Funcionamento máximo (min)",
+              "rest_time": "Pausa (min)",
+              "serves": "Também atende"
             },
             "data_description": {
               "prefer_airing": "Quando o ar externo é mais seco, sugere abrir as janelas e espera este tempo antes de desumidificar.",
-              "tank": "Sensor de reservatório de água cheio: um alerta, e o desumidificador deixado de lado até ser esvaziado."
+              "tank": "Sensor de reservatório de água cheio: um alerta, e o desumidificador deixado de lado até ser esvaziado.",
+              "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, ele desliga para a pausa. 0: sem limite.",
+              "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
+              "serves": "Outros cômodos que este dispositivo atende (um duto, um purificador compartilhado): ele funciona para o que mais precisa."
             }
           },
           "heating": {
@@ -310,7 +354,16 @@
               "min_illuminance": "Mais claro que",
               "wind": "Sensor de vento",
               "max_wind": "Recolher a partir de",
-              "presence": "Presença"
+              "presence": "Presença",
+              "min_position": "Posição mínima (%)",
+              "max_position": "Posição máxima (%)",
+              "winter": "Modo inverno",
+              "frost_below": "Frio intenso (°C)",
+              "preventive": "Fechamento preventivo (min)",
+              "solar": "Produção solar",
+              "min_solar": "Ensolarado a partir de (W)",
+              "lock": "Bloqueio climático",
+              "lock_position": "Posição de bloqueio (%)"
             },
             "data_description": {
               "position": "0 % é fechada. Vazio: fechada, ou aberto para um toldo.",
@@ -320,7 +373,16 @@
               "delay": "Minutos que uma condição deve durar antes de fechar ou reabrir.",
               "illuminance": "Só fecha enquanto estiver mais claro que o limite (sol de verdade, não nuvens).",
               "wind": "Um toldo é recolhido a partir desta velocidade do vento, até 15 min depois que ela cai, mesmo após uma mudança manual.",
-              "presence": "Não se move enquanto isto estiver ligado (alguém no cômodo). Nem durante a noite tranquila ou as sonecas do cômodo."
+              "presence": "Não se move enquanto isto estiver ligado (alguém no cômodo). Nem durante a noite tranquila ou as sonecas do cômodo.",
+              "min_position": "O Smart Comfort nunca a fecha mais (plantas no parapeito, uma fresta de ventilação). Vazio: sem limite.",
+              "max_position": "O Smart Comfort nunca a abre mais. Vazio: sem limite.",
+              "winter": "Aberta enquanto o sol está na fachada para calor gratuito, fechada após o pôr do sol e no frio intenso. Auto: na estação de aquecimento, ou em um dia abaixo de 12 °C.",
+              "frost_below": "No modo inverno, fechada fora do sol nesta temperatura externa ou abaixo.",
+              "preventive": "Em um dia quente, fechada este tempo antes de o sol chegar à fachada. 0: desligado.",
+              "solar": "Um sensor de potência solar (W) que indica se há sol, em vez da luminosidade ou junto com ela.",
+              "min_solar": "Abaixo desta produção solar não há sol suficiente para fechar.",
+              "lock": "Entidades de alerta climático (ligadas, ou nível laranja ou vermelho): a persiana vai para a posição de bloqueio e fica lá.",
+              "lock_position": "Para onde vai durante um alerta climático. Vazio: um toldo recolhido, uma persiana deixada onde está."
             }
           }
         }
@@ -397,7 +459,8 @@
           "heating": "Aquecimento",
           "dehumidifiers": "Desumidificadores",
           "lights": "Luzes",
-          "type": "Tipo"
+          "type": "Tipo",
+          "area": "Área"
         },
         "description": "Sensores e dispositivos da divisão. Deixe vazio o que ela não tem.",
         "sections": {
@@ -497,6 +560,7 @@
         "ventilate": "Abrir as janelas (mais fresco lá fora)",
         "too_cold": "Demasiado frio",
         "window_open_cold": "Janela aberta com frio",
+        "can_close": "Já pode fechar a janela",
         "co2_high": "CO₂ elevado",
         "tvoc_high": "COVT elevados",
         "hcho_high": "Formaldeído elevado",
@@ -550,6 +614,13 @@
         "heating": "Aquecimento",
         "covers": "Persianas"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Resumo",
+        "normal": "Normal",
+        "detailed": "Detalhado"
+      }
     }
   },
   "entity": {
@@ -596,6 +667,7 @@
           "ventilate": "Abrir as janelas (mais fresco lá fora)",
           "too_cold": "Demasiado frio",
           "window_open_cold": "Janela aberta com frio",
+          "can_close": "Já pode fechar a janela",
           "co2_high": "CO₂ elevado",
           "tvoc_high": "COVT elevados",
           "hcho_high": "Formaldeído elevado",
@@ -622,6 +694,25 @@
       },
       "open_since": {
         "name": "{room} aberto desde"
+      },
+      "airing": {
+        "name": "{room} ventilação",
+        "state": {
+          "open": "Abrir as janelas",
+          "keep_open": "Manter as janelas abertas",
+          "close": "Fechar as janelas",
+          "keep_closed": "Manter as janelas fechadas"
+        }
+      },
+      "day": {
+        "name": "Hoje",
+        "state": {
+          "cold": "Frio",
+          "cool": "Fresco",
+          "mild": "Ameno",
+          "hot": "Quente",
+          "very_hot": "Muito quente"
+        }
       }
     },
     "switch": {
@@ -651,6 +742,9 @@
       },
       "lighting": {
         "name": "Iluminação adaptativa"
+      },
+      "simulation": {
+        "name": "Simulação"
       }
     },
     "button": {
@@ -791,6 +885,10 @@
           "description": "Se definido, apenas os aparelhos destas famílias."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Enviar o resumo",
+      "description": "Envia agora o resumo da manhã."
     }
   },
   "common": {
@@ -807,6 +905,8 @@
     "line_ventilate": "{temperature} °C dentro, {outdoor} °C fora — abra as janelas",
     "line_close_windows": "{outdoor} °C fora, {temperature} °C dentro — feche {openings}",
     "line_window_open_cold": "aberto: {openings}, {outdoor} °C fora",
+    "line_can_close": "CO₂ de volta a {value} ppm, {outdoor} °C lá fora — você já pode fechar {openings}",
+    "line_can_close_rate": "CO₂ de volta a {value} ppm ({ach} trocas de ar por hora), {outdoor} °C lá fora — você já pode fechar {openings}",
     "line_co2_high": "CO₂ {value} ppm — areje a divisão",
     "line_tvoc_high": "COVT {value} µg/m³, acima de {threshold} µg/m³ — areje a divisão",
     "line_hcho_high": "Formaldeído {value} µg/m³, acima de {threshold} µg/m³ — areje a divisão",
@@ -829,7 +929,51 @@
     "household_too_cold": "Onda de frio em casa",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} alertas em {duration}",
-    "line_summary": "{icons} — agrupados para poupar você das notificações, o cômodo está calmo de novo"
+    "line_summary": "{icons} — agrupados para poupar você das notificações, o cômodo está calmo de novo",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "O conforto de hoje",
+    "brief_change_up": "{change} °C a mais que ontem",
+    "brief_change_down": "{change} °C a menos que ontem",
+    "brief_low": "mínima {low} °C",
+    "brief_tomorrow": "amanhã {high} °C",
+    "brief_air_morning": "Areje agora, feche antes das {at}",
+    "brief_shade": "As persianas seguem o sol",
+    "brief_precool": "Pré-resfriamento: {rooms} a partir de {margin} °C abaixo do limite",
+    "brief_night_cooling": "Abra as janelas a partir das {at} para refrescar a casa à noite",
+    "brief_tariff": "Horas caras: aquecimento {reduce} °C mais baixo",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Dia frio",
+    "day_cool": "Dia fresco",
+    "day_mild": "Dia ameno",
+    "day_hot": "Dia quente",
+    "day_very_hot": "Dia muito quente",
+    "reason_cooling": "Resfriando: o cômodo está quente demais",
+    "reason_off_open": "Desligado: uma janela continua aberta",
+    "reason_blowing": "Ventilando: o cômodo está quente",
+    "reason_night": "Mais silencioso para a noite",
+    "reason_boost": "No máximo: uma janela está aberta",
+    "reason_purify": "Purificando: o ar está poluído",
+    "reason_shower": "Reforçado após um banho",
+    "reason_drying": "Desumidificando: o cômodo está úmido",
+    "reason_heat_comfort": "Conforto, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Anticongelamento",
+    "reason_heat_frost_open": "Anticongelamento: uma janela continua aberta",
+    "reason_heat_away": "Ausente, {setpoint} °C",
+    "reason_heat_off": "Desligado: não é preciso aquecer",
+    "reason_shade": "Fechada contra o sol",
+    "reason_glare": "Abaixada contra o ofuscamento",
+    "reason_winter_open": "Aberta para o sol de inverno",
+    "reason_winter_close": "Fechada para a noite ou o frio",
+    "reason_lock": "Bloqueada por um alerta climático",
+    "reason_wind": "Recolhido por causa do vento",
+    "reason_central_on": "Ligado: um cômodo pede calor",
+    "reason_idle": "Nada a fazer",
+    "reason_manual": "Alterado à mão: deixado em paz até {time}",
+    "reason_paused": "Em pausa até {time}",
+    "reason_boosted": "Reforçado até {time}",
+    "reason_rest": "Em pausa após o funcionamento máximo, até {time}",
+    "reason_unresponsive": "Não responde aos comandos"
   },
   "exceptions": {
     "not_loaded": {
@@ -879,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: sensores pararam de se comunicar",
       "description": "Estes sensores não enviam nada há {hours} h ou mais:\n\n{entities}\n\nO último valor deles deixa de ser considerado: os alertas que dependem deles terminam e os aparelhos dos seus cômodos ficam como estão. Verifique a bateria ou a conexão; o reparo some assim que voltarem a se comunicar."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: dispositivos que não respondem",
+      "description": "Estes dispositivos nunca aplicaram o comando do Smart Comfort, mesmo depois de reenviá-lo {tries} vezes:\n\n{entities}\n\nVerifique se estão conectados e se aceitam esses comandos. O reparo desaparece assim que aplicarem um."
     }
   }
 }

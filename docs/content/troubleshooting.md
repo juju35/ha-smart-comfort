@@ -10,7 +10,7 @@ subtitle: Answers to the most common questions and problems.
 
 ## First reflex: the Activity tab
 
-Whatever surprises you — a device turning on, a light dimming, a notification — the **Activity** tab of the panel says what Smart Comfort did and why. If an action isn't listed there, it wasn't Smart Comfort.
+Whatever surprises you — a device turning on, a light dimming, a notification — the **Activity** tab of the panel says what Smart Comfort did and why. If an action isn't listed there, it wasn't Smart Comfort. Lines marked *Simulated* were not sent: the simulation is on (`switch.smart_comfort_simulation`). In the Overview, unfold a room's tile: each device says why it is in its state.
 
 ## Notifications
 
@@ -47,6 +47,10 @@ Smart Comfort leaves a device alone for an hour after you change it by hand (*Ma
 - Is it the quiet night, a nap, or is the device left alone after a change by hand? Click the room's tile in the **Overview**: each device shows its target and, changed by hand, "manual until…".
 - Is it paused by `smart_comfort.pause_control`? The room's comfort sensor shows `paused_until`; `smart_comfort.resume_control` ends it.
 - For heating: is it warmer outside than *Off from (outdoors)* (16 °C)?
+
+### A repair says devices are not responding
+
+Smart Comfort sent a command, the device never showed it, and sending it again (3 times by default, *Command re-sends* in Settings → Device control) didn't help: a cloud device asleep, a preset or a mode it doesn't accept, a lost connection. The Activity tab shows "No response from the device". Check the device in Home Assistant and try the same action from **Developer tools → Actions**. The repair goes away as soon as the device shows a command. Set *Command re-sends* to 0 to never send a command again.
 
 ### Smart Comfort and an automation fight over a device
 

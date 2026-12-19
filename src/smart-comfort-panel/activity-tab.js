@@ -2,7 +2,7 @@
 // The Activity tab: what Smart Comfort did and why, day by day, live, with its filters. Methods of
 // SmartComfortPanel, copied onto its prototype at registration.
 import { intlLocale } from "./language.js";
-import { ACTIVITY_GROUPS, ACTIVITY_ICONS, ACTIVITY_MAX, activityGroup } from "./tabs.js";
+import { ACTIVITY_GROUPS, ACTIVITY_ICONS, ACTIVITY_MAX, inActivityGroup } from "./tabs.js";
 
 export class SmartComfortPanelActivity {
 
@@ -54,7 +54,12 @@ export class SmartComfortPanelActivity {
       this._moreInfo(row.dataset.entity);
     });
     card.append(tools, list);
-    content.append(card);
+    // The list, and beside it today's figures and the devices that acted the most (one column on a narrow screen).
+    const grid = this._el("div", "actb");
+    const side = this._el("div", "actb-side");
+    grid.append(card, side);
+    content.append(grid);
+    this._activitySide = side;
     this._activityList = list;
     this._drawActivity();
     this._startActivity();
@@ -140,10 +145,13 @@ export class SmartComfortPanelActivity {
       const until = entry.until && new Date(entry.until).toLocaleTimeString(intlLocale(this._hass), { hour: "2-digit", minute: "2-digit" });
       text = until ? this._t("a_manual_until", { time: until }) : this._t("a_manual");
     } else if (entry.kind === "failed") {
-      text = this._t("a_failed") + (entry.target ? ` · ${target(entry.target)}` : "");
+      // Sent, but never shown by the device after confirm_tries tries; else a command that could not be sent.
+      text = this._t(entry.unconfirmed ? "a_unconfirmed" : "a_failed") + (entry.target ? ` · ${target(entry.target)}` : "");
     } else {
       text = this._t(`a_${entry.kind}`);
     }
+    // The simulation mode: decided, never sent.
+    if (entry.simulated) text = `${text} · ${this._t("simulated")}`;
     return { icon, text };
   }
 
@@ -156,22 +164,31 @@ export class SmartComfortPanelActivity {
       return;
     }
     const group = this._activityGroup || "all";
-    const entries = this._activityEntries.filter(
-      (e) => (group === "all" || activityGroup(e) === group) && (!this._activityRoom || e.room === this._activityRoom)
-    );
+    this._drawActivityFigures();
+    const entries = this._activityEntries.filter((e) => inActivityGroup(e, group) && (!this._activityRoom || e.room === this._activityRoom));
     if (!entries.length) {
       list.append(this._el("div", "act-empty", this._t("a_empty")));
       return;
     }
     let day = null;
     let block = null;
+    const perDay = new Map();
+    for (const entry of entries) {
+      const key = this._activityDay(new Date(entry.at));
+      const n = perDay.get(key) || { actions: 0, notifications: 0 };
+      if (entry.kind === "notified") n.notifications += 1;
+      else if (!["cleared", "manual"].includes(entry.kind)) n.actions += 1;
+      perDay.set(key, n);
+    }
     for (const entry of entries) {
       const date = new Date(entry.at);
       const thisDay = this._activityDay(date);
       if (thisDay !== day) {
         day = thisDay;
         block = this._el("div", "act-day");
-        block.append(this._el("div", "act-date", thisDay));
+        const head = this._el("div", "act-date", thisDay);
+        head.append(this._el("span", "act-counts", ` · ${this._t("a_day_counts", perDay.get(thisDay))}`));
+        block.append(head);
         list.append(block);
       }
       const { icon, text, detail } = this._activityText(entry);
@@ -194,5 +211,39 @@ export class SmartComfortPanelActivity {
       }
       block.append(row);
     }
+  }
+
+  /** Today's figures (actions, notifications, changes by hand, simulated) and the devices that acted the most today. */
+  _drawActivityFigures() {
+    const side = this._activitySide;
+    if (!side) return;
+    side.innerHTML = "";
+    const today = new Date().toDateString();
+    const mine = (this._activityEntries || []).filter((e) => new Date(e.at).toDateString() === today);
+    const figures = this._card(this._t("a_today"), "mdi:chart-box-outline");
+    const kpis = this._el("div", "act-kpis");
+    for (const [key, n] of [
+      ["a_fig_actions", mine.filter((e) => !["notified", "cleared", "manual"].includes(e.kind)).length],
+      ["a_fig_notifications", mine.filter((e) => e.kind === "notified").length],
+      ["a_fig_manual", mine.filter((e) => e.kind === "manual").length],
+      ["a_fig_simulated", mine.filter((e) => e.simulated).length],
+    ]) {
+      const k = this._el("div", "act-kpi");
+      k.append(this._el("b", "", String(n)), this._el("small", "", this._t(key)));
+      kpis.append(k);
+    }
+    figures.append(kpis);
+    side.append(figures);
+    const counts = new Map();
+    for (const e of mine) if (e.entity_id && ["device", "lighting", "display"].includes(e.kind)) counts.set(e.entity_id, (counts.get(e.entity_id) || 0) + 1);
+    if (!counts.size) return;
+    const top = this._card(this._t("a_by_device"), "mdi:format-list-numbered");
+    const list = this._el("div", "act-top");
+    for (const [entityId, n] of [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6)) {
+      const name = this._hass?.states?.[entityId]?.attributes?.friendly_name || entityId;
+      list.append(this._el("span", "", name), this._el("b", "", String(n)));
+    }
+    top.append(list);
+    side.append(top);
   }
 }

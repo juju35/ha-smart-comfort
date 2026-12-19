@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.util import dt as dt_util
 
+from .briefing import DETAIL_SUMMARY, action_text, day_type, render_briefing
 from .config import Room
-from .const import BOOST_FAMILIES, KIND_HUMIDITY, KIND_TOO_COLD, SEVERITY_INFO
+from .const import BOOST_FAMILIES, FLOOD_SUMMARY_AFTER, KIND_HUMIDITY, KIND_TOO_COLD, LOCK_STATES, SEVERITY_INFO
 from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
 from .engine import Episode, RoomReading, is_handled
 from .lighting import phase
+from .moisture import dew_point
+from .reasons import reason, render_reason
 
 if TYPE_CHECKING:
     from .manager import SmartComfort
@@ -98,7 +101,13 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         "score_penalty": comfort_gap(manager, room, reading, states),
         "dew_point": reading.dew_point,
         "heat_rate": controller.heat_rates.get(room.id),
+        "cool_rate": controller.cool_rates.get(room.id),
+        # How long until the room reaches its setpoint (heating or cooling), from its learnt rate.
+        "eta": controller.eta(room, reading.temperature, states),
         "shower": room.id in controller.shower_until,
+        # What to do with its windows now (open, keep open, close, keep closed) and why; how well they air it.
+        "airing": advice.as_dict() if (advice := manager.advice.get(room.id)) is not None else None,
+        "airing_rate": reading.airing,
         "handled": room.id in manager.handled or any(k.startswith(f"{room.id}|") for k in manager.handled),
         "devices": {
             d: {
@@ -109,6 +118,11 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
                 # Paused or boosted by an action: until when.
                 "paused_until": hold[0].isoformat() if (hold := held.get(d)) and hold[1] == HOLD_PAUSE else None,
                 "boost_until": hold[0].isoformat() if hold and hold[1] == HOLD_BOOST else None,
+                # Device safety: resting after its longest run (until when), never showing a command sent again.
+                "rest_until": until.isoformat() if (until := controller.resting.get(d)) and until > now else None,
+                "unresponsive": d in controller.unresponsive,
+                # Why it is in its state, in words (and its code): its target, or what holds it.
+                **device_reason(manager, d, now, held.get(d)),
             }
             for d in room.devices
         },
@@ -127,6 +141,25 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
             for light in room.lights
         },
     }
+
+
+def device_reason(manager: SmartComfort, entity_id: str, now: datetime, hold: Any) -> dict[str, Any]:
+    """`reason` (in Home Assistant's language) and `reason_code` of a device; nothing when it was never driven."""
+    controller = manager.controller
+    override = controller.overrides.get(entity_id)
+    resting = controller.resting.get(entity_id)
+    found = reason(
+        controller.targets.get(entity_id),
+        manual=override if override is not None and override > now else None,
+        paused=hold[0] if hold and hold[1] == HOLD_PAUSE else None,
+        boosted=hold[0] if hold and hold[1] == HOLD_BOOST else None,
+        resting=resting if resting is not None and resting > now else None,
+        unresponsive=entity_id in controller.unresponsive,
+    )
+    if found is None:
+        return {}
+    code, values = found
+    return {"reason": render_reason(manager.texts, code, values, dt_util.as_local), "reason_code": code}
 
 
 def central_info(manager: SmartComfort, now: datetime) -> dict[str, Any] | None:
@@ -180,14 +213,105 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         "lighting_enabled": manager.lighting_enabled,
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation()),
         "last_notification": manager.last_notification,
+        # Today: its type, forecast high and low, change since yesterday, gestures; the expensive hours now.
+        "day": day_info(manager),
+        "expensive": manager.expensive(),
         # Household mode: the one chosen (auto, home, away, vacation, guests) and the one in force.
         "household_mode": manager.household_mode,
         "mode": manager.mode(),
         # Household alerts (too hot / too cold in enough living spaces): the kind and its rooms, worst first.
         "household_alerts": household_info(manager, now),
         # Rooms whose alerts the flood guard keeps quiet: since when and how many alerts meanwhile.
-        "floods": {room: {"since": f["since"].isoformat(), "count": f["count"]} for room, f in engine.floods.items()},
+        # Each with its kinds, its worst severity and the latest time its summary goes out.
+        "floods": {
+            room: {
+                "since": f["since"].isoformat(),
+                "count": f["count"],
+                "kinds": sorted(f["kinds"]),
+                "severity": f["severity"],
+                "until": (f["since"] + timedelta(minutes=FLOOD_SUMMARY_AFTER)).isoformat(),
+            }
+            for room, f in engine.floods.items()
+        },
+        # Today's expensive hours so far (the Schedule's energy row).
+        "expensive_spans": manager.expensive_spans,
+        # The likely rest of today's expensive hours: yesterday's, after now (from the tariff's history).
+        "expensive_ahead": manager.expensive_ahead,
+        # Tomorrow's tariff (tariff_tomorrow): its state and whether it has expensive hours.
+        "tariff_tomorrow": manager.tomorrow_info(),
+        # The covers' light, wind and solar production sensors now, with the threshold each is compared with.
+        "outdoor_sensors": outdoor_sensors(manager),
+        # Outdoors: humidity and dew point, the next days' forecast and type, the covers' weather warnings.
+        "outdoor_humidity": (humidity := manager.outdoor_humidity()),
+        "outdoor_dew_point": dew_point(manager.outdoor(), humidity),
+        "forecast": forecast_info(manager),
+        "weather_warnings": [
+            {"entity_id": e, "on": (st := manager.hass.states.get(e)) is not None and st.state.lower() in LOCK_STATES}
+            for e in dict.fromkeys(e for room in manager.settings.rooms for cover in room.covers for e in cover.lock)
+        ],
+        # Simulation: on (nothing is sent), until when (None: until turned off).
+        "simulation": manager.simulation,
+        "simulation_until": manager.simulation_until.isoformat() if manager.simulation_until else None,
+        # Learned suggestions: the habits spotted and the setting change each would make.
+        "suggestions": manager.suggestions(now),
     }
+
+
+def outdoor_sensors(manager: SmartComfort) -> dict[str, list[dict[str, Any]]]:
+    """The covers' sunshine (illuminance, solar production) and wind sensors, once each: value now and threshold."""
+    out: dict[str, dict[str, dict[str, Any]]] = {"illuminance": {}, "solar": {}, "wind": {}}
+    for room in manager.settings.rooms:
+        for cover in room.covers:
+            for key, entity, threshold in (
+                ("illuminance", cover.illuminance, cover.min_illuminance),
+                ("solar", cover.solar, cover.min_solar),
+                ("wind", cover.wind, cover.max_wind),
+            ):
+                if entity and entity not in out[key]:
+                    state = manager.hass.states.get(entity)
+                    try:
+                        value: float | None = float(state.state) if state is not None else None
+                    except ValueError:
+                        value = None
+                    out[key][entity] = {"entity_id": entity, "value": value, "threshold": threshold}
+    return {key: list(found.values()) for key, found in out.items()}
+
+
+def day_info(manager: SmartComfort) -> dict[str, Any] | None:
+    """Today's plan, with its texts in Home Assistant's language (the panel shows them as they are)."""
+    day = manager.day
+    if day is None:
+        return None
+    title, _message = render_briefing(day, manager.texts, DETAIL_SUMMARY)
+    info = day.as_dict()
+    info["title"] = title
+    for action, raw in zip(info["actions"], day.actions, strict=True):
+        action["text"] = action_text(manager.texts, raw)
+    return info
+
+
+def forecast_info(manager: SmartComfort, days: int = 5) -> list[dict[str, Any]]:
+    """The next days of the weather entity's daily forecast: their date, high, low, day type (briefing.day_type) and
+    household mode (manager.day_mode: None where presence will decide)."""
+    out = []
+    today = dt_util.now().date()
+    for item in (manager.forecast.get("daily") or [])[:days]:
+        high = item.get("temperature")
+        if not isinstance(high, (int, float)):
+            continue
+        low = item.get("templow")
+        when = dt_util.parse_datetime(str(item.get("datetime") or ""))
+        day = dt_util.as_local(when).date() if when else None
+        out.append(
+            {
+                "date": item.get("datetime"),
+                "high": high,
+                "low": low if isinstance(low, (int, float)) else None,
+                "type": day_type(float(high), manager.settings.day_cutoffs),
+                "mode": manager.day_mode(day.isoformat(), day <= today) if day else None,
+            }
+        )
+    return out
 
 
 def household_info(manager: SmartComfort, now: datetime) -> list[dict[str, Any]]:

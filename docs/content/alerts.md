@@ -31,6 +31,7 @@ That's the whole idea: **one problem, one notification**, again only if it gets 
 | Open the windows | It's warmer inside than outside: airing would cool the room | 25 °C inside, 21 °C outside, windows closed |
 | Close the windows | A window is open while it's hotter outside | A window open, 30 °C outside, 26 °C inside |
 | Window open in the cold | A window has been open a while and it's cold outside — off by default | The kitchen window open for 20 minutes at 5 °C outside |
+| Window can be closed | You opened a window to air out the CO₂, it's back to normal and it's cold outside: you can close it | The office aired from 1400 ppm, back to 780 ppm at 9 °C outside |
 | High CO₂ | The air is stale: time to air the room | The office above 1200 ppm after a long meeting |
 | High TVOC | Volatile organic compounds in the air: paint, glue, new furniture, cleaning | The office above 1000 µg/m³ after painting |
 | High formaldehyde | Formaldehyde in the air, from new furniture, paint or smoke | A bedroom above 100 µg/m³ with new furniture |
@@ -72,6 +73,23 @@ When at least **3 living spaces** are too hot (or too cold) at the same time, yo
 > [!EXAMPLE]
 > A hot July afternoon: the living room is at 28.4 °C, the office at 27.6 °C and the bedroom at 29.1 °C. Your phone shows a single *Heat wave at home* notification with the three rooms, worst first.
 
+## Airing: when to open, when to close
+
+Each room with windows gets an **airing** sensor (`sensor.smart_comfort_<room>_airing`) that tells you what to do now: *Open the windows*, *Keep the windows open*, *Close the windows* or *Keep the windows closed*, and why (`reason`):
+
+- **open** for stale air (CO₂ above 800 ppm), for a damp room when the outdoor air is drier, or to cool a warm room when it's cooler outside — a summer evening included;
+- **close** when it's hotter outside, when the outdoor air is much more humid, or when it's cold (15 °C or less) and nothing calls for airing anymore.
+
+A need wins over a cost: in winter, a short airing still clears the CO₂, then the sensor says to close.
+
+While a window is open, its attributes show how well it airs the room: `drop` (ppm a minute), `ach` (air changes an hour) and `eta` (minutes left to 800 ppm). Once the CO₂ is back to 800 ppm and it's cold outside, the **Window can be closed** alert tells you once; it ends as soon as you close the window. Change its target and its cold limit in the **Alerts** tab (*Window can be closed*: threshold and *max outdoor*).
+
+> [!EXAMPLE]
+> January, 6 °C outside, the office at 1400 ppm after a meeting: the airing sensor says *Open the windows* (CO₂). You open; ten minutes later the CO₂ is at 780 ppm and you get *Office* — "CO₂ back to 780 ppm (6.0 air changes an hour), 6.0 °C outside — you can close Office window".
+
+> [!TIP]
+> The sensor is a plain entity: show it on a dashboard, or use it in an automation (a light that turns green when it's time to open).
+
 ## On your phone
 
 Each notification lists every current problem and offers two buttons:
@@ -87,6 +105,20 @@ The **Overview** of the panel offers the same buttons.
 - **Away or on vacation** (the household mode, below) — same rule.
 - **A device is already handling it** — a room being cooled by the air conditioner Smart Comfort turned on doesn't get a "too hot" alert. Same for a purifier boosted for polluted air, a dehumidifier drying, a heater heating.
 - **After a restart** — nothing is sent for 10 minutes, and alerts already notified before the restart aren't sent again.
+
+## Morning briefing
+
+Set a time in **Settings → Morning briefing and tariff** (e.g. 07:00) and each morning you get one quiet notification about the day: its type from the forecast (*Cold*, *Cool*, *Mild*, *Hot*, *Very hot* day), the high, the low, how it compares with yesterday, and the gestures of the day:
+
+- on a hot day, air the rooms now and close them before it gets as warm outside as inside;
+- the shutters follow the sun, the air conditioners pre-cool (done for you);
+- open the windows in the evening once it's 2 °C cooler outside than inside;
+- the expensive hours of your tariff, and how much lower the heating goes.
+
+**Briefing detail**: *Summary* (the day only), *Normal* (with the gestures) or *Detailed* (each room's temperature too). The forecast comes from a weather entity (**Forecast**; the first weather entity of the outdoor temperature by default), and the day types from **Day types** (`7, 15, 24, 30`: under 7 °C cold… 30 °C and more very hot). The **Today** card of the Overview shows the same, and `smart_comfort.send_briefing` sends it at any time.
+
+> [!EXAMPLE]
+> 07:00: *Very hot day · 31 °C* — "4 °C warmer than yesterday · low 18 °C · tomorrow 33 °C. 10:00 Air the rooms now, close them before 10:00. Pre-cooling: Living room. 19:00 Open the windows to cool the home for the night."
 
 ## Household mode
 

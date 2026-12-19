@@ -30,6 +30,21 @@ CONF_HOUSEHOLD_ROOMS: Final = "household_min_rooms"
 # Household mode: a boolean or calendar on means vacation; the guests mode tightens the comfort thresholds by this.
 CONF_VACATION: Final = "vacation"
 CONF_GUEST_MARGIN: Final = "guest_margin"
+# Morning briefing: sent at briefing_time (none: off), from the forecast of a weather entity (the first of
+# outdoor_temperature by default); the day's type from its high against day_cutoffs.
+CONF_BRIEFING_TIME: Final = "briefing_time"
+CONF_BRIEFING_DETAIL: Final = "briefing_detail"
+CONF_FORECAST: Final = "forecast"
+CONF_DAY_CUTOFFS: Final = "day_cutoffs"
+# Electricity tariff: while the entity's state is one of tariff_expensive, the heaters' comfort and eco setpoints
+# are lowered and the air conditioners start later. Pre-cooling: on hot days they start this much earlier.
+CONF_TARIFF: Final = "tariff"
+CONF_TARIFF_EXPENSIVE: Final = "tariff_expensive"
+# Tomorrow's tariff (a Tempo colour…): shown on the Schedule's week, and the day ahead of the expensive hours.
+CONF_TARIFF_TOMORROW: Final = "tariff_tomorrow"
+CONF_TARIFF_REDUCE: Final = "tariff_reduce"
+CONF_TARIFF_COOL: Final = "tariff_cool_offset"
+CONF_PRECOOL_MARGIN: Final = "precool_margin"
 CONF_SNOOZE_DURATION: Final = "snooze_duration"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
@@ -124,6 +139,8 @@ ISSUE_PRESENCE_MOVED: Final = "presence_moved"
 # Repairs: entities of the configuration that no longer exist (fixable: removed from it), sensors gone quiet.
 ISSUE_MISSING_ENTITIES: Final = "missing_entities"
 ISSUE_STALE_SENSORS: Final = "stale_sensors"
+# Devices that never confirmed a command after it was sent again confirm_tries times.
+ISSUE_UNRESPONSIVE: Final = "unresponsive_devices"
 HOUSE_RULES_URL: Final = "https://github.com/juju35/ha-house-rules"
 
 # Alert settings.
@@ -193,6 +210,15 @@ CONF_AIRING_WAIT: Final = "airing_wait"
 # have a shower speed or preset) for shower_boost minutes.
 CONF_SHOWER_RISE: Final = "shower_rise"
 CONF_SHOWER_BOOST: Final = "shower_boost"
+# A device also serving other rooms (their ids): driven by the one that needs it most.
+CONF_SERVES: Final = "serves"
+# Device safety: off for rest_time minutes after max_runtime minutes on in a row (0: no limit); a command sent again
+# until the device shows it applied, confirm_tries times at most (0: never).
+CONF_MAX_RUNTIME: Final = "max_runtime"
+CONF_REST_TIME: Final = "rest_time"
+CONF_CONFIRM_TRIES: Final = "confirm_tries"
+# Simulation: decided as usual, nothing sent; off by itself after this many minutes (0: until turned off).
+CONF_SIMULATION_MINUTES: Final = "simulation_minutes"
 # The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater heats.
 CONF_CENTRAL_HEATING: Final = "central_heating"
 CONF_OFF_DELAY: Final = "off_delay"
@@ -255,6 +281,30 @@ CONF_ILLUMINANCE: Final = "illuminance"
 CONF_MIN_ILLUMINANCE: Final = "min_illuminance"
 CONF_WIND: Final = "wind"
 CONF_MAX_WIND: Final = "max_wind"
+# Covers: the positions Smart Comfort keeps them within (plants on the sill, an airing gap), glare zones (YAML: azimuth
+# range, highest sun elevation, position), the winter mode (auto, on, off) and its hard cold, preventive closing on a
+# hot day (minutes before the sun reaches the facade), sunshine from a solar production sensor (W), and the weather
+# lock: entities whose warning moves the covers to their lock_position and holds them.
+CONF_MIN_POSITION: Final = "min_position"
+CONF_MAX_POSITION: Final = "max_position"
+CONF_GLARE: Final = "glare"
+CONF_MAX_ELEVATION: Final = "max_elevation"
+CONF_WINTER: Final = "winter"
+CONF_FROST_BELOW: Final = "frost_below"
+CONF_PREVENTIVE: Final = "preventive"
+CONF_SOLAR: Final = "solar"
+CONF_MIN_SOLAR: Final = "min_solar"
+CONF_LOCK: Final = "lock"
+CONF_LOCK_POSITION: Final = "lock_position"
+WINTER_AUTO: Final = "auto"
+WINTER_ON: Final = "on"
+WINTER_OFF: Final = "off"
+WINTER_MODES: Final = (WINTER_OFF, WINTER_AUTO, WINTER_ON)
+# Winter in auto: the heating season of the seasonal targets, else a day (its forecast high, else the outdoor
+# temperature) below this.
+WINTER_BELOW: Final = 12.0
+# States of a weather lock entity that lock the covers (a boolean on, an orange or red warning level).
+LOCK_STATES: Final = frozenset({"on", "true", "orange", "red", "rouge", "3", "4"})
 # Air conditioners and fans: wait this long for the covers closing for the sun before starting.
 CONF_WAIT_COVERS: Final = "wait_covers"
 # Facades: the sun's azimuth (degrees) at their centre; a cover facing one shades while the sun is within
@@ -293,12 +343,15 @@ KIND_AIR_TO_DRY: Final = "air_to_dry"
 KIND_TANK_FULL: Final = "tank_full"
 KIND_HEATING_FAULT: Final = "heating_fault"
 KIND_PELLETS_LOW: Final = "pellets_low"
+# A window opened to air out CO₂ that is back to its target while it is cold outdoors: it can be closed.
+KIND_CAN_CLOSE: Final = "can_close"
 KINDS: Final = (
     KIND_TOO_HOT,
     KIND_CLOSE_WINDOWS,
     KIND_VENTILATE,
     KIND_TOO_COLD,
     KIND_WINDOW_OPEN_COLD,
+    KIND_CAN_CLOSE,
     KIND_CO2,
     KIND_TVOC,
     KIND_HCHO,
@@ -349,6 +402,14 @@ DEFAULT_FLOOD_MINUTES: Final = 30
 FLOOD_SUMMARY_AFTER: Final = 120
 DEFAULT_HOUSEHOLD_ROOMS: Final = 3
 DEFAULT_GUEST_MARGIN: Final = 1.0
+DEFAULT_BRIEFING_DETAIL: Final = "normal"
+BRIEFING_DETAILS: Final = ("summary", "normal", "detailed")
+# Forecast high (°C) under which a day is cold, cool, mild, hot; very hot above the last one.
+DEFAULT_DAY_CUTOFFS: Final = (7.0, 15.0, 24.0, 30.0)
+DEFAULT_TARIFF_EXPENSIVE: Final = ("hp", "heures_pleines", "peak", "on_peak", "rouge", "red", "rouge_hp", "hp_rouge")
+DEFAULT_TARIFF_REDUCE: Final = 1.5
+DEFAULT_TARIFF_COOL: Final = 1.0
+DEFAULT_PRECOOL_MARGIN: Final = 1.0
 DEFAULT_SNOOZE: Final = 240
 DEFAULT_MANUAL_OVERRIDE: Final = 60
 DEFAULT_STALE_AFTER: Final = 240
@@ -407,6 +468,16 @@ DEFAULT_ALERTS: Final[dict[str, dict]] = {
         CONF_MAX_OUTDOOR: 12.0,
         CONF_HYSTERESIS: 0.5,
         CONF_DELAY: 20,
+        CONF_SEVERITY: SEVERITY_INFO,
+        CONF_ESCALATION: 0,
+    },
+    # Opened while CO₂ was above the threshold (ppm), now back to it, outside at most max_outdoor: close it.
+    KIND_CAN_CLOSE: {
+        CONF_ENABLED: True,
+        CONF_THRESHOLD: 800.0,
+        CONF_MAX_OUTDOOR: 15.0,
+        CONF_HYSTERESIS: 50.0,
+        CONF_DELAY: 0,
         CONF_SEVERITY: SEVERITY_INFO,
         CONF_ESCALATION: 0,
     },
@@ -544,6 +615,7 @@ _ANNEX_OVERRIDES: Final[dict[str, dict]] = {
     KIND_VENTILATE: {CONF_ENABLED: False},
     KIND_CLOSE_WINDOWS: {CONF_ENABLED: False},
     KIND_WINDOW_OPEN_COLD: {CONF_ENABLED: False},
+    KIND_CAN_CLOSE: {CONF_ENABLED: False},
     KIND_CO2: {CONF_ENABLED: False},
     KIND_TVOC: {CONF_ENABLED: False},
     KIND_HCHO: {CONF_ENABLED: False},
@@ -597,6 +669,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_MIN_OUTDOOR: 18.0,
         CONF_NIGHT_FAN_MODE: None,
         CONF_WAIT_COVERS: 15,
+        CONF_MAX_RUNTIME: 0,
+        CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
@@ -613,12 +687,17 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_SHOWER_PERCENTAGE: None,
         CONF_SHOWER_PRESET: None,
         CONF_WAIT_COVERS: 15,
+        CONF_MAX_RUNTIME: 0,
+        CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
     # Humidity rise of a shower (points within SHOWER_WINDOW minutes; None: no detection) and the boost it gets.
     CONF_SHOWER_RISE: 10.0,
     CONF_SHOWER_BOOST: 30,
+    # A command sent again (after CONFIRM_AFTER minutes) while the device doesn't show it, this many times at most.
+    CONF_CONFIRM_TRIES: 3,
+    CONF_SIMULATION_MINUTES: 240,
     # The central heating switch: on while a heater of a room heats, off once none has for off_delay minutes; a heater
     # without hvac_action heats while its room is below its setpoint minus the hysteresis (until it reaches it).
     CONF_CENTRAL_HEATING: {
@@ -652,6 +731,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_OFF_ON_OPEN: 5,
         CONF_PREFER_AIRING: True,
         CONF_AIRING_WAIT: 30,
+        CONF_MAX_RUNTIME: 0,
+        CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
     },
@@ -708,6 +789,15 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_WIND: None,
         CONF_MAX_WIND: 40.0,
         CONF_PRESENCE: None,
+        CONF_MIN_POSITION: None,
+        CONF_MAX_POSITION: None,
+        CONF_WINTER: WINTER_OFF,
+        CONF_FROST_BELOW: 0.0,
+        CONF_PREVENTIVE: 0,
+        CONF_SOLAR: None,
+        CONF_MIN_SOLAR: 1000.0,
+        CONF_LOCK: None,
+        CONF_LOCK_POSITION: None,
     },
 }
 
@@ -759,6 +849,8 @@ OPENING_UNAVAILABLE: Final = 10
 # Minutes before a failed device command is tried again, doubled at each new failure up to the maximum.
 COMMAND_RETRY: Final = 5
 COMMAND_RETRY_MAX: Final = 60
+# Minutes a device has to show a command applied before it is sent again (confirm_tries).
+CONFIRM_AFTER: Final = 3
 # Minutes during which a device whose command failed gets no command at all (lights and displays included).
 FAILURE_PAUSE: Final = 5
 # Minutes before a clear that no phone got is tried again, doubled at each new failure; given up after CLEAR_RETRIES.
@@ -775,6 +867,7 @@ SERVICE_SNOOZE: Final = "snooze"
 SERVICE_UNSNOOZE: Final = "unsnooze"
 SERVICE_ACKNOWLEDGE: Final = "acknowledge"
 SERVICE_NOTIFY_NOW: Final = "notify_now"
+SERVICE_SEND_BRIEFING: Final = "send_briefing"
 SERVICE_GET_CONFIG: Final = "get_config"
 SERVICE_RELOAD: Final = "reload"
 SERVICE_PAUSE_CONTROL: Final = "pause_control"

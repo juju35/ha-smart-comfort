@@ -46,6 +46,7 @@ from .const import (
     SERVICE_PAUSE_CONTROL,
     SERVICE_RELOAD,
     SERVICE_RESUME_CONTROL,
+    SERVICE_SEND_BRIEFING,
     SERVICE_SNOOZE,
     SERVICE_UNSNOOZE,
     SIGNAL_UPDATE,
@@ -219,6 +220,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         sent = await _manager(hass).async_notify_now()
         return {"sent": sent}
 
+    async def send_briefing(call: ServiceCall) -> dict[str, Any]:
+        sent = await _manager(hass).async_send_briefing()
+        return {"sent": sent}
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_SNOOZE,
@@ -240,6 +245,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     hass.services.async_register(
         DOMAIN, SERVICE_NOTIFY_NOW, notify_now, vol.Schema({}), supports_response=SupportsResponse.OPTIONAL
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_SEND_BRIEFING, send_briefing, vol.Schema({}), supports_response=SupportsResponse.OPTIONAL
     )
 
     def hold(method: Any) -> Any:

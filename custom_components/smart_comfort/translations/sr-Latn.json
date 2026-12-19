@@ -65,7 +65,17 @@
           "flood_guard_minutes": "Zaštita od poplave: minuti",
           "household_min_rooms": "Upozorenja doma: prostorije",
           "vacation": "Odmor",
-          "guest_margin": "Margina za goste"
+          "guest_margin": "Margina za goste",
+          "briefing_time": "Jutarnji pregled",
+          "briefing_detail": "Detaljnost pregleda",
+          "forecast": "Prognoza",
+          "day_cutoffs": "Vrste dana",
+          "tariff": "Tarifa struje",
+          "tariff_tomorrow": "Sutrašnja tarifa",
+          "tariff_expensive": "Skupa stanja",
+          "tariff_reduce": "Skupi sati: grejanje",
+          "tariff_cool_offset": "Skupi sati: hlađenje",
+          "precool_margin": "Prethodno hlađenje"
         },
         "data_description": {
           "notify": "Gde se šalju obaveštenja (notify.mobile_app_…, grupa za obaveštenja…).",
@@ -91,7 +101,17 @@
           "flood_guard_minutes": "Prozor zaštite od poplave.",
           "household_min_rooms": "Kada je toliko stambenih prostorija previše toplo (ili hladno), jedno upozorenje doma zamenjuje njihova. 0: isključeno.",
           "vacation": "Uključen prekidač, kalendar ili raspored znači odmor (režim doma na Auto): šalju se samo kritična upozorenja.",
-          "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije."
+          "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije.",
+          "briefing_time": "Vreme jutarnjeg obaveštenja: vrsta dana, najviša i najniža temperatura i radnje dana. Prazno: isključeno.",
+          "briefing_detail": "Kratko: samo dan. Normalno: sa radnjama. Detaljno: i temperatura svake prostorije.",
+          "forecast": "Meteo entitet čiju prognozu pregled čita (podrazumevano prvi meteo entitet spoljne temperature).",
+          "day_cutoffs": "Prognozirane najviše temperature (°C) ispod kojih je dan hladan, svež, blag, topao; veoma topao iznad poslednje, npr. 7, 15, 24, 30.",
+          "tariff": "Senzor ili izbor sa trenutnom tarifom (viša / niža, Tempo…), ili binarni senzor uključen tokom skupih sati.",
+          "tariff_tomorrow": "Opciono: senzor ili izbor sa sutrašnjom tarifom (boja Tempo…). Nedelja u Rasporedu je prikazuje, a posle promene dana naredni skupi sati dobijaju njenu boju.",
+          "tariff_expensive": "Njegova stanja koja znače skupo, npr. hp, rouge.",
+          "tariff_reduce": "Tokom skupih sati zadate vrednosti komfor i eko grejalica su toliko niže.",
+          "tariff_cool_offset": "Tokom skupih sati klima uređaji počinju da hlade toliko kasnije.",
+          "precool_margin": "Toplog dana klima uređaji počinju da hlade toliko ranije, pre popodnevnog vrhunca."
         }
       },
       "alerts": {
@@ -149,7 +169,9 @@
           "display_off": "Indikatori isključeni od",
           "display_on": "Indikatori ponovo uključeni od",
           "shower_rise": "Tuširanje: porast vlažnosti",
-          "shower_boost": "Pojačanje posle tuširanja (min)"
+          "shower_boost": "Pojačanje posle tuširanja (min)",
+          "confirm_tries": "Ponovna slanja komande",
+          "simulation_minutes": "Trajanje simulacije (min)"
         },
         "data_description": {
           "start": "Ventilatori i prečišćivači prelaze na maksimalnu brzinu kada se prozor/vrata otvori samo između ovih vremena. Ako su oba prazna: ceo dan.",
@@ -158,7 +180,9 @@
           "night_start": "Između ovih vremena uređaji koriste svoja noćna podešavanja (tiša brzina, predefinisani režim ili režim ventilatora) i za njih nema pojačanja zbog otvaranja prozora.",
           "display": "Isključuje se u periodu „Indikatori isključeni“ iz kartice Raspored i tokom dremke u sobi, a zatim se ponovo uključuje.",
           "reset_at": "U ovo vreme uređaj se vraća u normalno stanje, čak i nakon ručne promene (prečišćivač ponovo na automatski…).",
-          "shower_rise": "Porast vlažnosti za 10 minuta koji ukazuje na tuširanje: odvlaživači prostorije (i ventilatori sa brzinom za tuširanje) rade pojačano. Prazno: isključeno."
+          "shower_rise": "Porast vlažnosti za 10 minuta koji ukazuje na tuširanje: odvlaživači prostorije (i ventilatori sa brzinom za tuširanje) rade pojačano. Prazno: isključeno.",
+          "confirm_tries": "Komanda koju uređaj ne prikaže posle 3 minuta šalje se ponovo, najviše ovaj broj puta; zatim popravka navodi uređaj. 0: nikada.",
+          "simulation_minutes": "Simulacija se sama gasi posle ovog vremena. 0: dok je ne ugasite."
         },
         "sections": {
           "climate": {
@@ -172,11 +196,17 @@
               "off_on_open": "Isključi kada je otvoreno (min)",
               "min_outdoor": "Min. spoljna temperatura",
               "night_fan_mode": "Režim ventilatora noću",
-              "wait_covers": "Sačekaj roletne (min)"
+              "wait_covers": "Sačekaj roletne (min)",
+              "max_runtime": "Najduži rad (min)",
+              "rest_time": "Odmor (min)",
+              "serves": "Opslužuje i"
             },
             "data_description": {
               "min_outdoor": "Bez hlađenja dok je napolju hladnije od ovoga: otvorite prozore. Prazno: uvek.",
-              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj."
+              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj.",
+              "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
+              "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "fans": {
@@ -193,11 +223,17 @@
               "night_preset": "Predefinisani režim noću",
               "shower_percentage": "Brzina posle tuširanja",
               "shower_preset": "Podešavanje posle tuširanja",
-              "wait_covers": "Sačekaj roletne (min)"
+              "wait_covers": "Sačekaj roletne (min)",
+              "max_runtime": "Najduži rad (min)",
+              "rest_time": "Odmor (min)",
+              "serves": "Opslužuje i"
             },
             "description": "Ostavite „Uključi iznad“ i „Isključi ispod“ praznim za ventilatore koji se pokreću isključivo otvaranjem prozora.",
             "data_description": {
-              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj."
+              "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj.",
+              "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
+              "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "purifiers": {
@@ -209,10 +245,12 @@
               "keep_on": "Zadrži uključeno",
               "night_percentage": "Brzina noću",
               "night_preset": "Predefinisani režim noću",
-              "night_mode": "Opcija režima noću"
+              "night_mode": "Opcija režima noću",
+              "serves": "Opslužuje i"
             },
             "data_description": {
-              "keep_on": "Ponovo uključi prečišćivač kada je isključen 10 sekundi (prekid struje, greška u radu)."
+              "keep_on": "Ponovo uključi prečišćivač kada je isključen 10 sekundi (prekid struje, greška u radu).",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "dehumidifiers": {
@@ -228,11 +266,17 @@
               "tank": "Senzor punog rezervoara",
               "off_on_open": "Isključi ako je otvoreno (min)",
               "prefer_airing": "Prednost provetravanju",
-              "airing_wait": "Čekaj provetravanje (min)"
+              "airing_wait": "Čekaj provetravanje (min)",
+              "max_runtime": "Najduži rad (min)",
+              "rest_time": "Odmor (min)",
+              "serves": "Opslužuje i"
             },
             "data_description": {
               "prefer_airing": "Kada je spoljni vazduh suvlji, predlaže otvaranje prozora i čeka toliko pre odvlaživanja.",
-              "tank": "Senzor punog rezervoara za vodu: upozorenje, a odvlaživač ostaje na miru dok se ne isprazni."
+              "tank": "Senzor punog rezervoara za vodu: upozorenje, a odvlaživač ostaje na miru dok se ne isprazni.",
+              "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
+              "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
             }
           },
           "heating": {
@@ -310,7 +354,16 @@
               "min_illuminance": "Svetlije od",
               "wind": "Senzor vetra",
               "max_wind": "Uvuci od",
-              "presence": "Prisustvo"
+              "presence": "Prisustvo",
+              "min_position": "Najniži položaj (%)",
+              "max_position": "Najviši položaj (%)",
+              "winter": "Zimski režim",
+              "frost_below": "Jaka hladnoća (°C)",
+              "preventive": "Preventivno zatvaranje (min)",
+              "solar": "Solarna proizvodnja",
+              "min_solar": "Sunčano od (W)",
+              "lock": "Vremenska blokada",
+              "lock_position": "Položaj blokade (%)"
             },
             "data_description": {
               "position": "0 % je spušteno. Prazno: spušteno, ili razvučeno za tendu.",
@@ -320,7 +373,16 @@
               "delay": "Minuti tokom kojih uslov mora da traje pre spuštanja ili podizanja.",
               "illuminance": "Spušta se samo dok je svetlije od praga (pravo sunce, ne oblaci).",
               "wind": "Tenda se uvlači od ove brzine vetra, do 15 min pošto oslabi, čak i posle ručne promene.",
-              "presence": "Ne pomera se dok je ovo uključeno (neko u prostoriji). Ni tokom mirne noći ni dremki u prostoriji."
+              "presence": "Ne pomera se dok je ovo uključeno (neko u prostoriji). Ni tokom mirne noći ni dremki u prostoriji.",
+              "min_position": "Smart Comfort ga nikada ne zatvara više (biljke na prozoru, procep za provetravanje). Prazno: bez ograničenja.",
+              "max_position": "Smart Comfort ga nikada ne otvara više. Prazno: bez ograničenja.",
+              "winter": "Otvoren dok je sunce na fasadi radi besplatne toplote, zatvoren posle zalaska sunca i pri jakoj hladnoći. Automatski: u grejnoj sezoni ili u danu ispod 12 °C.",
+              "frost_below": "U zimskom režimu zatvoren van sunca na ovoj spoljnoj temperaturi ili nižoj.",
+              "preventive": "U vrućem danu zatvoren toliko pre nego što sunce dođe do fasade. 0: isključeno.",
+              "solar": "Senzor solarne snage (W) koji govori da li je sunčano, umesto osvetljenosti ili uz nju.",
+              "min_solar": "Ispod ove solarne proizvodnje nema dovoljno sunca za zatvaranje.",
+              "lock": "Entiteti vremenskih upozorenja (uključeni, ili narandžasti ili crveni nivo): roletna ide u položaj blokade i ostaje tu.",
+              "lock_position": "Gde ide tokom vremenskog upozorenja. Prazno: tenda uvučena, roletna ostaje gde jeste."
             }
           }
         }
@@ -397,7 +459,8 @@
           "heating": "Grejanje",
           "dehumidifiers": "Odvlaživači",
           "lights": "Svetla",
-          "type": "Tip"
+          "type": "Tip",
+          "area": "Područje"
         },
         "description": "Senzori i uređaji u sobi. Ostavite prazno ono što soba nema.",
         "sections": {
@@ -497,6 +560,7 @@
         "ventilate": "Otvorite prozore (svežije je napolju)",
         "too_cold": "Prehladno",
         "window_open_cold": "Prozor otvoren na hladnoći",
+        "can_close": "Prozor može da se zatvori",
         "co2_high": "Visok nivo CO₂",
         "tvoc_high": "Visoka ukupna IOJ",
         "hcho_high": "Visok nivo formaldehida",
@@ -550,6 +614,13 @@
         "heating": "Grejanje",
         "covers": "Roletne"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Kratko",
+        "normal": "Normalno",
+        "detailed": "Detaljno"
+      }
     }
   },
   "entity": {
@@ -596,6 +667,7 @@
           "ventilate": "Otvorite prozore (svežije je napolju)",
           "too_cold": "Prehladno",
           "window_open_cold": "Prozor otvoren na hladnoći",
+          "can_close": "Prozor može da se zatvori",
           "co2_high": "Visok nivo CO₂",
           "tvoc_high": "Visoka ukupna IOJ",
           "hcho_high": "Visok nivo formaldehida",
@@ -622,6 +694,25 @@
       },
       "open_since": {
         "name": "{room} otvoreno od"
+      },
+      "airing": {
+        "name": "{room} provetravanje",
+        "state": {
+          "open": "Otvorite prozore",
+          "keep_open": "Ostavite prozore otvorene",
+          "close": "Zatvorite prozore",
+          "keep_closed": "Ostavite prozore zatvorene"
+        }
+      },
+      "day": {
+        "name": "Danas",
+        "state": {
+          "cold": "Hladan",
+          "cool": "Svež",
+          "mild": "Blag",
+          "hot": "Topao",
+          "very_hot": "Veoma topao"
+        }
       }
     },
     "switch": {
@@ -651,6 +742,9 @@
       },
       "lighting": {
         "name": "Prilagodljivo osvetljenje"
+      },
+      "simulation": {
+        "name": "Simulacija"
       }
     },
     "button": {
@@ -791,6 +885,10 @@
           "description": "Ako je postavljeno, samo uređaji ovih porodica."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Pošalji pregled",
+      "description": "Šalje jutarnji pregled sada."
     }
   },
   "common": {
@@ -807,6 +905,8 @@
     "line_ventilate": "{temperature} °C unutra, {outdoor} °C napolju — otvorite prozore",
     "line_close_windows": "{outdoor} °C napolju, {temperature} °C unutra — zatvorite {openings}",
     "line_window_open_cold": "{openings} otvoreno, {outdoor} °C napolju",
+    "line_can_close": "CO₂ ponovo {value} ppm, napolju {outdoor} °C — možete da zatvorite: {openings}",
+    "line_can_close_rate": "CO₂ ponovo {value} ppm ({ach} izmena vazduha na sat), napolju {outdoor} °C — možete da zatvorite: {openings}",
     "line_co2_high": "CO₂ {value} ppm — provetrite sobu",
     "line_tvoc_high": "Ukupna IOJ {value} µg/m³, iznad {threshold} µg/m³ — provetrite sobu",
     "line_hcho_high": "Formaldehid {value} µg/m³, iznad {threshold} µg/m³ — provetrite sobu",
@@ -829,7 +929,51 @@
     "household_too_cold": "Hladni talas kod kuće",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} upozorenja za {duration}",
-    "line_summary": "{icons} — grupisano da vas poštedi obaveštenja, prostorija je ponovo mirna"
+    "line_summary": "{icons} — grupisano da vas poštedi obaveštenja, prostorija je ponovo mirna",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Udobnost za danas",
+    "brief_change_up": "{change} °C toplije nego juče",
+    "brief_change_down": "{change} °C hladnije nego juče",
+    "brief_low": "najniža {low} °C",
+    "brief_tomorrow": "sutra {high} °C",
+    "brief_air_morning": "Provetrite sada, zatvorite pre {at}",
+    "brief_shade": "Roletne prate sunce",
+    "brief_precool": "Prethodno hlađenje: {rooms} od {margin} °C ispod praga",
+    "brief_night_cooling": "Otvorite prozore od {at} da rashladite kuću za noć",
+    "brief_tariff": "Skupi sati: grejanje {reduce} °C niže",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Hladan dan",
+    "day_cool": "Svež dan",
+    "day_mild": "Blag dan",
+    "day_hot": "Topao dan",
+    "day_very_hot": "Veoma topao dan",
+    "reason_cooling": "Hladi: prostorija je previše topla",
+    "reason_off_open": "Ugašeno: prozor ostaje otvoren",
+    "reason_blowing": "Duva: prostorija je topla",
+    "reason_night": "Tiše za noć",
+    "reason_boost": "Punom snagom: prozor je otvoren",
+    "reason_purify": "Prečišćava: vazduh je zagađen",
+    "reason_shower": "Pojačano posle tuširanja",
+    "reason_drying": "Suši: prostorija je vlažna",
+    "reason_heat_comfort": "Udobno, {setpoint} °C",
+    "reason_heat_eco": "Štednja, {setpoint} °C",
+    "reason_heat_frost": "Zaštita od mraza",
+    "reason_heat_frost_open": "Zaštita od mraza: prozor ostaje otvoren",
+    "reason_heat_away": "Odsustvo, {setpoint} °C",
+    "reason_heat_off": "Ugašeno: grejanje nije potrebno",
+    "reason_shade": "Zatvoreno zbog sunca",
+    "reason_glare": "Spušteno zbog bleštanja",
+    "reason_winter_open": "Otvoreno za zimsko sunce",
+    "reason_winter_close": "Zatvoreno za noć ili hladnoću",
+    "reason_lock": "Blokirano zbog vremenskog upozorenja",
+    "reason_wind": "Uvučeno zbog vetra",
+    "reason_central_on": "Uključeno: prostorija traži toplotu",
+    "reason_idle": "Nema šta da se radi",
+    "reason_manual": "Promenjeno ručno: ostavljeno do {time}",
+    "reason_paused": "Pauzirano do {time}",
+    "reason_boosted": "Pojačano do {time}",
+    "reason_rest": "Odmor posle najdužeg rada, do {time}",
+    "reason_unresponsive": "Ne odgovara na komande"
   },
   "exceptions": {
     "not_loaded": {
@@ -879,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: senzori su utihnuli",
       "description": "Ovi senzori ništa nisu poslali {hours} h ili duže:\n\n{entities}\n\nNjihovoj poslednjoj vrednosti se više ne veruje: upozorenja koja od njih zavise se završavaju, a uređaji njihovih prostorija ostaju kakvi jesu. Proverite bateriju ili vezu; popravka nestaje čim se ponovo jave."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: uređaji ne odgovaraju",
+      "description": "Ovi uređaji nikada nisu primenili komandu Smart Comfort, ni nakon što je ponovo poslata {tries} puta:\n\n{entities}\n\nProverite da li su povezani i da li prihvataju ove komande. Popravka nestaje čim primene jednu."
     }
   }
 }

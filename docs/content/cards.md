@@ -28,6 +28,14 @@ The alerts to deal with, the outdoor temperature, and the notifications / device
 type: custom:smart-comfort-mini-card
 ```
 
+- **At a glance**: each alert shows its priority (*High*, *Medium*, *Low*), the header the day's type after the outdoor temperature (*Outside 31 °C · Hot*).
+- **In the full card**: the alert says how many reminders went out, or that it stays *quiet* while the flood guard holds the room; each room tile says why a device works (*Cooling: the room is too warm*) or, with nothing running, the airing advice (*Close the windows*).
+- **Suggestion** (full card): the first habit Smart Comfort spotted (*an alert never acknowledged: move its threshold?*); an administrator can **Apply** or **Dismiss** it right there.
+- **Simulation**: the fourth switch, to try your settings without moving a device (see [panel.md](panel.md)).
+
+> [!EXAMPLE]
+> The living room tile reads *27.8 °C · Too hot* and under it *Cooling: the room is too warm*: the air conditioner is on it, nothing to do.
+
 ### Act on an alert, pause or boost
 
 - **On an alert**: when a device of the room can work on it, the alert has a button — **Cool 1 h** for too hot (air conditioner, fans), **Heat 1 h** for too cold, **Purify 1 h** for polluted air, **Dry 1 h** for damp air. A tap runs those devices at full effect for an hour, then Smart Comfort takes them back. While they run, the button shows the time left; tap it again to stop.

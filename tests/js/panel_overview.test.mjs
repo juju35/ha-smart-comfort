@@ -18,6 +18,7 @@ class El {
     this.className = "";
     this._text = "";
     this.classList = { add: (c) => (this.className = `${this.className} ${c}`.trim()) };
+    this.style = {};
   }
   append(...nodes) {
     for (const n of nodes) this.children.push(typeof n === "string" ? new Text(n) : n);
@@ -79,7 +80,7 @@ const overview = (selected = "", status = STATUS) => {
   return { p, content };
 };
 
-test("score: the counts as tiles, the alerts by severity then by the points they'd win, the rooms by type with their score", () => {
+test("score: the ring and the counts, a bar per room group, the alerts by severity then by the points they'd win, the rooms by type with their score", () => {
   const status = {
     ...STATUS,
     alerts: [
@@ -100,7 +101,12 @@ test("score: the counts as tiles, the alerts by severity then by the points they
   const { content } = overview("", status);
   const kpis = content.all((e) => e.className.startsWith("kpi ")).map((e) => e.textContent);
   // 100 less the mean gap (4 / 3 rooms: 1) and the counted alerts (info 10, warning 25): the annex is left out
-  assert.deepEqual(kpis, ["64 / 100comfort", "0critical", "1to watch", "1info", "1rooms OK"]);
+  assert.equal(content.all((e) => e.className === "ring-value")[0].textContent, "64/100");
+  assert.equal(content.all((e) => e.className === "score-title")[0].textContent, "2 points to watch");
+  assert.deepEqual(kpis, ["1 to watch", "1 info", "1 rooms OK"]);
+  // A bar per group counted (the annex left out), with its score.
+  assert.deepEqual(content.all((e) => e.className === "gbar-name").map((e) => e.textContent), ["Living spaces", "Bedrooms"]);
+  assert.deepEqual(content.all((e) => e.className.startsWith("gbar-score")).map((e) => e.textContent), ["81", "100"]);
   const rows = content.all((e) => e.className.startsWith("prow "));
   assert.deepEqual(rows.map((r) => r.all((e) => e.className === "alert-title")[0].textContent), ["Cellar — condensation_risk", "Office — too_cold", "Living — too_hot"]);
   assert.deepEqual(rows.map((r) => r.all((e) => e.className === "gain").map((g) => g.textContent).join("")), ["", "+25 pts", "+10 pts"]);
@@ -120,7 +126,7 @@ test("score down to 0: each alert still shows the points its severity takes off"
   const alerts = ["too_hot", "co2_high", "polluted_air"].map((kind) => ({ ...alert("living", "Living", kind), severity: "critical" }));
   const status = { ...STATUS, alerts, rooms: [{ ...room("living", "Living", alerts.map((a) => a.kind)), type: "living_space" }] };
   const { content } = overview("", status);
-  assert.equal(content.all((e) => e.className.startsWith("kpi "))[0].textContent, "0 / 100comfort");
+  assert.equal(content.all((e) => e.className === "ring-value")[0].textContent, "0/100");
   assert.deepEqual(content.all((e) => e.className === "gain").map((g) => g.textContent), ["+50 pts", "+50 pts", "+50 pts"]);
 });
 
@@ -216,4 +222,84 @@ test("household alert: one row for the living spaces too hot at once; the househ
   assert.match(mode.children[0].textContent, /^Auto · Away/);
   assert.equal(mode.children[0].className, "pill part");
   assert.deepEqual(mode.all((e) => e.className.startsWith("crow")).map((e) => e.className), ["crow on", "crow", "crow", "crow", "crow"]);
+});
+
+test("today: the day's title, its facts, its gestures to do or automatic, the expensive hours", () => {
+  const status = {
+    ...STATUS,
+    expensive: true,
+    day: {
+      type: "very_hot", title: "Very hot day · 31.0 °C", high: 31, low: 18, change: 4, tomorrow_high: 33,
+      actions: [{ key: "air_morning", at: "10:00", auto: false, text: "10:00 Air the rooms now" }, { key: "shade", auto: true, text: "The shutters follow the sun" }],
+    },
+  };
+  const { content } = overview("", status);
+  const card = content.all((e) => e.className === "card today")[0];
+  assert.ok(card, "a My day card");
+  assert.equal(card.all((e) => e.className.startsWith("alert-title"))[0].textContent, "Very hot day · 31.0 °C");
+  assert.equal(card.all((e) => e.className === "alert-meta")[0].textContent, "low 18 °C · 4 °C warmer than yesterday · tomorrow 33 °C");
+  assert.deepEqual(card.all((e) => e.className.startsWith("today-row")).map((r) => r.textContent), ["10:00 Air the rooms nowto do", "The shutters follow the sunautomatic"]);
+  assert.match(card.all((e) => e.className === "gain")[0].textContent, /Expensive hours/);
+});
+
+test("devices in action: each device at work with its reason, the switches under them; the rooms to watch only", () => {
+  const status = {
+    ...STATUS,
+    simulation: true,
+    rooms: [
+      { ...room("living", "Living", ["too_hot"]), type: "living_space", devices: { "climate.ac": { target: "cool", reason: "Cooling: the room is too warm", reason_code: "cooling" }, "fan.f": { target: "off", reason: "Nothing to do", reason_code: "idle" } } },
+      { ...room("bed", "Bed", []), type: "bedroom" },
+    ],
+  };
+  const { p, content } = overview("", status);
+  const rows = content.all((e) => e.className === "active-row").map((e) => e.textContent);
+  assert.deepEqual(rows, ["climate.acCooling: the room is too warm"]);
+  assert.ok(content.all((e) => e.tagName === "BUTTON" && /Simulation on/.test(e.textContent)).length, "the simulation pill");
+  assert.equal(content.all((e) => e.className.startsWith("rtile")).length, 2);
+  p._ovWatch = true;
+  const again = new El("div");
+  p._renderOverview(again);
+  assert.deepEqual(again.all((e) => e.className === "rname").map((e) => e.textContent), ["Living"]);
+});
+
+test("outdoors: sunshine, solar and wind against the covers' thresholds, and whether airing helps", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en", states: { "sensor.lux": { attributes: { friendly_name: "Light" } } } };
+  const content = new El("div");
+  p._outdoorNow(content, {
+    outdoor_temperature: 31.2,
+    rooms: [{ airing: { advice: "keep_closed" } }, { airing: { advice: "close" } }],
+    outdoor_sensors: {
+      illuminance: [{ entity_id: "sensor.lux", value: 32000, threshold: 20000 }],
+      solar: [],
+      wind: [{ entity_id: "sensor.wind", value: 12, threshold: 40 }],
+    },
+  });
+  const lines = content.all((e) => e.className.startsWith("od-line")).map((e) => e.textContent);
+  assert.deepEqual(lines, ["Airing doesn't help now", "Light: sunny (from 20,000)", "sensor.wind: calm (up to 40)"]);
+  assert.ok(content.all((e) => e.className === "act-kpi").some((k) => k.textContent === "12 km/hwind"));
+});
+
+test("schedule: the week from the forecast with today's mode, the expensive hours as spans", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  p._status = { mode: "guests", forecast: [{ date: "2026-12-21", high: 31, low: 18, type: "hot" }, { date: "2026-12-22", high: 22, type: "mild" }], expensive_ahead: [], tariff_tomorrow: { entity_id: "sensor.tomorrow", state: "Rouge", expensive: true } };
+  const week = p._scheduleWeek();
+  assert.equal(week.children.length, 2);
+  assert.match(week.children[0].textContent, /Hot31° \/ 18°Guests/);
+  assert.match(week.children[1].textContent, /AutoRouge$/, "ahead, unknown: presence decides; tomorrow's tariff");
+  assert.equal(week.children[1].all((e) => e.className === "sched-tariff expensive").length, 1);
+  const line = p._timeline([{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: [["06:00", "08:00"], ["17:00", "20:00"]], ahead: [["21:00", "24:00"]] }]);
+  const bar = line.all((e) => e.className === "tl-bar tariff")[0];
+  assert.equal(bar.all((e) => e.className === "tl-seg").length, 2);
+  assert.equal(bar.all((e) => e.className === "tl-seg ahead").length, 1, "the likely rest of today");
+  assert.ok(line.all((e) => e.className === "tl-group")[0].textContent === "Energy");
+});
+
+test("room sheet: what each device does now and why", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en", states: { "climate.ac": { attributes: { friendly_name: "AC" } } } };
+  const body = new El("div");
+  p._roomNow(body, { devices: { "climate.ac": { reason: "Cooling: the room is too warm" }, "fan.x": {}, "cover.y": { reason: "Closed for the sun" } } });
+  assert.deepEqual(body.all((e) => e.className === "active-row").map((e) => e.textContent), ["ACCooling: the room is too warm"]);
 });

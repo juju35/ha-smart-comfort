@@ -55,37 +55,140 @@ export class SmartComfortPanelAlerts {
     return fields;
   }
 
-  /** One line about an alert's settings: on or off, its threshold, its severity. */
-  _alertSummary(kind, settings) {
-    if (settings.enabled === false) return this._t("disabled");
-    const parts = [this._t("enabled")];
+  /** An alert's line in the table: its threshold, its priority (severity), its delay, its reminders and whether it is
+   * on. The critical ones are reminded until acknowledged (critical_reminders), the others every `reminder` minutes. */
+  _alertColumns(kind, settings, general) {
+    const row = this._el("span", `al-cols${settings.enabled === false ? " off" : ""}`);
     const unit = UNITS[kind] || "°C";
-    if (typeof settings.threshold === "number") {
-      parts.push(`${this._format(settings.threshold)}${unit === "/6" ? "/6" : ` ${unit}`}`);
-    }
-    if (settings.severity) parts.push(this._options("severity", [settings.severity])[0].label.split(" (")[0]);
-    return parts.join(" · ");
+    const threshold = typeof settings.threshold === "number" ? `${this._format(settings.threshold)}${unit === "/6" ? "/6" : ` ${unit}`}` : "—";
+    const severity = settings.severity || "info";
+    const tone = severity === "critical" ? "bad" : severity === "warning" ? "warn" : "info";
+    const priority = this._el("span", `kpi ${tone} al-prio`, this._options("severity", [severity])[0].label.split(" (")[0]);
+    const reminders =
+      severity === "critical" && String(general.critical_reminders || "").trim()
+        ? this._t("al_until_ack", { list: String(general.critical_reminders).split(/[,\s]+/).filter(Boolean).join(" · ") })
+        : Number(general.reminder) > 0
+          ? this._t("al_every", { n: general.reminder })
+          : this._t("al_none");
+    const on = this._el("span", `al-on${settings.enabled === false ? "" : " on"}`);
+    on.setAttribute("aria-label", this._t(settings.enabled === false ? "disabled" : "enabled"));
+    row.append(this._el("span", "", threshold), priority, this._el("span", "", typeof settings.delay === "number" ? this._t("dur_min", { n: settings.delay }) : "—"), this._el("span", "", reminders), on);
+    return row;
   }
 
   _renderAlerts(content) {
-    const card = this._card(this._t("alerts"), "mdi:bell-alert-outline");
-    card.append(this._el("div", "help", this._t("alerts_help")));
-    this._alertGroup(card, this._config.defaults.alerts, "alerts", "alert");
+    const general = merged(this._config.defaults.general, this._draft);
+    const s = this._status;
+    // The alerts under way and the household mode, side by side.
+    const top = this._el("div", "alb-top");
+    const active = this._card(`${this._t("al_active")} · ${(s?.alerts || []).length}`, "mdi:bell-ring-outline");
+    const pills = this._el("div", "filters");
+    for (const a of s?.alerts || []) {
+      const tone = a.severity === "critical" ? "bad" : a.severity === "warning" ? "warn" : "info";
+      pills.append(this._el("span", `kpi ${tone} al-pill`, `${a.room_name} — ${this._kindName(a.kind)}${a.snoozed ? ` · ${this._t("snoozed")}` : ""}`));
+    }
+    if (!pills.children.length) pills.append(this._el("div", "empty", this._t("no_alerts")));
+    active.append(pills);
+    top.append(active);
+    if (s) top.append(this._alertModes(s));
+    content.append(top);
+    // The kinds of alert as a table, for the living spaces or the annexes; a line opens its settings.
+    const annex = !!this._alertsAnnex;
+    const card = this._card(this._t("al_types"), "mdi:bell-alert-outline");
+    const seg = this._el("span", "seg");
+    for (const [key, on] of [["grp_living_space", !annex], ["grp_annex", annex]]) {
+      const b = this._el("button", `pill${on ? " on" : ""}`, this._t(key));
+      b.setAttribute("aria-pressed", String(on));
+      b.addEventListener("click", () => {
+        this._alertsAnnex = key === "grp_annex";
+        this._renderTab();
+      });
+      seg.append(b);
+    }
+    card.children[0]?.append(this._el("span", "grow"), seg);
+    card.append(this._el("div", "help", this._t(annex ? "annex_alerts_help" : "alerts_help")));
+    const head = this._el("div", "al-head");
+    for (const key of ["al_col_alert", "al_col_threshold", "al_col_priority", "al_col_delay", "al_col_reminders", "al_col_on"]) head.append(this._el("span", "", this._t(key)));
+    card.append(head);
+    if (annex) this._alertGroup(card, this._config.defaults.annex_alerts || {}, "annex_alerts", "annex", general);
+    else this._alertGroup(card, this._config.defaults.alerts, "alerts", "alert", general);
     content.append(card);
     this._renderSeasonal(content);
-    // The annex defaults (cellar, garage…), tuned once for every annex room; same fields as the living-space ones.
-    const annex = this._card(this._t("annex_alerts"), "mdi:home-roof");
-    annex.append(this._el("div", "help", this._t("annex_alerts_help")));
-    this._alertGroup(annex, this._config.defaults.annex_alerts || {}, "annex_alerts", "annex");
-    content.append(annex);
+    // The household alerts, the flood guard and what each household mode sends (set in Settings → Notifications).
+    const bottom = this._el("div", "alb-bottom");
+    const household = this._card(this._t("al_household"), "mdi:home-alert-outline");
+    const rooms = Number(general.household_min_rooms) || 0;
+    household.append(this._el("div", "help", rooms ? this._t("al_household_on", { n: rooms }) : this._t("al_household_off")));
+    const flood = this._card(this._t("al_flood"), "mdi:waves");
+    const count = Number(general.flood_guard_count) || 0;
+    flood.append(this._el("div", "help", count ? this._t("al_flood_on", { n: count, m: general.flood_guard_minutes }) : this._t("al_flood_off")));
+    // The rooms held back now: unfold one to see its kinds of alert and when its summary goes out at the latest.
+    const roomName = (id) => (this._status?.rooms || []).find((r) => r.room_id === id)?.name || id;
+    for (const [room, f] of Object.entries(this._status?.floods || {})) {
+      const item = document.createElement("details");
+      item.className = "flood-item";
+      const summary = document.createElement("summary");
+      summary.textContent = this._t("al_flood_room", { room: roomName(room), count: f.count, time: this._time(f.since) });
+      item.append(summary);
+      const kinds = (f.kinds || []).map((k) => this._kindName(k)).join(", ");
+      item.append(this._el("div", "alert-meta", this._t("al_flood_detail", { kinds, time: this._time(f.until) })));
+      flood.append(item);
+    }
+    for (const c of [household, flood]) {
+      const link = this._el("button", "link", this._t("al_change"));
+      link.addEventListener("click", () => this._goTab("settings"));
+      c.append(link);
+    }
+    bottom.append(household, flood, this._alertMatrix());
+    content.append(bottom);
+  }
+
+  /** The household mode: one pill per mode (the chosen one on), the mode in force when automatic. */
+  _alertModes(s) {
+    const card = this._card(this._t("mode_title"), "mdi:home-account");
+    const row = this._el("div", "filters");
+    const chosen = s.household_mode || "auto";
+    for (const mode of ["auto", "home", "away", "vacation", "guests"]) {
+      const label = mode === "auto" ? this._t("mode_auto", { mode: this._t(`mode_${s.mode || "home"}`) }) : this._t(`mode_${mode}`);
+      const b = this._el("button", `pill${mode === chosen ? " on" : ""}`, label);
+      b.setAttribute("aria-pressed", String(mode === chosen));
+      b.addEventListener("click", () => {
+        const entity = Object.values(this._hass.entities || {}).find(
+          (e) => e.platform === "smart_comfort" && e.entity_id.startsWith("select.") && e.translation_key === "household_mode"
+        );
+        this._hass.callService("select", "select_option", { entity_id: entity?.entity_id || "select.smart_comfort_household_mode", option: mode });
+      });
+      row.append(b);
+    }
+    card.append(row);
+    return card;
+  }
+
+  /** What each household mode sends: every severity at home and with guests, the critical ones only when away. */
+  _alertMatrix() {
+    const card = this._card(this._t("al_matrix"), "mdi:table-eye");
+    const grid = this._el("div", "al-matrix");
+    const severities = ["critical", "warning", "info"];
+    grid.append(this._el("span"), ...severities.map((sv) => this._el("b", "", this._options("severity", [sv])[0].label.split(" (")[0])));
+    for (const mode of ["home", "away", "vacation", "guests"]) {
+      grid.append(this._el("span", "", this._t(`mode_${mode}`)));
+      for (const sv of severities) {
+        const sent = sv === "critical" || mode === "home" || mode === "guests";
+        const cell = this._el("span", `dot-cell${sent ? " on" : ""}`, sent ? "●" : "○");
+        cell.setAttribute("aria-label", this._t(sent ? "al_sent" : "al_panel_only"));
+        grid.append(cell);
+      }
+    }
+    card.append(grid, this._el("div", "help", this._t("al_matrix_help")));
+    return card;
   }
 
   /** The per-kind alert sections of a defaults group (living spaces or annexes), reading and writing `draftKey`. */
-  _alertGroup(card, defaults, draftKey, prefix) {
+  _alertGroup(card, defaults, draftKey, prefix, general = {}) {
     for (const kind of this._config.kinds) {
       const own = this._draft[draftKey]?.[kind] || {};
       const settings = merged(defaults[kind], own);
-      this._section(card, `${prefix}:${kind}`, KIND_ICONS[kind], this._kindName(kind), this._alertSummary(kind, settings), (body) =>
+      this._section(card, `${prefix}:${kind}`, KIND_ICONS[kind], this._kindName(kind), this._alertColumns(kind, settings, general), (body) =>
         body.append(
           this._form(
             this._alertSchema(kind, defaults[kind]),

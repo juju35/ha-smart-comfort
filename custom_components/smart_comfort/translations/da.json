@@ -65,7 +65,17 @@
           "flood_guard_minutes": "Oversvømmelsesværn: minutter",
           "household_min_rooms": "Husstandsalarmer: rum",
           "vacation": "Ferie",
-          "guest_margin": "Gæstemargin"
+          "guest_margin": "Gæstemargin",
+          "briefing_time": "Morgenbriefing",
+          "briefing_detail": "Briefingens detalje",
+          "forecast": "Prognose",
+          "day_cutoffs": "Dagtyper",
+          "tariff": "Eltarif",
+          "tariff_tomorrow": "Morgendagens tarif",
+          "tariff_expensive": "Dyre tilstande",
+          "tariff_reduce": "Dyre timer: varme",
+          "tariff_cool_offset": "Dyre timer: køling",
+          "precool_margin": "Forkøling"
         },
         "data_description": {
           "notify": "Hvor advarslerne sendes hen (notify.mobile_app_…, en notify-gruppe…).",
@@ -91,7 +101,17 @@
           "flood_guard_minutes": "Tidsvinduet for oversvømmelsesværnet.",
           "household_min_rooms": "Når så mange opholdsrum er for varme (eller kolde), erstatter én husstandsalarm deres. 0: fra.",
           "vacation": "En boolean, kalender eller tidsplan, der er tændt, betyder ferie (husstandstilstand på Auto): kun kritiske alarmer sendes.",
-          "guest_margin": "Gæstetilstand: alarmerne for varm og for kold kommer så meget tidligere."
+          "guest_margin": "Gæstetilstand: alarmerne for varm og for kold kommer så meget tidligere.",
+          "briefing_time": "Tidspunkt for morgenbeskeden: dagtypen, høj- og lavtemperatur og dagens handlinger. Tom: fra.",
+          "briefing_detail": "Kort: kun dagen. Normal: med handlingerne. Detaljeret: også hvert rums temperatur.",
+          "forecast": "Vejrentitet, hvis prognose briefingen læser (som standard den første vejrentitet for udetemperaturen).",
+          "day_cutoffs": "Forventede højeste temperaturer (°C), under hvilke en dag er kold, kølig, mild, varm; meget varm over den sidste, f.eks. 7, 15, 24, 30.",
+          "tariff": "En sensor eller vælger med den aktuelle tarif (spids / lav, Tempo…), eller en binær sensor, der er tændt i de dyre timer.",
+          "tariff_tomorrow": "Valgfrit: en sensor eller et valg med morgendagens tarif (en Tempo-farve…). Ugen i Tidsplanen viser den, og efter dagsskiftet får de kommende dyre timer dens farve.",
+          "tariff_expensive": "Dens tilstande, der betyder dyrt, f.eks. hp, rouge.",
+          "tariff_reduce": "I de dyre timer er radiatorernes komfort- og eco-setpunkter så meget lavere.",
+          "tariff_cool_offset": "I de dyre timer begynder airconditionanlæggene at køle så meget senere.",
+          "precool_margin": "En varm dag begynder airconditionanlæggene at køle så meget tidligere, før eftermiddagens top."
         }
       },
       "alerts": {
@@ -149,7 +169,9 @@
           "display_off": "Displays slukket fra",
           "display_on": "Displays tændt fra",
           "shower_rise": "Brusebad: stigning i fugtighed",
-          "shower_boost": "Boost efter bad (min)"
+          "shower_boost": "Boost efter bad (min)",
+          "confirm_tries": "Genafsendelser af kommando",
+          "simulation_minutes": "Simuleringens varighed (min)"
         },
         "data_description": {
           "start": "Ventilatorer og luftrensere går på fuld hastighed, når en åbning åbnes, kun mellem disse tidspunkter. Begge tomme: hele dagen.",
@@ -158,7 +180,9 @@
           "night_start": "Mellem disse tidspunkter bruger enhederne deres natindstillinger (roligere hastighed, forudindstilling eller ventilatortilstand), og der er ingen vinduesboost for dem.",
           "display": "Slukkes i timerne „Displays slukket“ på fanen Tidsplan og under rummets lure, tændes igen bagefter.",
           "reset_at": "På dette tidspunkt går enheden tilbage til sin normale tilstand, også efter en manuel ændring (en luftrenser tilbage på auto…).",
-          "shower_rise": "Fugtighedspoint inden for 10 minutter, der tyder på et brusebad: rummets affugtere (og ventilatorer med en badhastighed) boostes. Tom: fra."
+          "shower_rise": "Fugtighedspoint inden for 10 minutter, der tyder på et brusebad: rummets affugtere (og ventilatorer med en badhastighed) boostes. Tom: fra.",
+          "confirm_tries": "En kommando, som enheden ikke viser efter 3 minutter, sendes igen, højst så mange gange; derefter nævner en reparation enheden. 0: aldrig.",
+          "simulation_minutes": "Simuleringen slukker af sig selv efter denne tid. 0: til du slukker den."
         },
         "sections": {
           "climate": {
@@ -172,11 +196,17 @@
               "off_on_open": "Sluk når åben i (min)",
               "min_outdoor": "Min. udetemperatur",
               "night_fan_mode": "Ventilatortilstand om natten",
-              "wait_covers": "Vent på skodderne (min)"
+              "wait_covers": "Vent på skodderne (min)",
+              "max_runtime": "Længste drift (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Betjener også"
             },
             "data_description": {
               "min_outdoor": "Ingen køling, så længe det er køligere udenfor: åbn hellere vinduerne. Tom: altid.",
-              "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke."
+              "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke.",
+              "max_runtime": "Efter at have kørt så længe i træk på Smart Comforts kommando slukker den for at holde pause. 0: ingen grænse.",
+              "rest_time": "Hvor længe den forbliver slukket efter sin længste drift.",
+              "serves": "Andre rum, som denne enhed betjener (et kanalanlæg, en fælles luftrenser): den kører for det rum, der har mest brug for den."
             }
           },
           "fans": {
@@ -193,11 +223,17 @@
               "night_preset": "Forudindstilling om natten",
               "shower_percentage": "Hastighed efter bad",
               "shower_preset": "Forudindstilling efter bad",
-              "wait_covers": "Vent på skodderne (min)"
+              "wait_covers": "Vent på skodderne (min)",
+              "max_runtime": "Længste drift (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Betjener også"
             },
             "description": "Lad „Tænd fra“ og „Sluk under“ være tomme for ventilatorer, der kun styres af vinduerne.",
             "data_description": {
-              "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke."
+              "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke.",
+              "max_runtime": "Efter at have kørt så længe i træk på Smart Comforts kommando slukker den for at holde pause. 0: ingen grænse.",
+              "rest_time": "Hvor længe den forbliver slukket efter sin længste drift.",
+              "serves": "Andre rum, som denne enhed betjener (et kanalanlæg, en fælles luftrenser): den kører for det rum, der har mest brug for den."
             }
           },
           "purifiers": {
@@ -209,10 +245,12 @@
               "keep_on": "Hold tændt",
               "night_percentage": "Hastighed om natten",
               "night_preset": "Forudindstilling om natten",
-              "night_mode": "Tilstandsvalg om natten"
+              "night_mode": "Tilstandsvalg om natten",
+              "serves": "Betjener også"
             },
             "data_description": {
-              "keep_on": "Tænd en luftrenser igen, når den har været slukket i 10 s (strømsvigt, fejl)."
+              "keep_on": "Tænd en luftrenser igen, når den har været slukket i 10 s (strømsvigt, fejl).",
+              "serves": "Andre rum, som denne enhed betjener (et kanalanlæg, en fælles luftrenser): den kører for det rum, der har mest brug for den."
             }
           },
           "dehumidifiers": {
@@ -228,11 +266,17 @@
               "tank": "Sensor for fuld tank",
               "off_on_open": "Sluk når åben i (min)",
               "prefer_airing": "Foretræk udluftning",
-              "airing_wait": "Vent på udluftning (min)"
+              "airing_wait": "Vent på udluftning (min)",
+              "max_runtime": "Længste drift (min)",
+              "rest_time": "Pause (min)",
+              "serves": "Betjener også"
             },
             "data_description": {
               "prefer_airing": "Når udeluften er tørrere, foreslås det at åbne vinduerne, og der ventes så længe før affugtning.",
-              "tank": "Sensor for fuld vandtank: en advarsel, og affugteren lades i fred, indtil den er tømt."
+              "tank": "Sensor for fuld vandtank: en advarsel, og affugteren lades i fred, indtil den er tømt.",
+              "max_runtime": "Efter at have kørt så længe i træk på Smart Comforts kommando slukker den for at holde pause. 0: ingen grænse.",
+              "rest_time": "Hvor længe den forbliver slukket efter sin længste drift.",
+              "serves": "Andre rum, som denne enhed betjener (et kanalanlæg, en fælles luftrenser): den kører for det rum, der har mest brug for den."
             }
           },
           "heating": {
@@ -310,7 +354,16 @@
               "min_illuminance": "Lysere end",
               "wind": "Vindsensor",
               "max_wind": "Trækkes ind fra",
-              "presence": "Tilstedeværelse"
+              "presence": "Tilstedeværelse",
+              "min_position": "Laveste position (%)",
+              "max_position": "Højeste position (%)",
+              "winter": "Vintertilstand",
+              "frost_below": "Hård frost (°C)",
+              "preventive": "Forebyggende lukning (min)",
+              "solar": "Solproduktion",
+              "min_solar": "Solrigt fra (W)",
+              "lock": "Vejrlås",
+              "lock_position": "Låseposition (%)"
             },
             "data_description": {
               "position": "0 % er lukket. Tom: lukket, eller rullet ud for en markise.",
@@ -320,7 +373,16 @@
               "delay": "Minutter en betingelse skal holde, før den lukker eller åbner igen.",
               "illuminance": "Lukker kun, mens det er lysere end tærsklen (rigtig sol, ikke skyer).",
               "wind": "En markise trækkes ind fra denne vindhastighed, indtil 15 min efter den falder, også efter en ændring i hånden.",
-              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure."
+              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure.",
+              "min_position": "Smart Comfort lukker den aldrig mere (planter i vindueskarmen, en udluftningsspalte). Tom: ingen grænse.",
+              "max_position": "Smart Comfort åbner den aldrig mere. Tom: ingen grænse.",
+              "winter": "Åben, mens solen står på facaden, for gratis varme, lukket efter solnedgang og i hård frost. Auto: i fyringssæsonen eller på en dag under 12 °C.",
+              "frost_below": "I vintertilstand lukket uden for solen ved denne udetemperatur eller lavere.",
+              "preventive": "På en varm dag lukket så længe før solen når facaden. 0: fra.",
+              "solar": "En solcelleeffektsensor (W), der viser, om solen skinner, i stedet for eller sammen med lysstyrken.",
+              "min_solar": "Under denne solproduktion er der ikke sol nok til at lukke.",
+              "lock": "Vejrvarslingsenheder (tændt eller orange eller rødt niveau): solafskærmningen kører til sin låseposition og bliver der.",
+              "lock_position": "Hvor den kører hen under en vejrvarsling. Tom: en markise trukket ind, et rullegardin efterladt hvor det er."
             }
           }
         }
@@ -397,7 +459,8 @@
           "heating": "Opvarmning",
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
-          "type": "Type"
+          "type": "Type",
+          "area": "Område"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {
@@ -497,6 +560,7 @@
         "ventilate": "Åbn vinduerne (køligere udenfor)",
         "too_cold": "For koldt",
         "window_open_cold": "Vindue åbent i kulden",
+        "can_close": "Vinduet kan lukkes",
         "co2_high": "Højt CO₂",
         "tvoc_high": "Højt TVOC",
         "hcho_high": "Højt formaldehyd",
@@ -550,6 +614,13 @@
         "heating": "Varme",
         "covers": "Skodder"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Kort",
+        "normal": "Normal",
+        "detailed": "Detaljeret"
+      }
     }
   },
   "entity": {
@@ -596,6 +667,7 @@
           "ventilate": "Åbn vinduerne (køligere udenfor)",
           "too_cold": "For koldt",
           "window_open_cold": "Vindue åbent i kulden",
+          "can_close": "Vinduet kan lukkes",
           "co2_high": "Højt CO₂",
           "tvoc_high": "Højt TVOC",
           "hcho_high": "Højt formaldehyd",
@@ -622,6 +694,25 @@
       },
       "open_since": {
         "name": "{room} åben siden"
+      },
+      "airing": {
+        "name": "{room} udluftning",
+        "state": {
+          "open": "Åbn vinduerne",
+          "keep_open": "Lad vinduerne stå åbne",
+          "close": "Luk vinduerne",
+          "keep_closed": "Lad vinduerne være lukkede"
+        }
+      },
+      "day": {
+        "name": "I dag",
+        "state": {
+          "cold": "Kold",
+          "cool": "Kølig",
+          "mild": "Mild",
+          "hot": "Varm",
+          "very_hot": "Meget varm"
+        }
       }
     },
     "switch": {
@@ -651,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptiv belysning"
+      },
+      "simulation": {
+        "name": "Simulering"
       }
     },
     "button": {
@@ -791,6 +885,10 @@
           "description": "Hvis angivet, kun apparaterne i disse familier."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Send briefingen",
+      "description": "Sender morgenbriefingen nu."
     }
   },
   "common": {
@@ -807,6 +905,8 @@
     "line_ventilate": "{temperature} °C inde, {outdoor} °C ude — åbn vinduerne",
     "line_close_windows": "{outdoor} °C ude, {temperature} °C inde — luk {openings}",
     "line_window_open_cold": "{openings} åben, {outdoor} °C ude",
+    "line_can_close": "CO₂ tilbage på {value} ppm, {outdoor} °C ude — du kan lukke {openings}",
+    "line_can_close_rate": "CO₂ tilbage på {value} ppm ({ach} luftskifter i timen), {outdoor} °C ude — du kan lukke {openings}",
     "line_co2_high": "CO₂ {value} ppm — luft ud",
     "line_tvoc_high": "TVOC {value} µg/m³, over {threshold} µg/m³ — luft ud",
     "line_hcho_high": "Formaldehyd {value} µg/m³, over {threshold} µg/m³ — luft ud",
@@ -829,7 +929,51 @@
     "household_too_cold": "Kuldebølge derhjemme",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} alarmer på {duration}",
-    "line_summary": "{icons} — samlet for at spare dig for notifikationer, rummet er roligt igen"
+    "line_summary": "{icons} — samlet for at spare dig for notifikationer, rummet er roligt igen",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Komfort for i dag",
+    "brief_change_up": "{change} °C varmere end i går",
+    "brief_change_down": "{change} °C koldere end i går",
+    "brief_low": "laveste {low} °C",
+    "brief_tomorrow": "i morgen {high} °C",
+    "brief_air_morning": "Luft ud nu, luk før {at}",
+    "brief_shade": "Skodderne følger solen",
+    "brief_precool": "Forkøling: {rooms} fra {margin} °C under køletærsklen",
+    "brief_night_cooling": "Åbn vinduerne fra {at} for at køle hjemmet ned til natten",
+    "brief_tariff": "Dyre timer: varme {reduce} °C lavere",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Kold dag",
+    "day_cool": "Kølig dag",
+    "day_mild": "Mild dag",
+    "day_hot": "Varm dag",
+    "day_very_hot": "Meget varm dag",
+    "reason_cooling": "Køler: rummet er for varmt",
+    "reason_off_open": "Slukket: et vindue står åbent",
+    "reason_blowing": "Blæser: rummet er varmt",
+    "reason_night": "Mere stille om natten",
+    "reason_boost": "Fuld fart: et vindue er åbent",
+    "reason_purify": "Renser: luften er forurenet",
+    "reason_shower": "Forstærket efter et bad",
+    "reason_drying": "Affugter: rummet er fugtigt",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Frostbeskyttelse",
+    "reason_heat_frost_open": "Frostbeskyttelse: et vindue står åbent",
+    "reason_heat_away": "Ude, {setpoint} °C",
+    "reason_heat_off": "Slukket: ingen varme nødvendig",
+    "reason_shade": "Lukket mod solen",
+    "reason_glare": "Sænket mod blænding",
+    "reason_winter_open": "Åbnet for vintersolen",
+    "reason_winter_close": "Lukket for natten eller kulden",
+    "reason_lock": "Låst af en vejrvarsling",
+    "reason_wind": "Trukket ind på grund af vind",
+    "reason_central_on": "Tændt: et rum kalder på varme",
+    "reason_idle": "Intet at gøre",
+    "reason_manual": "Ændret i hånden: ladet være til {time}",
+    "reason_paused": "Sat på pause til {time}",
+    "reason_boosted": "Forstærket til {time}",
+    "reason_rest": "Pause efter længste drift, til {time}",
+    "reason_unresponsive": "Svarer ikke på sine kommandoer"
   },
   "exceptions": {
     "not_loaded": {
@@ -879,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: sensorer er blevet tavse",
       "description": "Disse sensorer har ikke sendt noget i {hours} t eller mere:\n\n{entities}\n\nDeres sidste værdi stoles ikke længere på: de advarsler, der afhænger af dem, slutter, og apparaterne i deres rum lades, som de er. Tjek batteri eller forbindelse; reparationen forsvinder, så snart de melder igen."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: enheder svarer ikke",
+      "description": "Disse enheder har aldrig vist kommandoen fra Smart Comfort, heller ikke efter {tries} nye forsøg:\n\n{entities}\n\nTjek at de er forbundet og accepterer disse kommandoer. Reparationen forsvinder, så snart de viser en."
     }
   }
 }

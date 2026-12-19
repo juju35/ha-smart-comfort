@@ -14,6 +14,7 @@ subtitle: What Smart Comfort does with air conditioners, fans, purifiers, dehumi
 - **Your hand wins.** Change a device yourself and Smart Comfort leaves it alone for an hour (setting *Manual override*), then takes over again.
 - **Windows matter.** Cooling and drying stop when a window stays open; fans and purifiers get a boost instead.
 - **Nights are quiet.** From 22:00 to 07:00 (the *quiet night*), devices with night settings run quieter: a lower fan speed, a sleep preset, a silent mode.
+- **Checked, not assumed.** A command the device doesn't show after 3 minutes is sent again, up to 3 times (*Command re-sends*); a device that never responds is listed in a repair.
 - **Switch off what you want.** The *Device control* switch stops everything; its menu stops one family only. When you switch a family off, the devices Smart Comfort was running go back to rest — those you changed yourself are left as they are.
 
 > [!TIP]
@@ -38,6 +39,15 @@ Each section below follows the same plan: what the device does, an example, and 
 | **Cool from** / **Off below** | 23 / 21 °C | When it starts and stops cooling |
 | **Min. outdoor temperature** | 18 °C | No cooling while it's cooler than this outside (empty: no limit) |
 | Night fan mode | none | A quieter fan mode during the quiet night, e.g. `silent` |
+
+### Pre-cooling and expensive hours
+
+- **Pre-cooling**: on a hot day (from the [morning briefing](alerts.md)'s forecast), the air conditioner starts 1 °C sooner (**Pre-cooling** in Settings → Morning briefing and tariff), so the room doesn't overheat at the afternoon peak.
+- **Expensive hours**: while your **Electricity tariff** entity is in an expensive state (`hp`, `rouge`…), it starts 1 °C later (**Expensive hours: cooling**). No pre-cooling during them.
+- Smart Comfort learns how fast each room cools down, as it does for the heating: the panel shows how long until the room is at its setpoint.
+
+> [!EXAMPLE]
+> A 31 °C day is forecast. At 13:00 the living room is at 22.6 °C: with pre-cooling, the air conditioner starts (22 °C instead of 23 °C). At 18:00 peak hours begin: it waits until 24 °C before starting again.
 
 ## Fans
 
@@ -105,6 +115,10 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 - **Off when it's warm outside** (16 °C), and never while the air conditioner cools.
 - **Anticipation**: comfort starts early enough for the room to be warm on time — Smart Comfort learns how fast each room warms up.
 - **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
+- **Expensive hours** (any tariff, set once for the home in Settings → Morning briefing and tariff): comfort and eco 1.5 °C lower while the tariff is expensive.
+
+> [!TIP]
+> On a Tempo contract, set **Electricity tariff** to a sensor of the current period and colour (*HP Rouge*, *HC Bleu*…), keep `hp_rouge` in **Expensive states** for red peak hours only, and set **Tomorrow's tariff** to the sensor giving tomorrow's colour: the Schedule then knows a red day is coming.
 - Works with thermostats, pilot wire radiators (by their presets), pellet stoves, and plain heaters on a smart plug.
 
 > [!EXAMPLE]
@@ -174,12 +188,64 @@ The Overview shows it as a pill: amber with the number of rooms calling for heat
 | Position | closed | How far it goes down for the sun (e.g. 20 % to let a little light in) |
 | **Position, window open** | 50 % | No lower than this with a window open behind it |
 
+### Limits and glare
+
+**Lowest position** and **Highest position** keep a cover within a range whatever Smart Comfort does: 20 % keeps a gap for the plants on the sill. A **glare zone** lowers a cover when a low sun dazzles a TV or a desk, even on a cool day; it is set in YAML (see the README's cover options), as a sun azimuth range, the highest elevation and a position.
+
+> [!EXAMPLE]
+> The living room TV faces a south-west window. With a glare zone `azimuth: [200, 250]`, `max_elevation: 25`, `position: 30`, the blind goes down to 30 % on winter afternoons from 15:30, and back up when the sun has gone.
+
+### Winter mode
+
+In winter, shutters can heat and insulate the home for free. Set **Winter mode** to *Auto* (the heating season of the seasonal targets, or a day under 12 °C) or *On*: the cover opens while the sun is on its facade, closes after sunset, and stays closed out of the sun in **Hard cold** (0 °C by default). It opens again in the morning, and never closes on an open window. Awnings have no winter mode.
+
+> [!EXAMPLE]
+> January, 3 °C outside. The south shutters open at 10:00 when the sun reaches them, and the living room gains a degree by the afternoon. At 17:15, after sunset, they close for the night; at 08:30 they open again.
+
+### Preventive closing
+
+On a hot or very hot day (from the forecast, see the [morning briefing](alerts.md)), **Preventive closing** shuts a cover that many minutes before the sun reaches its facade, so the heat never gets in. It needs **Facing**.
+
+> [!EXAMPLE]
+> Preventive closing 60 min on the west shutters: on a 33 °C day they close at about 13:00, an hour before the sun gets round.
+
+### Sunshine from your solar panels
+
+No light sensor? Pick your solar production sensor in **Solar production**: below **Sunny from** (1000 W) it isn't sunny enough to close for the sun.
+
+### Weather lock
+
+Pick weather warning entities in **Weather lock** (a binary sensor or a boolean, or a warning level like orange or red). While a warning is on, the cover goes to its **Lock position** and stays there, even if someone moves it. Without a lock position, an awning is retracted and a shutter is left where it is. Afterwards, the cover goes back to its normal behaviour.
+
+> [!EXAMPLE]
+> A hail warning: with *Lock position* 0, the shutters close to protect the windows and stay closed until the warning ends.
+
 ## Indicator lights and screens
 
 The little lights and screens of your devices (a purifier's ring, a fan's display) are turned off during the quiet night and the naps, then back on. Discover finds them.
 
 > [!EXAMPLE]
 > The bedroom purifier's blue ring keeps you awake: it goes dark at 22:00 and lights up again at 07:00.
+
+## One device for several rooms
+
+A ducted air conditioner, a ventilation unit or a purifier in a hall often serves more than one room. Put it in the room where it is, and list the others in **Also serves** (its **Advanced** settings; `serves:` in YAML). Smart Comfort sends it one command, for the room that needs it most: the warmest for an air conditioner or a fan, the most humid for a dehumidifier, the polluted one for a purifier. The windows that stop it are those of its own room, and the alerts of the rooms it serves count as handled while it works for them.
+
+> [!EXAMPLE]
+> The ducted unit sits in the living room and also serves the bedroom and the office. At 16:00 the living room is at 23 °C but the office at 26 °C: the unit cools, for the office. No "too hot" alert for the office while it does.
+>
+> ```yaml
+> climate:
+>   entity_id: climate.ducted
+>   serves: [Bedroom, Office]
+> ```
+
+## A rest after a long run
+
+Some devices shouldn't run for hours on end (a portable air conditioner that overheats, a dehumidifier with a small compressor). Set **Longest run (min)** and **Rest (min)** on an air conditioner, a fan or a dehumidifier: after running that long in a row on Smart Comfort's command, it's turned off for its rest, then what the room needs applies again. 0 (the default) means no limit. Set it in **Settings → Device control** for a whole family, or on one device.
+
+> [!EXAMPLE]
+> The bedroom's portable air conditioner with *Longest run* 120 and *Rest* 15: it cools from 14:00, rests from 16:00 to 16:15, then cools again if the room is still warm. The Activity tab shows "Off: resting after its longest run".
 
 ## Pause or boost for a while
 

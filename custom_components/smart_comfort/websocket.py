@@ -31,6 +31,12 @@ GENERAL_DEFAULTS = {
     k.CONF_FLOOD_MINUTES: k.DEFAULT_FLOOD_MINUTES,
     k.CONF_HOUSEHOLD_ROOMS: k.DEFAULT_HOUSEHOLD_ROOMS,
     k.CONF_GUEST_MARGIN: k.DEFAULT_GUEST_MARGIN,
+    k.CONF_BRIEFING_DETAIL: k.DEFAULT_BRIEFING_DETAIL,
+    k.CONF_DAY_CUTOFFS: ", ".join(f"{c:g}" for c in k.DEFAULT_DAY_CUTOFFS),
+    k.CONF_TARIFF_EXPENSIVE: ", ".join(k.DEFAULT_TARIFF_EXPENSIVE),
+    k.CONF_TARIFF_REDUCE: k.DEFAULT_TARIFF_REDUCE,
+    k.CONF_TARIFF_COOL: k.DEFAULT_TARIFF_COOL,
+    k.CONF_PRECOOL_MARGIN: k.DEFAULT_PRECOOL_MARGIN,
     k.CONF_SNOOZE_DURATION: k.DEFAULT_SNOOZE,
     k.CONF_STARTUP_GRACE: k.DEFAULT_STARTUP_GRACE,
     k.CONF_STALE_AFTER: k.DEFAULT_STALE_AFTER,
@@ -64,6 +70,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_discover)
     websocket_api.async_register_command(hass, ws_activity)
     websocket_api.async_register_command(hass, ws_header)
+    websocket_api.async_register_command(hass, ws_suggestion)
 
 
 @websocket_api.require_admin
@@ -241,3 +248,22 @@ def ws_header(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
     entry = _entry(hass)
     mode = entry.options.get(k.CONF_HIDE_HEADER, "off") if entry is not None else "off"
     connection.send_result(msg["id"], {k.CONF_HIDE_HEADER: mode})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{k.DOMAIN}/suggestion",
+        vol.Required("suggestion"): str,
+        vol.Required("accept"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Accept (the setting changed) or dismiss a learned suggestion."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
+        return
+    done = await entry.runtime_data.async_suggestion(msg["suggestion"], msg["accept"])
+    connection.send_result(msg["id"], {"done": done})

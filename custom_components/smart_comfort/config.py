@@ -30,6 +30,8 @@ from .const import (
     CONF_BACKUP,
     CONF_BACKUP_MARGIN,
     CONF_BOOST_MODE,
+    CONF_BRIEFING_DETAIL,
+    CONF_BRIEFING_TIME,
     CONF_CENTRAL_HEATING,
     CONF_CLEAR_WHEN_RESOLVED,
     CONF_CLIMATE,
@@ -40,12 +42,14 @@ from .const import (
     CONF_CO2,
     CONF_COMFORT,
     CONF_COMFORT_PRESET,
+    CONF_CONFIRM_TRIES,
     CONF_CONTROL,
     CONF_COOL_ABOVE,
     CONF_COVERS,
     CONF_CRITICAL_REMINDERS,
     CONF_CRITICAL_VOLUME,
     CONF_DAY,
+    CONF_DAY_CUTOFFS,
     CONF_DAY_KELVIN,
     CONF_DAYS,
     CONF_DEHUMIDIFIERS,
@@ -68,8 +72,11 @@ from .const import (
     CONF_FAULT_AFTER,
     CONF_FLOOD_COUNT,
     CONF_FLOOD_MINUTES,
+    CONF_FORECAST,
     CONF_FROST,
+    CONF_FROST_BELOW,
     CONF_FROST_PRESET,
+    CONF_GLARE,
     CONF_GUEST_MARGIN,
     CONF_HCHO,
     CONF_HEATING,
@@ -82,15 +89,22 @@ from .const import (
     CONF_KEEP_ON,
     CONF_LIGHTING,
     CONF_LIGHTS,
+    CONF_LOCK,
+    CONF_LOCK_POSITION,
     CONF_MANUAL_OVERRIDE,
     CONF_MAX_AIR,
+    CONF_MAX_ELEVATION,
     CONF_MAX_NOISE,
     CONF_MAX_OUTDOOR,
+    CONF_MAX_POSITION,
+    CONF_MAX_RUNTIME,
     CONF_MAX_WIND,
     CONF_MIN_ELEVATION,
     CONF_MIN_ILLUMINANCE,
     CONF_MIN_INDOOR,
     CONF_MIN_OUTDOOR,
+    CONF_MIN_POSITION,
+    CONF_MIN_SOLAR,
     CONF_MODE,
     CONF_MODE_SELECT,
     CONF_MORNING,
@@ -140,30 +154,36 @@ from .const import (
     CONF_PM25,
     CONF_POSITION,
     CONF_POWER,
+    CONF_PRECOOL_MARGIN,
     CONF_PREFER_AIRING,
     CONF_PREHEAT,
     CONF_PREHEAT_MAX,
     CONF_PRESENCE,
     CONF_PRESENCE_LIGHTS,
     CONF_PRESET,
+    CONF_PREVENTIVE,
     CONF_PURIFIERS,
     CONF_QUIET_END,
     CONF_QUIET_MORNING,
     CONF_QUIET_START,
     CONF_REMINDER,
     CONF_RESET_AT,
+    CONF_REST_TIME,
     CONF_ROOM_ABOVE,
     CONF_ROOMS,
     CONF_SCHEDULE,
     CONF_SCHEDULE_OFF,
     CONF_SEASONAL,
+    CONF_SERVES,
     CONF_SETPOINT,
     CONF_SEVERITY,
     CONF_SHOWER_BOOST,
     CONF_SHOWER_PERCENTAGE,
     CONF_SHOWER_PRESET,
     CONF_SHOWER_RISE,
+    CONF_SIMULATION_MINUTES,
     CONF_SNOOZE_DURATION,
+    CONF_SOLAR,
     CONF_STALE_AFTER,
     CONF_START,
     CONF_STARTUP_GRACE,
@@ -174,6 +194,11 @@ from .const import (
     CONF_TANK,
     CONF_TARGET_HUMIDITY,
     CONF_TARGETS,
+    CONF_TARIFF,
+    CONF_TARIFF_COOL,
+    CONF_TARIFF_EXPENSIVE,
+    CONF_TARIFF_REDUCE,
+    CONF_TARIFF_TOMORROW,
     CONF_TEMPERATURE,
     CONF_TEMPO,
     CONF_TEMPO_PREHEAT,
@@ -189,23 +214,30 @@ from .const import (
     CONF_WAIT_COVERS,
     CONF_WARMTH,
     CONF_WIND,
+    CONF_WINTER,
     DEFAULT_ALERTS,
     DEFAULT_ANNEX_ALERTS,
+    DEFAULT_BRIEFING_DETAIL,
     DEFAULT_CONTROL,
     DEFAULT_CRITICAL_REMINDERS,
     DEFAULT_CRITICAL_VOLUME,
+    DEFAULT_DAY_CUTOFFS,
     DEFAULT_DIGEST_WINDOW,
     DEFAULT_FLOOD_COUNT,
     DEFAULT_FLOOD_MINUTES,
     DEFAULT_GUEST_MARGIN,
     DEFAULT_HOUSEHOLD_ROOMS,
     DEFAULT_LIGHTING,
+    DEFAULT_PRECOOL_MARGIN,
     DEFAULT_REMINDER,
     DEFAULT_SEASONAL,
     DEFAULT_SNOOZE,
     DEFAULT_STALE_AFTER,
     DEFAULT_STARTUP_GRACE,
     DEFAULT_TAG,
+    DEFAULT_TARIFF_COOL,
+    DEFAULT_TARIFF_EXPENSIVE,
+    DEFAULT_TARIFF_REDUCE,
     FACING_HALF_WIDTH,
     FACINGS,
     GAS_PPB,
@@ -222,6 +254,7 @@ from .const import (
     SEASON_SUMMER,
     SEVERITY_INFO,
     WEEKDAYS,
+    WINTER_OFF,
 )
 
 
@@ -338,6 +371,10 @@ class ClimateDevice:
     min_outdoor: float | None = None
     # Minutes it waits, before cooling, for the room's covers closing for the sun.
     wait_covers: int = 15
+    # Other rooms it serves (ids), and its safety limit: off for rest_time minutes after max_runtime on (0: none).
+    serves: tuple[str, ...] = ()
+    max_runtime: int = 0
+    rest_time: int = 15
 
 
 @dataclass(frozen=True)
@@ -359,6 +396,9 @@ class FanDevice:
     shower_preset: str | None = None
     # Minutes it waits, before blowing for the heat, for the room's covers closing for the sun.
     wait_covers: int = 15
+    serves: tuple[str, ...] = ()
+    max_runtime: int = 0
+    rest_time: int = 15
 
     @property
     def quiet(self) -> bool:
@@ -385,6 +425,7 @@ class PurifierDevice:
     night_mode: str | None = None
     display: str | None = None
     reset_at: time | None = None
+    serves: tuple[str, ...] = ()
 
     @property
     def quiet(self) -> bool:
@@ -412,10 +453,29 @@ class DehumidifierDevice:
     airing_wait: int = 30
     display: str | None = None
     reset_at: time | None = None
+    serves: tuple[str, ...] = ()
+    max_runtime: int = 0
+    rest_time: int = 15
 
     @property
     def quiet(self) -> bool:
         return self.night_off or bool(self.night_mode)
+
+
+@dataclass(frozen=True)
+class Glare:
+    """Where the sun dazzles (a TV, a desk): its azimuth range and highest elevation; the cover then goes no higher than
+    `position`."""
+
+    azimuth: tuple[float, float]
+    max_elevation: float = 30.0
+    position: int = 20
+
+    def reaches(self, azimuth: float, elevation: float) -> bool:
+        start, end = self.azimuth[0] % 360, self.azimuth[1] % 360
+        azimuth %= 360
+        inside = start <= azimuth <= end if start <= end else azimuth >= start or azimuth <= end
+        return inside and 0 <= elevation <= self.max_elevation
 
 
 @dataclass(frozen=True)
@@ -444,6 +504,28 @@ class CoverDevice:
     presence: str | None = None
     display: str | None = None
     reset_at: time | None = None
+    # Positions it is kept within (None: no limit), its glare zones, the winter mode and its hard cold.
+    min_position: int | None = None
+    max_position: int | None = None
+    glare: tuple[Glare, ...] = ()
+    winter: str = WINTER_OFF
+    frost_below: float = 0.0
+    # Closed this many minutes before the sun reaches its facade on a hot day (0: off).
+    preventive: int = 0
+    # Sunshine from a solar production sensor (W): below min_solar it isn't sunny.
+    solar: str | None = None
+    min_solar: float = 1000.0
+    # Weather warnings that move it to lock_position (None: an awning retracted, another left where it is) and hold it.
+    lock: tuple[str, ...] = ()
+    lock_position: int | None = None
+
+    def clamp(self, position: int) -> int:
+        """A position within its limits."""
+        if self.min_position is not None:
+            position = max(position, self.min_position)
+        if self.max_position is not None:
+            position = min(position, self.max_position)
+        return position
 
     @property
     def gap(self) -> float:
@@ -462,8 +544,8 @@ class CoverDevice:
 
     @property
     def entities(self) -> tuple[str, ...]:
-        """The entities it reads (illuminance, wind, presence)."""
-        return tuple(e for e in (self.illuminance, self.wind, self.presence) if e)
+        """The entities it reads (illuminance, wind, presence, solar production, weather lock)."""
+        return (*(e for e in (self.illuminance, self.wind, self.presence, self.solar) if e), *self.lock)
 
 
 def cover_azimuth(facing: Any, azimuth: Any) -> tuple[float, float] | None:
@@ -783,6 +865,18 @@ class Settings:
     # Vacation: an entity on (boolean, calendar…) means vacation; guests tighten the comfort thresholds by the margin.
     vacation: str | None = None
     guest_margin: float = DEFAULT_GUEST_MARGIN
+    # Morning briefing (time None: off), its weather entity and the day types' cutoffs.
+    briefing_time: time | None = None
+    briefing_detail: str = DEFAULT_BRIEFING_DETAIL
+    forecast: str | None = None
+    day_cutoffs: tuple[float, ...] = DEFAULT_DAY_CUTOFFS
+    # Electricity tariff: its entity, the states that are expensive, what they change; pre-cooling on hot days.
+    tariff: str | None = None
+    tariff_expensive: tuple[str, ...] = DEFAULT_TARIFF_EXPENSIVE
+    tariff_tomorrow: str | None = None
+    tariff_reduce: float = DEFAULT_TARIFF_REDUCE
+    tariff_cool_offset: float = DEFAULT_TARIFF_COOL
+    precool_margin: float = DEFAULT_PRECOOL_MARGIN
     snooze: int = DEFAULT_SNOOZE
     quiet_start: time | None = None
     quiet_end: time | None = None
@@ -815,6 +909,10 @@ class Settings:
     # Shower detection: humidity rise (points within SHOWER_WINDOW minutes; None: off) and the boost minutes.
     shower_rise: float | None = 10.0
     shower_boost: int = 30
+    # A command sent again while the device doesn't show it, this many times at most (0: never).
+    confirm_tries: int = 3
+    # Simulation: off by itself after this many minutes (0: until turned off).
+    simulation_minutes: int = 240
     # The central heating switch driven from the heaters' demand (None: none).
     central: CentralHeating | None = None
 
@@ -904,6 +1002,7 @@ def _room(
             reset_at=parse_time(c[CONF_RESET_AT]),
             min_outdoor=_float(c.get(CONF_MIN_OUTDOOR)),
             wait_covers=_wait(c[CONF_WAIT_COVERS]),
+            **_shared(c, own, safety=True),
         )
     fans = []
     for entity_id, own in _device_items(raw.get(CONF_FANS)):
@@ -925,6 +1024,7 @@ def _room(
                 shower_percentage=_int(f[CONF_SHOWER_PERCENTAGE]),
                 shower_preset=f[CONF_SHOWER_PRESET] or None,
                 wait_covers=_wait(f[CONF_WAIT_COVERS]),
+                **_shared(f, own, safety=True),
             )
         )
     purifiers = []
@@ -945,6 +1045,7 @@ def _room(
                 night_mode=p[CONF_NIGHT_MODE] or None,
                 display=p[CONF_DISPLAY] or None,
                 reset_at=parse_time(p[CONF_RESET_AT]),
+                **_shared(p, own, safety=False),
             )
         )
     dehumidifiers = []
@@ -966,6 +1067,7 @@ def _room(
                 airing_wait=int(d[CONF_AIRING_WAIT]),
                 display=d[CONF_DISPLAY] or None,
                 reset_at=parse_time(d[CONF_RESET_AT]),
+                **_shared(d, own, safety=True),
             )
         )
     heating = []
@@ -1037,6 +1139,23 @@ def _room(
                 wind=v[CONF_WIND] or None,
                 max_wind=float(v[CONF_MAX_WIND] or 0),
                 presence=v[CONF_PRESENCE] or None,
+                min_position=_int(v[CONF_MIN_POSITION]),
+                max_position=_int(v[CONF_MAX_POSITION]),
+                glare=tuple(
+                    Glare(
+                        azimuth=(float(g[CONF_AZIMUTH][0]), float(g[CONF_AZIMUTH][1])),
+                        max_elevation=float(g.get(CONF_MAX_ELEVATION, 30.0)),
+                        position=int(g.get(CONF_POSITION, 20)),
+                    )
+                    for g in own.get(CONF_GLARE) or []
+                ),
+                winter=str(v[CONF_WINTER] or WINTER_OFF),
+                frost_below=float(v[CONF_FROST_BELOW] if v[CONF_FROST_BELOW] is not None else 0.0),
+                preventive=int(v[CONF_PREVENTIVE] or 0),
+                solar=v[CONF_SOLAR] or None,
+                min_solar=float(v[CONF_MIN_SOLAR] or 0),
+                lock=_ids(v[CONF_LOCK]),
+                lock_position=_int(v[CONF_LOCK_POSITION]),
             )
         )
     openings = raw.get(CONF_OPENINGS) or []
@@ -1077,6 +1196,17 @@ def _room(
     )
 
 
+def _shared(raw: Mapping[str, Any], own: Mapping[str, Any], safety: bool) -> dict[str, Any]:
+    """The rooms a device also serves (its own setting: ids, or names turned into ids) and, for those that run on
+    (`safety`), its longest run in a row and the rest after it (`raw`: its settings merged with the defaults)."""
+    out: dict[str, Any] = {"serves": tuple(dict.fromkeys(slugify(r) for r in _ids(own.get(CONF_SERVES))))}
+    if safety:
+        out["max_runtime"] = int(raw.get(CONF_MAX_RUNTIME) or 0)
+        rest = raw.get(CONF_REST_TIME)
+        out["rest_time"] = int(rest) if rest is not None else 15
+    return out
+
+
 def _wait(value: Any) -> int:
     """Minutes a device waits for the covers: empty is the default (15), 0 doesn't wait."""
     return DEFAULT_CONTROL[CONF_CLIMATE][CONF_WAIT_COVERS] if value is None else int(value)
@@ -1084,20 +1214,36 @@ def _wait(value: Any) -> int:
 
 def _minutes_list(value: Any) -> tuple[int, ...]:
     """Minutes from a list or a text such as "15, 30, 60" (the panel's field); bad items are skipped."""
+    out = []
+    for item in _texts(value):
+        try:
+            minutes = int(item)
+        except ValueError:
+            continue
+        if minutes > 0:
+            out.append(minutes)
+    return tuple(out)
+
+
+def _texts(value: Any) -> tuple[str, ...]:
+    """Words from a list or a text such as "hp, rouge" (the panel's field)."""
     if value is None:
         return ()
     if isinstance(value, str):
         value = value.replace(";", ",").split(",")
     elif not isinstance(value, (list, tuple)):
         value = [value]
+    return tuple(t for v in value if (t := str(v).strip()))
+
+
+def _numbers(value: Any) -> tuple[float, ...]:
+    """Numbers from a list or a text such as "7, 15, 24, 30"; bad items are skipped."""
     out = []
-    for item in value:
+    for item in _texts(value):
         try:
-            minutes = int(str(item).strip())
+            out.append(float(item.replace(",", ".")))
         except ValueError:
             continue
-        if minutes > 0:
-            out.append(minutes)
     return tuple(out)
 
 
@@ -1204,6 +1350,19 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         household_rooms=int(options.get(CONF_HOUSEHOLD_ROOMS, DEFAULT_HOUSEHOLD_ROOMS)),
         vacation=options.get(CONF_VACATION) or None,
         guest_margin=float(options.get(CONF_GUEST_MARGIN, DEFAULT_GUEST_MARGIN)),
+        briefing_time=parse_time(options.get(CONF_BRIEFING_TIME)),
+        briefing_detail=str(options.get(CONF_BRIEFING_DETAIL) or DEFAULT_BRIEFING_DETAIL),
+        forecast=options.get(CONF_FORECAST)
+        or next((e for e in _ids(options.get(CONF_OUTDOOR)) if e.startswith("weather.")), None),
+        day_cutoffs=tuple(sorted(_numbers(options.get(CONF_DAY_CUTOFFS)) or DEFAULT_DAY_CUTOFFS)),
+        tariff=options.get(CONF_TARIFF) or None,
+        tariff_tomorrow=options.get(CONF_TARIFF_TOMORROW) or None,
+        tariff_expensive=tuple(
+            slugify(v) for v in _texts(options.get(CONF_TARIFF_EXPENSIVE, DEFAULT_TARIFF_EXPENSIVE))
+        ),
+        tariff_reduce=float(options.get(CONF_TARIFF_REDUCE, DEFAULT_TARIFF_REDUCE)),
+        tariff_cool_offset=float(options.get(CONF_TARIFF_COOL, DEFAULT_TARIFF_COOL)),
+        precool_margin=float(options.get(CONF_PRECOOL_MARGIN, DEFAULT_PRECOOL_MARGIN)),
         snooze=int(options.get(CONF_SNOOZE_DURATION, DEFAULT_SNOOZE)),
         quiet_start=parse_time(options.get(CONF_QUIET_START)),
         quiet_end=parse_time(options.get(CONF_QUIET_END)),
@@ -1229,6 +1388,8 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         transition=int(lighting[CONF_TRANSITION]),
         shower_rise=_float(control[CONF_SHOWER_RISE]) or None,
         shower_boost=int(control[CONF_SHOWER_BOOST]),
+        confirm_tries=int(control.get(CONF_CONFIRM_TRIES) or 0),
+        simulation_minutes=int(control.get(CONF_SIMULATION_MINUTES) or 0),
         central=_central(control[CONF_CENTRAL_HEATING], rooms),
     )
 
