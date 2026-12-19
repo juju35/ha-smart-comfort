@@ -160,6 +160,9 @@ export const STYLE = `
   .rdetail .device-state { white-space: normal; }
   .rdetail .link { all: unset; margin-top: 8px; display: inline-block; color: var(--primary-color); cursor: pointer; font-size: 12px; }
   .rdetail .link:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  .today-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.2)); font-size: 14px; }
+  .today-row:first-of-type { margin-top: 8px; }
+  .today-text { flex: 1; min-width: 0; }
   .rscore { flex: none; font-size: 12px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
   @media (max-width: 600px) { .topbar .shscene { display: none; } .topbar .shhead { right: 96px; } }
   .content { max-width: 1040px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }

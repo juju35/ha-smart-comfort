@@ -10,6 +10,9 @@
 ### Features
 - **Flood guard**: past 5 alerts in 30 minutes for one room (`flood_guard_count`, `flood_guard_minutes`), its new alerts stay quiet and one summary goes out once the room settles (at the latest after 2 hours).
 - **Household mode** (`select.smart_comfort_household_mode`): Auto, Home, Away, Vacation, Guests. Auto follows the new `vacation` entity (a boolean, calendar or schedule) and `presence`; Away and Vacation send only critical alerts; Guests make too hot and too cold come sooner by `guest_margin` (1 °C). Kept across restarts; a pill of the Overview opens the five choices.
+- **Morning briefing** (`briefing_time`, `briefing_detail`): each morning one quiet notification with the day's type from the forecast (`forecast`, `day_cutoffs`: cold, cool, mild, hot, very hot), its high and low, the change since yesterday and tomorrow's high, and the gestures of the day (air now and close before…, the shutters follow the sun, pre-cooling, open in the evening for night cooling, the expensive hours). `sensor.smart_comfort_today`, `smart_comfort.send_briefing`, and a **Today** card in the Overview.
+- **Electricity tariff** (`tariff`, `tariff_expensive`): during the expensive hours, the heaters' comfort and eco setpoints are lower (`tariff_reduce`, 1.5 °C) and the air conditioners start later (`tariff_cool_offset`, 1 °C).
+- **Pre-cooling**: on a hot day, the air conditioners start sooner (`precool_margin`, 1 °C). Smart Comfort learns each room's cooling rate as it does the heating's; the rooms' status gives the time left to the setpoint (`eta`).
 - **Panel**: a household alert on one line for its rooms; *quiet: flood guard* and *reminder N* on the alerts concerned; the new options in **Settings → Notifications**. The panel's status gives `household_mode`, `mode`, `household_alerts` and `floods`.
 
 ## 3.1.2 - 2026-12-18

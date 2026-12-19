@@ -30,6 +30,19 @@ CONF_HOUSEHOLD_ROOMS: Final = "household_min_rooms"
 # Household mode: a boolean or calendar on means vacation; the guests mode tightens the comfort thresholds by this.
 CONF_VACATION: Final = "vacation"
 CONF_GUEST_MARGIN: Final = "guest_margin"
+# Morning briefing: sent at briefing_time (none: off), from the forecast of a weather entity (the first of
+# outdoor_temperature by default); the day's type from its high against day_cutoffs.
+CONF_BRIEFING_TIME: Final = "briefing_time"
+CONF_BRIEFING_DETAIL: Final = "briefing_detail"
+CONF_FORECAST: Final = "forecast"
+CONF_DAY_CUTOFFS: Final = "day_cutoffs"
+# Electricity tariff: while the entity's state is one of tariff_expensive, the heaters' comfort and eco setpoints
+# are lowered and the air conditioners start later. Pre-cooling: on hot days they start this much earlier.
+CONF_TARIFF: Final = "tariff"
+CONF_TARIFF_EXPENSIVE: Final = "tariff_expensive"
+CONF_TARIFF_REDUCE: Final = "tariff_reduce"
+CONF_TARIFF_COOL: Final = "tariff_cool_offset"
+CONF_PRECOOL_MARGIN: Final = "precool_margin"
 CONF_SNOOZE_DURATION: Final = "snooze_duration"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
@@ -349,6 +362,14 @@ DEFAULT_FLOOD_MINUTES: Final = 30
 FLOOD_SUMMARY_AFTER: Final = 120
 DEFAULT_HOUSEHOLD_ROOMS: Final = 3
 DEFAULT_GUEST_MARGIN: Final = 1.0
+DEFAULT_BRIEFING_DETAIL: Final = "normal"
+BRIEFING_DETAILS: Final = ("summary", "normal", "detailed")
+# Forecast high (°C) under which a day is cold, cool, mild, hot; very hot above the last one.
+DEFAULT_DAY_CUTOFFS: Final = (7.0, 15.0, 24.0, 30.0)
+DEFAULT_TARIFF_EXPENSIVE: Final = ("hp", "heures_pleines", "peak", "on_peak", "rouge", "red", "rouge_hp", "hp_rouge")
+DEFAULT_TARIFF_REDUCE: Final = 1.5
+DEFAULT_TARIFF_COOL: Final = 1.0
+DEFAULT_PRECOOL_MARGIN: Final = 1.0
 DEFAULT_SNOOZE: Final = 240
 DEFAULT_MANUAL_OVERRIDE: Final = 60
 DEFAULT_STALE_AFTER: Final = 240
@@ -775,6 +796,7 @@ SERVICE_SNOOZE: Final = "snooze"
 SERVICE_UNSNOOZE: Final = "unsnooze"
 SERVICE_ACKNOWLEDGE: Final = "acknowledge"
 SERVICE_NOTIFY_NOW: Final = "notify_now"
+SERVICE_SEND_BRIEFING: Final = "send_briefing"
 SERVICE_GET_CONFIG: Final = "get_config"
 SERVICE_RELOAD: Final = "reload"
 SERVICE_PAUSE_CONTROL: Final = "pause_control"

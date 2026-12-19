@@ -217,3 +217,21 @@ test("household alert: one row for the living spaces too hot at once; the househ
   assert.equal(mode.children[0].className, "pill part");
   assert.deepEqual(mode.all((e) => e.className.startsWith("crow")).map((e) => e.className), ["crow on", "crow", "crow", "crow", "crow"]);
 });
+
+test("today: the day's title, its facts, its gestures to do or automatic, the expensive hours", () => {
+  const status = {
+    ...STATUS,
+    expensive: true,
+    day: {
+      type: "very_hot", title: "Very hot day · 31.0 °C", high: 31, low: 18, change: 4, tomorrow_high: 33,
+      actions: [{ key: "air_morning", at: "10:00", auto: false, text: "10:00 Air the rooms now" }, { key: "shade", auto: true, text: "The shutters follow the sun" }],
+    },
+  };
+  const { content } = overview("", status);
+  const card = content.all((e) => e.className === "card" && e.all((x) => x.className === "today-row").length)[0];
+  assert.ok(card, "a Today card");
+  assert.equal(card.all((e) => e.className === "alert-title")[0].textContent, "Very hot day · 31.0 °C");
+  assert.equal(card.all((e) => e.className === "alert-meta")[0].textContent, "low 18 °C · 4 °C warmer than yesterday · tomorrow 33 °C");
+  assert.deepEqual(card.all((e) => e.className === "today-row").map((r) => r.textContent), ["10:00 Air the rooms nowto do", "The shutters follow the sunautomatic"]);
+  assert.match(card.all((e) => e.className === "gain")[0].textContent, /Expensive hours/);
+});

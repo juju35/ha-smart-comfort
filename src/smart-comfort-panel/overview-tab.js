@@ -61,7 +61,9 @@ export class SmartComfortPanelOverview {
     // one that gains the most points first; the rooms by type in columns, each with its score, and the outdoor places.
     const score = this._ovScore(s);
     this._ovClock(s);
-    content.append(this._ovSummary(s, score), this._ovPriority(s, score), this._ovGroups(s, score));
+    content.append(this._ovSummary(s, score));
+    if (s.day) content.append(this._ovToday(s));
+    content.append(this._ovPriority(s, score), this._ovGroups(s, score));
 
     if (s.last_notification) {
       const last = this._card(this._t("last_notification"), "mdi:bell-outline");
@@ -262,6 +264,32 @@ export class SmartComfortPanelOverview {
       footer.append(this._button(this._t("unsnooze"), () => this._service("unsnooze")));
     }
     card.append(footer);
+    return card;
+  }
+
+  /** Today: the day's type and high from the forecast, its gestures (to do or automatic), the expensive hours. */
+  _ovToday(s) {
+    const d = s.day;
+    const card = this._card(this._t("today"), "mdi:weather-partly-cloudy");
+    const tone = ["hot", "very_hot"].includes(d.type) ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good";
+    const head = this._el("div", `prow ${tone}`);
+    const badge = this._el("span", "kbadge");
+    badge.append(this._iconOf(["hot", "very_hot"].includes(d.type) ? "mdi:weather-sunny" : d.type ? "mdi:weather-partly-cloudy" : "mdi:weather-cloudy-alert"));
+    const body = this._el("div", "alert-body");
+    body.append(this._el("div", "alert-title", d.title || ""));
+    const facts = [];
+    if (d.low != null) facts.push(this._t("today_low", { low: this._format(d.low, 1) }));
+    if (d.change != null && Math.abs(d.change) >= 0.5) facts.push(this._t(d.change > 0 ? "today_up" : "today_down", { n: this._format(Math.abs(d.change), 1) }));
+    if (d.tomorrow_high != null) facts.push(this._t("today_tomorrow", { high: this._format(d.tomorrow_high, 1) }));
+    if (facts.length) body.append(this._el("div", "alert-meta", facts.join(" · ")));
+    head.append(badge, body);
+    if (s.expensive) head.append(this._el("span", "gain", this._t("expensive_now")));
+    card.append(head);
+    for (const a of d.actions || []) {
+      const row = this._el("div", "today-row");
+      row.append(this._el("span", "today-text", a.text || a.key), this._el("span", `rhold${a.auto ? " boost" : ""}`, this._t(a.auto ? "auto" : "to_do")));
+      card.append(row);
+    }
     return card;
   }
 

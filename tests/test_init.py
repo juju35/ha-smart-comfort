@@ -1737,3 +1737,40 @@ async def test_household_mode_select(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert entry.runtime_data.household_mode == "guests"
+
+
+async def test_briefing_tariff_and_day_sensor(hass: HomeAssistant, notify) -> None:
+    """The forecast read from the weather entity, the day sensor, the briefing sent on demand, the expensive hours."""
+    from homeassistant.core import SupportsResponse
+
+    today = dt_util.now().replace(hour=12, minute=0, second=0, microsecond=0)
+    forecast = {
+        "weather.home": {
+            "forecast": [
+                {"datetime": today.isoformat(), "temperature": 31.0, "templow": 18.0},
+                {"datetime": (today + timedelta(days=1)).isoformat(), "temperature": 33.0, "templow": 19.0},
+            ]
+        }
+    }
+    calls = async_mock_service(
+        hass, "weather", "get_forecasts", response=forecast, supports_response=SupportsResponse.ONLY
+    )
+    _states(hass)
+    hass.states.async_set("sensor.tarif", "HP")
+    entry = await _setup(
+        hass, {**OPTIONS, "forecast": "weather.home", "tariff": "sensor.tarif", "briefing_time": "07:00"}
+    )
+    manager = entry.runtime_data
+    await manager._refresh_forecast(dt_util.utcnow(), force=True)
+    await _evaluate(hass, entry)
+    assert {c.data["type"] for c in calls} == {"daily", "hourly"}
+    assert manager.day.kind == "very_hot" and manager.day.high == 31.0 and manager.day.tomorrow_high == 33.0
+    state = hass.states.get("sensor.smart_comfort_today")
+    assert state.state == "very_hot" and state.attributes["expensive"] is True
+    # Expensive hours: cooling later, heating lower (no pre-cooling while expensive).
+    assert manager.offsets() == (1.0, -1.5)
+    hass.states.async_set("sensor.tarif", "HC")
+    assert manager.offsets() == (-1.0, 0.0)
+    await hass.services.async_call(DOMAIN, "send_briefing", {}, blocking=True)
+    await hass.async_block_till_done()
+    assert notify[-1].data["title"] == "Very hot day · 31.0 °C"

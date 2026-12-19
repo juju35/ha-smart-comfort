@@ -39,6 +39,15 @@ Each section below follows the same plan: what the device does, an example, and 
 | **Min. outdoor temperature** | 18 °C | No cooling while it's cooler than this outside (empty: no limit) |
 | Night fan mode | none | A quieter fan mode during the quiet night, e.g. `silent` |
 
+### Pre-cooling and expensive hours
+
+- **Pre-cooling**: on a hot day (from the [morning briefing](alerts.md)'s forecast), the air conditioner starts 1 °C sooner (**Pre-cooling** in Settings → Morning briefing and tariff), so the room doesn't overheat at the afternoon peak.
+- **Expensive hours**: while your **Electricity tariff** entity is in an expensive state (`hp`, `rouge`…), it starts 1 °C later (**Expensive hours: cooling**). No pre-cooling during them.
+- Smart Comfort learns how fast each room cools down, as it does for the heating: the panel shows how long until the room is at its setpoint.
+
+> [!EXAMPLE]
+> A 31 °C day is forecast. At 13:00 the living room is at 22.6 °C: with pre-cooling, the air conditioner starts (22 °C instead of 23 °C). At 18:00 peak hours begin: it waits until 24 °C before starting again.
+
 ## Fans
 
 **On when the room is warm, and full speed while a window is open** during the day (09:00–21:00), to bring the fresh air in.
@@ -105,6 +114,7 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 - **Off when it's warm outside** (16 °C), and never while the air conditioner cools.
 - **Anticipation**: comfort starts early enough for the room to be warm on time — Smart Comfort learns how fast each room warms up.
 - **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
+- **Expensive hours** (any tariff, set once for the home in Settings → Morning briefing and tariff): comfort and eco 1.5 °C lower while the tariff is expensive.
 - Works with thermostats, pilot wire radiators (by their presets), pellet stoves, and plain heaters on a smart plug.
 
 > [!EXAMPLE]

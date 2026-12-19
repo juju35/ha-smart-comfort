@@ -65,7 +65,16 @@
           "flood_guard_minutes": "Ochrana před záplavou: minuty",
           "household_min_rooms": "Upozornění domácnosti: místnosti",
           "vacation": "Dovolená",
-          "guest_margin": "Rezerva pro hosty"
+          "guest_margin": "Rezerva pro hosty",
+          "briefing_time": "Ranní přehled",
+          "briefing_detail": "Podrobnost přehledu",
+          "forecast": "Předpověď",
+          "day_cutoffs": "Typy dnů",
+          "tariff": "Tarif elektřiny",
+          "tariff_expensive": "Drahé stavy",
+          "tariff_reduce": "Drahé hodiny: topení",
+          "tariff_cool_offset": "Drahé hodiny: chlazení",
+          "precool_margin": "Předchlazení"
         },
         "data_description": {
           "notify": "Kam jdou upozornění (notify.mobile_app_…, skupina notify…).",
@@ -91,7 +100,16 @@
           "flood_guard_minutes": "Okno ochrany před záplavou.",
           "household_min_rooms": "Když je tolik obytných místností příliš teplých (nebo studených), jedno upozornění domácnosti nahradí jejich. 0: vypnuto.",
           "vacation": "Zapnutý přepínač, kalendář nebo plán znamená dovolenou (režim domácnosti na Auto): posílají se jen kritická upozornění.",
-          "guest_margin": "Režim Hosté: upozornění příliš teplo a příliš chladno přijdou o tolik dřív."
+          "guest_margin": "Režim Hosté: upozornění příliš teplo a příliš chladno přijdou o tolik dřív.",
+          "briefing_time": "Čas ranního oznámení: typ dne, maximum a minimum a úkony dne. Prázdné: vypnuto.",
+          "briefing_detail": "Stručně: jen den. Normálně: s úkony. Podrobně: i teplota každé místnosti.",
+          "forecast": "Entita počasí, jejíž předpověď přehled čte (výchozí je první entita počasí venkovní teploty).",
+          "day_cutoffs": "Předpovídaná maxima (°C), pod kterými je den studený, chladný, mírný, teplý; velmi teplý nad posledním, např. 7, 15, 24, 30.",
+          "tariff": "Senzor nebo výběr s aktuálním tarifem (vysoký / nízký, Tempo…), nebo binární senzor zapnutý během drahých hodin.",
+          "tariff_expensive": "Jeho stavy, které znamenají draho, např. hp, rouge.",
+          "tariff_reduce": "Během drahých hodin jsou požadované teploty komfort a eko radiátorů o tolik nižší.",
+          "tariff_cool_offset": "Během drahých hodin začnou klimatizace chladit o tolik později.",
+          "precool_margin": "V teplý den začnou klimatizace chladit o tolik dřív, před odpolední špičkou."
         }
       },
       "alerts": {
@@ -550,6 +568,13 @@
         "heating": "Topení",
         "covers": "Rolety"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Stručně",
+        "normal": "Normálně",
+        "detailed": "Podrobně"
+      }
     }
   },
   "entity": {
@@ -622,6 +647,16 @@
       },
       "open_since": {
         "name": "{room} otevřeno od"
+      },
+      "day": {
+        "name": "Dnes",
+        "state": {
+          "cold": "Studený",
+          "cool": "Chladný",
+          "mild": "Mírný",
+          "hot": "Teplý",
+          "very_hot": "Velmi teplý"
+        }
       }
     },
     "switch": {
@@ -791,6 +826,10 @@
           "description": "Pokud je nastaveno, jen zařízení těchto rodin."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Odeslat přehled",
+      "description": "Odešle ranní přehled nyní."
     }
   },
   "common": {
@@ -829,7 +868,24 @@
     "household_too_cold": "Vlna chladu doma",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} upozornění za {duration}",
-    "line_summary": "{icons} — seskupeno, aby vás ušetřilo oznámení, v místnosti je opět klid"
+    "line_summary": "{icons} — seskupeno, aby vás ušetřilo oznámení, v místnosti je opět klid",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Pohodlí na dnes",
+    "brief_change_up": "o {change} °C tepleji než včera",
+    "brief_change_down": "o {change} °C chladněji než včera",
+    "brief_low": "minimum {low} °C",
+    "brief_tomorrow": "zítra {high} °C",
+    "brief_air_morning": "Vyvětrejte teď, zavřete před {at}",
+    "brief_shade": "Rolety sledují slunce",
+    "brief_precool": "Předchlazení: {rooms} od {margin} °C pod prahem",
+    "brief_night_cooling": "Otevřete okna od {at}, abyste dům na noc ochladili",
+    "brief_tariff": "Drahé hodiny: topení o {reduce} °C níž",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Studený den",
+    "day_cool": "Chladný den",
+    "day_mild": "Mírný den",
+    "day_hot": "Teplý den",
+    "day_very_hot": "Velmi teplý den"
   },
   "exceptions": {
     "not_loaded": {

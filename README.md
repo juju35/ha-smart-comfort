@@ -274,6 +274,14 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `stale_after` | 240 min | A sensor that has reported nothing for this long has gone quiet: its last value is left out (as if unavailable) and a repair lists it (HomeKit indoor PM2.5, PM10 and air quality sensors follow Home Assistant availability instead). 0: never |
 | `quiet_start` / `quiet_end` | none | Quiet hours (may cross midnight): only critical alerts |
 | `presence` | none | Zones, persons, groups, trackers, booleans (nobody home when none says so) or calendars (away during their events). Away: only critical alerts, heating at its away setpoint |
+| `briefing_time` | none | Time of the morning briefing (none: off) |
+| `briefing_detail` | `normal` | `summary` (the day), `normal` (with the gestures) or `detailed` (each room's temperature too) |
+| `forecast` | the first `weather` of `outdoor_temperature` | Weather entity whose daily (and hourly) forecast the briefing reads |
+| `day_cutoffs` | `[7, 15, 24, 30]` | Forecast highs under which a day is cold, cool, mild, hot; very hot above |
+| `tariff` | none | Current electricity tariff: a sensor or select (its state), or a binary sensor (on: expensive) |
+| `tariff_expensive` | `[hp, heures_pleines, peak, on_peak, rouge, red, rouge_hp, hp_rouge]` | The tariff's states that are expensive |
+| `tariff_reduce` / `tariff_cool_offset` | 1.5 / 1 °C | Expensive hours: heaters' comfort and eco lower, air conditioners start later |
+| `precool_margin` | 1 °C | A hot day: air conditioners start cooling this much sooner (not during expensive hours) |
 | `vacation` | none | A boolean, calendar, schedule or binary sensor on means vacation (household mode on `auto`): as away |
 | `guest_margin` | 1 °C | Household mode `guests`: too hot and too cold come this much sooner in the living spaces |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
@@ -712,6 +720,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
 | `sensor.smart_comfort_<room>_alert_since` | When the room's oldest current alert started (none without one), kept across restarts |
 | `sensor.smart_comfort_<room>_open_since` | When an opening of the room was opened (none while all are closed), kept across restarts — closed and opened again while Home Assistant was off, the first opening still counts; rooms with openings only |
+| `sensor.smart_comfort_today` | Today's type (`cold`, `cool`, `mild`, `hot`, `very_hot`) from the forecast, with `high`, `low`, `change`, `tomorrow_high`, the day's `actions` and `expensive` |
 | `sensor.smart_comfort_last_notification` | Time of the last notification, with its `title`, `message`, `severity` |
 | `binary_sensor.smart_comfort_heat_demand` | On while a heater of a room really heats; the `rooms` calling for heat and the `central_heating` switch as attributes |
 | `calendar.smart_comfort_comfort_alerts` | One event per alert, from its start to its end, kept 90 days |
@@ -731,6 +740,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `smart_comfort.unsnooze` | `rooms` | Cancel the snoozes |
 | `smart_comfort.acknowledge` | `rooms`, `kinds` | No reminder nor escalation for the current problems |
 | `smart_comfort.notify_now` | | Send a summary now; returns `sent` |
+| `smart_comfort.send_briefing` | | Send the morning briefing now; returns `sent` |
 | `smart_comfort.get_config` | | Returns the options in use |
 | `smart_comfort.reload` | | Reads the YAML again and applies what changed; returns `applied` and `conflicts` |
 | `smart_comfort.pause_control` | `duration` (min, 60), `rooms`, `devices`, `families` | Leave the devices alone for a while, whatever the rooms need; returns the `devices` paused |

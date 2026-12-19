@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.util import dt as dt_util
 
+from .briefing import DETAIL_SUMMARY, action_text, render_briefing
 from .config import Room
 from .const import BOOST_FAMILIES, KIND_HUMIDITY, KIND_TOO_COLD, SEVERITY_INFO
 from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
@@ -98,6 +99,9 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         "score_penalty": comfort_gap(manager, room, reading, states),
         "dew_point": reading.dew_point,
         "heat_rate": controller.heat_rates.get(room.id),
+        "cool_rate": controller.cool_rates.get(room.id),
+        # How long until the room reaches its setpoint (heating or cooling), from its learnt rate.
+        "eta": controller.eta(room, reading.temperature, states),
         "shower": room.id in controller.shower_until,
         "handled": room.id in manager.handled or any(k.startswith(f"{room.id}|") for k in manager.handled),
         "devices": {
@@ -180,6 +184,9 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         "lighting_enabled": manager.lighting_enabled,
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation()),
         "last_notification": manager.last_notification,
+        # Today: its type, forecast high and low, change since yesterday, gestures; the expensive hours now.
+        "day": day_info(manager),
+        "expensive": manager.expensive(),
         # Household mode: the one chosen (auto, home, away, vacation, guests) and the one in force.
         "household_mode": manager.household_mode,
         "mode": manager.mode(),
@@ -188,6 +195,19 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         # Rooms whose alerts the flood guard keeps quiet: since when and how many alerts meanwhile.
         "floods": {room: {"since": f["since"].isoformat(), "count": f["count"]} for room, f in engine.floods.items()},
     }
+
+
+def day_info(manager: SmartComfort) -> dict[str, Any] | None:
+    """Today's plan, with its texts in Home Assistant's language (the panel shows them as they are)."""
+    day = manager.day
+    if day is None:
+        return None
+    title, _message = render_briefing(day, manager.texts, DETAIL_SUMMARY)
+    info = day.as_dict()
+    info["title"] = title
+    for action, raw in zip(info["actions"], day.actions, strict=True):
+        action["text"] = action_text(manager.texts, raw)
+    return info
 
 
 def household_info(manager: SmartComfort, now: datetime) -> list[dict[str, Any]]:

@@ -30,6 +30,8 @@ from .const import (
     CONF_BACKUP,
     CONF_BACKUP_MARGIN,
     CONF_BOOST_MODE,
+    CONF_BRIEFING_DETAIL,
+    CONF_BRIEFING_TIME,
     CONF_CENTRAL_HEATING,
     CONF_CLEAR_WHEN_RESOLVED,
     CONF_CLIMATE,
@@ -46,6 +48,7 @@ from .const import (
     CONF_CRITICAL_REMINDERS,
     CONF_CRITICAL_VOLUME,
     CONF_DAY,
+    CONF_DAY_CUTOFFS,
     CONF_DAY_KELVIN,
     CONF_DAYS,
     CONF_DEHUMIDIFIERS,
@@ -68,6 +71,7 @@ from .const import (
     CONF_FAULT_AFTER,
     CONF_FLOOD_COUNT,
     CONF_FLOOD_MINUTES,
+    CONF_FORECAST,
     CONF_FROST,
     CONF_FROST_PRESET,
     CONF_GUEST_MARGIN,
@@ -140,6 +144,7 @@ from .const import (
     CONF_PM25,
     CONF_POSITION,
     CONF_POWER,
+    CONF_PRECOOL_MARGIN,
     CONF_PREFER_AIRING,
     CONF_PREHEAT,
     CONF_PREHEAT_MAX,
@@ -174,6 +179,10 @@ from .const import (
     CONF_TANK,
     CONF_TARGET_HUMIDITY,
     CONF_TARGETS,
+    CONF_TARIFF,
+    CONF_TARIFF_COOL,
+    CONF_TARIFF_EXPENSIVE,
+    CONF_TARIFF_REDUCE,
     CONF_TEMPERATURE,
     CONF_TEMPO,
     CONF_TEMPO_PREHEAT,
@@ -191,21 +200,27 @@ from .const import (
     CONF_WIND,
     DEFAULT_ALERTS,
     DEFAULT_ANNEX_ALERTS,
+    DEFAULT_BRIEFING_DETAIL,
     DEFAULT_CONTROL,
     DEFAULT_CRITICAL_REMINDERS,
     DEFAULT_CRITICAL_VOLUME,
+    DEFAULT_DAY_CUTOFFS,
     DEFAULT_DIGEST_WINDOW,
     DEFAULT_FLOOD_COUNT,
     DEFAULT_FLOOD_MINUTES,
     DEFAULT_GUEST_MARGIN,
     DEFAULT_HOUSEHOLD_ROOMS,
     DEFAULT_LIGHTING,
+    DEFAULT_PRECOOL_MARGIN,
     DEFAULT_REMINDER,
     DEFAULT_SEASONAL,
     DEFAULT_SNOOZE,
     DEFAULT_STALE_AFTER,
     DEFAULT_STARTUP_GRACE,
     DEFAULT_TAG,
+    DEFAULT_TARIFF_COOL,
+    DEFAULT_TARIFF_EXPENSIVE,
+    DEFAULT_TARIFF_REDUCE,
     FACING_HALF_WIDTH,
     FACINGS,
     GAS_PPB,
@@ -783,6 +798,17 @@ class Settings:
     # Vacation: an entity on (boolean, calendar…) means vacation; guests tighten the comfort thresholds by the margin.
     vacation: str | None = None
     guest_margin: float = DEFAULT_GUEST_MARGIN
+    # Morning briefing (time None: off), its weather entity and the day types' cutoffs.
+    briefing_time: time | None = None
+    briefing_detail: str = DEFAULT_BRIEFING_DETAIL
+    forecast: str | None = None
+    day_cutoffs: tuple[float, ...] = DEFAULT_DAY_CUTOFFS
+    # Electricity tariff: its entity, the states that are expensive, what they change; pre-cooling on hot days.
+    tariff: str | None = None
+    tariff_expensive: tuple[str, ...] = DEFAULT_TARIFF_EXPENSIVE
+    tariff_reduce: float = DEFAULT_TARIFF_REDUCE
+    tariff_cool_offset: float = DEFAULT_TARIFF_COOL
+    precool_margin: float = DEFAULT_PRECOOL_MARGIN
     snooze: int = DEFAULT_SNOOZE
     quiet_start: time | None = None
     quiet_end: time | None = None
@@ -1084,20 +1110,36 @@ def _wait(value: Any) -> int:
 
 def _minutes_list(value: Any) -> tuple[int, ...]:
     """Minutes from a list or a text such as "15, 30, 60" (the panel's field); bad items are skipped."""
+    out = []
+    for item in _texts(value):
+        try:
+            minutes = int(item)
+        except ValueError:
+            continue
+        if minutes > 0:
+            out.append(minutes)
+    return tuple(out)
+
+
+def _texts(value: Any) -> tuple[str, ...]:
+    """Words from a list or a text such as "hp, rouge" (the panel's field)."""
     if value is None:
         return ()
     if isinstance(value, str):
         value = value.replace(";", ",").split(",")
     elif not isinstance(value, (list, tuple)):
         value = [value]
+    return tuple(t for v in value if (t := str(v).strip()))
+
+
+def _numbers(value: Any) -> tuple[float, ...]:
+    """Numbers from a list or a text such as "7, 15, 24, 30"; bad items are skipped."""
     out = []
-    for item in value:
+    for item in _texts(value):
         try:
-            minutes = int(str(item).strip())
+            out.append(float(item.replace(",", ".")))
         except ValueError:
             continue
-        if minutes > 0:
-            out.append(minutes)
     return tuple(out)
 
 
@@ -1204,6 +1246,18 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         household_rooms=int(options.get(CONF_HOUSEHOLD_ROOMS, DEFAULT_HOUSEHOLD_ROOMS)),
         vacation=options.get(CONF_VACATION) or None,
         guest_margin=float(options.get(CONF_GUEST_MARGIN, DEFAULT_GUEST_MARGIN)),
+        briefing_time=parse_time(options.get(CONF_BRIEFING_TIME)),
+        briefing_detail=str(options.get(CONF_BRIEFING_DETAIL) or DEFAULT_BRIEFING_DETAIL),
+        forecast=options.get(CONF_FORECAST)
+        or next((e for e in _ids(options.get(CONF_OUTDOOR)) if e.startswith("weather.")), None),
+        day_cutoffs=tuple(sorted(_numbers(options.get(CONF_DAY_CUTOFFS)) or DEFAULT_DAY_CUTOFFS)),
+        tariff=options.get(CONF_TARIFF) or None,
+        tariff_expensive=tuple(
+            slugify(v) for v in _texts(options.get(CONF_TARIFF_EXPENSIVE, DEFAULT_TARIFF_EXPENSIVE))
+        ),
+        tariff_reduce=float(options.get(CONF_TARIFF_REDUCE, DEFAULT_TARIFF_REDUCE)),
+        tariff_cool_offset=float(options.get(CONF_TARIFF_COOL, DEFAULT_TARIFF_COOL)),
+        precool_margin=float(options.get(CONF_PRECOOL_MARGIN, DEFAULT_PRECOOL_MARGIN)),
         snooze=int(options.get(CONF_SNOOZE_DURATION, DEFAULT_SNOOZE)),
         quiet_start=parse_time(options.get(CONF_QUIET_START)),
         quiet_end=parse_time(options.get(CONF_QUIET_END)),

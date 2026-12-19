@@ -88,6 +88,20 @@ The **Overview** of the panel offers the same buttons.
 - **A device is already handling it** — a room being cooled by the air conditioner Smart Comfort turned on doesn't get a "too hot" alert. Same for a purifier boosted for polluted air, a dehumidifier drying, a heater heating.
 - **After a restart** — nothing is sent for 10 minutes, and alerts already notified before the restart aren't sent again.
 
+## Morning briefing
+
+Set a time in **Settings → Morning briefing and tariff** (e.g. 07:00) and each morning you get one quiet notification about the day: its type from the forecast (*Cold*, *Cool*, *Mild*, *Hot*, *Very hot* day), the high, the low, how it compares with yesterday, and the gestures of the day:
+
+- on a hot day, air the rooms now and close them before it gets as warm outside as inside;
+- the shutters follow the sun, the air conditioners pre-cool (done for you);
+- open the windows in the evening once it's 2 °C cooler outside than inside;
+- the expensive hours of your tariff, and how much lower the heating goes.
+
+**Briefing detail**: *Summary* (the day only), *Normal* (with the gestures) or *Detailed* (each room's temperature too). The forecast comes from a weather entity (**Forecast**; the first weather entity of the outdoor temperature by default), and the day types from **Day types** (`7, 15, 24, 30`: under 7 °C cold… 30 °C and more very hot). The **Today** card of the Overview shows the same, and `smart_comfort.send_briefing` sends it at any time.
+
+> [!EXAMPLE]
+> 07:00: *Very hot day · 31 °C* — "4 °C warmer than yesterday · low 18 °C · tomorrow 33 °C. 10:00 Air the rooms now, close them before 10:00. Pre-cooling: Living room. 19:00 Open the windows to cool the home for the night."
+
 ## Household mode
 
 The **Household mode** pill of the Overview (and `select.smart_comfort_household_mode`) tells Smart Comfort who is home:

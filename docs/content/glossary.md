@@ -58,4 +58,6 @@ subtitle: The words of this manual and of the panel, in one sentence each.
 | **Back to normal at** | A time when a device goes back to its normal state, even after a change by hand. | The purifier back to Auto at 20:40, every evening |
 | **Flood guard** | An alert that keeps coming back in a room is no longer notified each time: one summary once the room settles. | CO₂ around 1,200 ppm all evening: one summary instead of six notifications |
 | **Household alert** | One alert for the living spaces too hot (or too cold) at the same time. | *Heat wave at home*: living room, office and bedroom |
+| **Morning briefing** | One quiet notification each morning: the day's type from the forecast and its gestures. | *Hot day · 31 °C*: air now, the shutters follow the sun |
+| **Pre-cooling** | On a hot day, the air conditioners start a little sooner. | Cooling from 22 °C instead of 23 °C |
 | **Household mode** | Who is home: Auto, Home, Away, Vacation or Guests. | On vacation, only critical alerts reach your phone |

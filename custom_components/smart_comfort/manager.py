@@ -30,6 +30,7 @@ from homeassistant.util.async_ import create_eager_task
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .activity import CLEARED, MANUAL, NOTIFIED, RESET, Activity
+from .briefing import HOT_DAYS, Day, plan, render_briefing
 from .config import Device, HeatingDevice, Room, Settings, concentration, in_window, slugify
 from .const import (
     ACTION_ACK,
@@ -96,6 +97,11 @@ COMMAND_GRACE = timedelta(seconds=90)
 COVER_GRACE = timedelta(minutes=3)
 # Cover feature: takes a position (CoverEntityFeature.SET_POSITION).
 COVER_SET_POSITION = 4
+# The forecast is read again this often; recent days' highs kept; the briefing not sent later than this after its time.
+FORECAST_EVERY = timedelta(minutes=30)
+DAILY_HIGHS = 3
+BRIEFING_LATE = timedelta(hours=2)
+
 INTERRUPTION = {SEVERITY_INFO: "passive", SEVERITY_WARNING: "time-sensitive", SEVERITY_CRITICAL: "critical"}
 
 
@@ -250,6 +256,12 @@ class SmartComfort:
         self.lighting_enabled = True
         # Household mode (select entity): auto follows the presence and vacation entities.
         self.household_mode = MODE_AUTO
+        # Morning briefing: the forecast read last (daily and hourly, when), the outdoor high of each recent day
+        # (local date -> °C), the day's plan and the date the briefing went out last.
+        self.forecast: dict[str, Any] = {}
+        self.daily_highs: dict[str, float] = {}
+        self.day: Day | None = None
+        self.briefing_sent: str | None = None
         self.started_at: datetime | None = None
         self.last_notification: dict[str, Any] | None = None
         self.handled: set[str] = set()
@@ -311,6 +323,10 @@ class SmartComfort:
         self.lighting_enabled = bool(data.get("lighting_enabled", True))
         if (mode := data.get("household_mode")) in HOUSEHOLD_MODES:
             self.household_mode = mode
+        self.daily_highs = {
+            str(k): float(v) for k, v in (data.get("daily_highs") or {}).items() if isinstance(v, (int, float))
+        }
+        self.briefing_sent = data.get("briefing_sent")
         for room_id, since in (data.get("open_since") or {}).items():
             try:
                 self.open_since[str(room_id)] = datetime.fromisoformat(since)
@@ -416,6 +432,8 @@ class SmartComfort:
             "families": self.families,
             "lighting_enabled": self.lighting_enabled,
             "household_mode": self.household_mode,
+            "daily_highs": self.daily_highs,
+            "briefing_sent": self.briefing_sent,
             "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
         }
 
@@ -463,7 +481,136 @@ class SmartComfort:
         await self.async_evaluate()
 
     async def _interval(self, _now: datetime) -> None:
+        await self._refresh_forecast(dt_util.utcnow())
         await self.async_evaluate()
+        await self._briefing_due(dt_util.utcnow())
+
+    # Morning briefing, tariff and pre-cooling.
+
+    async def _refresh_forecast(self, now: datetime, force: bool = False) -> None:
+        """The weather entity's daily and hourly forecasts, read again every FORECAST_EVERY minutes."""
+        entity = self.settings.forecast
+        if not entity or (not force and (at := self.forecast.get("at")) and now - at < FORECAST_EVERY):
+            return
+        out: dict[str, Any] = {"at": now}
+        for kind in ("daily", "hourly"):
+            try:
+                response = await self.hass.services.async_call(
+                    "weather",
+                    "get_forecasts",
+                    {"entity_id": entity, "type": kind},
+                    blocking=True,
+                    return_response=True,
+                )
+            except Exception as err:  # noqa: BLE001 - a weather entity without this forecast type
+                _LOGGER.debug("No %s forecast from %s: %s", kind, entity, err)
+                continue
+            out[kind] = list(((response or {}).get(entity) or {}).get("forecast") or [])
+        self.forecast = out
+
+    def expensive(self) -> bool:
+        """The tariff entity says the electricity is expensive now (one of tariff_expensive, or a binary on)."""
+        entity = self.settings.tariff
+        if not entity or (state := self.hass.states.get(entity)) is None:
+            return False
+        if entity.split(".")[0] in ("binary_sensor", "input_boolean"):
+            return state.state == "on"
+        return slugify(state.state) in self.settings.tariff_expensive
+
+    def _track_high(self, now: datetime) -> None:
+        """Today's highest outdoor temperature so far; the last DAILY_HIGHS days are kept."""
+        outdoor = self.outdoor()
+        if outdoor is None:
+            return
+        today = dt_util.as_local(now).date().isoformat()
+        if outdoor > self.daily_highs.get(today, float("-inf")):
+            self.daily_highs[today] = round(outdoor, 1)
+            self.daily_highs = dict(sorted(self.daily_highs.items())[-DAILY_HIGHS:])
+
+    def plan_day(self, now: datetime) -> Day:
+        """Today's type and gestures from the forecast (None type without a forecast)."""
+        local = dt_util.as_local(now)
+        today, tomorrow = local.date(), local.date() + timedelta(days=1)
+
+        def at(item: dict[str, Any]) -> datetime | None:
+            try:
+                return dt_util.as_local(dt_util.parse_datetime(str(item.get("datetime"))))
+            except (TypeError, ValueError):
+                return None
+
+        def number(item: dict[str, Any] | None, key: str) -> float | None:
+            value = (item or {}).get(key)
+            return self._to_celsius(float(value)) if isinstance(value, (int, float)) else None
+
+        daily = [(when, item) for item in self.forecast.get("daily") or [] if (when := at(item)) is not None]
+        day = next((item for when, item in daily if when.date() == today), daily[0][1] if daily else None)
+        nxt = next((item for when, item in daily if when.date() == tomorrow), None)
+        hourly = [
+            (when, temp)
+            for item in self.forecast.get("hourly") or []
+            if (when := at(item)) is not None and (temp := number(item, "temperature")) is not None
+        ]
+        living = [
+            r.temperature
+            for room in self.settings.rooms
+            if not room.is_annex and (r := self.readings.get(room.id)) is not None and r.temperature is not None
+        ]
+        yesterday = (today - timedelta(days=1)).isoformat()
+        return plan(
+            local,
+            number(day, "temperature"),
+            number(day, "templow"),
+            number(nxt, "temperature"),
+            self.daily_highs.get(yesterday),
+            hourly,
+            round(sum(living) / len(living), 1) if living else None,
+            self.settings.day_cutoffs,
+            covers=any(room.covers for room in self.settings.rooms),
+            cooled=[room.name for room in self.settings.rooms if room.climate],
+            precool_margin=self.settings.precool_margin,
+            expensive=self.expensive(),
+            tariff_reduce=self.settings.tariff_reduce,
+        )
+
+    def offsets(self) -> tuple[float, float]:
+        """(cooling threshold, heating setpoint) offsets: expensive hours cool later and heat less; a hot day cools
+        sooner by the pre-cooling margin."""
+        s = self.settings
+        if self.expensive():
+            return s.tariff_cool_offset, -s.tariff_reduce
+        hot = self.day is not None and self.day.kind in HOT_DAYS
+        return (-s.precool_margin if hot else 0.0), 0.0
+
+    async def _briefing_due(self, now: datetime) -> None:
+        """Send the morning briefing once a day, from briefing_time (not later than BRIEFING_LATE after it)."""
+        start = self.settings.briefing_time
+        if start is None or not self.notifications_enabled or self._stopped:
+            return
+        local = dt_util.as_local(now)
+        today = local.date().isoformat()
+        due = local.replace(hour=start.hour, minute=start.minute, second=0, microsecond=0)
+        if self.briefing_sent == today or not due <= local < due + BRIEFING_LATE:
+            return
+        self.briefing_sent = today  # Not tried again today if it fails: a briefing is worth nothing at noon.
+        await self.async_send_briefing(now)
+
+    async def async_send_briefing(self, now: datetime | None = None) -> bool:
+        """Send the briefing now (smart_comfort.send_briefing, and each morning)."""
+        now = now or dt_util.utcnow()
+        await self._refresh_forecast(now, force=True)
+        self.day = self.plan_day(now)
+        rooms = [
+            (room.name, r.temperature)
+            for room in self.settings.rooms
+            if (r := self.readings.get(room.id)) is not None and r.temperature is not None
+        ]
+        title, message = render_briefing(self.day, self._texts, self.settings.briefing_detail, rooms)
+        payload = {"push": {"interruption-level": "passive"}, "tag": f"{self.settings.tag}_briefing"}
+        sent = await self._notify({"title": title, "message": message, "data": payload})
+        if sent:
+            self._log(now, NOTIFIED, title=title, message=message, severity=SEVERITY_INFO, briefing=True)
+        self.save()
+        return sent
 
     @callback
     def _device_changed(self, entity_id: str, old: State | None, new: State | None) -> None:
@@ -969,6 +1116,9 @@ class SmartComfort:
                     setpoints = self.controller.heater_setpoints(room, states_by_room[room.id])
                     readings[room.id].heat_setpoint = max(setpoints, default=None)
             self.engine.guests = self.mode() == MODE_GUESTS
+            self._track_high(now)
+            self.day = self.plan_day(now)
+            cool_offset, heat_offset = self.offsets()
             self.engine.evaluate(now, readings, self.outdoor())
             self._track_open(readings, contexts)
             away = self.away()
@@ -993,6 +1143,7 @@ class SmartComfort:
                     ]
                     ctx.airing_since = min(damp, default=None)
                 ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
+                ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
                 states = states_by_room[room.id]
                 if not (self.control_enabled and self.settings.control_enabled):
                     # The control off: a boost over still goes back to rest (nothing else would turn it off).

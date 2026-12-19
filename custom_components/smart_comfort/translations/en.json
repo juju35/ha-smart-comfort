@@ -65,7 +65,16 @@
           "flood_guard_minutes": "Flood guard: minutes",
           "household_min_rooms": "Household alerts: rooms",
           "vacation": "Vacation",
-          "guest_margin": "Guest margin"
+          "guest_margin": "Guest margin",
+          "briefing_time": "Morning briefing",
+          "briefing_detail": "Briefing detail",
+          "forecast": "Forecast",
+          "day_cutoffs": "Day types",
+          "tariff": "Electricity tariff",
+          "tariff_expensive": "Expensive states",
+          "tariff_reduce": "Expensive hours: heating",
+          "tariff_cool_offset": "Expensive hours: cooling",
+          "precool_margin": "Pre-cooling"
         },
         "data_description": {
           "notify": "Where the alerts go (notify.mobile_app_…, a notify group…).",
@@ -91,7 +100,16 @@
           "flood_guard_minutes": "The window of the flood guard.",
           "household_min_rooms": "Once this many living spaces are too hot (or too cold), one household alert replaces theirs. 0: off.",
           "vacation": "A boolean, calendar or schedule that is on means vacation (household mode on Auto): only critical alerts are sent.",
-          "guest_margin": "Guests mode: the too hot and too cold alerts come this much sooner."
+          "guest_margin": "Guests mode: the too hot and too cold alerts come this much sooner.",
+          "briefing_time": "Time of the morning notification: the day's type, its high and low, and the gestures of the day. Empty: off.",
+          "briefing_detail": "Summary: the day only. Normal: with the gestures. Detailed: each room's temperature too.",
+          "forecast": "Weather entity whose forecast the briefing reads (the first weather entity of the outdoor temperature by default).",
+          "day_cutoffs": "Forecast highs (°C) under which a day is cold, cool, mild, hot; very hot above the last one, e.g. 7, 15, 24, 30.",
+          "tariff": "A sensor or select giving the current electricity tariff (peak / off-peak, Tempo…), or a binary sensor on during the expensive hours.",
+          "tariff_expensive": "Its states that mean expensive, e.g. hp, rouge.",
+          "tariff_reduce": "During the expensive hours, the heaters' comfort and eco setpoints are this much lower.",
+          "tariff_cool_offset": "During the expensive hours, the air conditioners start cooling this much later.",
+          "precool_margin": "On a hot day, the air conditioners start cooling this much sooner, before the afternoon peak."
         }
       },
       "alerts": {
@@ -550,6 +568,13 @@
         "heating": "Heating",
         "covers": "Covers"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Summary",
+        "normal": "Normal",
+        "detailed": "Detailed"
+      }
     }
   },
   "entity": {
@@ -622,6 +647,16 @@
       },
       "open_since": {
         "name": "{room} open since"
+      },
+      "day": {
+        "name": "Today",
+        "state": {
+          "cold": "Cold",
+          "cool": "Cool",
+          "mild": "Mild",
+          "hot": "Hot",
+          "very_hot": "Very hot"
+        }
       }
     },
     "switch": {
@@ -791,6 +826,10 @@
           "description": "If set, only the devices of these families."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Send the briefing",
+      "description": "Sends the morning briefing now."
     }
   },
   "common": {
@@ -829,7 +868,24 @@
     "household_too_cold": "Cold spell at home",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} alerts in {duration}",
-    "line_summary": "{icons} — grouped to spare you the notifications, the room is quiet again"
+    "line_summary": "{icons} — grouped to spare you the notifications, the room is quiet again",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Comfort for today",
+    "brief_change_up": "{change} °C warmer than yesterday",
+    "brief_change_down": "{change} °C cooler than yesterday",
+    "brief_low": "low {low} °C",
+    "brief_tomorrow": "tomorrow {high} °C",
+    "brief_air_morning": "Air the rooms now, close them before {at}",
+    "brief_shade": "The shutters follow the sun",
+    "brief_precool": "Pre-cooling: {rooms} from {margin} °C below the cooling threshold",
+    "brief_night_cooling": "Open the windows from {at} to cool the home for the night",
+    "brief_tariff": "Expensive hours: heating {reduce} °C lower",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Cold day",
+    "day_cool": "Cool day",
+    "day_mild": "Mild day",
+    "day_hot": "Hot day",
+    "day_very_hot": "Very hot day"
   },
   "exceptions": {
     "not_loaded": {

@@ -47,6 +47,27 @@ export class SmartComfortPanelSettings {
     );
     content.append(notifications);
 
+    // The morning briefing (its time, detail and forecast) and the electricity tariff (expensive hours, pre-cooling).
+    const briefing = this._card(this._t("briefing"), "mdi:weather-partly-cloudy");
+    briefing.append(
+      this._topForm([
+        { name: "briefing_time", selector: time },
+        {
+          name: "briefing_detail",
+          selector: { select: { mode: "dropdown", options: ["summary", "normal", "detailed"].map((value) => ({ value, label: this._t(`brief_${value}`) })) } },
+        },
+        { name: "forecast", selector: entity("weather") },
+        { name: "day_cutoffs", selector: text },
+        { name: "precool_margin", selector: num("°C", { min: 0, max: 5, step: 0.5 }) },
+        { name: "tariff", selector: entity(["sensor", "select", "input_select", "binary_sensor"]) },
+        { name: "tariff_expensive", selector: text },
+        { name: "tariff_reduce", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
+        { name: "tariff_cool_offset", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
+      ])
+    );
+    briefing.append(this._button(this._t("send_briefing"), () => this._service("send_briefing")));
+    content.append(briefing);
+
     const control = this._card(this._t("control"), "mdi:air-conditioner");
     control.append(
       this._sectionForm(

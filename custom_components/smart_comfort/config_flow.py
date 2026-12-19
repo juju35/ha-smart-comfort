@@ -97,6 +97,15 @@ OPENINGS = [{"domain": "binary_sensor", "device_class": ["window", "door", "open
 VACATION = ["input_boolean", "calendar", "schedule", "binary_sensor"]
 
 
+def _list_text(value: Any, default: tuple) -> str:
+    """A list option as the form's text ("7, 15, 24, 30")."""
+    if value is None:
+        value = default
+    if isinstance(value, str):
+        return value
+    return ", ".join(f"{v:g}" if isinstance(v, float) else str(v) for v in value)
+
+
 def _minutes_text(value: Any) -> str:
     """The critical reminders as the form's text ("15, 30, 60")."""
     if value is None:
@@ -224,6 +233,27 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
             vol.Required(k.CONF_GUEST_MARGIN, default=o.get(k.CONF_GUEST_MARGIN, k.DEFAULT_GUEST_MARGIN)): _number(
                 "°C", 0.5, 0, 5
             ),
+            _opt(k.CONF_BRIEFING_TIME, o.get(k.CONF_BRIEFING_TIME)): TimeSelector(),
+            vol.Required(
+                k.CONF_BRIEFING_DETAIL, default=o.get(k.CONF_BRIEFING_DETAIL, k.DEFAULT_BRIEFING_DETAIL)
+            ): _select(list(k.BRIEFING_DETAILS), k.CONF_BRIEFING_DETAIL),
+            _opt(k.CONF_FORECAST, o.get(k.CONF_FORECAST)): _entity("weather"),
+            vol.Required(
+                k.CONF_DAY_CUTOFFS, default=_list_text(o.get(k.CONF_DAY_CUTOFFS), k.DEFAULT_DAY_CUTOFFS)
+            ): TEXT,
+            _opt(k.CONF_TARIFF, o.get(k.CONF_TARIFF)): _entity(["sensor", "select", "input_select", "binary_sensor"]),
+            vol.Required(
+                k.CONF_TARIFF_EXPENSIVE, default=_list_text(o.get(k.CONF_TARIFF_EXPENSIVE), k.DEFAULT_TARIFF_EXPENSIVE)
+            ): TEXT,
+            vol.Required(k.CONF_TARIFF_REDUCE, default=o.get(k.CONF_TARIFF_REDUCE, k.DEFAULT_TARIFF_REDUCE)): _number(
+                "°C", 0.5, 0, 10
+            ),
+            vol.Required(k.CONF_TARIFF_COOL, default=o.get(k.CONF_TARIFF_COOL, k.DEFAULT_TARIFF_COOL)): _number(
+                "°C", 0.5, 0, 10
+            ),
+            vol.Required(
+                k.CONF_PRECOOL_MARGIN, default=o.get(k.CONF_PRECOOL_MARGIN, k.DEFAULT_PRECOOL_MARGIN)
+            ): _number("°C", 0.5, 0, 5),
             vol.Required(
                 k.CONF_CLEAR_WHEN_RESOLVED, default=o.get(k.CONF_CLEAR_WHEN_RESOLVED, True)
             ): BooleanSelector(),

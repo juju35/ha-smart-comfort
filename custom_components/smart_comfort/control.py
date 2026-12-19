@@ -260,6 +260,10 @@ class RoomContext:
     values: Mapping[str, str | None] = field(default_factory=dict)
     # When the room's covers closed (or will close) for the sun: its air conditioner and fans wait for them a while.
     covers_shading_at: datetime | None = None
+    # Added to the air conditioners' cooling threshold (expensive hours: later; pre-cooling on a hot day: sooner) and
+    # to the heaters' comfort and eco setpoints (expensive hours: lower).
+    cool_offset: float = 0.0
+    heat_offset: float = 0.0
 
 
 @dataclass
@@ -362,6 +366,9 @@ class Controller:
         # Learnt warm-up rate of each room (°C/h); its measure under way; since when it heats without warming.
         self.heat_rates: dict[str, float] = {}
         self.rate_mark: dict[str, tuple[datetime, float]] = {}
+        # The cooling rate (°C per hour) learnt while an air conditioner cools, as the heating's.
+        self.cool_rates: dict[str, float] = {}
+        self.cool_mark: dict[str, tuple[datetime, float]] = {}
         self.heat_start: dict[str, tuple[datetime, float]] = {}
         # Rooms whose heating doesn't warm them: {room id: setpoint}.
         self.faults: dict[str, float] = {}
@@ -399,6 +406,8 @@ class Controller:
             self.shower_until,
             self.heat_rates,
             self.rate_mark,
+            self.cool_rates,
+            self.cool_mark,
             self.heat_start,
             self.faults,
         ):
@@ -411,6 +420,7 @@ class Controller:
             "overrides": {k: v.isoformat() for k, v in self.overrides.items()},
             "before_boost": self.before_boost,
             "heat_rates": self.heat_rates,
+            "cool_rates": self.cool_rates,
             "holds": {k: [until.isoformat(), kind, target] for k, (until, kind, target) in self.holds.items()},
         }
 
@@ -429,9 +439,10 @@ class Controller:
                 self.holds[str(k)] = (datetime.fromisoformat(until), str(kind), None if target is None else str(target))
             except (TypeError, ValueError):
                 continue
-        for k, v in (data.get("heat_rates") or {}).items():
-            if isinstance(v, (int, float)):
-                self.heat_rates[str(k)] = min(HEAT_RATE_MAX, max(HEAT_RATE_MIN, float(v)))
+        for key, rates in (("heat_rates", self.heat_rates), ("cool_rates", self.cool_rates)):
+            for k, v in (data.get(key) or {}).items():
+                if isinstance(v, (int, float)):
+                    rates[str(k)] = min(HEAT_RATE_MAX, max(HEAT_RATE_MIN, float(v)))
         self.update_settings(self.settings)
 
     def command_failed(self, cmd: Command, now: datetime) -> None:
@@ -875,6 +886,51 @@ class Controller:
         else:
             self.faults.pop(room.id, None)
 
+    def track_cooling(self, room: Room, ctx: RoomContext, now: datetime) -> None:
+        """Learn the room's cooling rate while its air conditioner cools on Smart Comfort's command, openings closed."""
+        dev, temp = room.climate, ctx.temperature
+        cooling = dev is not None and self.targets.get(dev.entity_id) in COOLING
+        aired = ctx.has_openings and ctx.any_open is not False
+        if not cooling or temp is None or aired or temp <= dev.setpoint + WARM_MARGIN:
+            self.cool_mark.pop(room.id, None)
+            return
+        mark = self.cool_mark.setdefault(room.id, (now, temp))
+        if now - mark[0] >= timedelta(minutes=RATE_SPAN):
+            drop = mark[1] - temp
+            if drop > 0:
+                measured = drop / ((now - mark[0]).total_seconds() / 3600)
+                learnt = self.cool_rates.get(room.id)
+                rate = measured if learnt is None else learnt + RATE_WEIGHT * (measured - learnt)
+                self.cool_rates[room.id] = round(min(HEAT_RATE_MAX, max(HEAT_RATE_MIN, rate)), 2)
+            self.cool_mark[room.id] = (now, temp)
+
+    def eta(self, room: Room, temperature: float | None, states: dict[str, DeviceState]) -> dict[str, Any] | None:
+        """How long the room takes to reach its setpoint, from its learnt rate: while it heats towards the heaters'
+        setpoint or cools towards the air conditioner's. None otherwise."""
+        if temperature is None:
+            return None
+        if room.climate is not None and self.targets.get(room.climate.entity_id) in COOLING:
+            target = room.climate.setpoint
+            if temperature > target:
+                rate = self.cool_rates.get(room.id, HEAT_RATE_DEFAULT)
+                return {
+                    "mode": "cool",
+                    "target": target,
+                    "minutes": round((temperature - target) / rate * 60),
+                    "rate": rate,
+                }
+        setpoints = self.heater_setpoints(room, states)
+        if setpoints and temperature < max(setpoints) and self.heats(room):
+            target = max(setpoints)
+            rate = self.heat_rates.get(room.id, HEAT_RATE_DEFAULT)
+            return {
+                "mode": "heat",
+                "target": target,
+                "minutes": round((target - temperature) / rate * 60),
+                "rate": rate,
+            }
+        return None
+
     def purifying(self, room: Room, states: dict[str, DeviceState]) -> bool:
         """A purifier of the room is boosted on Smart Comfort's command (polluted air or window open)."""
         for purifier in room.purifiers:
@@ -941,6 +997,8 @@ class Controller:
                 decision = self._heater(heater, room, ctx, now, states.get(heater.entity_id))
                 cmds += self._device(now, heater.entity_id, states, decision)
             self.track_heating(room, ctx, states, now)
+        if room.climate is not None and on.get("climate", True):
+            self.track_cooling(room, ctx, now)
         return cmds
 
     def _device(self, now: datetime, entity_id: str, states: dict[str, DeviceState], decision: Any) -> list[Command]:
@@ -989,7 +1047,7 @@ class Controller:
             target = TARGET_OFF_OPEN
         elif temp is None:
             return None
-        elif temp >= dev.cool_above and (
+        elif temp >= dev.cool_above + ctx.cool_offset and (
             not ctx.has_openings or (closed_for is not None and closed_for >= timedelta(minutes=dev.closed_for))
         ):
             target = TARGET_COOL
@@ -1413,6 +1471,7 @@ class Controller:
         setpoint = dev.setpoint(mode)
         if mode not in (MODE_COMFORT, MODE_ECO):
             return setpoint
+        setpoint += ctx.heat_offset
         today = tempo_colour(ctx.states.get(dev.tempo)) if dev.tempo else None
         tomorrow = tempo_colour(ctx.states.get(dev.tempo_tomorrow)) if dev.tempo_tomorrow else None
         if today == "red":

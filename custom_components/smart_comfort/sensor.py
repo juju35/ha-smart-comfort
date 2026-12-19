@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import SmartComfortConfigEntry
+from .briefing import DAY_TYPES
 from .config import Room
 from .const import KINDS, SEVERITY_CRITICAL, SEVERITY_INFO, SEVERITY_WARNING
 from .engine import _severity_rank
@@ -31,6 +32,7 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         ActiveAlertsSensor(m, entry.entry_id, "alerts"),
         LastNotificationSensor(m, entry.entry_id, "last_notification"),
+        DaySensor(m, entry.entry_id, "day"),
     ]
     rooms = [RoomSensor(m, entry.entry_id, room) for room in m.settings.rooms]
     scores = [ComfortScoreSensor(m, entry.entry_id, room) for room in m.settings.rooms]
@@ -45,6 +47,27 @@ async def async_setup_entry(
         if reg.domain == "sensor" and reg.unique_id.startswith(prefixes) and reg.unique_id not in current:
             registry.async_remove(reg.entity_id)
     async_add_entities([*entities, *rooms, *scores, *since])
+
+
+class DaySensor(SmartComfortEntity, SensorEntity):
+    """Today's type from the forecast (cold, cool, mild, hot, very hot), its high, low and gestures."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options: ClassVar[list[str]] = list(DAY_TYPES)
+    _attr_icon = "mdi:weather-partly-cloudy"
+    _unrecorded_attributes = frozenset({"actions"})
+
+    @property
+    def native_value(self) -> str | None:
+        day = self.manager.day
+        return day.kind if day is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        day = self.manager.day
+        attributes = day.as_dict() if day is not None else {}
+        attributes.pop("type", None)
+        return {**attributes, "expensive": self.manager.expensive()}
 
 
 class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):

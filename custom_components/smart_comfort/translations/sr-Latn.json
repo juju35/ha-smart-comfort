@@ -65,7 +65,16 @@
           "flood_guard_minutes": "Zaštita od poplave: minuti",
           "household_min_rooms": "Upozorenja doma: prostorije",
           "vacation": "Odmor",
-          "guest_margin": "Margina za goste"
+          "guest_margin": "Margina za goste",
+          "briefing_time": "Jutarnji pregled",
+          "briefing_detail": "Detaljnost pregleda",
+          "forecast": "Prognoza",
+          "day_cutoffs": "Vrste dana",
+          "tariff": "Tarifa struje",
+          "tariff_expensive": "Skupa stanja",
+          "tariff_reduce": "Skupi sati: grejanje",
+          "tariff_cool_offset": "Skupi sati: hlađenje",
+          "precool_margin": "Prethodno hlađenje"
         },
         "data_description": {
           "notify": "Gde se šalju obaveštenja (notify.mobile_app_…, grupa za obaveštenja…).",
@@ -91,7 +100,16 @@
           "flood_guard_minutes": "Prozor zaštite od poplave.",
           "household_min_rooms": "Kada je toliko stambenih prostorija previše toplo (ili hladno), jedno upozorenje doma zamenjuje njihova. 0: isključeno.",
           "vacation": "Uključen prekidač, kalendar ili raspored znači odmor (režim doma na Auto): šalju se samo kritična upozorenja.",
-          "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije."
+          "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije.",
+          "briefing_time": "Vreme jutarnjeg obaveštenja: vrsta dana, najviša i najniža temperatura i radnje dana. Prazno: isključeno.",
+          "briefing_detail": "Kratko: samo dan. Normalno: sa radnjama. Detaljno: i temperatura svake prostorije.",
+          "forecast": "Meteo entitet čiju prognozu pregled čita (podrazumevano prvi meteo entitet spoljne temperature).",
+          "day_cutoffs": "Prognozirane najviše temperature (°C) ispod kojih je dan hladan, svež, blag, topao; veoma topao iznad poslednje, npr. 7, 15, 24, 30.",
+          "tariff": "Senzor ili izbor sa trenutnom tarifom (viša / niža, Tempo…), ili binarni senzor uključen tokom skupih sati.",
+          "tariff_expensive": "Njegova stanja koja znače skupo, npr. hp, rouge.",
+          "tariff_reduce": "Tokom skupih sati zadate vrednosti komfor i eko grejalica su toliko niže.",
+          "tariff_cool_offset": "Tokom skupih sati klima uređaji počinju da hlade toliko kasnije.",
+          "precool_margin": "Toplog dana klima uređaji počinju da hlade toliko ranije, pre popodnevnog vrhunca."
         }
       },
       "alerts": {
@@ -550,6 +568,13 @@
         "heating": "Grejanje",
         "covers": "Roletne"
       }
+    },
+    "briefing_detail": {
+      "options": {
+        "summary": "Kratko",
+        "normal": "Normalno",
+        "detailed": "Detaljno"
+      }
     }
   },
   "entity": {
@@ -622,6 +647,16 @@
       },
       "open_since": {
         "name": "{room} otvoreno od"
+      },
+      "day": {
+        "name": "Danas",
+        "state": {
+          "cold": "Hladan",
+          "cool": "Svež",
+          "mild": "Blag",
+          "hot": "Topao",
+          "very_hot": "Veoma topao"
+        }
       }
     },
     "switch": {
@@ -791,6 +826,10 @@
           "description": "Ako je postavljeno, samo uređaji ovih porodica."
         }
       }
+    },
+    "send_briefing": {
+      "name": "Pošalji pregled",
+      "description": "Šalje jutarnji pregled sada."
     }
   },
   "common": {
@@ -829,7 +868,24 @@
     "household_too_cold": "Hladni talas kod kuće",
     "household_room": "{room} {value} °C",
     "title_summary": "{room}: {count} upozorenja za {duration}",
-    "line_summary": "{icons} — grupisano da vas poštedi obaveštenja, prostorija je ponovo mirna"
+    "line_summary": "{icons} — grupisano da vas poštedi obaveštenja, prostorija je ponovo mirna",
+    "brief_title": "{day} · {high} °C",
+    "brief_title_unknown": "Udobnost za danas",
+    "brief_change_up": "{change} °C toplije nego juče",
+    "brief_change_down": "{change} °C hladnije nego juče",
+    "brief_low": "najniža {low} °C",
+    "brief_tomorrow": "sutra {high} °C",
+    "brief_air_morning": "Provetrite sada, zatvorite pre {at}",
+    "brief_shade": "Roletne prate sunce",
+    "brief_precool": "Prethodno hlađenje: {rooms} od {margin} °C ispod praga",
+    "brief_night_cooling": "Otvorite prozore od {at} da rashladite kuću za noć",
+    "brief_tariff": "Skupi sati: grejanje {reduce} °C niže",
+    "brief_room": "{room} {value} °C",
+    "day_cold": "Hladan dan",
+    "day_cool": "Svež dan",
+    "day_mild": "Blag dan",
+    "day_hot": "Topao dan",
+    "day_very_hot": "Veoma topao dan"
   },
   "exceptions": {
     "not_loaded": {
