@@ -74,13 +74,14 @@ This is the first place to look when you wonder "why did my fan just turn on?". 
 
 ## Rooms
 
-Where each room is set up. Each room folds into sections:
+Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right: its name and type, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
 
-| Section | What you set |
+| Sub-tab | What you set |
 |---|---|
 | **Sensors** | Temperature, humidity, CO₂, volatile organic compounds, formaldehyde, noise, air quality |
 | **Windows and doors** | The openings that hold back or trigger window alerts and boosts |
-| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers, covers |
+| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers |
+| **Shutters** | Shutters, blinds, curtains, awnings |
 | **Lighting** | Dimmable lights, quiet morning, naps |
 | **Alerts** | Alerts customised for this room only |
 

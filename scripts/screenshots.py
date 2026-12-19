@@ -632,6 +632,7 @@ STATUS = {
             temperature=27.8,
             co2=950,
             pm25=47,
+            airing={"advice": "close", "reason": "heat"},
             families=["climate", "fans", "purifiers"],
             type="living_space",
         ),
@@ -982,7 +983,7 @@ SHOTS = [
         "options": SAVED,
         "status": STATUS,
         "tab": "rooms",
-        "clicks": [(".room-toggle", "Living Room"), (".section-head", "Sensors"), (".section-head", "Devices")],
+        "clicks": [(".room-pick", "Living Room"), (".room-subtab", "Devices")],
         "height": 1300,
     },
     {
@@ -990,8 +991,8 @@ SHOTS = [
         "options": SAVED,
         "status": STATUS,
         "tab": "rooms",
-        "clicks": [(".room-toggle", "Bedroom"), (".section-head", "Lighting")],
-        "scroll": (".section-head", "Lighting"),
+        "clicks": [(".room-pick", "Bedroom"), (".room-subtab", "Lighting")],
+        "scroll": (".room-subtab", "Lighting"),
         "height": 900,
     },
     {

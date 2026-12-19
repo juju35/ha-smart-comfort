@@ -204,7 +204,7 @@ export const STYLE = `
   .why { align-self: flex-start; font-size: 12px; padding: 2px 8px; border-radius: 9px; background: color-mix(in srgb, var(--primary-color) 12%, transparent);
     color: color-mix(in srgb, var(--primary-color) 45%, var(--primary-text-color)); }
   .active-card .switches { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider-color, rgba(127,127,127,.2)); }
-  .ybadge { all: unset; cursor: pointer; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; margin-right: 4px; border-radius: 13px; font-size: 12px; font-weight: 500;
+  .ybadge { all: unset; cursor: pointer; white-space: nowrap; flex: none; display: inline-flex; align-items: center; height: 26px; padding: 0 10px; margin-right: 4px; border-radius: 13px; font-size: 12px; font-weight: 500;
     color: inherit; background: color-mix(in srgb, currentColor 16%, transparent); }
   .actb { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
   @media (max-width: 960px) { .actb { grid-template-columns: minmax(0, 1fr); } }
@@ -259,6 +259,28 @@ export const STYLE = `
   .yaml-key:hover { background: var(--secondary-background-color, rgba(127,127,127,.08)); }
   .yaml-key .rhold { margin: 0 0 0 auto; }
   .actb pre.yaml { max-height: 70vh; overflow: auto; }
+  /* Rooms tab: the rooms on the left, the room's sheet and its sub-tabs on the right. */
+  .roomb { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .roomb { grid-template-columns: minmax(0, 1fr); } }
+  .room-list { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 64px; }
+  .room-group { margin: 8px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--secondary-text-color); }
+  .room-pick { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--divider-color); background: var(--ha-card-background, var(--card-background-color, #fff)); --mdc-icon-size: 20px; }
+  .room-pick > ha-icon { color: var(--secondary-text-color); }
+  .room-pick.on { border-color: var(--primary-color); background: color-mix(in srgb, var(--primary-color) 8%, var(--card-background-color, #fff)); }
+  .room-pick.on > ha-icon { color: var(--primary-color); }
+  .room-pick:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  .room-list .add { align-self: flex-start; margin-top: 8px; }
+  .room-sheet { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .room-title { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--primary-text-color); }
+  .room-subtabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .room-subtab { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; color: var(--secondary-text-color);
+    border: 1px solid var(--divider-color); }
+  .room-subtab.on { color: var(--primary-text-color); border-color: transparent; background: color-mix(in srgb, var(--primary-color) 14%, transparent); }
+  .room-subtab:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  .room-tab.section-body { padding: 16px; }
+  .act-kpi.airing.open, .act-kpi.airing.keep_open { background: color-mix(in srgb, var(--success-color, #43a047) 14%, transparent); }
+  .act-kpi.airing.close { background: color-mix(in srgb, #f5a623 18%, transparent); }
   .ybadge:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
   @media (max-width: 600px) { .topbar .shscene { display: none; } .topbar .shhead { right: 96px; } }
   .content { max-width: 1040px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }

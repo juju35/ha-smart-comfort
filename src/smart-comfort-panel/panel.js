@@ -479,6 +479,18 @@ export class SmartComfortPanel extends HTMLElement {
     return e;
   }
 
+  /** Readings as small tiles: [label key, value, unit, digits] each, only those with a number. */
+  _kpis(items) {
+    const kpis = this._el("div", "od-kpis");
+    for (const [key, value, unit, digits] of items) {
+      if (typeof value !== "number") continue;
+      const k = this._el("div", "act-kpi");
+      k.append(this._el("b", "", `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
+      kpis.append(k);
+    }
+    return kpis;
+  }
+
   _card(title, icon) {
     const card = this._el("div", "card");
     if (title) {

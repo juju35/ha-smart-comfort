@@ -103,19 +103,13 @@ export class SmartComfortPanelOutdoors {
    * weather warnings the covers follow. */
   _outdoorNow(content, s) {
     const now = this._card(this._t("od_now"), "mdi:weather-partly-cloudy");
-    const kpis = this._el("div", "od-kpis");
-    for (const [key, value, unit, digits] of [
+    const kpis = this._kpis([
       ["od_temperature", s.outdoor_temperature, " °C", 1],
       ["od_humidity", s.outdoor_humidity, " %", 0],
       ["od_dew_point", s.outdoor_dew_point, " °C", 1],
       ["od_air", s.outdoor_air, "/6", 0],
       ["od_noise", s.outdoor_noise, " dB", 0],
-    ]) {
-      if (typeof value !== "number") continue;
-      const k = this._el("div", "act-kpi");
-      k.append(this._el("b", "", `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
-      kpis.append(k);
-    }
+    ]);
     now.append(kpis.children.length ? kpis : this._el("div", "empty", this._t("od_nothing")));
     content.append(now);
     const row = this._el("div", "alb-top");
