@@ -26,7 +26,7 @@ A comfort automation with a cooldown notifies again every hour or two while a ro
 
 **Alerts**
 
-- **18 alerts per room**: too hot, too cold, open or close the windows, window open in the cold, CO₂, volatile organic compounds, formaldehyde, polluted air, humidity, condensation risk, dehumidifier tank full, heating fault, low pellets, noise — plus outdoor noise and outdoor air quality
+- **19 alerts per room**: too hot, too cold, open or close the windows, window open in the cold, you can close the window now, CO₂, volatile organic compounds, formaldehyde, polluted air, humidity, condensation risk, dehumidifier tank full, heating fault, low pellets, noise — plus outdoor noise and outdoor air quality
 - **Episodes, not cooldowns**: notified once when a problem starts, then only when it gets worse (or after an optional reminder)
 - **No flapping**: a delay before a problem starts, a hysteresis before it ends
 - **One grouped notification** that replaces the previous one, held during **quiet hours** or while **nobody is home** (critical alerts still go out), cleared when everything is fine
@@ -37,8 +37,10 @@ A comfort automation with a cooldown notifies again every hour or two while a ro
 
 - **air conditioner**, **fans** and **purifiers** — by temperature, window open, polluted air, quieter at night
 - **dehumidifiers** — by humidity, after a shower, airing first when the outdoor air is drier
+- **shared devices** — a ducted unit or a purifier serving several rooms runs for the one that needs it most
+- **safety** — a longest run then a rest, and commands sent again until the device shows them
 - **heating** — schedule, presence, anticipation, EDF Tempo, pellet stove, plain heaters on a smart plug
-- **covers** — closed for the sun, back where they were afterwards, awnings retracted in the wind
+- **covers** — closed for the sun (before it on a hot day), back where they were afterwards, a winter mode for free heat and insulation, glare zones, limits, retracted in the wind and held during a weather warning
 - **device lights and displays** — off at night and during naps
 
 A device changed by hand is left alone for an hour, and a problem a device is already handling isn't notified. Actions **pause** the control of a room or a device, or **boost** it for a while, then hand it back to Smart Comfort.
@@ -50,7 +52,11 @@ A device changed by hand is left alone for an hour, and a problem a device is al
 - **Seasonal targets (ADEME)**, off by default: too cold / too hot follow the season and the room type
 - **Outdoor places** with their temperature, humidity, air quality and noise sensors
 - **Setup in one click**: **Discover** finds the rooms and their sensors and devices
-- **Repairs**: an entity of the configuration that no longer exists (removed in one click), a sensor that has gone quiet (its frozen value left out)
+- **Why, in words**: each device says why it is in its state ("Cooling: the room is too warm", "Changed by hand: left alone until 16:00")
+- **Simulation mode**: try a configuration safely — everything is decided, nothing is sent, the Activity tab shows what would have been done
+- **Learned suggestions**: an alert you always ignore, a device you keep changing by hand — the Overview suggests the setting that fits, applied in one click (the mini card shows it too)
+- **Airing advice** per room: open, keep open, close or keep closed, from CO₂, humidity and the indoor and outdoor temperatures, with how fast an open window airs the room
+- **Repairs**: an entity of the configuration that no longer exists (removed in one click), a sensor that has gone quiet (its frozen value left out), a device that doesn't respond
 - **A sidebar panel**, **three dashboard cards**, and YAML that stays in sync with the panel
 - 22 languages
 
@@ -104,7 +110,7 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
 | **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
-| **Schedule** | Quiet hours, quiet night, quiet morning and window boost on one 24-hour line |
+| **Schedule** | Quiet hours, quiet night, quiet morning, expensive hours and window boost on one 24-hour line; the week from the forecast |
 | **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
 | **YAML** | The configuration as YAML, with a **Copy** button |
 
@@ -279,6 +285,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `forecast` | the first `weather` of `outdoor_temperature` | Weather entity whose daily (and hourly) forecast the briefing reads |
 | `day_cutoffs` | `[7, 15, 24, 30]` | Forecast highs under which a day is cold, cool, mild, hot; very hot above |
 | `tariff` | none | Current electricity tariff: a sensor or select (its state), or a binary sensor (on: expensive) |
+| `tariff_tomorrow` | none | Tomorrow's tariff (a Tempo colour sensor…): shown on the Schedule's week, and used for the expensive hours after the day changes |
 | `tariff_expensive` | `[hp, heures_pleines, peak, on_peak, rouge, red, rouge_hp, hp_rouge]` | The tariff's states that are expensive |
 | `tariff_reduce` / `tariff_cool_offset` | 1.5 / 1 °C | Expensive hours: heaters' comfort and eco lower, air conditioners start later |
 | `precool_margin` | 1 °C | A hot day: air conditioners start cooling this much sooner (not during expensive hours) |
@@ -308,7 +315,8 @@ Set under `alerts:` for the living spaces, `annex_alerts:` for the annexes, `roo
 | `too_cold` | temperature < `threshold` (a room heated to a lower setpoint — eco, away, frost: below that setpoint − 1 °C) | 17 °C, warning |
 | `ventilate` | windows closed, temperature ≥ `min_indoor` and ≥ outdoor + `threshold` | 24 °C, +2 °C, info |
 | `close_windows` | a window open, outdoor ≥ `min_outdoor` and ≥ indoor + `threshold` | 25 °C, +0.5 °C, warning |
-| `window_open_cold` | a window open for the delay, outdoor ≤ `max_outdoor`, and the room isn't airing out a heat, CO₂, pollution or humidity problem | 12 °C, 20 min, **disabled** |
+| `window_open_cold` | a window open for the delay, outdoor ≤ `max_outdoor`, and the room isn't airing out a heat, CO₂, pollution or humidity problem (nor told it can close it) | 12 °C, 20 min, **disabled** |
+| `can_close` | a window opened while CO₂ was above `threshold`, CO₂ back to it, outdoor ≤ `max_outdoor`: you can close it. Ends when you close it; the message gives the air changes an hour | 800 ppm, 15 °C, info |
 | `co2_high` | CO₂ > `threshold` | 1200 ppm, info |
 | `tvoc_high` | TVOC > `threshold` | 1000 µg/m³, warning |
 | `hcho_high` | formaldehyde > `threshold` | 100 µg/m³, warning |
@@ -391,6 +399,8 @@ General rules:
 | `night_start` / `night_end` | 22:00 / 07:00 | Quiet night hours |
 | `display_off` / `display_on` | the quiet night | Hours the indicator lights and displays are off |
 | `shower_rise` / `shower_boost` | 10 % / 30 min | A humidity rise of this many points in 10 minutes is a shower: dehumidifiers and extractor fans boosted this long. Empty: off |
+| `simulation_minutes` | 240 min | The simulation switch turns itself off after this long. 0: until you turn it off |
+| `confirm_tries` | 3 | A command the device doesn't show after 3 minutes is sent again, this many times at most; then the **Devices not responding** repair lists it. 0: never |
 | `central_heating.entity_id` | none | Central heating switch (`switch` or `input_boolean`: a valve, a boiler relay, a circulator): on while a heater of a room really heats, off once none does. See [Central heating](#central-heating) |
 | `central_heating.off_delay` | 5 min | How long without demand before the central heating switch is turned off |
 | `central_heating.hysteresis` | 0.5 °C | A heater without `hvac_action` calls for heat once its room is this far below its setpoint, until it reaches it |
@@ -401,6 +411,8 @@ On any device item:
 |---|---|
 | `display` | Its indicator light or display (`light`, `switch`, `number` or `select`): off in the display hours and during naps |
 | `reset_at` | A time it goes back to normal, even after a change by hand (e.g. the purifier back to auto at 20:40) |
+| `serves` | Air conditioner, fan, purifier or dehumidifier: other rooms it also serves (their ids or names, e.g. a ducted unit or a purifier in a hall). It runs for the one that needs it most (the warmest, the most humid, the polluted one); its own room's windows still stop it. List it in one room only |
+| `max_runtime` / `rest_time` | Air conditioner, fan or dehumidifier: after running `max_runtime` minutes in a row on Smart Comfort's command, it is turned off for `rest_time` minutes (default 15), then what the room needs applies again. 0 (default): no limit. Also settable per family |
 
 </details>
 
@@ -523,6 +535,12 @@ Solar protection: closed (or set to a position) while the sun is on their facade
 | `illuminance` / `min_illuminance` | none / 20000 lx | Close only while it is this bright (real sun, not clouds) |
 | `wind` / `max_wind` | none / 40 | An awning is retracted from this wind speed |
 | `presence` | none | An occupancy sensor: no move while it is on |
+| `min_position` / `max_position` | none | Smart Comfort keeps it within these positions (%): plants on the sill, an airing gap. Not for the wind or a weather lock |
+| `glare` | none | YAML only: glare zones, a list of `azimuth: [from, to]`, `max_elevation` (30°) and `position` (20 %). While the sun is in one (and bright), the cover goes no higher than its position, hot or not |
+| `winter` / `frost_below` | `off` / 0 °C | Winter mode (`off`, `auto`, `on`; not for awnings): opened while the sun is on its facade (free heat), closed after sunset and, out of the sun, at or below `frost_below`; opened again in the morning; never closed on an open window. `auto`: the heating season of the seasonal targets, else a day whose forecast high (or the outdoor temperature) is below 12 °C |
+| `preventive` | 0 min | On a hot or very hot day (the forecast), closed this long before the sun reaches its facade (by the sun's mean course). 0: off |
+| `solar` / `min_solar` | none / 1000 W | A solar production sensor: below `min_solar` it isn't sunny enough to close (with or instead of `illuminance`) |
+| `lock` / `lock_position` | none | Weather warning entities: while one is `on` (or at an `orange` / `red` level), the cover goes to `lock_position` and stays there, even after a change by hand. No position: an awning retracted, another cover left where it is |
 
 </details>
 
@@ -629,7 +647,7 @@ The integration registers its cards itself (no resource to add): the **card**, t
 
 #### Card (`custom:smart-comfort-card`)
 
-Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.
+Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting / simulation switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.
 
 **Pause and boost**: an alert a device of its room can work on has a button — *Cool* (too hot: air conditioner, fans), *Heat* (too cold), *Purify* (polluted air, VOC, formaldehyde), *Dry* (humidity, condensation risk) — that boosts those devices for `hold_duration` (`smart_comfort.boost`); while they run it shows the time left, and a tap ends it. No button when the room has no such device or its family is switched off. The **On hold** section lists the pauses and boosts under way (a tap on × ends one), and the room tiles show them. The **Devices** button opens a menu: the device control switch, a duration, **Pause all** / **Boost all** (the card's rooms only, when `rooms` is set); it turns amber while something is on hold.
 
@@ -674,7 +692,7 @@ In a Sections view the card is a whole section wide.
 
 #### Mini card (`custom:smart-comfort-mini-card`)
 
-The alerts of the moment (with their pause and boost buttons), what is on hold, the outdoor temperature and the switches. The button at the top right switches to the full card and back (a click outside the card also brings it back).
+The alerts of the moment (with their priority and their pause and boost buttons), what is on hold, the outdoor temperature and the day's type, and the switches (simulation included). The full card adds each alert's reminders, and on each room tile why a device works or the airing advice. The button at the top right switches to the full card and back (a click outside the card also brings it back).
 
 | Light | Dark |
 |---|---|
@@ -715,10 +733,11 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 
 | Entity | Description |
 |---|---|
-| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes`, `holds` (pauses and boosts under way) and outdoor values as attributes |
-| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`), `families` and `stale_sensors` as attributes |
+| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes`, `holds` (pauses and boosts under way), `suggestions` (the learned suggestions) and outdoor values as attributes |
+| `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`, and `reason`: why the device is in its state, in words, with its `reason_code`), `families` and `stale_sensors` as attributes |
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
 | `sensor.smart_comfort_<room>_alert_since` | When the room's oldest current alert started (none without one), kept across restarts |
+| `sensor.smart_comfort_<room>_airing` | What to do with the room's windows now: `open`, `keep_open`, `close` or `keep_closed`; `reason` (`co2`, `dry`, `cool`, `heat`, `humid`, `cold`) and, while a window is open, `drop` (ppm a minute), `ach` (air changes an hour) and `eta` (minutes to the `can_close` target) as attributes; rooms with openings only |
 | `sensor.smart_comfort_<room>_open_since` | When an opening of the room was opened (none while all are closed), kept across restarts — closed and opened again while Home Assistant was off, the first opening still counts; rooms with openings only |
 | `sensor.smart_comfort_today` | Today's type (`cold`, `cool`, `mild`, `hot`, `very_hot`) from the forecast, with `high`, `low`, `change`, `tomorrow_high`, the day's `actions` and `expensive` |
 | `sensor.smart_comfort_last_notification` | Time of the last notification, with its `title`, `message`, `severity` |
@@ -728,6 +747,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `switch.smart_comfort_device_control` | Control the devices |
 | `switch.smart_comfort_air_conditioner_control`, `_fan_control`, `_purifier_control`, `_dehumidifier_control`, `_heating_control`, `_cover_control` | Control one family. Turned off, the devices Smart Comfort was driving go back to rest; those changed by hand are left as they are |
 | `switch.smart_comfort_adaptive_lighting` | Adapt the brightness of the lights |
+| `switch.smart_comfort_simulation` | Simulation: everything is decided as usual but nothing is sent to the devices; the Activity tab lists what would have been done, marked *Simulated*. Off by itself after `simulation_minutes` (`until` attribute); turned off, the real state is applied from scratch |
 | `select.smart_comfort_household_mode` | Household mode: `auto` (from `vacation` and `presence`), `home`, `away`, `vacation`, `guests`; the mode in force in `in_force`. Kept across restarts |
 | `button.smart_comfort_notify_now` | Send every current problem now |
 | `button.smart_comfort_cancel_snoozes` | Cancel every snooze |
@@ -768,6 +788,7 @@ data:
 ### Repairs
 
 - **Entities of the configuration no longer exist**: a sensor, device or outdoor entity removed, renamed or disabled. **Fix** removes them from the configuration (a device with its settings), and from `smart_comfort.yaml` too.
+- **Devices not responding**: a device that never showed a command, even after `confirm_tries` more tries (a cloud device asleep, an unsupported preset). Gone once it shows one.
 - **Sensors have gone quiet**: nothing reported for `stale_after` minutes. Their last value is left out: the alerts that depend on them end, the devices of their rooms are left as they are. Gone once they report again. HomeKit indoor PM2.5, PM10 and air quality sensors can report only when the value changes, so Smart Comfort ignores the silence limit for them and keeps using them until Home Assistant marks them unknown or unavailable.
 
 ### Events

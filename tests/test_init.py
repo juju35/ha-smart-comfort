@@ -1774,3 +1774,145 @@ async def test_briefing_tariff_and_day_sensor(hass: HomeAssistant, notify) -> No
     await hass.services.async_call(DOMAIN, "send_briefing", {}, blocking=True)
     await hass.async_block_till_done()
     assert notify[-1].data["title"] == "Very hot day · 31.0 °C"
+
+
+async def test_can_close_airing_sensor_and_unresponsive_repair(hass: HomeAssistant, notify, freezer) -> None:
+    """A window opened to air out CO₂: "you can close it now" once back to the target in the cold, the airing sensor
+    telling to close; a fan that never shows its command: sent again, then listed in a repair."""
+    options = {
+        **OPTIONS,
+        "control": {"confirm_tries": 1},
+        "rooms": [{**OPTIONS["rooms"][0], "co2": "sensor.co2_sejour"}, OPTIONS["rooms"][1]],
+    }
+    _states(hass, sejour=24.0)
+    hass.states.async_set("sensor.out1", "8")
+    hass.states.async_set("sensor.out2", "9")
+    hass.states.async_set("sensor.co2_sejour", "1400")
+    fans = async_mock_service(hass, "fan", "turn_on")
+    async_mock_service(hass, "fan", "set_percentage")
+    entry = await _setup(hass, options)
+    manager = entry.runtime_data
+    await _evaluate(hass, entry)
+    assert hass.states.get("sensor.smart_comfort_sejour_airing").state == "open"
+    hass.states.async_set("binary_sensor.w_sejour", "on")
+    await _evaluate(hass, entry)
+    assert manager.aired["sejour"][1] == 1400.0
+    assert hass.states.get("sensor.smart_comfort_sejour_airing").state == "keep_open"
+    freezer.tick(timedelta(minutes=10))
+    hass.states.async_set("sensor.co2_sejour", "760")
+    await _evaluate(hass, entry)
+    state = hass.states.get("sensor.smart_comfort_sejour_airing")
+    assert state.state == "close" and state.attributes["reason"] == "cold" and state.attributes["ach"] > 0
+    assert "sejour|can_close" in manager.engine.episodes
+    assert any("you can close" in call.data["message"] for call in notify)
+    # The fan turned on for the heat never shows it: sent again once, then a repair.
+    hass.states.async_set("binary_sensor.w_sejour", "off")
+    await _evaluate(hass, entry)
+    assert "sejour|can_close" not in manager.engine.episodes
+    sent = len(fans)
+    for _ in range(2):
+        freezer.tick(timedelta(minutes=4))
+        await _evaluate(hass, entry)
+    assert len(fans) == sent + 1
+    assert manager.controller.unresponsive == {"fan.sejour"}
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "unresponsive_devices") is not None
+
+
+async def test_cover_winter_mode_on_a_cold_day(hass: HomeAssistant, freezer) -> None:
+    """Winter in auto from the outdoor temperature (no seasonal targets): the shutter opens for the sun."""
+    freezer.move_to(dt_util.now().replace(hour=13, minute=0, second=0, microsecond=0))
+    hass.states.async_set("sensor.out1", "5")
+    hass.states.async_set("sensor.t", "19")
+    hass.states.async_set("sun.sun", "above_horizon", {"elevation": 20, "azimuth": 180})
+    attrs = {"current_position": 20, "device_class": "shutter", "supported_features": 15}
+    hass.states.async_set("cover.s", "open", attrs)
+    calls = async_mock_service(hass, "cover", "set_cover_position")
+    options = {**COVER_OPTIONS, "control": {"covers": {"winter": "auto"}}}
+    entry = await _setup(hass, options)
+    await _evaluate(hass, entry)
+    assert entry.runtime_data.winter() is True
+    assert [c.data["position"] for c in calls] == [100]
+
+
+async def test_simulation_sends_nothing_and_suggestions_apply(hass: HomeAssistant, hass_ws_client) -> None:
+    """Simulation: the fan's commands logged as simulated, none sent, the reason shown; off: applied for real. A
+    suggestion accepted from the panel changes the options."""
+    _states(hass, sejour=25.0)
+    fans = async_mock_service(hass, "fan", "turn_on")
+    async_mock_service(hass, "fan", "set_percentage")
+    entry = await _setup(hass)
+    manager = entry.runtime_data
+    fans.clear()
+    manager.controller.targets.clear()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.smart_comfort_simulation"}, blocking=True)
+    await _evaluate(hass, entry)
+    assert hass.states.get("switch.smart_comfort_simulation").state == "on"
+    assert fans == [] and manager.simulation_until is not None
+    assert manager.activity.as_list()[0]["simulated"] is True
+    device = hass.states.get("sensor.smart_comfort_sejour_comfort").attributes["devices"]["fan.sejour"]
+    assert device["reason"] == "Blowing: the room is warm" and device["reason_code"] == "blowing"
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": "switch.smart_comfort_simulation"}, blocking=True
+    )
+    await _evaluate(hass, entry)
+    assert len(fans) == 1
+    # A too hot alert notified again and again, never acknowledged: its threshold moved, from the panel.
+    now = dt_util.utcnow()
+    manager.engine.history = [
+        {"room": "sejour", "kind": "too_hot", "end": (now - timedelta(hours=h)).isoformat(), "notified": True}
+        for h in range(5)
+    ]
+    assert [g["id"] for g in manager.suggestions()] == ["alert_threshold:sejour:too_hot"]
+    client = await hass_ws_client(hass)
+    message = {"type": f"{DOMAIN}/suggestion", "suggestion": "alert_threshold:sejour:too_hot", "accept": True}
+    await client.send_json({"id": 1, **message})
+    assert (await client.receive_json())["result"] == {"done": True}
+    await hass.async_block_till_done()
+    assert entry.options["rooms"][0]["alerts"]["too_hot"]["threshold"] == 28.0
+
+
+async def test_schedule_looks_back_at_the_tariff_and_ahead_in_the_vacation_calendar(hass: HomeAssistant):
+    """Today's expensive hours from the tariff's history (none lost on a restart), yesterday's as the likely rest of
+    today, and each forecast day's household mode from the vacation calendar."""
+    from homeassistant.core import State, SupportsResponse
+
+    _states(hass)
+    hass.states.async_set("sensor.tariff", "hp")
+    entry = await _setup(hass, {**OPTIONS, "tariff": "sensor.tariff", "vacation": "calendar.holidays"})
+    manager = entry.runtime_data
+    tz = dt_util.get_default_time_zone()
+    now = dt_util.now().replace(hour=7, minute=0, second=0, microsecond=0)
+    today = dt_util.start_of_local_day(now)
+    yesterday = today - timedelta(days=1)
+    states = [
+        State("sensor.tariff", "hc", last_changed=yesterday),
+        State("sensor.tariff", "hp", last_changed=yesterday + timedelta(hours=6)),
+        State("sensor.tariff", "hc", last_changed=yesterday + timedelta(hours=8)),
+        State("sensor.tariff", "hp", last_changed=today + timedelta(hours=6)),
+    ]
+
+    class Recorder:
+        async def async_add_executor_job(self, job):
+            return job()
+
+    hass.config.components.add("recorder")
+    tomorrow = (now + timedelta(days=1)).date().isoformat()
+
+    async def events(call):
+        return {
+            "calendar.holidays": {"events": [{"start": tomorrow, "end": (now + timedelta(days=2)).date().isoformat()}]}
+        }
+
+    hass.services.async_register("calendar", "get_events", events, supports_response=SupportsResponse.ONLY)
+    with (
+        patch("homeassistant.components.recorder.get_instance", return_value=Recorder()),
+        patch(
+            "homeassistant.components.recorder.history.state_changes_during_period",
+            return_value={"sensor.tariff": states},
+        ),
+    ):
+        await manager._look_ahead(now.astimezone(tz), force=True)
+    assert manager.expensive_spans == [["06:00", None]]
+    assert manager.expensive_ahead == [["07:00", "08:00"]]
+    assert manager.vacation_days == {tomorrow}
+    assert manager.day_mode(tomorrow, False) == "vacation"

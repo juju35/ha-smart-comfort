@@ -68,7 +68,9 @@ export class SmartComfortPanelSections {
     const chevron = document.createElement("ha-icon");
     chevron.className = "chevron";
     chevron.icon = open ? "mdi:chevron-up" : "mdi:chevron-down";
-    head.append(i, this._el("span", "section-name", title), this._el("span", "section-summary", summary), chevron);
+    // A summary in words, or columns of its own (the Alerts tab's table).
+    const sum = typeof summary === "string" ? this._el("span", "section-summary", summary) : summary;
+    head.append(i, this._el("span", "section-name", title), sum, chevron);
     head.addEventListener("click", () => {
       if (open) this._openSections.delete(key);
       else this._openSections.add(key);

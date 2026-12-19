@@ -146,7 +146,7 @@ def _opt(key: str, value: Any) -> vol.Optional:
 
 
 # Device settings the options flow doesn't show (air conditioners, fans): left as they are when it saves.
-PANEL_ONLY_FIELDS = (k.CONF_WAIT_COVERS,)
+PANEL_ONLY_FIELDS = (k.CONF_WAIT_COVERS, k.CONF_MAX_RUNTIME, k.CONF_REST_TIME)
 # Control settings the options flow doesn't show: left as they are when it saves.
 PANEL_ONLY = frozenset(
     {
@@ -155,6 +155,8 @@ PANEL_ONLY = frozenset(
         k.CONF_COVERS,
         k.CONF_SHOWER_RISE,
         k.CONF_SHOWER_BOOST,
+        k.CONF_CONFIRM_TRIES,
+        k.CONF_SIMULATION_MINUTES,
         k.CONF_CENTRAL_HEATING,
     }
 )
@@ -242,6 +244,7 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
                 k.CONF_DAY_CUTOFFS, default=_list_text(o.get(k.CONF_DAY_CUTOFFS), k.DEFAULT_DAY_CUTOFFS)
             ): TEXT,
             _opt(k.CONF_TARIFF, o.get(k.CONF_TARIFF)): _entity(["sensor", "select", "input_select", "binary_sensor"]),
+            _opt(k.CONF_TARIFF_TOMORROW, o.get(k.CONF_TARIFF_TOMORROW)): _entity(["sensor", "select", "input_select"]),
             vol.Required(
                 k.CONF_TARIFF_EXPENSIVE, default=_list_text(o.get(k.CONF_TARIFF_EXPENSIVE), k.DEFAULT_TARIFF_EXPENSIVE)
             ): TEXT,

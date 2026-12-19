@@ -71,6 +71,7 @@
           "forecast": "Előrejelzés",
           "day_cutoffs": "Naptípusok",
           "tariff": "Áramtarifa",
+          "tariff_tomorrow": "Holnapi tarifa",
           "tariff_expensive": "Drága állapotok",
           "tariff_reduce": "Drága órák: fűtés",
           "tariff_cool_offset": "Drága órák: hűtés",
@@ -106,6 +107,7 @@
           "forecast": "Az időjárás-entitás, amelynek előrejelzését az összefoglaló olvassa (alapból a külső hőmérséklet első időjárás-entitása).",
           "day_cutoffs": "Előrejelzett maximumok (°C), amelyek alatt egy nap hideg, hűvös, enyhe, meleg; az utolsó felett nagyon meleg, pl. 7, 15, 24, 30.",
           "tariff": "Érzékelő vagy választó az aktuális tarifával (csúcs / völgy, Tempo…), vagy bináris érzékelő, amely a drága órákban be van kapcsolva.",
+          "tariff_tomorrow": "Nem kötelező: a holnapi tarifát adó érzékelő vagy választó (Tempo szín…). Az Ütemezés hete mutatja, és a napváltás után a következő drága órák az ő színét veszik fel.",
           "tariff_expensive": "Az állapotai, amelyek drágát jelentenek, pl. hp, rouge.",
           "tariff_reduce": "A drága órákban a radiátorok komfort és eco alapjelei ennyivel alacsonyabbak.",
           "tariff_cool_offset": "A drága órákban a klímák ennyivel később kezdenek hűteni.",
@@ -167,7 +169,9 @@
           "display_off": "Kijelzők kikapcsolva ettől",
           "display_on": "Kijelzők bekapcsolva ettől",
           "shower_rise": "Zuhany: páratartalom-emelkedés",
-          "shower_boost": "Zuhany utáni gyorsítás (min)"
+          "shower_boost": "Zuhany utáni gyorsítás (min)",
+          "confirm_tries": "Parancs újraküldései",
+          "simulation_minutes": "Szimuláció hossza (min)"
         },
         "data_description": {
           "start": "A ventilátorok és légtisztítók csak ezen időpontok között kapcsolnak teljes sebességre, amikor egy nyílászáró kinyílik. Mindkettő üres: egész nap.",
@@ -176,7 +180,9 @@
           "night_start": "Ezen időpontok között az eszközök az éjszakai beállításaikat használják (halkabb sebesség, előbeállítás vagy ventilátormód), és nincs számukra ablakos rásegítés.",
           "display": "Kikapcsol az Ütemezés lap „Kijelzők kikapcsolva” óráiban és a helyiség szunyókálásai alatt, utána visszakapcsol.",
           "reset_at": "Ekkor az eszköz visszaáll a normál állapotába, kézi módosítás után is (egy légtisztító vissza automatára…).",
-          "shower_rise": "10 perc alatti páratartalom-növekedés, amely zuhanyzást jelez: a helyiség páramentesítői (és a zuhanysebességgel rendelkező ventilátorok) gyorsítva működnek. Üres: kikapcsolva."
+          "shower_rise": "10 perc alatti páratartalom-növekedés, amely zuhanyzást jelez: a helyiség páramentesítői (és a zuhanysebességgel rendelkező ventilátorok) gyorsítva működnek. Üres: kikapcsolva.",
+          "confirm_tries": "Az a parancs, amelyet az eszköz 3 perc után sem mutat, újra elküldésre kerül, legfeljebb ennyiszer; utána egy javítás jelzi az eszközt. 0: soha.",
+          "simulation_minutes": "A szimuláció ennyi idő után magától kikapcsol. 0: amíg ki nem kapcsolja."
         },
         "sections": {
           "climate": {
@@ -190,11 +196,17 @@
               "off_on_open": "Kikapcsolás, ha nyitva ennyi ideje (perc)",
               "min_outdoor": "Min. külső hőmérséklet",
               "night_fan_mode": "Ventilátormód éjjel",
-              "wait_covers": "Várjon a redőnyökre (min)"
+              "wait_covers": "Várjon a redőnyökre (min)",
+              "max_runtime": "Leghosszabb működés (min)",
+              "rest_time": "Pihenő (min)",
+              "serves": "Ezeket is szolgálja"
             },
             "data_description": {
               "min_outdoor": "Nincs hűtés, amíg kint hűvösebb ennél: inkább nyissa ki az ablakot. Üres: mindig.",
-              "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár."
+              "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár.",
+              "max_runtime": "Ha ennyi ideig egyfolytában működött a Smart Comfort parancsára, pihenőre kikapcsol. 0: nincs korlát.",
+              "rest_time": "Mennyi ideig marad kikapcsolva a leghosszabb működése után.",
+              "serves": "További helyiségek, amelyeket ez az eszköz szolgál (légcsatornás egység, közös légtisztító): annak működik, amelyiknek a legnagyobb szüksége van rá."
             }
           },
           "fans": {
@@ -211,11 +223,17 @@
               "night_preset": "Előbeállítás éjjel",
               "shower_percentage": "Sebesség zuhany után",
               "shower_preset": "Előbeállítás zuhany után",
-              "wait_covers": "Várjon a redőnyökre (min)"
+              "wait_covers": "Várjon a redőnyökre (min)",
+              "max_runtime": "Leghosszabb működés (min)",
+              "rest_time": "Pihenő (min)",
+              "serves": "Ezeket is szolgálja"
             },
             "description": "Hagyja üresen a „Bekapcsolás ettől” és a „Kikapcsolás ez alatt” mezőt a csak az ablakok által vezérelt ventilátoroknál.",
             "data_description": {
-              "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár."
+              "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár.",
+              "max_runtime": "Ha ennyi ideig egyfolytában működött a Smart Comfort parancsára, pihenőre kikapcsol. 0: nincs korlát.",
+              "rest_time": "Mennyi ideig marad kikapcsolva a leghosszabb működése után.",
+              "serves": "További helyiségek, amelyeket ez az eszköz szolgál (légcsatornás egység, közös légtisztító): annak működik, amelyiknek a legnagyobb szüksége van rá."
             }
           },
           "purifiers": {
@@ -227,10 +245,12 @@
               "keep_on": "Bekapcsolva tartás",
               "night_percentage": "Sebesség éjjel",
               "night_preset": "Előbeállítás éjjel",
-              "night_mode": "Módopció éjjel"
+              "night_mode": "Módopció éjjel",
+              "serves": "Ezeket is szolgálja"
             },
             "data_description": {
-              "keep_on": "Visszakapcsolja a légtisztítót, ha 10 s-ig ki volt kapcsolva (áramszünet, hiba)."
+              "keep_on": "Visszakapcsolja a légtisztítót, ha 10 s-ig ki volt kapcsolva (áramszünet, hiba).",
+              "serves": "További helyiségek, amelyeket ez az eszköz szolgál (légcsatornás egység, közös légtisztító): annak működik, amelyiknek a legnagyobb szüksége van rá."
             }
           },
           "dehumidifiers": {
@@ -246,11 +266,17 @@
               "tank": "Teli tartály érzékelő",
               "off_on_open": "Kikapcsolás, ha nyitva (min)",
               "prefer_airing": "Szellőztetés előnyben",
-              "airing_wait": "Várakozás szellőztetésre (min)"
+              "airing_wait": "Várakozás szellőztetésre (min)",
+              "max_runtime": "Leghosszabb működés (min)",
+              "rest_time": "Pihenő (min)",
+              "serves": "Ezeket is szolgálja"
             },
             "data_description": {
               "prefer_airing": "Ha a kinti levegő szárazabb, ablaknyitást javasol, és ennyit vár a páramentesítés előtt.",
-              "tank": "Teli víztartály érzékelő: riasztás, és a páramentesítő békén hagyva, amíg ki nem ürítik."
+              "tank": "Teli víztartály érzékelő: riasztás, és a páramentesítő békén hagyva, amíg ki nem ürítik.",
+              "max_runtime": "Ha ennyi ideig egyfolytában működött a Smart Comfort parancsára, pihenőre kikapcsol. 0: nincs korlát.",
+              "rest_time": "Mennyi ideig marad kikapcsolva a leghosszabb működése után.",
+              "serves": "További helyiségek, amelyeket ez az eszköz szolgál (légcsatornás egység, közös légtisztító): annak működik, amelyiknek a legnagyobb szüksége van rá."
             }
           },
           "heating": {
@@ -328,7 +354,16 @@
               "min_illuminance": "Világosabb, mint",
               "wind": "Szélérzékelő",
               "max_wind": "Behúz ettől",
-              "presence": "Jelenlét"
+              "presence": "Jelenlét",
+              "min_position": "Legalsó helyzet (%)",
+              "max_position": "Legfelső helyzet (%)",
+              "winter": "Téli mód",
+              "frost_below": "Nagy hideg (°C)",
+              "preventive": "Megelőző zárás (min)",
+              "solar": "Napenergia-termelés",
+              "min_solar": "Napos ettől (W)",
+              "lock": "Időjárási zár",
+              "lock_position": "Zárási helyzet (%)"
             },
             "data_description": {
               "position": "0 % a leengedett. Üres: leengedve, napellenzőnél kiengedve.",
@@ -338,7 +373,16 @@
               "delay": "Ennyi percig kell tartania egy feltételnek a leengedés vagy felhúzás előtt.",
               "illuminance": "Csak addig enged le, amíg világosabb a küszöbnél (igazi napsütés, nem felhők).",
               "wind": "A napellenzőt ettől a szélsebességtől behúzza, egészen 15 min-ig a csillapodás után, kézi változtatás után is.",
-              "presence": "Nem mozdul, amíg ez be van kapcsolva (valaki a szobában). A csendes éjszakán és a szoba szundikálásai alatt sem."
+              "presence": "Nem mozdul, amíg ez be van kapcsolva (valaki a szobában). A csendes éjszakán és a szoba szundikálásai alatt sem.",
+              "min_position": "A Smart Comfort soha nem zárja tovább (növények a párkányon, szellőzőrés). Üres: nincs korlát.",
+              "max_position": "A Smart Comfort soha nem nyitja tovább. Üres: nincs korlát.",
+              "winter": "Nyitva, amíg a nap a homlokzaton van, az ingyen hőért, zárva naplemente után és nagy hidegben. Auto: a fűtési szezonban vagy 12 °C alatti napon.",
+              "frost_below": "Téli módban napon kívül zárva ezen a külső hőmérsékleten vagy alatta.",
+              "preventive": "Forró napon ennyivel azelőtt zárva, hogy a nap elérné a homlokzatot. 0: ki.",
+              "solar": "Napelemes teljesítményérzékelő (W), amely jelzi, süt-e a nap, a megvilágítás helyett vagy mellett.",
+              "min_solar": "E termelés alatt nincs elég nap a záráshoz.",
+              "lock": "Időjárási figyelmeztetés entitások (bekapcsolva, vagy narancs vagy piros szint): a redőny a zárási helyzetébe megy és ott marad.",
+              "lock_position": "Hová megy időjárási figyelmeztetéskor. Üres: a napellenző behúzva, a redőny ott marad, ahol van."
             }
           }
         }
@@ -415,7 +459,8 @@
           "heating": "Fűtés",
           "dehumidifiers": "Páramentesítők",
           "lights": "Lámpák",
-          "type": "Típus"
+          "type": "Típus",
+          "area": "Terület"
         },
         "description": "A helyiség érzékelői és eszközei. Hagyja üresen, ami nincs benne.",
         "sections": {
@@ -515,6 +560,7 @@
         "ventilate": "Szellőztessen (kint hűvösebb van)",
         "too_cold": "Túl hideg",
         "window_open_cold": "Nyitott ablak hidegben",
+        "can_close": "Az ablak becsukható",
         "co2_high": "Magas CO₂",
         "tvoc_high": "Magas összes VOC",
         "hcho_high": "Magas formaldehid",
@@ -621,6 +667,7 @@
           "ventilate": "Szellőztessen (kint hűvösebb van)",
           "too_cold": "Túl hideg",
           "window_open_cold": "Nyitott ablak hidegben",
+          "can_close": "Az ablak becsukható",
           "co2_high": "Magas CO₂",
           "tvoc_high": "Magas összes VOC",
           "hcho_high": "Magas formaldehid",
@@ -647,6 +694,15 @@
       },
       "open_since": {
         "name": "{room} nyitva óta"
+      },
+      "airing": {
+        "name": "{room} szellőztetés",
+        "state": {
+          "open": "Nyissa ki az ablakokat",
+          "keep_open": "Hagyja nyitva az ablakokat",
+          "close": "Csukja be az ablakokat",
+          "keep_closed": "Hagyja csukva az ablakokat"
+        }
       },
       "day": {
         "name": "Ma",
@@ -686,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptív világítás"
+      },
+      "simulation": {
+        "name": "Szimuláció"
       }
     },
     "button": {
@@ -846,6 +905,8 @@
     "line_ventilate": "bent {temperature} °C, kint {outdoor} °C — nyissa ki az ablakokat",
     "line_close_windows": "kint {outdoor} °C, bent {temperature} °C — csukja be: {openings}",
     "line_window_open_cold": "nyitva: {openings}, kint {outdoor} °C",
+    "line_can_close": "A CO₂ újra {value} ppm, kint {outdoor} °C — becsukhatja: {openings}",
+    "line_can_close_rate": "A CO₂ újra {value} ppm (óránként {ach} légcsere), kint {outdoor} °C — becsukhatja: {openings}",
     "line_co2_high": "CO₂ {value} ppm — szellőztessen",
     "line_tvoc_high": "Összes VOC {value} µg/m³, {threshold} µg/m³ felett — szellőztessen",
     "line_hcho_high": "Formaldehid {value} µg/m³, {threshold} µg/m³ felett — szellőztessen",
@@ -885,7 +946,34 @@
     "day_cool": "Hűvös nap",
     "day_mild": "Enyhe nap",
     "day_hot": "Meleg nap",
-    "day_very_hot": "Nagyon meleg nap"
+    "day_very_hot": "Nagyon meleg nap",
+    "reason_cooling": "Hűt: a helyiség túl meleg",
+    "reason_off_open": "Ki: egy ablak nyitva marad",
+    "reason_blowing": "Fúj: a helyiség meleg",
+    "reason_night": "Halkabban éjszakára",
+    "reason_boost": "Teljes erővel: egy ablak nyitva van",
+    "reason_purify": "Tisztít: a levegő szennyezett",
+    "reason_shower": "Erősítve zuhanyzás után",
+    "reason_drying": "Párátlanít: a helyiség nyirkos",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Fagyvédelem",
+    "reason_heat_frost_open": "Fagyvédelem: egy ablak nyitva marad",
+    "reason_heat_away": "Távol, {setpoint} °C",
+    "reason_heat_off": "Ki: nincs szükség fűtésre",
+    "reason_shade": "Becsukva a nap ellen",
+    "reason_glare": "Leengedve a vakítás ellen",
+    "reason_winter_open": "Kinyitva a téli napnak",
+    "reason_winter_close": "Becsukva éjszakára vagy a hideg miatt",
+    "reason_lock": "Zárolva időjárási figyelmeztetés miatt",
+    "reason_wind": "Behúzva a szél miatt",
+    "reason_central_on": "Be: egy helyiség hőt kér",
+    "reason_idle": "Nincs teendő",
+    "reason_manual": "Kézzel módosítva: békén hagyva {time}-ig",
+    "reason_paused": "Szüneteltetve {time}-ig",
+    "reason_boosted": "Erősítve {time}-ig",
+    "reason_rest": "Pihenő a leghosszabb működés után, {time}-ig",
+    "reason_unresponsive": "Nem válaszol a parancsaira"
   },
   "exceptions": {
     "not_loaded": {
@@ -935,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: érzékelők elhallgattak",
       "description": "Ezek az érzékelők {hours} órája vagy régebben nem küldtek semmit:\n\n{entities}\n\nAz utolsó értékük már nem megbízható: a tőlük függő riasztások véget érnek, a helyiségeik eszközei pedig változatlanok maradnak. Ellenőrizze az elemet vagy a kapcsolatot; a javítás eltűnik, amint újra jelentkeznek."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: nem válaszoló eszközök",
+      "description": "Ezek az eszközök soha nem hajtották végre a Smart Comfort parancsát, {tries} újraküldés után sem:\n\n{entities}\n\nEllenőrizze, hogy csatlakoznak-e, és elfogadják-e ezeket a parancsokat. A javítás eltűnik, amint végrehajtanak egyet."
     }
   }
 }

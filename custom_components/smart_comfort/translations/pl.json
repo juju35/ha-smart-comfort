@@ -71,6 +71,7 @@
           "forecast": "Prognoza",
           "day_cutoffs": "Typy dni",
           "tariff": "Taryfa prądu",
+          "tariff_tomorrow": "Taryfa na jutro",
           "tariff_expensive": "Drogie stany",
           "tariff_reduce": "Drogie godziny: ogrzewanie",
           "tariff_cool_offset": "Drogie godziny: chłodzenie",
@@ -106,6 +107,7 @@
           "forecast": "Encja pogody, z której prognozy korzysta briefing (domyślnie pierwsza encja pogody temperatury zewnętrznej).",
           "day_cutoffs": "Prognozowane maksima (°C), poniżej których dzień jest zimny, chłodny, łagodny, ciepły; bardzo ciepły powyżej ostatniego, np. 7, 15, 24, 30.",
           "tariff": "Czujnik lub lista z bieżącą taryfą (szczyt / poza szczytem, Tempo…) albo czujnik binarny włączony w drogich godzinach.",
+          "tariff_tomorrow": "Opcjonalnie: czujnik lub wybór z jutrzejszą taryfą (kolor Tempo…). Tydzień w Harmonogramie ją pokazuje, a po zmianie doby kolejne drogie godziny przyjmują jej kolor.",
           "tariff_expensive": "Jego stany oznaczające drogo, np. hp, rouge.",
           "tariff_reduce": "W drogich godzinach nastawy komfort i eko grzejników są o tyle niższe.",
           "tariff_cool_offset": "W drogich godzinach klimatyzatory zaczynają chłodzić o tyle później.",
@@ -167,7 +169,9 @@
           "display_off": "Wyświetlacze wyłączone od",
           "display_on": "Wyświetlacze włączone od",
           "shower_rise": "Prysznic: wzrost wilgotności",
-          "shower_boost": "Wzmocnienie po prysznicu (min)"
+          "shower_boost": "Wzmocnienie po prysznicu (min)",
+          "confirm_tries": "Ponowienia polecenia",
+          "simulation_minutes": "Czas symulacji (min)"
         },
         "data_description": {
           "start": "Wentylatory i oczyszczacze przechodzą na pełną prędkość po otwarciu okna lub drzwi tylko między tymi godzinami. Oba puste: cały dzień.",
@@ -176,7 +180,9 @@
           "night_start": "Między tymi godzinami urządzenia używają ustawień nocnych (cichsza prędkość, ustawienie wstępne lub tryb wentylatora) i nie ma dla nich wzmocnienia przy oknie.",
           "display": "Wyłączane w godzinach \"Wyświetlacze wyłączone\" z karty Harmonogram i podczas drzemek w pomieszczeniu, potem włączane ponownie.",
           "reset_at": "O tej godzinie urządzenie wraca do normalnego stanu, nawet po ręcznej zmianie (oczyszczacz z powrotem w trybie auto…).",
-          "shower_rise": "Punkty wilgotności zyskane w 10 minut, które oznaczają prysznic: osuszacze pomieszczenia (i wentylatory z prędkością prysznicową) pracują mocniej. Puste: wyłączone."
+          "shower_rise": "Punkty wilgotności zyskane w 10 minut, które oznaczają prysznic: osuszacze pomieszczenia (i wentylatory z prędkością prysznicową) pracują mocniej. Puste: wyłączone.",
+          "confirm_tries": "Polecenie, którego urządzenie nie pokazuje po 3 minutach, jest wysyłane ponownie, najwyżej tyle razy; potem naprawa wskazuje urządzenie. 0: nigdy.",
+          "simulation_minutes": "Symulacja wyłącza się sama po tym czasie. 0: dopóki jej nie wyłączysz."
         },
         "sections": {
           "climate": {
@@ -190,11 +196,17 @@
               "off_on_open": "Wyłączony, gdy otwarte od (min)",
               "min_outdoor": "Min. temperatura zewnętrzna",
               "night_fan_mode": "Tryb wentylatora w nocy",
-              "wait_covers": "Czekaj na rolety (min)"
+              "wait_covers": "Czekaj na rolety (min)",
+              "max_runtime": "Najdłuższa praca (min)",
+              "rest_time": "Przerwa (min)",
+              "serves": "Obsługuje też"
             },
             "data_description": {
               "min_outdoor": "Bez chłodzenia, dopóki na zewnątrz jest chłodniej: otwórz raczej okna. Puste: zawsze.",
-              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj."
+              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj.",
+              "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
+              "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "fans": {
@@ -211,11 +223,17 @@
               "night_preset": "Ustawienie wstępne w nocy",
               "shower_percentage": "Prędkość po prysznicu",
               "shower_preset": "Ustawienie po prysznicu",
-              "wait_covers": "Czekaj na rolety (min)"
+              "wait_covers": "Czekaj na rolety (min)",
+              "max_runtime": "Najdłuższa praca (min)",
+              "rest_time": "Przerwa (min)",
+              "serves": "Obsługuje też"
             },
             "description": "Pozostaw „Włączony od” i „Wyłączony poniżej” puste dla wentylatorów sterowanych tylko przez okna.",
             "data_description": {
-              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj."
+              "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj.",
+              "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
+              "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "purifiers": {
@@ -227,10 +245,12 @@
               "keep_on": "Utrzymuj włączony",
               "night_percentage": "Prędkość w nocy",
               "night_preset": "Ustawienie wstępne w nocy",
-              "night_mode": "Opcja trybu w nocy"
+              "night_mode": "Opcja trybu w nocy",
+              "serves": "Obsługuje też"
             },
             "data_description": {
-              "keep_on": "Włącz ponownie oczyszczacz, gdy był wyłączony przez 10 s (przerwa w zasilaniu, usterka)."
+              "keep_on": "Włącz ponownie oczyszczacz, gdy był wyłączony przez 10 s (przerwa w zasilaniu, usterka).",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "dehumidifiers": {
@@ -246,11 +266,17 @@
               "tank": "Czujnik pełnego zbiornika",
               "off_on_open": "Wyłącz, gdy otwarte od (min)",
               "prefer_airing": "Preferuj wietrzenie",
-              "airing_wait": "Czekaj na wietrzenie (min)"
+              "airing_wait": "Czekaj na wietrzenie (min)",
+              "max_runtime": "Najdłuższa praca (min)",
+              "rest_time": "Przerwa (min)",
+              "serves": "Obsługuje też"
             },
             "data_description": {
               "prefer_airing": "Gdy powietrze na zewnątrz jest suchsze, proponuje otwarcie okien i czeka tyle przed osuszaniem.",
-              "tank": "Czujnik pełnego zbiornika na wodę: alert, a osuszacz pozostawiony w spokoju do opróżnienia."
+              "tank": "Czujnik pełnego zbiornika na wodę: alert, a osuszacz pozostawiony w spokoju do opróżnienia.",
+              "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
+              "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
             }
           },
           "heating": {
@@ -328,7 +354,16 @@
               "min_illuminance": "Jaśniej niż",
               "wind": "Czujnik wiatru",
               "max_wind": "Zwiń od",
-              "presence": "Obecność"
+              "presence": "Obecność",
+              "min_position": "Najniższe położenie (%)",
+              "max_position": "Najwyższe położenie (%)",
+              "winter": "Tryb zimowy",
+              "frost_below": "Silny mróz (°C)",
+              "preventive": "Zamknięcie zapobiegawcze (min)",
+              "solar": "Produkcja solarna",
+              "min_solar": "Słonecznie od (W)",
+              "lock": "Blokada pogodowa",
+              "lock_position": "Położenie blokady (%)"
             },
             "data_description": {
               "position": "0 % to zamknięta. Puste: zamknięta, a markiza rozwinięta.",
@@ -338,7 +373,16 @@
               "delay": "Minuty, przez które warunek musi trwać, zanim zamknie lub otworzy.",
               "illuminance": "Zamyka się tylko, gdy jest jaśniej niż próg (prawdziwe słońce, nie chmury).",
               "wind": "Markiza jest zwijana od tej prędkości wiatru, do 15 min po jej spadku, nawet po zmianie ręcznej.",
-              "presence": "Nie rusza się, gdy to jest włączone (ktoś w pokoju). Ani w cichą noc, ani podczas drzemek w pokoju."
+              "presence": "Nie rusza się, gdy to jest włączone (ktoś w pokoju). Ani w cichą noc, ani podczas drzemek w pokoju.",
+              "min_position": "Smart Comfort nigdy nie zamyka jej bardziej (rośliny na parapecie, szczelina wentylacyjna). Puste: bez limitu.",
+              "max_position": "Smart Comfort nigdy nie otwiera jej bardziej. Puste: bez limitu.",
+              "winter": "Otwarta, gdy słońce świeci na elewację (darmowe ciepło), zamknięta po zachodzie słońca i przy silnym mrozie. Auto: w sezonie grzewczym lub w dzień poniżej 12 °C.",
+              "frost_below": "W trybie zimowym zamknięta bez słońca przy tej temperaturze na zewnątrz lub niższej.",
+              "preventive": "W upalny dzień zamknięta tyle czasu, zanim słońce dotrze do elewacji. 0: wyłączone.",
+              "solar": "Czujnik mocy fotowoltaiki (W) mówiący, czy świeci słońce, zamiast lub obok natężenia światła.",
+              "min_solar": "Poniżej tej produkcji solarnej nie ma dość słońca, by zamknąć.",
+              "lock": "Encje ostrzeżeń pogodowych (włączone lub poziom pomarańczowy albo czerwony): roleta przechodzi do położenia blokady i tam zostaje.",
+              "lock_position": "Dokąd jedzie podczas ostrzeżenia pogodowego. Puste: markiza zwinięta, roleta zostaje, gdzie jest."
             }
           }
         }
@@ -415,7 +459,8 @@
           "heating": "Ogrzewanie",
           "dehumidifiers": "Osuszacze",
           "lights": "Światła",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Obszar"
         },
         "description": "Czujniki i urządzenia pomieszczenia. Pozostaw puste to, czego nie ma.",
         "sections": {
@@ -515,6 +560,7 @@
         "ventilate": "Otwórz okna (na zewnątrz chłodniej)",
         "too_cold": "Za zimno",
         "window_open_cold": "Okno otwarte przy chłodzie",
+        "can_close": "Można zamknąć okno",
         "co2_high": "Wysokie CO₂",
         "tvoc_high": "Wysoka suma LZO",
         "hcho_high": "Wysoki formaldehyd",
@@ -621,6 +667,7 @@
           "ventilate": "Otwórz okna (na zewnątrz chłodniej)",
           "too_cold": "Za zimno",
           "window_open_cold": "Okno otwarte przy chłodzie",
+          "can_close": "Można zamknąć okno",
           "co2_high": "Wysokie CO₂",
           "tvoc_high": "Wysoka suma LZO",
           "hcho_high": "Wysoki formaldehyd",
@@ -647,6 +694,15 @@
       },
       "open_since": {
         "name": "{room} otwarte od"
+      },
+      "airing": {
+        "name": "{room} wietrzenie",
+        "state": {
+          "open": "Otwórz okna",
+          "keep_open": "Zostaw okna otwarte",
+          "close": "Zamknij okna",
+          "keep_closed": "Zostaw okna zamknięte"
+        }
       },
       "day": {
         "name": "Dzisiaj",
@@ -686,6 +742,9 @@
       },
       "lighting": {
         "name": "Oświetlenie adaptacyjne"
+      },
+      "simulation": {
+        "name": "Symulacja"
       }
     },
     "button": {
@@ -846,6 +905,8 @@
     "line_ventilate": "{temperature} °C wewnątrz, {outdoor} °C na zewnątrz — otwórz okna",
     "line_close_windows": "{outdoor} °C na zewnątrz, {temperature} °C wewnątrz — zamknij: {openings}",
     "line_window_open_cold": "otwarte: {openings}, {outdoor} °C na zewnątrz",
+    "line_can_close": "CO₂ z powrotem {value} ppm, na zewnątrz {outdoor} °C — możesz zamknąć: {openings}",
+    "line_can_close_rate": "CO₂ z powrotem {value} ppm ({ach} wymian powietrza na godzinę), na zewnątrz {outdoor} °C — możesz zamknąć: {openings}",
     "line_co2_high": "CO₂ {value} ppm — przewietrz pomieszczenie",
     "line_tvoc_high": "Suma LZO {value} µg/m³, powyżej {threshold} µg/m³ — przewietrz pomieszczenie",
     "line_hcho_high": "Formaldehyd {value} µg/m³, powyżej {threshold} µg/m³ — przewietrz pomieszczenie",
@@ -885,7 +946,34 @@
     "day_cool": "Chłodny dzień",
     "day_mild": "Łagodny dzień",
     "day_hot": "Ciepły dzień",
-    "day_very_hot": "Bardzo ciepły dzień"
+    "day_very_hot": "Bardzo ciepły dzień",
+    "reason_cooling": "Chłodzi: w pomieszczeniu jest za ciepło",
+    "reason_off_open": "Wyłączone: okno pozostaje otwarte",
+    "reason_blowing": "Wentyluje: w pomieszczeniu jest ciepło",
+    "reason_night": "Ciszej na noc",
+    "reason_boost": "Pełna moc: okno jest otwarte",
+    "reason_purify": "Oczyszcza: powietrze jest zanieczyszczone",
+    "reason_shower": "Wzmocnione po prysznicu",
+    "reason_drying": "Osusza: w pomieszczeniu jest wilgotno",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eko, {setpoint} °C",
+    "reason_heat_frost": "Ochrona przed mrozem",
+    "reason_heat_frost_open": "Ochrona przed mrozem: okno pozostaje otwarte",
+    "reason_heat_away": "Nieobecność, {setpoint} °C",
+    "reason_heat_off": "Wyłączone: ogrzewanie niepotrzebne",
+    "reason_shade": "Zamknięta przed słońcem",
+    "reason_glare": "Opuszczona przed oślepianiem",
+    "reason_winter_open": "Otwarta dla zimowego słońca",
+    "reason_winter_close": "Zamknięta na noc lub mróz",
+    "reason_lock": "Zablokowana przez ostrzeżenie pogodowe",
+    "reason_wind": "Zwinięta z powodu wiatru",
+    "reason_central_on": "Włączone: pomieszczenie potrzebuje ciepła",
+    "reason_idle": "Nic do zrobienia",
+    "reason_manual": "Zmienione ręcznie: pozostawione do {time}",
+    "reason_paused": "Wstrzymane do {time}",
+    "reason_boosted": "Wzmocnione do {time}",
+    "reason_rest": "Przerwa po najdłuższej pracy, do {time}",
+    "reason_unresponsive": "Nie odpowiada na polecenia"
   },
   "exceptions": {
     "not_loaded": {
@@ -935,6 +1023,10 @@
     "stale_sensors": {
       "title": "Smart Comfort: czujniki przestały się odzywać",
       "description": "Te czujniki nic nie wysłały od {hours} h lub dłużej:\n\n{entities}\n\nIch ostatnia wartość nie jest już brana pod uwagę: zależne od nich alerty się kończą, a urządzenia ich pomieszczeń zostają bez zmian. Sprawdź baterię lub połączenie; naprawa zniknie, gdy znów się odezwą."
+    },
+    "unresponsive_devices": {
+      "title": "Smart Comfort: urządzenia nie odpowiadają",
+      "description": "Te urządzenia nigdy nie wykonały polecenia Smart Comfort, nawet po wysłaniu go ponownie {tries} razy:\n\n{entities}\n\nSprawdź, czy są połączone i czy przyjmują te polecenia. Naprawa znika, gdy tylko wykonają jedno."
     }
   }
 }

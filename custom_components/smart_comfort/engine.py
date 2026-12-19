@@ -21,6 +21,7 @@ from .const import (
     HISTORY_SIZE,
     KIND_AIR_TO_DRY,
     KIND_BAD_AIR_OUTSIDE,
+    KIND_CAN_CLOSE,
     KIND_CLOSE_WINDOWS,
     KIND_CO2,
     KIND_CONDENSATION,
@@ -57,7 +58,7 @@ HANDLED_KINDS = frozenset(
     {KIND_TOO_HOT, KIND_POLLUTED, KIND_HUMIDITY, KIND_CONDENSATION, KIND_AIR_TO_DRY, KIND_TOO_COLD}
 )
 # Kinds that need the outdoor temperature.
-OUTDOOR_KINDS = frozenset({KIND_VENTILATE, KIND_CLOSE_WINDOWS, KIND_WINDOW_OPEN_COLD, KIND_AIR_TO_DRY})
+OUTDOOR_KINDS = frozenset({KIND_VENTILATE, KIND_CLOSE_WINDOWS, KIND_WINDOW_OPEN_COLD, KIND_CAN_CLOSE, KIND_AIR_TO_DRY})
 # Kinds that need the outdoor humidity.
 HUMIDITY_OUTDOOR_KINDS = frozenset({KIND_AIR_TO_DRY})
 # Damp problems airing can dry: while the room has one, air_to_dry tells whether opening would.
@@ -67,14 +68,16 @@ NOISE_OUTDOOR_KINDS = frozenset({KIND_NOISY_OUTSIDE})
 # Kinds that need the outdoor air quality.
 AIR_OUTDOOR_KINDS = frozenset({KIND_BAD_AIR_OUTSIDE})
 # Kinds about an open opening.
-OPENING_KINDS = frozenset({KIND_CLOSE_WINDOWS, KIND_WINDOW_OPEN_COLD, KIND_NOISY_OUTSIDE, KIND_BAD_AIR_OUTSIDE})
+OPENING_KINDS = frozenset(
+    {KIND_CLOSE_WINDOWS, KIND_WINDOW_OPEN_COLD, KIND_CAN_CLOSE, KIND_NOISY_OUTSIDE, KIND_BAD_AIR_OUTSIDE}
+)
 # Comfort problems an open window works on: while the room has one (pending or active), an opening open in the
 # cold is no alert. window_open_cold is evaluated after them.
 AIRING_KINDS = frozenset(
     {KIND_TOO_HOT, KIND_CO2, KIND_TVOC, KIND_HCHO, KIND_POLLUTED, KIND_HUMIDITY, KIND_CONDENSATION}
 )
-# air_to_dry after the damp kinds, window_open_cold last.
-_LAST = (KIND_AIR_TO_DRY, KIND_WINDOW_OPEN_COLD)
+# air_to_dry after the damp kinds, can_close after CO₂, window_open_cold last (quiet while can_close tells it).
+_LAST = (KIND_AIR_TO_DRY, KIND_CAN_CLOSE, KIND_WINDOW_OPEN_COLD)
 EVALUATION_ORDER = (*(k for k in KINDS if k not in _LAST), *_LAST)
 # Readings each kind is computed from (RoomReading field names, "outdoor" for the outdoor temperature,
 # "outdoor_noise" and "outdoor_air" for the outdoor noise and air quality).
@@ -84,6 +87,7 @@ SOURCES: dict[str, tuple[str, ...]] = {
     KIND_VENTILATE: ("temperature", "outdoor"),
     KIND_CLOSE_WINDOWS: ("temperature", "outdoor"),
     KIND_WINDOW_OPEN_COLD: ("outdoor",),
+    KIND_CAN_CLOSE: ("co2", "outdoor"),
     KIND_CO2: ("co2",),
     # Volatile organic compounds and formaldehyde (µg/m³), each its own sensor.
     KIND_TVOC: ("tvoc",),
@@ -142,6 +146,9 @@ class RoomReading:
     tank_full: bool | None = None
     heating_fault: float | None = None
     pellets: float | None = None
+    # CO₂ when the room's openings were opened (None while closed) and how well they air it (airing.efficiency).
+    aired_co2: float | None = None
+    airing: dict[str, Any] | None = None
     # A fan or air conditioner of the room is working on it.
     handled: bool = False
     # Readings (field names) whose entity no longer exists: their problems end instead of holding.
@@ -281,6 +288,16 @@ def check(kind: str, s: AlertSettings, r: RoomReading, outdoor: float | None, ac
         details = {"outdoor": outdoor, "temperature": r.temperature, "openings": list(r.open or [])}
         hot = s.min_outdoor is None or outdoor >= s.min_outdoor - h
         return Check(bool(r.any_open) and hot and diff >= s.threshold - h, diff, details)
+    if kind == KIND_CAN_CLOSE:
+        if not r.has_openings:
+            return Check(False)
+        if r.co2 is None or outdoor is None or r.any_open is None or s.threshold is None:
+            return Check(None)
+        if not r.any_open or r.aired_co2 is None or r.aired_co2 <= s.threshold:
+            return Check(False)  # Closed, or opened while the CO₂ was fine: nothing aired out.
+        cold = s.max_outdoor is None or outdoor <= s.max_outdoor + h
+        details = {"outdoor": outdoor, "openings": list(r.open or []), "threshold": s.threshold, **(r.airing or {})}
+        return Check(cold and r.co2 <= s.threshold + h, r.co2, details)
     if kind == KIND_WINDOW_OPEN_COLD:
         if not r.has_openings:
             return Check(False)
@@ -364,6 +381,7 @@ class Episode:
             "peak": self.peak if self.peak is not None else self.value,
             "details": self.details,
             "notified": self.notified_at is not None,
+            "acknowledged": self.acknowledged,
         }
 
     @classmethod
@@ -563,7 +581,11 @@ class Engine:
                 if not s.enabled:
                     continue
                 result = check(kind, s, reading, outdoor, ep is not None)
-                if kind == KIND_WINDOW_OPEN_COLD and result.state and self._airing(room.id):
+                if (
+                    kind == KIND_WINDOW_OPEN_COLD
+                    and result.state
+                    and (self._airing(room.id) or f"{room.id}|{KIND_CAN_CLOSE}" in self.episodes)
+                ):
                     # Open for a reason: the delay starts again once that problem is over.
                     result = Check(False)
                 if kind == KIND_AIR_TO_DRY and result.state and not self._damp(room.id):

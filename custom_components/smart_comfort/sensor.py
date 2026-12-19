@@ -13,6 +13,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import SmartComfortConfigEntry
+from .airing import ADVICES
 from .briefing import DAY_TYPES
 from .config import Room
 from .const import KINDS, SEVERITY_CRITICAL, SEVERITY_INFO, SEVERITY_WARNING
@@ -39,9 +40,11 @@ async def async_setup_entry(
     # How long a room has had an alert, an opening open: one per room (with openings).
     since: list[SensorEntity] = [AlertSinceSensor(m, entry.entry_id, room) for room in m.settings.rooms]
     since += [OpenSinceSensor(m, entry.entry_id, room) for room in m.settings.rooms if room.openings]
+    # What to do with the windows now: one per room with openings.
+    since += [AiringSensor(m, entry.entry_id, room) for room in m.settings.rooms if room.openings]
     # Sensors of removed rooms are removed from the registry instead of staying orphaned.
     current = {sensor.unique_id for sensor in [*rooms, *scores, *since]}
-    prefixes = tuple(f"{entry.entry_id}_{p}_" for p in ("room", "comfort", "alert_since", "open_since"))
+    prefixes = tuple(f"{entry.entry_id}_{p}_" for p in ("room", "comfort", "alert_since", "open_since", "airing"))
     registry = er.async_get(hass)
     for reg in er.async_entries_for_config_entry(registry, entry.entry_id):
         if reg.domain == "sensor" and reg.unique_id.startswith(prefixes) and reg.unique_id not in current:
@@ -75,7 +78,7 @@ class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _unrecorded_attributes = frozenset(
-        {"alerts", "snoozes", "holds", "outdoor_temperature", "outdoor_noise", "outdoor_air_quality"}
+        {"alerts", "snoozes", "holds", "outdoor_temperature", "outdoor_noise", "outdoor_air_quality", "suggestions"}
     )
 
     @property
@@ -96,6 +99,8 @@ class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
             "outdoor_temperature": self.manager.outdoor(),
             "outdoor_noise": self.manager.outdoor_noise(),
             "outdoor_air_quality": self.manager.outdoor_air(),
+            # The learned suggestions (the mini card shows the first, accepted or dismissed by an admin).
+            "suggestions": self.manager.suggestions(now),
         }
 
     def _worst_severity(self, active: list[Any]) -> str | None:
@@ -222,6 +227,33 @@ class OpenSinceSensor(SmartComfortEntity, SensorEntity):
     @property
     def native_value(self) -> datetime | None:
         return self.manager.open_since.get(self.room.id)
+
+
+class AiringSensor(SmartComfortEntity, SensorEntity):
+    """What to do with the room's windows now: open, keep open, close or keep closed; why, and how well an open window
+    airs the room (CO₂ drop, air changes an hour, minutes left to the target)."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options: ClassVar[list[str]] = list(ADVICES)
+
+    def __init__(self, manager: Any, entry_id: str, room: Room) -> None:
+        super().__init__(manager, entry_id, "airing", f"airing_{room.id}")
+        self.room = room
+        self._attr_translation_placeholders = {"room": room.name}
+
+    @property
+    def native_value(self) -> str | None:
+        advice = self.manager.advice.get(self.room.id)
+        return advice.advice if advice is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        advice = self.manager.advice.get(self.room.id)
+        reading = self.manager.readings.get(self.room.id)
+        return {
+            "reason": advice.reason if advice is not None else None,
+            **((reading.airing or {}) if reading is not None else {}),
+        }
 
 
 class LastNotificationSensor(SmartComfortEntity, SensorEntity):

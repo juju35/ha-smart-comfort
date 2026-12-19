@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 from collections import deque
 from collections.abc import Callable
@@ -29,7 +30,8 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.async_ import create_eager_task
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from .activity import CLEARED, MANUAL, NOTIFIED, RESET, Activity
+from .activity import CLEARED, FAILED, MANUAL, NOTIFIED, RESET, Activity
+from .airing import Advice, advise, efficiency
 from .briefing import HOT_DAYS, Day, plan, render_briefing
 from .config import Device, HeatingDevice, Room, Settings, concentration, in_window, slugify
 from .const import (
@@ -46,10 +48,14 @@ from .const import (
     HOUSEHOLD_MODES,
     ISSUE_MISSING_ENTITIES,
     ISSUE_STALE_SENSORS,
+    ISSUE_UNRESPONSIVE,
     KIND_AIR_TO_DRY,
+    KIND_CAN_CLOSE,
+    KIND_CLOSE_WINDOWS,
     KIND_CONDENSATION,
     KIND_HUMIDITY,
     KIND_POLLUTED,
+    KIND_VENTILATE,
     MODE_AUTO,
     MODE_AWAY_HOUSEHOLD,
     MODE_GUESTS,
@@ -57,6 +63,7 @@ from .const import (
     MODE_VACATION,
     NOTIFY_TIMEOUT,
     OPENING_UNAVAILABLE,
+    SEASON_HEATING,
     SERVICE_TIMEOUT,
     SEVERITY_CRITICAL,
     SEVERITY_INFO,
@@ -66,14 +73,19 @@ from .const import (
     STORAGE_KEY,
     STORAGE_VERSION,
     SWITCH_HEATER_POWER,
+    WINTER_BELOW,
 )
 from .control import HOLD_BOOST, Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
 from .engine import Clear, Digest, Engine, Gates, RoomReading, Summary
 from .health import referenced
+from .history import ahead, predict, spans, tomorrow_expensive, vacation_days
 from .lighting import LightController, LightState
 from .message import format_text, render, render_summary
 from .moisture import absolute_humidity, dew_point, surface_temperature
+from .schema import OPTIONS
+from .suggestions import DISMISS_DAYS, apply, suggest
+from .suggestions import WINDOW_DAYS as SUGGEST_DAYS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -260,6 +272,14 @@ class SmartComfort:
         # (local date -> °C), the day's plan and the date the briefing went out last.
         self.forecast: dict[str, Any] = {}
         self.daily_highs: dict[str, float] = {}
+        # Today's expensive hours seen so far (local "HH:MM" start, end; end None while still expensive).
+        self.expensive_spans: list[list[str | None]] = []
+        self._expensive_day: str | None = None
+        # The likely rest of today's expensive hours (yesterday's after now), and the days a vacation calendar
+        # covers (ISO dates), both read again with the forecast.
+        self.expensive_ahead: list[list[str]] = []
+        self.vacation_days: set[str] = set()
+        self._looked_ahead: datetime | None = None
         self.day: Day | None = None
         self.briefing_sent: str | None = None
         self.started_at: datetime | None = None
@@ -302,6 +322,17 @@ class SmartComfort:
         self._warned: set[str] = set()
         # Since when each room has an opening open, kept across restarts (an entity's last_changed is not).
         self.open_since: dict[str, datetime] = {}
+        # Airing: when each room's openings were opened and its CO₂ then (kept across restarts), the advice of each room
+        # with openings, and the unresponsive devices already logged.
+        self.aired: dict[str, tuple[datetime, float | None]] = {}
+        self.advice: dict[str, Advice] = {}
+        self._unresponsive: set[str] = set()
+        # Learned suggestions: the times each device was changed by hand (two weeks), those dismissed or accepted (until
+        # when they stay away). Simulation: on, until when (None: until turned off).
+        self.manual_log: dict[str, list[str]] = {}
+        self.dismissed: dict[str, datetime] = {}
+        self.simulation = False
+        self.simulation_until: datetime | None = None
 
     # Lifecycle.
 
@@ -330,6 +361,24 @@ class SmartComfort:
         for room_id, since in (data.get("open_since") or {}).items():
             try:
                 self.open_since[str(room_id)] = datetime.fromisoformat(since)
+            except (TypeError, ValueError):
+                continue
+        self.manual_log = {
+            str(k): [str(t) for t in v] for k, v in (data.get("manual_log") or {}).items() if isinstance(v, list)
+        }
+        for key, until in (data.get("dismissed") or {}).items():
+            try:
+                self.dismissed[str(key)] = datetime.fromisoformat(until)
+            except (TypeError, ValueError):
+                continue
+        self.simulation = bool(data.get("simulation"))
+        try:
+            self.simulation_until = datetime.fromisoformat(data["simulation_until"])
+        except (KeyError, TypeError, ValueError):
+            self.simulation_until = None
+        for room_id, (since, co2) in (data.get("aired") or {}).items():
+            try:
+                self.aired[str(room_id)] = (datetime.fromisoformat(since), _number(co2))
             except (TypeError, ValueError):
                 continue
         self._saved = self._hash()
@@ -435,6 +484,11 @@ class SmartComfort:
             "daily_highs": self.daily_highs,
             "briefing_sent": self.briefing_sent,
             "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
+            "aired": {k: [since.isoformat(), co2] for k, (since, co2) in self.aired.items()},
+            "manual_log": self.manual_log,
+            "dismissed": {k: v.isoformat() for k, v in self.dismissed.items()},
+            "simulation": self.simulation,
+            "simulation_until": _iso(self.simulation_until),
         }
 
     # Triggers.
@@ -482,6 +536,7 @@ class SmartComfort:
 
     async def _interval(self, _now: datetime) -> None:
         await self._refresh_forecast(dt_util.utcnow())
+        await self._look_ahead(dt_util.utcnow())
         await self.async_evaluate()
         await self._briefing_due(dt_util.utcnow())
 
@@ -513,9 +568,123 @@ class SmartComfort:
         entity = self.settings.tariff
         if not entity or (state := self.hass.states.get(entity)) is None:
             return False
+        return self._expensive_state(state.state)
+
+    def _tariff_state(self) -> str | None:
+        state = self.hass.states.get(self.settings.tariff) if self.settings.tariff else None
+        return state.state if state is not None and state.state not in ("unknown", "unavailable") else None
+
+    def tariff_tomorrow(self) -> str | None:
+        """Tomorrow's tariff state (tariff_tomorrow: a Tempo colour…), None unknown."""
+        entity = self.settings.tariff_tomorrow
+        state = self.hass.states.get(entity) if entity else None
+        return state.state if state is not None and state.state not in ("unknown", "unavailable") else None
+
+    def tomorrow_info(self) -> dict[str, Any] | None:
+        """Tomorrow's tariff for the Schedule's week: its state and whether it has expensive hours."""
+        value = self.tariff_tomorrow()
+        if value is None:
+            return None
+        return {
+            "entity_id": self.settings.tariff_tomorrow,
+            "state": value,
+            "expensive": tomorrow_expensive(self._tariff_state(), value, self._expensive_state),
+        }
+
+    def _expensive_state(self, value: str) -> bool:
+        entity = self.settings.tariff or ""
         if entity.split(".")[0] in ("binary_sensor", "input_boolean"):
-            return state.state == "on"
-        return slugify(state.state) in self.settings.tariff_expensive
+            return value == "on"
+        return slugify(value) in self.settings.tariff_expensive
+
+    async def _look_ahead(self, now: datetime, force: bool = False) -> None:
+        """Every FORECAST_EVERY: today's expensive hours from the tariff's history (so a restart loses none) and
+        yesterday's as the likely rest of today; the vacation calendar's days over the forecast's."""
+        if not force and self._looked_ahead is not None and now - self._looked_ahead < FORECAST_EVERY:
+            return
+        self._looked_ahead = now
+        await self._tariff_history(now)
+        await self._vacation_calendar(now)
+
+    async def _tariff_history(self, now: datetime) -> None:
+        entity = self.settings.tariff
+        if not entity or "recorder" not in self.hass.config.components:
+            self.expensive_ahead = []
+            return
+        from homeassistant.components.recorder import get_instance, history  # noqa: PLC0415 - only with a recorder
+
+        today = dt_util.start_of_local_day(dt_util.as_local(now))
+        yesterday = dt_util.start_of_local_day(today - timedelta(hours=12))
+        try:
+            found = await get_instance(self.hass).async_add_executor_job(
+                lambda: history.state_changes_during_period(
+                    self.hass, yesterday, now, entity, no_attributes=True, include_start_time_state=True
+                )
+            )
+        except Exception as err:  # noqa: BLE001 - the recorder busy or the entity excluded: keep what was tracked
+            _LOGGER.debug("No history for %s: %s", entity, err)
+            return
+        raw = [
+            (st.last_changed, st.state) for st in found.get(entity, []) if st.state not in ("unknown", "unavailable")
+        ]
+        changes = [(when, self._expensive_state(value)) for when, value in raw]
+        self.expensive_spans = spans(changes, today, now)
+        self._expensive_day = dt_util.as_local(now).date().isoformat()
+        # The rest of today: yesterday's changes a day later, with today's colour (and tomorrow's after the change).
+        before = [(when, value) for when, value in raw if when < today]
+        moved = predict(before, yesterday, now, self._tariff_state(), self.tariff_tomorrow(), self._expensive_state)
+        self.expensive_ahead = ahead(
+            spans(moved, today, today + timedelta(days=1)), dt_util.as_local(now).strftime("%H:%M")
+        )
+
+    async def _vacation_calendar(self, now: datetime) -> None:
+        entity = self.settings.vacation
+        if not entity or not entity.startswith("calendar."):
+            self.vacation_days = set()
+            return
+        local = dt_util.as_local(now)
+        days = [local.date() + timedelta(days=i) for i in range(7)]
+        try:
+            response = await self.hass.services.async_call(
+                "calendar",
+                "get_events",
+                {
+                    "entity_id": entity,
+                    "start_date_time": dt_util.start_of_local_day(days[0]).isoformat(),
+                    "end_date_time": (dt_util.start_of_local_day(days[-1]) + timedelta(days=1)).isoformat(),
+                },
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001 - a calendar that can't be read: no day known ahead
+            _LOGGER.debug("No events from %s: %s", entity, err)
+            return
+        events = ((response or {}).get(entity) or {}).get("events") or []
+        self.vacation_days = vacation_days(events, days)
+
+    def day_mode(self, day: str, today: bool) -> str | None:
+        """A forecast day's household mode: today the one in force; ahead the one chosen when not auto (it stays
+        until changed), else vacation when the calendar covers the day, else unknown (None: presence decides)."""
+        if today:
+            return self.mode()
+        if self.household_mode != MODE_AUTO:
+            return self.household_mode
+        return MODE_VACATION if day in self.vacation_days else None
+
+    def _track_expensive(self, now: datetime) -> None:
+        """Today's expensive hours (the Schedule's energy row): a span opens when the tariff turns expensive, closes
+        when it is cheap again. A new day starts afresh, still expensive from midnight."""
+        local = dt_util.as_local(now)
+        today, hhmm = local.date().isoformat(), local.strftime("%H:%M")
+        expensive = self.expensive()
+        if today != self._expensive_day:
+            self._expensive_day = today
+            self.expensive_spans = [["00:00", None]] if expensive and self.expensive_spans else []
+        open_span = self.expensive_spans[-1] if self.expensive_spans and self.expensive_spans[-1][1] is None else None
+        if expensive and open_span is None:
+            self.expensive_spans.append([hhmm, None])
+        elif not expensive and open_span is not None:
+            open_span[1] = hhmm
 
     def _track_high(self, now: datetime) -> None:
         """Today's highest outdoor temperature so far; the last DAILY_HIGHS days are kept."""
@@ -598,6 +767,7 @@ class SmartComfort:
         """Send the briefing now (smart_comfort.send_briefing, and each morning)."""
         now = now or dt_util.utcnow()
         await self._refresh_forecast(now, force=True)
+        await self._look_ahead(now)
         self.day = self.plan_day(now)
         rooms = [
             (room.name, r.temperature)
@@ -637,6 +807,11 @@ class SmartComfort:
             _LOGGER.debug("Manual change of %s, control paused", entity_id)
             self.controller.manual_change(entity_id, now)
             self._log(now, MANUAL, entity_id, until=_iso(self.controller.overrides.get(entity_id)))
+            # For the learned suggestions: the last two weeks.
+            since = (now - timedelta(days=SUGGEST_DAYS)).isoformat()
+            self.manual_log[entity_id] = [t for t in self.manual_log.get(entity_id, []) if t >= since] + [
+                now.isoformat()
+            ]
 
     @callback
     def _light_changed(self, entity_id: str, old: State | None, new: State | None) -> bool:
@@ -1097,6 +1272,8 @@ class SmartComfort:
             self._outdoor_cache = None
             self.refresh_naps()
             self.controller.expire_holds(now)
+            if self.simulation and self.simulation_until is not None and now >= self.simulation_until:
+                self._end_simulation()
             readings: dict[str, RoomReading] = {}
             commands: list[Command] = []
             handled: set[str] = set()
@@ -1117,19 +1294,20 @@ class SmartComfort:
                     readings[room.id].heat_setpoint = max(setpoints, default=None)
             self.engine.guests = self.mode() == MODE_GUESTS
             self._track_high(now)
+            self._track_expensive(now)
             self.day = self.plan_day(now)
             cool_offset, heat_offset = self.offsets()
+            self._track_airing(now, readings)
             self.engine.evaluate(now, readings, self.outdoor())
             self._track_open(readings, contexts)
+            self._advise(readings)
             away = self.away()
             stove = self.stove_heating()
+            winter, hot_day = self.winter(), self.day is not None and self.day.kind in HOT_DAYS
             if not (self.control_enabled and self.families.get("heating", True)):
                 self.controller.faults.clear()  # Its heaters left alone: no longer Smart Comfort's to judge.
+            # Every room's context first: a device serving several rooms is driven by the one that needs it most.
             for room in self.settings.rooms:
-                if lighting and room.lights:
-                    commands += self.lights.evaluate(
-                        now, dt_util.as_local(now), elevation, room, self.light_states(room)
-                    )
                 ctx = contexts[room.id]
                 ctx.polluted = self.engine.alerting(room.id, KIND_POLLUTED)
                 ctx.damp = self.engine.alerting(room.id, KIND_CONDENSATION)
@@ -1144,12 +1322,19 @@ class SmartComfort:
                     ctx.airing_since = min(damp, default=None)
                 ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
                 ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
+                ctx.winter, ctx.hot_day = winter, hot_day
+            for room in self.settings.rooms:
+                if lighting and room.lights:
+                    commands += self.lights.evaluate(
+                        now, dt_util.as_local(now), elevation, room, self.light_states(room)
+                    )
+                ctx = contexts[room.id]
                 states = states_by_room[room.id]
                 if not (self.control_enabled and self.settings.control_enabled):
                     # The control off: a boost over still goes back to rest (nothing else would turn it off).
                     commands += self.controller.finish_boosts(now, room, states)
                 if self.control_enabled:
-                    commands += self.controller.evaluate(now, local, room, ctx, states, self.families)
+                    commands += self.controller.evaluate(now, local, room, ctx, states, self.families, contexts)
                     if room.displays:
                         commands += self.displays.evaluate(
                             dt_util.as_local(now), room, self.display_states(room), self.families
@@ -1159,8 +1344,10 @@ class SmartComfort:
                 if ctx.polluted and self.controller.purifying(room, states):
                     handled.add(f"{room.id}|{KIND_POLLUTED}")
                 handled |= self.controller.handled_keys(room, states)
-                readings[room.id].handled = room.id in handled
+                handled |= self.controller.served(room, states)
                 self.states[room.id] = states
+            for room in self.settings.rooms:
+                readings[room.id].handled = room.id in handled
             self.handled = handled
             self.readings = readings
             # The rooms calling for heat (whoever set their heaters), and the central heating switch they drive.
@@ -1172,14 +1359,17 @@ class SmartComfort:
             if self.control_enabled and self.families.get("heating", True):
                 commands += self.controller.central(now, bool(self.heat_demand), self.central_state(), self.heat_demand)
             self._check_health(now)
+            self._check_unresponsive(now)
             sent = await self._run(commands, now)
             # A device fails when one of its commands failed or was not sent (unavailable, paused).
             ok = {id(c) for c, done in sent if done}
             failed = {c.device for c in commands if id(c) not in ok}
             if sent:
-                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent))
+                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent, self.simulation))
             for device in {c.device for c in commands if c.device} - failed:
                 self.controller.command_succeeded(device)
+                if self.simulation:
+                    self.controller.pending.pop(device, None)  # Never sent: nothing to wait for.
             result = None if self._deliveries else self.engine.step(now, self.gates(now), handled)
             if result is not None:
                 self._deliveries += 1
@@ -1200,6 +1390,64 @@ class SmartComfort:
                 self.open_since.pop(room.id, None)  # Closed (unknown: left as it is).
         rooms = {room.id for room in self.settings.rooms}
         self.open_since = {k: v for k, v in self.open_since.items() if k in rooms}
+
+    def winter(self) -> bool:
+        """Winter for the covers in auto: the heating season of the seasonal targets, else a day below WINTER_BELOW (its
+        forecast high, else the outdoor temperature)."""
+        if self.settings.season is not None:
+            return self.settings.season == SEASON_HEATING
+        high = self.day.high if self.day is not None and self.day.high is not None else self.outdoor()
+        return high is not None and high < WINTER_BELOW
+
+    def _track_airing(self, now: datetime, readings: dict[str, RoomReading]) -> None:
+        """When each room's openings were opened and its CO₂ then; how well they air it since (airing.efficiency)."""
+        for room in self.settings.rooms:
+            reading = readings[room.id]
+            if reading.open is None:
+                continue  # Unknown: left as it is.
+            if not reading.open:
+                self.aired.pop(room.id, None)
+                continue
+            since, co2 = self.aired.setdefault(room.id, (self.open_since.get(room.id) or now, reading.co2))
+            reading.aired_co2 = co2
+            target = room.alerts[KIND_CAN_CLOSE].threshold
+            reading.airing = efficiency(since, co2, now, reading.co2, target)
+        rooms = {room.id for room in self.settings.rooms}
+        self.aired = {k: v for k, v in self.aired.items() if k in rooms}
+
+    def _advise(self, readings: dict[str, RoomReading]) -> None:
+        """What to do with each room's windows now: open, keep open, close or keep closed (airing.advise), from the
+        thresholds of its airing alerts."""
+        outdoor = self.outdoor()
+        self.advice = {}
+        for room in self.settings.rooms:
+            reading = readings[room.id]
+            if not room.openings or reading.open is None:
+                continue
+            ventilate, close = room.alerts[KIND_VENTILATE], room.alerts[KIND_CLOSE_WINDOWS]
+            self.advice[room.id] = advise(
+                open_now=bool(reading.open),
+                temperature=reading.temperature,
+                outdoor=outdoor,
+                co2=reading.co2,
+                co2_target=room.alerts[KIND_CAN_CLOSE].threshold,
+                drier=reading.drier,
+                damp=self.engine.alerting(room.id, KIND_HUMIDITY) or self.engine.alerting(room.id, KIND_CONDENSATION),
+                dry_margin=room.alerts[KIND_AIR_TO_DRY].threshold or 1.0,
+                warm_from=ventilate.min_indoor,
+                cool_margin=ventilate.threshold if ventilate.threshold is not None else 2.0,
+                hot_margin=close.threshold if close.threshold is not None else 0.5,
+                cold_below=room.alerts[KIND_CAN_CLOSE].max_outdoor,
+            )
+
+    def _check_unresponsive(self, now: datetime) -> None:
+        """Devices that never showed a command sent again confirm_tries times: logged once, listed in a repair."""
+        unresponsive = set(self.controller.unresponsive)
+        for entity_id in sorted(unresponsive - self._unresponsive):
+            self._log(now, FAILED, entity_id, target=self.controller.targets.get(entity_id), unconfirmed=True)
+        if unresponsive != self._unresponsive:
+            self._unresponsive = unresponsive
+            self._issue(ISSUE_UNRESPONSIVE, sorted(unresponsive), tries=str(self.settings.confirm_tries))
 
     def _check_health(self, now: datetime) -> None:
         """The repairs: entities of the configuration gone, sensors gone quiet (each listed, gone once fine again)."""
@@ -1244,6 +1492,9 @@ class SmartComfort:
         unavailable device, or of one paused after a failure, are not sent (nor returned).
         """
         self._paused = {k: until for k, until in self._paused.items() if until > now}
+        if self.simulation:
+            # Decided as usual, sent to nothing: logged as simulated.
+            return [(cmd, True) for cmd in commands]
         groups: dict[str, list[Command]] = {}
         for cmd in commands:
             if (reason := self._held(cmd)) is not None:
@@ -1533,6 +1784,51 @@ class SmartComfort:
         sent = await self._deliver(digest, now)
         self._update_listeners()
         return sent
+
+    @callback
+    def set_simulation(self, enabled: bool) -> None:
+        """Simulation on: decided as usual, nothing sent (the Activity tab shows what would be), off by itself after
+        simulation_minutes. Off: every target forgotten, so that the real state is applied from scratch."""
+        if enabled == self.simulation:
+            return
+        if enabled:
+            self.simulation = True
+            minutes = self.settings.simulation_minutes
+            self.simulation_until = dt_util.utcnow() + timedelta(minutes=minutes) if minutes else None
+        else:
+            self._end_simulation()
+        self.save()
+        self._update_listeners()
+        self.hass.async_create_task(self.async_evaluate())
+
+    def _end_simulation(self) -> None:
+        self.simulation, self.simulation_until = False, None
+        devices = [d for room in self.settings.rooms for d in room.devices]
+        if self.settings.central is not None:
+            devices.append(self.settings.central.entity_id)
+        self.controller.forget(devices)
+        self.lights.targets.clear()
+        self.displays.wanted.clear()
+
+    def suggestions(self, now: datetime | None = None) -> list[dict[str, Any]]:
+        """The learned suggestions now (suggestions.suggest)."""
+        return suggest(self.settings, self.engine.history, self.manual_log, self.dismissed, now or dt_util.utcnow())
+
+    async def async_suggestion(self, suggestion_id: str, accept: bool) -> bool:
+        """Accept (the setting changed, the entry reloads) or dismiss a suggestion: it stays away for DISMISS_DAYS.
+        False when no such suggestion is due."""
+        now = dt_util.utcnow()
+        found = next((s for s in self.suggestions(now) if s["id"] == suggestion_id), None)
+        if found is None:
+            return False
+        self.dismissed = {k: v for k, v in self.dismissed.items() if v > now}
+        self.dismissed[suggestion_id] = now + timedelta(days=DISMISS_DAYS)
+        self.save()
+        self._update_listeners()
+        if accept and (entry := self.hass.config_entries.async_entries(DOMAIN)):
+            options = apply(copy.deepcopy(dict(entry[0].options)), self.settings, found)
+            self.hass.config_entries.async_update_entry(entry[0], options=OPTIONS(options))
+        return True
 
     @callback
     def set_notifications(self, enabled: bool) -> None:
