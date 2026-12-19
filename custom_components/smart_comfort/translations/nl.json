@@ -71,6 +71,7 @@
           "forecast": "Voorspelling",
           "day_cutoffs": "Dagtypes",
           "tariff": "Stroomtarief",
+          "tariff_tomorrow": "Tarief van morgen",
           "tariff_expensive": "Dure standen",
           "tariff_reduce": "Dure uren: verwarming",
           "tariff_cool_offset": "Dure uren: koeling",
@@ -106,6 +107,7 @@
           "forecast": "Weerentiteit waarvan de briefing de voorspelling leest (standaard de eerste weerentiteit van de buitentemperatuur).",
           "day_cutoffs": "Voorspelde maxima (°C) waaronder een dag koud, fris, zacht, warm is; heel warm boven de laatste, bijv. 7, 15, 24, 30.",
           "tariff": "Een sensor of keuzelijst met het huidige tarief (piek / dal, Tempo…), of een binaire sensor die aan is tijdens de dure uren.",
+          "tariff_tomorrow": "Optioneel: een sensor of selectie met het tarief van morgen (een Tempo-kleur…). De week van het Schema toont het, en na de dagwissel nemen de komende dure uren zijn kleur aan.",
           "tariff_expensive": "Zijn standen die duur betekenen, bijv. hp, rouge.",
           "tariff_reduce": "Tijdens de dure uren liggen de comfort- en eco-setpoints van de verwarming zoveel lager.",
           "tariff_cool_offset": "Tijdens de dure uren beginnen de airco's zoveel later met koelen.",
@@ -457,7 +459,8 @@
           "heating": "Verwarming",
           "dehumidifiers": "Ontvochtigers",
           "lights": "Lampen",
-          "type": "Type"
+          "type": "Type",
+          "area": "Ruimte"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
         "sections": {

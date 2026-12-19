@@ -71,6 +71,7 @@
           "forecast": "Prognoză",
           "day_cutoffs": "Tipuri de zi",
           "tariff": "Tarif electricitate",
+          "tariff_tomorrow": "Tariful de mâine",
           "tariff_expensive": "Stări scumpe",
           "tariff_reduce": "Ore scumpe: încălzire",
           "tariff_cool_offset": "Ore scumpe: răcire",
@@ -106,6 +107,7 @@
           "forecast": "Entitatea meteo a cărei prognoză o citește briefingul (implicit prima entitate meteo a temperaturii exterioare).",
           "day_cutoffs": "Maximele prognozate (°C) sub care o zi este rece, răcoroasă, blândă, caldă; foarte caldă peste ultima, de ex. 7, 15, 24, 30.",
           "tariff": "Un senzor sau o selecție cu tariful curent (vârf / în afara vârfului, Tempo…), sau un senzor binar pornit în orele scumpe.",
+          "tariff_tomorrow": "Opțional: un senzor sau o selecție cu tariful de mâine (o culoare Tempo…). Săptămâna din Program îl afișează, iar după schimbarea zilei orele scumpe următoare îi iau culoarea.",
           "tariff_expensive": "Stările lui care înseamnă scump, de ex. hp, rouge.",
           "tariff_reduce": "În orele scumpe, consemnele confort și eco ale caloriferelor scad cu atât.",
           "tariff_cool_offset": "În orele scumpe, aparatele de aer condiționat încep să răcească mai târziu cu atât.",
@@ -457,7 +459,8 @@
           "heating": "Încălzire",
           "dehumidifiers": "Dezumidificatoare",
           "lights": "Lumini",
-          "type": "Tip"
+          "type": "Tip",
+          "area": "Zonă"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
         "sections": {
