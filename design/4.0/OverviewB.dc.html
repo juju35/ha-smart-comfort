@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Vue d'ensemble — proposition B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;family=Roboto+Mono&amp;display=swap">
+<style>
+body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#212121;-webkit-font-smoothing:antialiased}
+.top{height:100px;box-sizing:border-box;background:#f3eee4;border-bottom:10px solid #c8956a;display:flex;align-items:center;gap:14px;padding:0 20px}
+.logo{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#e0901a}
+.ttl{font-size:20px;font-weight:500}.sub{font-size:13px;color:#555;margin-top:2px}
+.ybadge{font-size:12px;font-weight:500;padding:3px 9px;border-radius:11px;background:#fff;border:1px solid #d9cfbd;color:#4f4f4f}
+.tabs{display:flex;gap:4px;padding:0 12px;background:#fff;border-bottom:1px solid #e0e0e0}button.tab{background:none;border:0;border-bottom:2px solid transparent;font:500 14px Roboto,sans-serif;padding:12px 12px 10px;color:#6b6b6b}button.tab.on{color:#212121;border-bottom-color:#21b7b6}
+.card{background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#555;margin-bottom:10px}.ch .r{margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none;font-size:13px;color:#5a5a5a;display:flex;gap:6px;align-items:center}
+.num{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:10px;background:#0f7f7e;color:#fff;font-size:11px;font-weight:700;letter-spacing:0;text-transform:none}
+.t{font-size:15px;font-weight:500}.d{font-size:13px;color:#5a5a5a;margin-top:2px;line-height:1.35}.lbl{font-size:13px;color:#5a5a5a}
+.pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;font:500 13px Roboto,sans-serif;border:1px solid #d6d6d6;color:#555;background:transparent;box-sizing:border-box;white-space:nowrap}.pill.on{background:#e3f2e4;border-color:transparent;color:#245f28}.pill.part{background:#fdecc8;border-color:transparent;color:#7a4c00}.pill.sel{background:#e0f3f3;border-color:transparent;color:#0b5e5d}
+.btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 13px;border-radius:16px;font:500 13px Roboto,sans-serif;border:1px solid #7cc8ec;color:#0f5e86;background:transparent;white-space:nowrap}.ghost{flex:none;height:32px;padding:0 12px;border-radius:16px;font:500 13px Roboto,sans-serif;border:1px solid #d6d6d6;color:#555;background:transparent}
+.pr{flex:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;text-transform:uppercase;letter-spacing:.04em}.pH{background:#fbd9d6;color:#8f251c}.pM{background:#fde6bf;color:#7a4c00}.pL{background:#e8e8e8;color:#4f4f4f}
+.bd{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;margin-top:8px;border:1px solid}.am{background:#fff6e6;border-color:#f6dcae}.rd{background:#fdeceb;border-color:#f3c4c0}.bl{background:#eaf2fd;border-color:#c6daf8}.gy{background:#f4f4f4;border-color:#e4e4e4}
+.kpi{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;background:#f2f2f2;min-width:0}.kpi b{display:block;font-size:22px;font-weight:500;line-height:28px}.kpi small{font-size:13px;color:#5a5a5a}
+.gain{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:#d9efdb;color:#245f28}
+.rt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e3e3e3;min-width:0}.rt .bd{width:34px;height:34px}.rn{font-size:14px;font-weight:500}.rs{font-size:13px;margin-top:1px}.rx{font-size:12px;color:#5a5a5a;margin-top:2px;line-height:1.3}
+.why{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;padding:2px 8px;border-radius:9px;background:#eef1f4;color:#3c4a57;margin-top:4px}
+.gt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;margin-bottom:8px}.gt i{width:8px;height:8px;border-radius:50%}.gs{margin-left:auto;font-size:13px;font-weight:700;padding:1px 8px;border-radius:10px}
+.sw{flex:none;position:relative;width:34px;height:20px;border-radius:10px;background:#cfcfcf}.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}.sw.on{background:#1a9fd6}.sw.on::after{left:16px}
+.inp{display:inline-block;min-width:24px;padding:3px 8px;border:1px solid #cfcfcf;border-radius:8px;text-align:center;font-weight:500;background:#fafafa;color:#212121;font-size:13px}
+</style>
+</helmet>
+<div style="width:1100px;min-height:1500px;background:#fafafa;box-sizing:border-box">
+  <div class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/><path d="M14 14.8V9a2 2 0 0 0-4 0v5.8a3 3 0 1 0 4 0z"/></svg></div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:10px"><div class="ttl">Smart Comfort</div><span style="font-size:13px;font-weight:500;padding:3px 10px;border-radius:12px;background:#fde6bf;color:#7a4c00">● 4 points à regarder</span><span class="ybadge">YAML · synchronisé</span></div>
+      <div class="sub">Confort 40 / 100 · Dehors 31,2 °C · Journée chaude · Mode Maison</div>
+    </div>
+    <svg width="250" height="70" viewBox="0 0 250 70" aria-hidden="true"><rect x="10" y="6" width="58" height="48" rx="3" fill="#fff" stroke="#c9b89a"/><rect x="14" y="10" width="50" height="40" fill="#cfe6f7"/><circle cx="52" cy="20" r="6" fill="#f6c33b"/><path d="M14 40 l16-10 14 8 20-12 v24 H14z" fill="#9fcf8f"/><rect x="110" y="10" width="70" height="40" rx="6" fill="#2b3440"/><circle cx="130" cy="30" r="11" fill="none" stroke="#4a5562" stroke-width="4"/><path d="M130 19 a11 11 0 0 1 9 17" fill="none" stroke="#f5a623" stroke-width="4"/><text x="130" y="34" text-anchor="middle" font-size="10" font-family="Roboto" fill="#fff" font-weight="700">40</text><rect x="148" y="22" width="24" height="3" rx="1.5" fill="#f5a623"/><rect x="148" y="29" width="18" height="3" rx="1.5" fill="#e8553f"/><rect x="148" y="36" width="22" height="3" rx="1.5" fill="#43a047"/><rect x="200" y="6" width="8" height="40" rx="4" fill="#fff" stroke="#c9b89a"/><rect x="202" y="16" width="4" height="28" fill="#e8553f"/><circle cx="204" cy="50" r="7" fill="#e8553f"/></svg>
+    <div style="display:flex;gap:6px"><button aria-label="Notifications" style="width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.6);display:grid;place-items:center;color:#33506b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button aria-label="Réglages" style="width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.6);display:grid;place-items:center;color:#33506b"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+  </div>
+  <div class="tabs"><button class="tab on">Vue d'ensemble</button><button class="tab">Activité</button><button class="tab">Pièces</button><button class="tab">Extérieurs</button><button class="tab">Alertes <span style="font-size:11px;padding:1px 6px;border-radius:9px;background:#fde6bf;color:#7a4c00">4</span></button><button class="tab">Planning</button><button class="tab">Réglages</button><button class="tab">YAML</button></div>
+  <div style="max-width:1068px;margin:0 auto;padding:16px;display:flex;gap:16px;align-items:flex-start">
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:16px">
+      <div class="card" style="display:flex;gap:20px;align-items:center">
+        <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Score de confort 40 sur 100, plafonné par la fuite d'eau">
+          <circle cx="66" cy="66" r="54" fill="none" stroke="#efe7da" stroke-width="12"/>
+          <circle cx="66" cy="66" r="54" fill="none" stroke="#f5c36b" stroke-width="12" stroke-dasharray="204 340" stroke-dashoffset="0" transform="rotate(-90 66 66)" opacity=".45"/>
+          <circle cx="66" cy="66" r="54" fill="none" stroke="#e8553f" stroke-width="12" stroke-linecap="round" stroke-dasharray="136 340" transform="rotate(-90 66 66)"/>
+          <text x="66" y="66" text-anchor="middle" font-size="34" font-weight="500" font-family="Roboto" fill="#8f251c">40</text>
+          <text x="66" y="88" text-anchor="middle" font-size="12" font-family="Roboto" fill="#5a5a5a">/ 100 · sans plafond 58</text>
+        </svg>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:20px;font-weight:500">4 points à regarder</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><span class="pill" style="height:24px;background:#fbd9d6;border:0;color:#8f251c">1 critique</span><span class="pill" style="height:24px;background:#fde6bf;border:0;color:#7a4c00">2 à surveiller</span><span class="pill" style="height:24px;background:#dbe8fb;border:0;color:#1f5fae">1 info</span><span class="pill" style="height:24px;background:#dbefdc;border:0;color:#245f28">3 pièces OK</span></div>
+          <div style="display:grid;grid-template-columns:100px 1fr 40px;gap:6px 10px;align-items:center;margin-top:12px;font-size:13px">
+            <span>Pièces de vie</span><div style="height:6px;border-radius:3px;background:#eee"><div style="width:52%;height:6px;border-radius:3px;background:#f5a623"></div></div><b>52</b>
+            <span>Chambres</span><div style="height:6px;border-radius:3px;background:#eee"><div style="width:68%;height:6px;border-radius:3px;background:#f5a623"></div></div><b>68</b>
+            <span>Salles d'eau</span><div style="height:6px;border-radius:3px;background:#eee"><div style="width:30%;height:6px;border-radius:3px;background:#e8553f"></div></div><b>30</b>
+          </div>
+          <div class="lbl" style="margin-top:8px">Juste avant une alerte · Chambre 2, 18,6 °C sous sa consigne <span class="gain">+2 pts</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ch">À traiter · 4<span class="r"><button class="pill sel" style="height:26px">Mode Maison ▾ <span class="num">5</span></button></span></div>
+        <div class="row rd" style="margin-top:0"><div class="bd" style="width:34px;height:34px;background:#f9cfcb;color:#b3261e"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></div><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="t">Buanderie — Fuite d'eau</span><span class="pr pH">Haute</span></div><div class="d">rappel 2 · prochain dans 12 min</div></div><button class="btn" style="border-color:#e38b84;color:#8f251c">Acquitter</button><button class="ghost" aria-label="Reporter" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg></button></div>
+        <div class="row am"><div class="bd" style="width:34px;height:34px;background:#fde3b5;color:#b86e00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg></div><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="t">Maison — Canicule</span><span class="pr pM">Moy.</span></div><div class="d">4 pièces · une seule alerte</div></div><button class="btn">Refroidir 1 h</button><button class="ghost" aria-label="Reporter" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg></button><button class="ghost" aria-label="Vu" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></div>
+        <div class="row am"><div class="bd" style="width:34px;height:34px;background:#fde3b5;color:#b86e00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/></svg></div><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="t">Chambre — CO₂ élevé</span><span class="pr pM">Moy.</span></div><div class="d">en silence jusqu'à 14:40</div></div><button class="btn">Purifier 1 h</button><button class="ghost" aria-label="Reporter" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg></button><button class="ghost" aria-label="Vu" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></div>
+        <div class="row bl" id="last-alert"><div class="bd" style="width:34px;height:34px;background:#dbe8fb;color:#2f6fc4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v18M4 12h16"/></svg></div><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center"><span class="t">Salle de bain — Ouvrir 10 min</span><span class="pr pL">Basse</span></div><div class="d">74 %, air plus sec dehors</div></div><button class="ghost" aria-label="Reporter" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6M22 6l-3-3"/></svg></button><button class="ghost" aria-label="Vu" style="width:32px;padding:0;display:grid;place-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></div>
+        <div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee"><button class="ghost">Notifier maintenant</button><button class="ghost">Annuler les reports</button></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">Pièces<span class="r"><button class="pill sel" style="height:26px">Toutes</button><button class="pill" style="height:26px">À regarder</button></span></div>
+        <div class="gt" style="font-size:13px"><i style="background:#f5a623"></i>Pièces de vie<span class="gs" style="background:#fde6bf;color:#7a4c00">52<small style="font-weight:400">/100</small></span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+          <div class="rt" style="background:#fff6e6;border-color:#f6dcae;flex-direction:column;gap:2px"><div class="rn">Séjour <span class="lbl" style="font-weight:400">· 46</span></div><div style="font-size:20px;font-weight:500">28,4 °C</div><div class="rs" style="color:#8a5600">Trop chaud</div><span class="why">Clim : volets d'abord</span><span class="why" style="background:#dceefa;color:#0f5e86">Boost · 40 min</span></div>
+          <div class="rt" style="background:#fff6e6;border-color:#f6dcae;flex-direction:column;gap:2px"><div class="rn">Bureau <span class="lbl" style="font-weight:400">· 55</span></div><div style="font-size:20px;font-weight:500">27,6 °C</div><div class="rs" style="color:#8a5600">Trop chaud · garder fermé</div></div>
+          <div class="rt" style="background:#fff6e6;border-color:#f6dcae;flex-direction:column;gap:2px"><div class="rn">Cuisine <span class="lbl" style="font-weight:400">· 56</span></div><div style="font-size:20px;font-weight:500">27,9 °C</div><div class="rs" style="color:#8a5600">Trop chaud</div></div>
+        </div>
+        <div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#f4f4f4;font-size:13px">
+          <div style="display:flex;justify-content:space-between"><b>Séjour · déplié</b><a href="#reglages-piece" style="color:#0f5e86">Réglages de la pièce</a></div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:6px"><span>Clim · froid</span><span class="lbl">vise 24 °C</span><span>Purificateur · arrêt</span><span class="lbl">manuel jusqu'à 15:20</span><span>Plafonnier · 60 %</span><span class="lbl">vise 60 %</span></div>
+        </div>
+        <div class="gt" style="font-size:13px;margin-top:12px"><i style="background:#f5a623"></i>Chambres<span class="gs" style="background:#fde6bf;color:#7a4c00">68<small style="font-weight:400">/100</small></span></div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+          <div class="rt" style="background:#fff6e6;border-color:#f6dcae;flex-direction:column;gap:2px"><div class="rn">Chambre <span class="lbl" style="font-weight:400">· 61</span></div><div style="font-size:20px;font-weight:500">1 320 ppm</div><div class="rs" style="color:#8a5600">CO₂ élevé</div><span class="why" style="background:#ececec">En pause · 1 h 10</span></div>
+          <div class="rt" style="flex-direction:column;gap:2px"><div class="rn">Chambre 2 <span class="lbl" style="font-weight:400">· 92</span></div><div style="font-size:20px;font-weight:500">25,1 °C</div><div class="rs" style="color:#256b29">OK</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px">
+          <div><div class="gt" style="font-size:13px"><i style="background:#db4437"></i>Salles d'eau<span class="gs" style="background:#fbd9d6;color:#8f251c">30</span></div><div class="rt" style="background:#fdeceb;border-color:#f3c4c0;flex-direction:column;gap:2px"><div class="rn">Buanderie</div><div style="font-size:20px;font-weight:500">Fuite</div><div class="rs" style="color:#8f251c">non acquittée</div></div></div>
+          <div><div class="gt" style="font-size:13px"><i style="background:#8a8a8a"></i>Annexes · non comptées</div><div class="rt" style="flex-direction:column;gap:2px"><div class="rn">Cave</div><div style="font-size:20px;font-weight:500">14,2 °C</div><div class="rs" style="color:#256b29">OK</div></div></div>
+          <div><div class="gt" style="font-size:13px"><i style="background:#8a8a8a"></i>Extérieurs</div><div class="rt" style="flex-direction:column;gap:2px"><div class="rn">Jardin</div><div style="font-size:20px;font-weight:500">31,2 °C</div><div class="rs" style="color:#5a5a5a">Air 2/6 · 54 dB</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="width:340px;flex:none;display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="ch">Ma journée <span class="num">6</span><span class="r">31 °C · chaude</span></div>
+        <div style="position:relative;padding-left:18px">
+          <div style="position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#e3e3e3"></div>
+          <div style="position:relative;padding:4px 0 10px"><i style="position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:#43a047"></i><b style="font-size:13px">07:30</b> <span style="font-size:13px">Chambres aérées</span> <span class="lbl">· fait</span></div>
+          <div style="position:relative;padding:4px 0 10px"><i style="position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:#43a047"></i><b style="font-size:13px">10:45</b> <span style="font-size:13px">Volets sud fermés</span> <span class="lbl">· auto</span></div>
+          <div style="position:relative;padding:4px 0 10px"><i style="position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:#21b7b6;box-shadow:0 0 0 4px #d4efef"></i><b style="font-size:13px">13:30</b> <span style="font-size:13px">Séjour pré-refroidi → 24 °C à 15:40</span> <span class="num">7</span></div>
+          <div style="position:relative;padding:4px 0 10px"><i style="position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #9a9a9a;box-sizing:border-box"></i><b style="font-size:13px">20:50</b> <span style="font-size:13px">Chambre pré-refroidie</span></div>
+          <div style="position:relative;padding:4px 0 0"><i style="position:absolute;left:-17px;top:8px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #9a9a9a;box-sizing:border-box"></i><b style="font-size:13px">22:30</b> <span style="font-size:13px">Ouvrir pour rafraîchir la nuit</span></div>
+        </div>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:12px"><i style="flex:6;background:#9cc3ec"></i><i style="flex:16;background:#f5c36b"></i><i style="flex:2;background:#9cc3ec"></i></div>
+        <div class="lbl" style="font-size:12px;margin-top:3px">Heures pleines 6 h – 22 h : chauffage et clim réduits hors alerte <span class="num">8</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">Appareils en action</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+          <div><b>Clim Séjour</b> · froid 24 °C<br><span class="why">Trop chaud · volets fermés à 10:45 <span class="num">18</span></span></div>
+          <div><b>VMC</b> · vitesse 3<br><span class="why">Demandée par Buanderie (78 %) <span class="num">11</span></span></div>
+          <div><b>Purificateur Séjour</b> · 1 h 52 / max 2 h<br><span class="why">Repos 30 min à 2 h <span class="num">12</span></span></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"><button class="pill on">Notifications</button><button class="pill part">Appareils ▾</button><button class="pill on">Éclairage adaptatif</button><button class="pill">Chauffage central</button><button class="pill" style="border-style:dashed">Simulation <span class="num">19</span></button></div>
+      </div>
+
+      <div class="card">
+        <div class="ch">Dernière notification</div>
+        <div style="font-size:14px;font-weight:500">🏠 Canicule à la maison</div>
+        <div class="d">Chambre 29,1 °C, Séjour 28,4 °C, Bureau 27,6 °C</div>
+        <div class="lbl" style="font-size:12px;margin-top:4px">13:10</div>
+      </div>
+
+      <div class="card" style="background:#f6f8fa">
+        <div class="ch">Suggestion <span class="num">20</span></div>
+        <div style="font-size:14px;font-weight:500">Seuil de chaleur du Séjour à 27 °C ?</div>
+        <div class="d">Clim coupée à la main 4 fois sur 5 à 26 °C.</div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="btn">Appliquer</button><button class="ghost">Ignorer</button></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

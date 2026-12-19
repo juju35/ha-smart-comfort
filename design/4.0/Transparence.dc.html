@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Smart Comfort — Transparence et apprentissage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#212121;-webkit-font-smoothing:antialiased}
+.top{position:relative;height:100px;box-sizing:border-box;background:#f3eee4;border-bottom:10px solid #c8956a;display:flex;align-items:center;gap:14px;padding:0 20px}
+.logo{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#e0901a}
+.ttl{font-size:20px;font-weight:500}.sub{font-size:13px;color:#555;margin-top:2px}
+.tabs{display:flex;gap:4px;padding:0 12px;background:#fff;border-bottom:1px solid #e0e0e0}
+button.tab{background:none;border:0;border-bottom:2px solid transparent;font:500 14px Roboto,sans-serif;padding:12px 12px 10px;color:#6b6b6b}button.tab.on{color:#212121;border-bottom-color:#21b7b6}
+.card{background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#555;margin-bottom:10px}
+.num{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#0f7f7e;color:#fff;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none}
+.t{font-size:15px;font-weight:500}.d{font-size:13px;color:#5a5a5a;margin-top:2px;line-height:1.35}
+.bd{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.dev{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eee}
+.why{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 9px;border-radius:10px;background:#eef1f4;color:#3c4a57;margin-top:5px}
+.btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 13px;border-radius:16px;font:500 13px Roboto,sans-serif;border:1px solid #7cc8ec;color:#0f5e86;background:transparent}
+.ghost{flex:none;height:32px;padding:0 12px;border-radius:16px;font:500 13px Roboto,sans-serif;border:1px solid #d6d6d6;color:#555;background:transparent}
+.sim{display:flex;gap:10px;font-size:13px;padding:6px 0;border-top:1px dashed #b8dede}
+.lbl{font-size:13px;color:#5a5a5a}
+</style>
+</helmet>
+<div style="width:1100px;min-height:1000px;background:#fafafa;box-sizing:border-box">
+  <div class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/><path d="M14 14.8V9a2 2 0 0 0-4 0v5.8a3 3 0 1 0 4 0z"/></svg></div>
+    <div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:10px"><div class="ttl">Smart Comfort</div><span style="font-size:13px;font-weight:500;padding:3px 10px;border-radius:12px;border:1px dashed #21b7b6;color:#0b5e5d">Simulation</span></div><div class="sub">Confort 64 / 100 · Dehors 29,8 °C · aucun appareil piloté</div></div>
+  </div>
+  <div class="tabs"><button class="tab">Vue d'ensemble</button><button class="tab">Activité</button><button class="tab on">Pièces</button><button class="tab">Extérieurs</button><button class="tab">Alertes</button><button class="tab">Planning</button><button class="tab">Réglages</button><button class="tab">YAML</button></div>
+
+  <div style="padding:16px;display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="border:1.5px dashed #21b7b6;background:#f4fbfb">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="bd" style="background:#d4efef;color:#0b6f6e"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></div>
+        <div style="flex:1"><div style="display:flex;align-items:center;gap:8px"><span class="t">Mode simulation actif depuis 10:00</span><span class="num">19</span></div><div class="d">Smart Comfort décide comme d'habitude mais ne touche à aucun appareil. 4 actions auraient été faites.</div></div>
+        <button class="ghost">Appliquer maintenant</button><button class="btn">Quitter la simulation</button>
+      </div>
+      <div style="margin-top:10px;padding-left:48px">
+        <div class="sim"><span style="width:44px;font-weight:700;color:#0b5e5d">13:12</span><span style="flex:1">Clim Séjour → froid 24 °C</span><span class="lbl">Trop chaud (27,1 °C), volets déjà fermés</span></div>
+        <div class="sim"><span style="width:44px;font-weight:700;color:#0b5e5d">12:40</span><span style="flex:1">Volets façade sud → 20 %</span><span class="lbl">Soleil sur la façade, 29 °C dehors</span></div>
+        <div class="sim"><span style="width:44px;font-weight:700;color:#0b5e5d">11:05</span><span style="flex:1">Ventilateur Bureau → vitesse 2</span><span class="lbl">26,4 °C, seuil 26 °C</span></div>
+        <div class="sim"><span style="width:44px;font-weight:700;color:#0b5e5d">10:20</span><span style="flex:1">Notification « Chambre — CO₂ élevé »</span><span class="lbl">aurait été envoyée</span></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:16px;align-items:flex-start">
+      <div class="card" style="flex:1;min-width:0">
+        <div class="ch"><span class="num">18</span>Séjour · pourquoi chaque appareil fait ça</div>
+        <div class="dev" style="border-top:0">
+          <div class="bd" style="background:#e1f4fa;color:#1d7fa3"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M4.9 7l14.2 10M19.1 7L4.9 17"/></svg></div>
+          <div style="flex:1;min-width:0"><div class="t">Clim Séjour · froid 24 °C</div><span class="why"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7h.01"/></svg>Trop chaud (27,8 °C) · volets d'abord, fait à 12:40</span></div>
+        </div>
+        <div class="dev">
+          <div class="bd" style="background:#ececec;color:#555"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 16h15a3 3 0 1 1-3 3M3 12h18"/></svg></div>
+          <div style="flex:1;min-width:0"><div class="t">Purificateur · à l'arrêt</div><span class="why"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7h.01"/></svg>Fenêtre ouverte : attente de la fermeture</span></div>
+        </div>
+        <div class="dev">
+          <div class="bd" style="background:#fde3b5;color:#b86e00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 3h16M5 3v14h14V3M5 7h14M5 11h14M12 17v4"/></svg></div>
+          <div style="flex:1;min-width:0"><div class="t">Volet baie · 20 %</div><span class="why"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7h.01"/></svg>Protection solaire · façade sud au soleil jusqu'à 17:10</span></div>
+        </div>
+        <div class="dev">
+          <div class="bd" style="background:#ececec;color:#555"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+          <div style="flex:1;min-width:0"><div class="t">Plafonnier · laissé tel quel</div><span class="why"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7h.01"/></svg>Changé à la main à 13:20 · reprise à 14:20</span></div>
+        </div>
+        <div class="lbl" style="margin-top:8px">Aussi en attribut <b>reason</b> de chaque entité pilotée et dans la mini-carte.</div>
+      </div>
+
+      <div class="card" style="flex:1;min-width:0">
+        <div class="ch"><span class="num">20</span>Suggestions<span style="margin-left:auto;font-weight:400;letter-spacing:0;text-transform:none" class="lbl">21 jours observés</span></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="padding:12px;border-radius:10px;background:#f6f8fa;border:1px solid #e3e8ee">
+            <div class="t" style="font-size:14px">Relever le seuil de chaleur du Séjour à 27 °C ?</div>
+            <div class="d">Vous avez coupé la clim à la main 4 fois sur 5 quand elle démarrait à 26 °C.</div>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn">Appliquer 26 → 27 °C</button><button class="ghost">Ignorer</button></div>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:#f6f8fa;border:1px solid #e3e8ee">
+            <div class="t" style="font-size:14px">Retarder l'alerte humidité de la Salle de bain ?</div>
+            <div class="d">Elle revient après chaque douche et retombe seule en 20 min, 9 fois sur 10.</div>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn">N'alerter qu'après 30 min</button><button class="ghost">Ignorer</button></div>
+          </div>
+          <div style="padding:12px;border-radius:10px;background:#f6f8fa;border:1px solid #e3e8ee">
+            <div class="t" style="font-size:14px">Fenêtre du Bureau souvent ouverte malgré le conseil</div>
+            <div class="d">7 fois cette semaine, sans gêne ensuite : passer le conseil d'aération du Bureau en silencieux ?</div>
+            <div style="display:flex;gap:8px;margin-top:8px"><button class="btn">Passer en silencieux</button><button class="ghost">Ignorer</button></div>
+          </div>
+        </div>
+        <div class="lbl" style="margin-top:10px">Une suggestion ignorée ne revient pas avant 30 jours. Apprentissage désactivable dans Réglages.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

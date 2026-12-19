@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Smart Comfort — Aération</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0;font-family:Roboto,system-ui,sans-serif;color:#212121;-webkit-font-smoothing:antialiased}
+.top{position:relative;height:100px;box-sizing:border-box;background:#f3eee4;border-bottom:10px solid #c8956a;display:flex;align-items:center;gap:14px;padding:0 20px}
+.logo{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#e0901a}
+.ttl{font-size:20px;font-weight:500}.sub{font-size:13px;color:#555;margin-top:2px}
+.tabs{display:flex;gap:4px;padding:0 12px;background:#fff;border-bottom:1px solid #e0e0e0}
+button.tab{background:none;border:0;border-bottom:2px solid transparent;font:500 14px Roboto,sans-serif;padding:12px 12px 10px;color:#6b6b6b}button.tab.on{color:#212121;border-bottom-color:#21b7b6}
+.card{background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.ch{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#555;margin-bottom:10px}
+.num{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#0f7f7e;color:#fff;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none}
+.t{font-size:15px;font-weight:500}.d{font-size:13px;color:#5a5a5a;margin-top:2px;line-height:1.35}
+.tile{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e3e3e3}
+.bd{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.st{font-size:13px;font-weight:600;margin-top:1px}
+.kpi{padding:10px 12px;border-radius:10px;background:#f2f2f2}.kpi b{display:block;font-size:20px;font-weight:500}.kpi span{font-size:12px;color:#5a5a5a}
+.ntf{background:#f7f7f9;border-radius:18px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.14);font-size:13px;line-height:1.4}
+.na{display:flex;gap:8px;margin-top:10px}.na span{flex:1;text-align:center;padding:7px;border-radius:10px;background:#e6e6ec;font-weight:500;color:#0a58c2}
+.bar{height:8px;border-radius:4px;background:#eee;position:relative}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.lbl{font-size:13px;color:#5a5a5a}.pill{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px;border-radius:14px;font:500 13px Roboto,sans-serif;border:1px solid #d6d6d6;color:#555;background:transparent}.pill.on{background:#e0f3f3;border-color:transparent;color:#0b5e5d}
+</style>
+</helmet>
+<div style="width:1100px;min-height:1040px;background:#fafafa;box-sizing:border-box">
+  <div class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/><path d="M14 14.8V9a2 2 0 0 0-4 0v5.8a3 3 0 1 0 4 0z"/></svg></div>
+    <div style="flex:1;min-width:0"><div class="ttl">Smart Comfort</div><div class="sub">Confort 74 / 100 · Dehors 4,0 °C, 82 % · Air extérieur bon</div></div>
+  </div>
+  <div class="tabs"><button class="tab">Vue d'ensemble</button><button class="tab">Activité</button><button class="tab on">Pièces</button><button class="tab">Extérieurs</button><button class="tab">Alertes</button><button class="tab">Planning</button><button class="tab">Réglages</button><button class="tab">YAML</button></div>
+
+  <div style="padding:16px;display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="ch"><span class="num">9</span>Conseil d'aération<span style="margin-left:auto;display:flex;gap:6px;letter-spacing:0;text-transform:none;font-weight:400"><button class="pill">Été</button><button class="pill on">Hiver</button><button class="pill">Auto</button></span></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+        <div class="tile" style="border-color:#bcd6f6"><div class="bd" style="background:#e3eefc;color:#2f6fc4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v18M4 12h16"/></svg></div><div style="min-width:0"><div class="t">Salle de bain</div><div class="st" style="color:#1f5fae">Ouvrir 10 min</div><div class="d">Rosée 15 °C dedans, 1 °C dehors : l'air extérieur sèchera la pièce</div></div></div>
+        <div class="tile" style="border-color:#f6dcae"><div class="bd" style="background:#fde3b5;color:#b86e00"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v18M4 12h16"/></svg></div><div style="min-width:0"><div class="t">Bureau</div><div class="st" style="color:#8a5600">Fermer</div><div class="d">CO₂ revenu à 790 ppm, 4 °C dehors : l'aération a suffi</div></div></div>
+        <div class="tile" style="border-color:#c5e4c7"><div class="bd" style="background:#dbefdc;color:#2e7d32"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v18M4 12h16"/></svg></div><div style="min-width:0"><div class="t">Séjour</div><div class="st" style="color:#256b29">Garder ouvert</div><div class="d">CO₂ en baisse, encore 1 090 ppm · 6 min estimées</div></div></div>
+        <div class="tile"><div class="bd" style="background:#ececec;color:#555"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16v18H4zM12 3v18M4 12h16"/></svg></div><div style="min-width:0"><div class="t">Chambre</div><div class="st" style="color:#4f4f4f">Garder fermé</div><div class="d">Air sain (620 ppm, 48 %) : ouvrir ferait juste perdre de la chaleur</div></div></div>
+      </div>
+      <div class="lbl" style="margin-top:10px">Compare l'humidité absolue et le point de rosée dedans/dehors, le CO₂ et la température. En été : rafraîchissement nocturne dès que dehors &lt; dedans − 2 °C. Entité par pièce : <b>sensor.&lt;pièce&gt;_aeration</b> (ouvrir · garder ouvert · fermer · garder fermé).</div>
+    </div>
+
+    <div style="display:flex;gap:16px;align-items:flex-start">
+      <div class="card" style="flex:1;min-width:0">
+        <div class="ch"><span class="num">10</span>Aération en cours — Séjour</div>
+        <svg width="100%" height="150" viewBox="0 0 620 150" preserveAspectRatio="none" role="img" aria-label="Courbe du CO₂ du Séjour : de 1 450 à 1 090 ppm en 9 minutes, cible 800 ppm">
+          <line x1="0" y1="118" x2="620" y2="118" stroke="#43a047" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="612" y="112" text-anchor="end" font-size="12" font-family="Roboto" fill="#2e6b31">cible 800 ppm</text>
+          <polyline points="0,20 40,22 70,24 100,34 140,48 180,60 220,70 260,79 300,86" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="300,86 340,93 380,99 420,105 460,110 500,114 520,118" fill="none" stroke="#f5a623" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+          <line x1="70" y1="0" x2="70" y2="140" stroke="#2f80ed" stroke-width="1.5"/><text x="76" y="138" font-size="12" font-family="Roboto" fill="#1f5fae">fenêtre ouverte 14:02</text>
+          <circle cx="300" cy="86" r="5" fill="#f5a623"/><text x="308" y="80" font-size="12" font-family="Roboto" fill="#5a5a5a">1 090 ppm, maintenant</text>
+          <circle cx="520" cy="118" r="5" fill="#fff" stroke="#43a047" stroke-width="2"/><text x="520" y="140" text-anchor="middle" font-size="12" font-family="Roboto" fill="#2e6b31">≈ 14:17</text>
+        </svg>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px">
+          <div class="kpi"><b>−40 ppm/min</b><span>vitesse de baisse</span></div>
+          <div class="kpi"><b>4,2 /h</b><span>renouvellements d'air</span></div>
+          <div class="kpi"><b>≈ 6 min</b><span>avant la cible</span></div>
+          <div class="kpi"><b>−0,8 °C</b><span>perdus depuis l'ouverture</span></div>
+        </div>
+      </div>
+      <div style="width:340px;flex:none;border-radius:28px;padding:16px 14px;background:linear-gradient(#5f7d9c,#334d68);display:flex;flex-direction:column;gap:10px">
+        <div class="ntf"><div style="display:flex;justify-content:space-between;color:#666;font-size:12px"><span>SMART COMFORT</span><span>14:17</span></div><div style="display:flex;gap:6px;align-items:center;margin-top:4px"><b>Séjour — tu peux refermer</b><span class="num">10</span></div><div>CO₂ à 790 ppm, 4 °C dehors. Aération efficace : 15 min, −1,1 °C.</div><div class="na"><span>C'est fermé</span><span>Encore 10 min</span></div></div>
+        <div style="color:#fff;font-size:12px;line-height:1.4;padding:0 4px">Rappel unique, retiré dès que la fenêtre est fermée. Rien n'est envoyé si dehors est plus doux que dedans.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:16px;align-items:stretch">
+      <div class="card" style="flex:1;min-width:0">
+        <div class="ch"><span class="num">11</span>Appareil partagé — VMC double flux</div>
+        <div class="lbl" style="margin-bottom:10px">Sert Chambre, Chambre 2 et Buanderie. Une seule commande, calée sur la pièce qui en a le plus besoin.</div>
+        <div style="display:grid;grid-template-columns:110px 1fr 70px;gap:8px 12px;align-items:center;font-size:13px">
+          <span>Chambre</span><div class="bar"><i style="width:35%;background:#9ccc9e"></i></div><span class="lbl">vitesse 1</span>
+          <span>Chambre 2</span><div class="bar"><i style="width:15%;background:#9ccc9e"></i></div><span class="lbl">repos</span>
+          <span style="font-weight:600">Buanderie</span><div class="bar"><i style="width:85%;background:#f5a623"></i></div><span style="font-weight:600;color:#8a5600">vitesse 3</span>
+        </div>
+        <div style="margin-top:12px;padding:8px 12px;border-radius:10px;background:#e0f3f3;color:#0b5e5d;font-size:13px;font-weight:500">Commande envoyée : vitesse 3 · demandée par Buanderie (humidité 78 %)</div>
+      </div>
+      <div class="card" style="flex:1;min-width:0">
+        <div class="ch"><span class="num">12</span>Sécurité des appareils</div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+          <div><div style="display:flex;justify-content:space-between"><span class="t" style="font-size:14px">Purificateur Séjour</span><span class="lbl">1 h 52 / max 2 h</span></div><div class="bar" style="margin-top:5px"><i style="width:93%;background:#f5a623"></i></div><div class="d">Mis au repos 30 min à 2 h de marche continue</div></div>
+          <div style="display:flex;gap:10px;align-items:center"><div class="bd" style="width:30px;height:30px;background:#dbefdc;color:#2e7d32"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div><div><div class="t" style="font-size:14px">Clim Bureau</div><div class="d">Commande renvoyée 2 fois, confirmée à 14:02</div></div></div>
+          <div style="display:flex;gap:10px;align-items:center"><div class="bd" style="width:30px;height:30px;background:#f9cfcb;color:#b3261e"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg></div><div><div class="t" style="font-size:14px">Ventilateur Chambre</div><div class="d">Pas de confirmation après 3 essais : signalé, pilotage suspendu</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":1040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
