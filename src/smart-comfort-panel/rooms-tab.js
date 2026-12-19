@@ -43,100 +43,198 @@ export class SmartComfortPanelRooms {
     intro.append(text, button);
     content.append(intro);
     const rooms = (this._draft.rooms = this._draft.rooms || []);
-    if (!rooms.length) content.append(this._el("div", "empty card", this._t("no_rooms")));
-    rooms.forEach((room, index) => {
-      content.append(this._roomCard(room, index, rooms));
-    });
     const add = this._button(this._t("add_room"), () => {
       let name = this._t("new_room");
       let n = 2;
       while (rooms.some((r) => r.name === name)) name = `${this._t("new_room")} ${n++}`;
       rooms.push({ name });
-      this._expanded.add(rooms.length - 1);
-      this._openSections.add(`${rooms.length - 1}:sensors`);
+      this._roomSel = rooms.length - 1;
+      this._roomTab = "sensors";
       this._changed();
       this._renderTab();
     });
     add.classList.add("add");
-    content.append(add);
+    if (!rooms.length) {
+      content.append(this._el("div", "empty card", this._t("no_rooms")), add);
+      return;
+    }
+    // A room opened from elsewhere (the Overview's link, Discover): the last one asked for.
+    if (this._expanded?.size) {
+      this._roomSel = [...this._expanded].pop();
+      this._expanded.clear();
+    }
+    const index = Math.min(Math.max(0, this._roomSel ?? 0), rooms.length - 1);
+    this._roomSel = index;
+    // The rooms by type on the left (their reading and score), the room's sheet on the right.
+    const grid = this._el("div", "roomb");
+    const list = this._el("div", "room-list");
+    const statusOf = (room) => (this._status?.rooms || []).find((r) => r.name === room.name);
+    for (const type of ["living_space", "bedroom", "bathroom", "annex"]) {
+      const mine = rooms.map((room, i) => [room, i]).filter(([room]) => (room.type || "living_space") === type);
+      if (!mine.length) continue;
+      list.append(this._el("div", "room-group", this._t(`grp_${type}`)));
+      for (const [room, i] of mine) {
+        const s = statusOf(room);
+        const b = this._el("button", `room-pick${i === index ? " on" : ""}`);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(i === index));
+        const txt = this._el("span", "rtxt");
+        txt.append(this._el("span", "rname", room.name || "—"));
+        const values = [
+          typeof s?.temperature === "number" ? `${this._format(s.temperature)} °C` : typeof s?.humidity === "number" ? `${this._format(s.humidity, 0)} %` : "",
+          (s?.alerts || []).length ? s.alerts.map((k) => this._kindName(k)).join(", ") : "",
+        ].filter(Boolean);
+        if (values.length) txt.append(this._el("span", "rdet", values.join(" · ")));
+        b.append(this._iconOf(this._roomIcon(room)), txt);
+        b.addEventListener("click", () => {
+          this._roomSel = i;
+          this._renderTab();
+        });
+        list.append(b);
+      }
+    }
+    list.append(add);
+    grid.append(list, this._roomSheet(rooms[index], index, rooms, statusOf(rooms[index])));
+    content.append(grid);
   }
 
-  _roomCard(room, index, rooms) {
+  /** What the room's devices (or its covers) do now and why (the panel's status), above their settings. */
+  _roomNow(body, s, covers = false) {
+    const rows = Object.entries(s?.devices || {}).filter(([id, d]) => d?.reason && id.startsWith("cover.") === covers);
+    if (!rows.length) return;
+    const list = this._el("div", "active-list room-now");
+    for (const [entityId, d] of rows) {
+      const line = this._el("div", "active-row");
+      line.append(this._el("b", "", this._hass.states?.[entityId]?.attributes?.friendly_name || entityId), this._el("span", "why", d.reason));
+      list.append(line);
+    }
+    body.append(list);
+  }
+
+  /** A room's sheet: its name, type and actions, its readings (and the airing advice), then one sub-tab at a time. */
+  _roomSheet(room, index, rooms, s) {
+    const sheet = this._el("div", "room-sheet");
     const card = this._el("div", "card room");
     const header = this._el("div", "card-header room-header");
-    const open = this._expanded.has(index);
-    const toggle = this._el("button", "room-toggle");
-    const chevron = document.createElement("ha-icon");
-    chevron.icon = open ? "mdi:chevron-down" : "mdi:chevron-right";
-    toggle.append(chevron, this._iconOf(this._roomIcon(room)), this._el("span", "", room.name || "—"));
-    toggle.addEventListener("click", () => {
-      if (open) this._expanded.delete(index);
-      else this._expanded.add(index);
-      this._renderTab();
-    });
-    header.append(toggle, this._roomSummary(room));
+    const title = this._el("span", "room-title");
+    title.append(this._iconOf(this._roomIcon(room)), this._el("span", "", room.name || "—"));
+    header.append(title, this._roomSummary(room));
     const tools = this._el("div", "row-actions");
     const move = (to) => {
       [rooms[index], rooms[to]] = [rooms[to], rooms[index]];
-      const swap = (set, key) => {
-        const a = set.has(key(index));
-        const b = set.has(key(to));
-        set.delete(key(index));
-        set.delete(key(to));
-        if (a) set.add(key(to));
-        if (b) set.add(key(index));
+      const swap = (key) => (k) => {
+        const [i, ...rest] = k.split(":");
+        if (!/^\d+$/.test(i)) return k;
+        const n = Number(i);
+        return n === index ? `${to}:${rest.join(":")}` : n === to ? `${index}:${rest.join(":")}` : k;
       };
-      swap(this._expanded, (i) => i);
-      for (const name of ["sensors", "openings", "devices", "lighting", "alerts"]) swap(this._openSections, (i) => `${i}:${name}`);
+      this._openSections = new Set([...this._openSections].map(swap()));
+      this._shown = new Set([...this._shown].map(swap()));
+      this._roomSel = to;
       this._changed();
       this._renderTab();
     };
     if (index > 0) tools.append(this._iconButton("mdi:arrow-up", this._t("move_up"), () => move(index - 1)));
-    if (index < rooms.length - 1) {
-      tools.append(this._iconButton("mdi:arrow-down", this._t("move_down"), () => move(index + 1)));
-    }
+    if (index < rooms.length - 1) tools.append(this._iconButton("mdi:arrow-down", this._t("move_down"), () => move(index + 1)));
     tools.append(
       this._iconButton("mdi:delete-outline", this._t("remove"), () => {
         rooms.splice(index, 1);
-        this._expanded = shifted(this._expanded, index);
         this._openSections = new Set(
           [...this._openSections].flatMap((k) => {
-            const [i, rest] = k.split(":");
+            const [i, ...rest] = k.split(":");
             if (!/^\d+$/.test(i)) return [k];
             const n = Number(i);
-            return n === index ? [] : [`${n > index ? n - 1 : n}:${rest}`];
+            return n === index ? [] : [`${n > index ? n - 1 : n}:${rest.join(":")}`];
           })
         );
+        this._roomSel = Math.max(0, index - 1);
         this._changed();
         this._renderTab();
       })
     );
     header.append(tools);
     card.append(header);
-    if (!open) return card;
-
+    // Pause or boost the room's devices for an hour (smart_comfort.pause_control / boost), or take them back.
+    if (s && Object.keys(s.devices || {}).length && room.name) {
+      const held = (this._status?.holds || []).some((h) => h.room_name === room.name);
+      const call = (service) => this._hass.callService("smart_comfort", service, service === "resume_control" ? { rooms: [room.name] } : { rooms: [room.name], duration: 60 });
+      const acts = this._el("div", "filters room-acts");
+      acts.append(
+        held
+          ? this._button(this._t("rm_resume"), () => call("resume_control"))
+          : this._button(this._t("rm_pause"), () => call("pause_control")),
+        this._button(this._t("rm_boost"), () => call("boost"), "primary")
+      );
+      card.append(acts);
+    }
     const typeOptions = this._options("room_type", this._config.room_types || ["living_space", "bedroom", "bathroom", "annex"]);
     card.append(
       this._form(
         [
-          { name: "name", required: true, selector: text },
-          { name: "type", selector: { select: { mode: "dropdown", options: typeOptions } } },
+          {
+            type: "grid",
+            name: "",
+            schema: [
+              { name: "name", required: true, selector: text },
+              { name: "type", selector: { select: { mode: "dropdown", options: typeOptions } } },
+              { name: "area", selector: { area: {} } },
+            ],
+          },
         ],
-        { name: room.name, type: room.type || "living_space" },
+        { name: room.name, type: room.type || "living_space", area: room.area || "" },
         (value) => {
           room.name = value.name;
-          toggle.lastChild.textContent = room.name || "—";
+          if (value.area) room.area = value.area;
+          else delete room.area;
+          title.lastChild.textContent = room.name || "—";
           this._setRoomType(room, value.type);
         },
         (f) => this._label("room", f.name),
         (f) => this._helper("room", f.name)
       )
     );
-    const sections = this._el("div", "sections");
-    const section = (name, icon, summary, build) =>
-      this._section(sections, `${index}:${name}`, icon, this._t(`section_${name}`), summary, build);
-    section("sensors", "mdi:thermometer", this._sensorsSummary(room), (body) => this._roomSensors(body, room, index));
-    section("openings", "mdi:window-closed-variant", this._count(room.openings), (body) =>
+    const kpis = this._kpis([
+      ["rm_temperature", s?.temperature, " °C", 1],
+      ["rm_humidity", s?.humidity, " %", 0],
+      ["rm_co2", s?.co2, " ppm", 0],
+      ["rm_pm25", s?.pm25, " µg/m³", 0],
+    ]);
+    if (s?.airing?.advice) {
+      const k = this._el("div", `act-kpi airing ${s.airing.advice}`);
+      k.append(this._el("b", "", this._t(`rm_advice_${s.airing.advice}`)), this._el("small", "", this._t("rm_airing")));
+      kpis.append(k);
+    }
+    if (kpis.children.length) card.append(kpis);
+    sheet.append(card);
+    // The sub-tabs: sensors, openings, devices, shutters, lighting and naps, alerts; their count when they have some.
+    const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+    const devices = ["climate", "fans", "purifiers", "dehumidifiers", "heating"].reduce((n, k) => n + list(room[k]).length, 0);
+    const tabs = [
+      ["sensors", SENSOR_KEYS.filter((k) => !isEmpty(room[k])).length],
+      ["openings", list(room.openings).length],
+      ["devices", devices],
+      ["covers", list(room.covers).length],
+      ["lighting", list(room.lights).length + list(room.naps).length],
+      ["alerts", Object.keys(room.alerts || {}).length],
+    ];
+    const current = tabs.some(([k]) => k === this._roomTab) ? this._roomTab : "sensors";
+    const bar = this._el("div", "room-subtabs");
+    bar.setAttribute("role", "tablist");
+    for (const [key, n] of tabs) {
+      const b = this._el("button", `room-subtab${key === current ? " on" : ""}`, n ? `${this._t(`section_${key}`)} · ${n}` : this._t(`section_${key}`));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(key === current));
+      b.addEventListener("click", () => {
+        this._roomTab = key;
+        this._renderTab();
+      });
+      bar.append(b);
+    }
+    sheet.append(bar);
+    const body = this._el("div", "card room-tab section-body");
+    if (current === "sensors") this._roomSensors(body, room, index);
+    else if (current === "openings")
       body.append(
         this._form(
           [{ name: "openings", selector: pick("openings", { multiple: true }) }],
@@ -148,13 +246,19 @@ export class SmartComfortPanelRooms {
           (f) => this._label("room", f.name),
           () => this._t("openings_help")
         )
-      )
-    );
-    section("devices", "mdi:air-conditioner", this._devicesSummary(room), (body) => this._roomDevices(body, room, index));
-    section("lighting", "mdi:lightbulb-outline", this._lightingSummary(room), (body) => this._roomLighting(body, room, index));
-    section("alerts", "mdi:bell-cog-outline", this._roomAlertsSummary(room), (body) => this._roomAlerts(body, room, index));
-    card.append(sections);
-    return card;
+      );
+    else if (current === "devices") {
+      this._roomNow(body, s, false);
+      this._roomDevices(body, room, index, false);
+    }
+    else if (current === "covers") {
+      this._roomNow(body, s, true);
+      this._roomDevices(body, room, index, true);
+    }
+    else if (current === "lighting") this._roomLighting(body, room, index);
+    else this._roomAlerts(body, room, index);
+    sheet.append(body);
+    return sheet;
   }
 
   _count(value) {

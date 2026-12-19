@@ -56,27 +56,32 @@ export class SmartComfortPanelOverview {
       return;
     }
 
-    // The comfort score, the points to watch and the outdoor temperature are in the tab's header (scbBanner). Under
-    // it, as System Hub's Status tab: the score and the counts as tiles, the switches; the alerts to handle first, the
-    // one that gains the most points first; the rooms by type in columns, each with its score, and the outdoor places.
+    // Two columns. The main one: the score ring with a bar per room group and what is short of an alert, the alerts
+    // to handle (the household mode in its header), the rooms by group. The side one: my day (the forecast's
+    // gestures as a timeline), the devices in action with their reason and the switches, the last notification and
+    // the suggestions. One column on a narrow screen.
     const score = this._ovScore(s);
     this._ovClock(s);
     if (s.simulation) {
       const until = s.simulation_until ? this._t("sim_until", { time: this._time(s.simulation_until) }) : this._t("sim_on");
       content.append(this._el("div", "banner", until));
     }
-    content.append(this._ovSummary(s, score));
-    if (s.day) content.append(this._ovToday(s));
-    if (s.suggestions?.length) content.append(this._ovSuggestions(s));
-    content.append(this._ovPriority(s, score), this._ovGroups(s, score));
-
+    const grid = this._el("div", "ovb");
+    const main = this._el("div", "ovb-main");
+    const side = this._el("div", "ovb-side");
+    main.append(this._ovScoreCard(s, score), this._ovPriority(s, score), this._ovRooms(s, score));
+    if (s.day) side.append(this._ovToday(s));
+    side.append(this._ovActive(s));
     if (s.last_notification) {
       const last = this._card(this._t("last_notification"), "mdi:bell-outline");
       last.append(this._el("div", "last-title", s.last_notification.title || ""));
       last.append(this._el("div", "last-message", s.last_notification.message || ""));
       last.append(this._el("div", "alert-meta", this._time(s.last_notification.at)));
-      content.append(last);
+      side.append(last);
     }
+    if (s.suggestions?.length) side.append(this._ovSuggestions(s));
+    grid.append(main, side);
+    content.append(grid);
   }
 
   /**
@@ -120,53 +125,105 @@ export class SmartComfortPanelOverview {
     }
   }
 
-  /** A tile of the summary: a round badge in its tone, the number and what it counts. */
-  _ovKpi(icon, value, label, tone) {
-    const t = this._el("div", `kpi ${tone}`);
-    const b = this._el("span", "kbadge");
-    b.append(this._iconOf(icon));
-    const txt = this._el("span", "ktxt");
-    txt.append(this._el("b", "", value), this._el("span", "", label));
-    t.append(b, txt);
-    return t;
+  /** The room groups counted in the score (living spaces, bedrooms, bathrooms), each with its rooms and score. */
+  _ovGroupScores(s, c) {
+    const rooms = s.rooms || [];
+    return ["living_space", "bedroom", "bathroom"]
+      .map((type) => {
+        const mine = rooms.filter((r) => (r.type || (r.is_annex ? "annex" : "living_space")) === type);
+        if (!mine.length) return null;
+        const score = Math.round(mine.map(c.roomScore).reduce((x, y) => x + y, 0) / mine.length);
+        return { type, rooms: mine, score, tone: score >= 80 ? "good" : score >= 50 ? "warn" : "bad" };
+      })
+      .filter(Boolean);
   }
 
-  /** The summary card: the score and the counts as tiles; what is short of an alert, then the switches. */
-  _ovSummary(s, c) {
-    const card = this._el("div", "summary ov");
-    const kpis = this._el("div", "kpis");
-    kpis.append(
-      this._ovKpi("mdi:home-thermometer-outline", `${c.score} / 100`, this._t("ov_comfort"), c.tone),
-      this._ovKpi("mdi:alert-circle-outline", String(c.counts.critical), this._t("ov_critical"), c.counts.critical ? "bad" : "idle"),
-      this._ovKpi("mdi:alert-outline", String(c.counts.warning), this._t("ov_watch"), c.counts.warning ? "warn" : "idle"),
-      this._ovKpi("mdi:information-outline", String(c.counts.info), this._t("ov_info"), c.counts.info ? "info" : "idle"),
-      this._ovKpi("mdi:check-circle-outline", String(c.okRooms), this._t("ov_rooms_ok"), c.okRooms ? "good" : "idle")
-    );
-    card.append(kpis);
-    const row = this._el("div", "filters");
-    if (c.gaps > 0) {
-      const gap = this._el("span", "gapline", `${this._t("ov_gap")} · ${c.short.map((r) => r.name).join(", ")}`);
-      row.append(gap, this._el("span", "gain", this._t("ov_gain", { n: c.gaps })));
+  /**
+   * The score card: a ring with the home's score, how many points to watch and their counts by severity, a bar per
+   * room group with its score, and the rooms short of an alert with the points they cost.
+   */
+  _ovScoreCard(s, c) {
+    const card = this._el("div", "card scorecard");
+    const ring = this._el("div", `ring ${c.tone}`);
+    ring.setAttribute("style", `--p: ${Math.max(0, Math.min(100, c.score))}`);
+    ring.setAttribute("role", "img");
+    ring.setAttribute("aria-label", `${this._t("ov_comfort")} ${c.score} / 100`);
+    const value = this._el("span", "ring-value", String(c.score));
+    value.append(this._el("small", "", "/100"));
+    ring.append(value);
+    const body = this._el("div", "score-body");
+    const total = c.counts.critical + c.counts.warning + c.counts.info;
+    body.append(this._el("div", "score-title", total ? this._t("ov_points", { n: total }) : this._t("ov_all_good")));
+    const counts = this._el("div", "counts");
+    for (const [key, n, tone] of [
+      ["ov_critical", c.counts.critical, "bad"],
+      ["ov_watch", c.counts.warning, "warn"],
+      ["ov_info", c.counts.info, "info"],
+      ["ov_rooms_ok", c.okRooms, "good"],
+    ]) {
+      if (n) counts.append(this._el("span", `kpi ${tone}`, `${n} ${this._t(key)}`));
     }
-    row.append(this._el("span", "grow"));
-    const toggle = (on, onIcon, offIcon, onKey, offKey, key) => {
-      const b = this._el("button", `pill${on ? " on" : ""}`);
-      const i = document.createElement("ha-icon");
-      i.icon = on ? onIcon : offIcon;
-      b.append(i, document.createTextNode(this._t(on ? onKey : offKey)));
-      b.addEventListener("click", () =>
-        this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: this._switch(key) })
-      );
-      return b;
-    };
+    body.append(counts);
+    const groups = this._ovGroupScores(s, c);
+    if (groups.length) {
+      const bars = this._el("div", "gbars");
+      for (const g of groups) {
+        const bar = this._el("span", `gbar ${g.tone}`);
+        const fill = this._el("i");
+        fill.setAttribute("style", `width: ${g.score}%`);
+        bar.append(fill);
+        bars.append(this._el("span", "gbar-name", this._t(`grp_${g.type}`)), bar, this._el("b", `gbar-score ${g.tone}`, String(g.score)));
+      }
+      body.append(bars);
+    }
+    if (c.gaps > 0) {
+      const gap = this._el("div", "gapline", `${this._t("ov_gap")} · ${c.short.map((r) => r.name).join(", ")} `);
+      gap.append(this._el("span", "gain", this._t("ov_gain", { n: c.gaps })));
+      body.append(gap);
+    }
+    card.append(ring, body);
+    return card;
+  }
+
+  /** A switch as a pill: its state's icon and words, a click turns it the other way. */
+  _ovToggle(on, onIcon, offIcon, onKey, offKey, key) {
+    const b = this._el("button", `pill${on ? " on" : ""}`);
+    const i = document.createElement("ha-icon");
+    i.icon = on ? onIcon : offIcon;
+    b.append(i, document.createTextNode(this._t(on ? onKey : offKey)));
+    b.addEventListener("click", () => this._hass.callService("switch", on ? "turn_off" : "turn_on", { entity_id: this._switch(key) }));
+    return b;
+  }
+
+  /**
+   * Devices in action: every device Smart Comfort drives that is doing something, with its reason in words; then the
+   * switches (notifications, device control, adaptive lighting, central heating, simulation).
+   */
+  _ovActive(s) {
+    const card = this._card(this._t("ov_active"), "mdi:cog-play-outline");
+    card.classList.add("active-card");
+    const idle = new Set(["idle", "heat_off"]);
+    const list = this._el("div", "active-list");
+    for (const r of s.rooms || []) {
+      for (const [entityId, d] of Object.entries(r.devices || {})) {
+        if (!d.reason || idle.has(d.reason_code)) continue;
+        const name = this._hass.states?.[entityId]?.attributes?.friendly_name || entityId;
+        const line = this._el("div", "active-row");
+        line.append(this._el("b", "", name), this._el("span", "why", d.reason));
+        list.append(line);
+      }
+    }
+    card.append(list.children.length ? list : this._el("div", "empty", this._t("ov_active_none")));
+    const toggle = (...args) => this._ovToggle(...args);
+    const row = this._el("div", "filters switches");
     row.append(
       toggle(s.notifications_enabled, "mdi:bell", "mdi:bell-off", "notifications_on", "notifications_off", "notifications"),
-      this._modeMenu(s),
       this._controlMenu(s, toggle),
       ...(s.central_heating ? [this._centralPill(s)] : []),
       ...((s.rooms || []).some((r) => Object.keys(r.lights || {}).length)
         ? [toggle(s.lighting_enabled, "mdi:lightbulb-auto", "mdi:lightbulb-off-outline", "lighting_on", "lighting_off", "lighting")]
-        : [])
+        : []),
+      toggle(!!s.simulation, "mdi:test-tube", "mdi:test-tube-off", "simulation_on", "simulation_off", "simulation")
     );
     card.append(row);
     return card;
@@ -228,7 +285,7 @@ export class SmartComfortPanelOverview {
     const alerts = (s.alerts || []).filter((a) => !grouped.has(`${a.room}|${a.kind}`));
     const card = this._card(`${this._t("ov_first")} · ${alerts.length}`, "mdi:arrow-up-bold-circle-outline");
     card.classList.add("prio");
-    card.children[0]?.append(this._el("span", "muted hint", this._t("ov_first_hint")));
+    card.children[0]?.append(this._el("span", "grow"), this._modeMenu(s));
     if (!alerts.length) card.append(this._el("div", "empty", this._t("no_alerts")));
     const rank = { critical: 3, warning: 2, info: 1 };
     alerts.sort((x, y) => (rank[y.severity] ?? 1) - (rank[x.severity] ?? 1) || (c.gains.get(y) ?? 0) - (c.gains.get(x) ?? 0));
@@ -272,29 +329,30 @@ export class SmartComfortPanelOverview {
     return card;
   }
 
-  /** Today: the day's type and high from the forecast, its gestures (to do or automatic), the expensive hours. */
+  /**
+   * My day: the day's type and high from the forecast, the low, the change since yesterday and tomorrow's high; its
+   * gestures as a timeline (to do or automatic); the expensive hours.
+   */
   _ovToday(s) {
     const d = s.day;
-    const card = this._card(this._t("today"), "mdi:weather-partly-cloudy");
-    const tone = ["hot", "very_hot"].includes(d.type) ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good";
-    const head = this._el("div", `prow ${tone}`);
-    const badge = this._el("span", "kbadge");
-    badge.append(this._iconOf(["hot", "very_hot"].includes(d.type) ? "mdi:weather-sunny" : d.type ? "mdi:weather-partly-cloudy" : "mdi:weather-cloudy-alert"));
-    const body = this._el("div", "alert-body");
-    body.append(this._el("div", "alert-title", d.title || ""));
+    const hot = ["hot", "very_hot"].includes(d.type);
+    const card = this._card(this._t("ov_day"), hot ? "mdi:weather-sunny" : "mdi:weather-partly-cloudy");
+    card.classList.add("today");
+    const tone = hot ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good";
+    card.append(this._el("div", `alert-title day-title ${tone}`, d.title || ""));
     const facts = [];
     if (d.low != null) facts.push(this._t("today_low", { low: this._format(d.low, 1) }));
     if (d.change != null && Math.abs(d.change) >= 0.5) facts.push(this._t(d.change > 0 ? "today_up" : "today_down", { n: this._format(Math.abs(d.change), 1) }));
     if (d.tomorrow_high != null) facts.push(this._t("today_tomorrow", { high: this._format(d.tomorrow_high, 1) }));
-    if (facts.length) body.append(this._el("div", "alert-meta", facts.join(" · ")));
-    head.append(badge, body);
-    if (s.expensive) head.append(this._el("span", "gain", this._t("expensive_now")));
-    card.append(head);
+    if (facts.length) card.append(this._el("div", "alert-meta", facts.join(" · ")));
+    const line = this._el("div", "dayline");
     for (const a of d.actions || []) {
-      const row = this._el("div", "today-row");
-      row.append(this._el("span", "today-text", a.text || a.key), this._el("span", `rhold${a.auto ? " boost" : ""}`, this._t(a.auto ? "auto" : "to_do")));
-      card.append(row);
+      const row = this._el("div", `today-row${a.auto ? " auto" : ""}`);
+      row.append(this._el("i", "tdot"), this._el("span", "today-text", a.text || a.key), this._el("span", `rhold${a.auto ? " boost" : ""}`, this._t(a.auto ? "auto" : "to_do")));
+      line.append(row);
     }
+    if (line.children.length) card.append(line);
+    if (s.expensive) card.append(this._el("div", "gain", this._t("expensive_now")));
     return card;
   }
 
@@ -302,7 +360,7 @@ export class SmartComfortPanelOverview {
   _ovSuggestions(s) {
     const card = this._card(this._t("sg_title"), "mdi:lightbulb-on-outline");
     for (const g of s.suggestions) {
-      const row = this._el("div", "today-row");
+      const row = this._el("div", "today-row sg");
       const values = {
         room: g.room_name,
         alert: g.kind ? this._kindName(g.kind) : "",
@@ -376,9 +434,29 @@ export class SmartComfortPanelOverview {
     return menu;
   }
 
-  /** The rooms by type in columns (living spaces, bedrooms, bathrooms, annexes not counted), then the outdoors. */
+  /** The rooms card: every room, or only those to watch (an alert, or short of one), by group. */
+  _ovRooms(s, c) {
+    const card = this._card(this._t("ov_rooms"), "mdi:home-group");
+    card.classList.add("rooms-card");
+    const filter = this._el("span", "seg");
+    for (const [key, on] of [["ov_all", !this._ovWatch], ["ov_watch_only", !!this._ovWatch]]) {
+      const b = this._el("button", `pill${on ? " on" : ""}`, this._t(key));
+      b.setAttribute("aria-pressed", String(on));
+      b.addEventListener("click", () => {
+        this._ovWatch = key === "ov_watch_only";
+        this._renderTab();
+      });
+      filter.append(b);
+    }
+    card.children[0]?.append(this._el("span", "grow"), filter);
+    card.append(this._ovGroups(s, c));
+    return card;
+  }
+
+  /** The rooms by type (living spaces, bedrooms, bathrooms, annexes not counted), then the outdoors. */
   _ovGroups(s, c) {
-    const rooms = s.rooms || [];
+    const watch = (r) => (r.alerts || []).length || Number(r.score_penalty) > 0;
+    const rooms = (s.rooms || []).filter((r) => !this._ovWatch || watch(r));
     const wrap = this._el("div", "groups");
     const toneOf = (r) =>
       (r.alerts || []).length
@@ -499,7 +577,10 @@ export class SmartComfortPanelOverview {
     link.addEventListener("click", () => {
       // The room opened in the Rooms tab.
       const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
-      if (index >= 0) this._expanded?.add(index);
+      if (index >= 0) {
+        this._expanded?.add(index);
+        this._roomSel = index;
+      }
       this._goTab("rooms");
     });
     detail.append(link);
@@ -585,6 +666,7 @@ export class SmartComfortPanelOverview {
       control_heating: "switch.smart_comfort_heating_control",
       control_covers: "switch.smart_comfort_cover_control",
       lighting: "switch.smart_comfort_adaptive_lighting",
+      simulation: "switch.smart_comfort_simulation",
     }[key] || "switch.smart_comfort_notifications";
   }
 }

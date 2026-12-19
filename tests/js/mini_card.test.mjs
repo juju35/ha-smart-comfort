@@ -617,3 +617,43 @@ test("Enter on an alert's button is the button's, not its row's (no more-info)",
   assert.equal(card.events.length, 1);
   card.disconnectedCallback();
 });
+
+test("4.0: priority, reminders, the day type, why a room's device works and the simulation switch", () => {
+  const alerts = [{ room_name: "Living room", kind: "too_hot", value: 27.8, severity: "critical", reminders: 2, since: "2026-10-24T11:00:00Z" }];
+  const { card, fake } = make({ alerts: 2, illustration: false }, { alerts, switches: { notifications: "on", control: "on", lighting: "off", simulation: "off" } });
+  const add = (id, key, state, attributes = {}) => {
+    fake.hass.states[id] = { entity_id: id, state, attributes };
+    fake.hass.entities[id] = { entity_id: id, platform: "smart_comfort", translation_key: key };
+  };
+  add("sensor.smart_comfort_day", "day", "hot");
+  fake.hass.formatEntityState = (s) => (s.state === "hot" ? "Hot day" : s.state);
+  const living = fake.hass.states["sensor.smart_comfort_living_room"];
+  living.attributes = { ...living.attributes, devices: { "climate.ac": { reason: "Covers first, then cooling to 24 °C", reason_code: "cool" } } };
+  fake.hass.states["sensor.smart_comfort_bathroom"].attributes.airing = { advice: "close", reason: "heat" };
+  card.hass = { ...fake.hass };
+  assert.deepEqual(text(card, "aprio"), ["High"]);
+  assert.match(text(card, "hsub")[0], /Hot day$/);
+  assert.ok(byClass(card, "switch").some((s) => s.dataset.key === "switch:simulation"));
+  byClass(card, "zoom")[0].fire("click");
+  assert.match(text(card, "ameta")[0], /reminder 2/);
+  assert.deepEqual(text(card, "rwhy"), ["Covers first, then cooling to 24 °C", "Close the windows"]);
+  card.disconnectedCallback();
+});
+
+test("full card: the first suggestion, Apply / Dismiss for an administrator only", () => {
+  const { card, fake } = make({ illustration: false });
+  const sensor = fake.hass.states["sensor.smart_comfort_active_alerts"];
+  sensor.attributes = {
+    ...sensor.attributes,
+    suggestions: [{ id: "alert_threshold:living:too_hot", type: "alert_threshold", room_name: "Living room", kind: "too_hot", count: 5, value: 27 }],
+  };
+  const ws = [];
+  card.hass = { ...fake.hass, user: { is_admin: false }, callWS: (m) => ws.push(m) };
+  byClass(card, "zoom")[0].fire("click");
+  assert.match(text(card, "sg-text")[0], /^Living room: “Too hot” was notified 5 times/);
+  assert.equal(byClass(card, "sg-acts").length, 0);
+  card.hass = { ...fake.hass, user: { is_admin: true }, callWS: (m) => ws.push(m) };
+  byClass(card, "sg-acts")[0].children[1].fire("click");
+  assert.deepEqual(ws, [{ type: "smart_comfort/suggestion", suggestion: "alert_threshold:living:too_hot", accept: false }]);
+  card.disconnectedCallback();
+});

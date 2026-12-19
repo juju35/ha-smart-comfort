@@ -71,6 +71,7 @@
           "forecast": "Prognose",
           "day_cutoffs": "Dagtyper",
           "tariff": "Eltarif",
+          "tariff_tomorrow": "Morgendagens tarif",
           "tariff_expensive": "Dyre tilstande",
           "tariff_reduce": "Dyre timer: varme",
           "tariff_cool_offset": "Dyre timer: køling",
@@ -106,6 +107,7 @@
           "forecast": "Vejrentitet, hvis prognose briefingen læser (som standard den første vejrentitet for udetemperaturen).",
           "day_cutoffs": "Forventede højeste temperaturer (°C), under hvilke en dag er kold, kølig, mild, varm; meget varm over den sidste, f.eks. 7, 15, 24, 30.",
           "tariff": "En sensor eller vælger med den aktuelle tarif (spids / lav, Tempo…), eller en binær sensor, der er tændt i de dyre timer.",
+          "tariff_tomorrow": "Valgfrit: en sensor eller et valg med morgendagens tarif (en Tempo-farve…). Ugen i Tidsplanen viser den, og efter dagsskiftet får de kommende dyre timer dens farve.",
           "tariff_expensive": "Dens tilstande, der betyder dyrt, f.eks. hp, rouge.",
           "tariff_reduce": "I de dyre timer er radiatorernes komfort- og eco-setpunkter så meget lavere.",
           "tariff_cool_offset": "I de dyre timer begynder airconditionanlæggene at køle så meget senere.",
@@ -457,7 +459,8 @@
           "heating": "Opvarmning",
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
-          "type": "Type"
+          "type": "Type",
+          "area": "Område"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {

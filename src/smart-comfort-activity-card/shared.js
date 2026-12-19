@@ -17,6 +17,7 @@ export const SWITCHES = [
   ["notifications", "mdi:bell-outline", "mdi:bell-off-outline"],
   ["control", "mdi:fan", "mdi:fan"],
   ["lighting", "mdi:lightbulb-auto-outline", "mdi:lightbulb-auto-outline"],
+  ["simulation", "mdi:test-tube", "mdi:test-tube-off"],
 ];
 
 // The device families, each with its own switch under the device control one (control_climate…).
@@ -24,13 +25,14 @@ export const FAMILIES = ["climate", "fans", "purifiers", "dehumidifiers", "heati
 
 /** The integration's entities: its alerts sensor, its room sensors, its switches and the device family ones. */
 export function findEntities(hass) {
-  const found = { alerts: null, rooms: [], switches: {}, families: {} };
+  const found = { alerts: null, day: null, rooms: [], switches: {}, families: {} };
   for (const entry of Object.values(hass?.entities || {})) {
     if (entry.platform !== DOMAIN) continue;
     const id = entry.entity_id;
     const key = entry.translation_key;
     if (id.startsWith("sensor.") && key === "alerts") found.alerts = id;
     else if (id.startsWith("sensor.") && key === "room") found.rooms.push(id);
+    else if (id.startsWith("sensor.") && key === "day") found.day = id;
     else if (id.startsWith("switch.") && SWITCHES.some(([k]) => k === key)) found.switches[key] = id;
     else if (id.startsWith("switch.") && FAMILIES.some((f) => key === `control_${f}`)) found.families[key.slice(8)] = id;
   }

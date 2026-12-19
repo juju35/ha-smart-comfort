@@ -198,6 +198,7 @@ from .const import (
     CONF_TARIFF_COOL,
     CONF_TARIFF_EXPENSIVE,
     CONF_TARIFF_REDUCE,
+    CONF_TARIFF_TOMORROW,
     CONF_TEMPERATURE,
     CONF_TEMPO,
     CONF_TEMPO_PREHEAT,
@@ -872,6 +873,7 @@ class Settings:
     # Electricity tariff: its entity, the states that are expensive, what they change; pre-cooling on hot days.
     tariff: str | None = None
     tariff_expensive: tuple[str, ...] = DEFAULT_TARIFF_EXPENSIVE
+    tariff_tomorrow: str | None = None
     tariff_reduce: float = DEFAULT_TARIFF_REDUCE
     tariff_cool_offset: float = DEFAULT_TARIFF_COOL
     precool_margin: float = DEFAULT_PRECOOL_MARGIN
@@ -1354,6 +1356,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         or next((e for e in _ids(options.get(CONF_OUTDOOR)) if e.startswith("weather.")), None),
         day_cutoffs=tuple(sorted(_numbers(options.get(CONF_DAY_CUTOFFS)) or DEFAULT_DAY_CUTOFFS)),
         tariff=options.get(CONF_TARIFF) or None,
+        tariff_tomorrow=options.get(CONF_TARIFF_TOMORROW) or None,
         tariff_expensive=tuple(
             slugify(v) for v in _texts(options.get(CONF_TARIFF_EXPENSIVE, DEFAULT_TARIFF_EXPENSIVE))
         ),

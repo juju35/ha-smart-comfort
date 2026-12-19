@@ -71,6 +71,7 @@
           "forecast": "Previsión",
           "day_cutoffs": "Tipos de día",
           "tariff": "Tarifa eléctrica",
+          "tariff_tomorrow": "Tarifa de mañana",
           "tariff_expensive": "Estados caros",
           "tariff_reduce": "Horas caras: calefacción",
           "tariff_cool_offset": "Horas caras: climatización",
@@ -106,6 +107,7 @@
           "forecast": "Entidad meteorológica cuya previsión lee el resumen (por defecto la primera entidad meteorológica de la temperatura exterior).",
           "day_cutoffs": "Máximas previstas (°C) por debajo de las cuales un día es frío, fresco, templado, caluroso; muy caluroso por encima de la última, p. ej. 7, 15, 24, 30.",
           "tariff": "Un sensor o selector con la tarifa actual (punta / valle, Tempo…), o un sensor binario encendido durante las horas caras.",
+          "tariff_tomorrow": "Opcional: un sensor o selector con la tarifa de mañana (un color Tempo…). La semana del Horario la muestra y, tras el cambio de día, las horas caras siguientes toman su color.",
           "tariff_expensive": "Sus estados que significan caro, p. ej. hp, rouge.",
           "tariff_reduce": "Durante las horas caras, las consignas confort y eco de los radiadores bajan en esta medida.",
           "tariff_cool_offset": "Durante las horas caras, los aires acondicionados empiezan a enfriar más tarde en esta medida.",
@@ -457,7 +459,8 @@
           "heating": "Calefacción",
           "dehumidifiers": "Deshumidificadores",
           "lights": "Luces",
-          "type": "Tipo"
+          "type": "Tipo",
+          "area": "Área"
         },
         "description": "Sensores y aparatos de la estancia. Deje vacío lo que no tenga.",
         "sections": {

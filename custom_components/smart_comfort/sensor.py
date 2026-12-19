@@ -78,7 +78,7 @@ class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
 
     _attr_state_class = SensorStateClass.MEASUREMENT
     _unrecorded_attributes = frozenset(
-        {"alerts", "snoozes", "holds", "outdoor_temperature", "outdoor_noise", "outdoor_air_quality"}
+        {"alerts", "snoozes", "holds", "outdoor_temperature", "outdoor_noise", "outdoor_air_quality", "suggestions"}
     )
 
     @property
@@ -99,6 +99,8 @@ class ActiveAlertsSensor(SmartComfortEntity, SensorEntity):
             "outdoor_temperature": self.manager.outdoor(),
             "outdoor_noise": self.manager.outdoor_noise(),
             "outdoor_air_quality": self.manager.outdoor_air(),
+            # The learned suggestions (the mini card shows the first, accepted or dismissed by an admin).
+            "suggestions": self.manager.suggestions(now),
         }
 
     def _worst_severity(self, active: list[Any]) -> str | None:
