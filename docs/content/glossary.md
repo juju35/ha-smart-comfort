@@ -57,6 +57,9 @@ subtitle: The words of this manual and of the panel, in one sentence each.
 | **Solar protection** | Covers closed while the sun is on their facade and it's warm outside, then back to where they were. | West shutters down at 15:00 when the sun hits, back up at 19:30 |
 | **Back to normal at** | A time when a device goes back to its normal state, even after a change by hand. | The purifier back to Auto at 20:40, every evening |
 | **Flood guard** | An alert that keeps coming back in a room is no longer notified each time: one summary once the room settles. | CO₂ around 1,200 ppm all evening: one summary instead of six notifications |
+| **Winter mode** | Covers that open for the winter sun and close for the night and the hard cold. | South shutters open at 10:00, closed after sunset |
+| **Glare zone** | Where a low sun dazzles: the cover goes down that far while the sun is there. | The TV blind at 30 % on winter afternoons |
+| **Weather lock** | A weather warning that moves the covers to a safe position and holds them there. | Shutters closed during a hail warning |
 | **Airing advice** | What to do with a room's windows now: open, keep open, close or keep closed, and why. | *Open the windows*: the CO₂ is at 1300 ppm |
 | **Air changes an hour** | How many times an hour an open window renews the room's air, measured from how fast the CO₂ drops. | 3.1 air changes an hour: the office aired in about 15 minutes |
 | **Shared device** | A device that serves several rooms (*Also serves*): it runs for the one that needs it most. | A ducted unit cooling for the warmest of three rooms |

@@ -40,7 +40,7 @@ A comfort automation with a cooldown notifies again every hour or two while a ro
 - **shared devices** — a ducted unit or a purifier serving several rooms runs for the one that needs it most
 - **safety** — a longest run then a rest, and commands sent again until the device shows them
 - **heating** — schedule, presence, anticipation, EDF Tempo, pellet stove, plain heaters on a smart plug
-- **covers** — closed for the sun, back where they were afterwards, awnings retracted in the wind
+- **covers** — closed for the sun (before it on a hot day), back where they were afterwards, a winter mode for free heat and insulation, glare zones, limits, retracted in the wind and held during a weather warning
 - **device lights and displays** — off at night and during naps
 
 A device changed by hand is left alone for an hour, and a problem a device is already handling isn't notified. Actions **pause** the control of a room or a device, or **boost** it for a while, then hand it back to Smart Comfort.
@@ -530,6 +530,12 @@ Solar protection: closed (or set to a position) while the sun is on their facade
 | `illuminance` / `min_illuminance` | none / 20000 lx | Close only while it is this bright (real sun, not clouds) |
 | `wind` / `max_wind` | none / 40 | An awning is retracted from this wind speed |
 | `presence` | none | An occupancy sensor: no move while it is on |
+| `min_position` / `max_position` | none | Smart Comfort keeps it within these positions (%): plants on the sill, an airing gap. Not for the wind or a weather lock |
+| `glare` | none | YAML only: glare zones, a list of `azimuth: [from, to]`, `max_elevation` (30°) and `position` (20 %). While the sun is in one (and bright), the cover goes no higher than its position, hot or not |
+| `winter` / `frost_below` | `off` / 0 °C | Winter mode (`off`, `auto`, `on`; not for awnings): opened while the sun is on its facade (free heat), closed after sunset and, out of the sun, at or below `frost_below`; opened again in the morning; never closed on an open window. `auto`: the heating season of the seasonal targets, else a day whose forecast high (or the outdoor temperature) is below 12 °C |
+| `preventive` | 0 min | On a hot or very hot day (the forecast), closed this long before the sun reaches its facade (by the sun's mean course). 0: off |
+| `solar` / `min_solar` | none / 1000 W | A solar production sensor: below `min_solar` it isn't sunny enough to close (with or instead of `illuminance`) |
+| `lock` / `lock_position` | none | Weather warning entities: while one is `on` (or at an `orange` / `red` level), the cover goes to `lock_position` and stays there, even after a change by hand. No position: an awning retracted, another cover left where it is |
 
 </details>
 

@@ -181,6 +181,27 @@ COVER = {
     vol.Optional(k.CONF_WIND): vol.Any(None, cv.entity_id),
     vol.Optional(k.CONF_MAX_WIND): vol.All(NUMBER, vol.Range(min=0)),
     vol.Optional(k.CONF_PRESENCE): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_MIN_POSITION): vol.Any(None, PERCENT),
+    vol.Optional(k.CONF_MAX_POSITION): vol.Any(None, PERCENT),
+    vol.Optional(k.CONF_GLARE): vol.Any(
+        None,
+        [
+            vol.Schema(
+                {
+                    vol.Required(k.CONF_AZIMUTH): vol.All(vol.ExactSequence([AZIMUTH, AZIMUTH]), list),
+                    vol.Optional(k.CONF_MAX_ELEVATION): vol.All(NUMBER, vol.Range(min=0, max=90)),
+                    vol.Optional(k.CONF_POSITION): PERCENT,
+                }
+            )
+        ],
+    ),
+    vol.Optional(k.CONF_WINTER): vol.In(k.WINTER_MODES),
+    vol.Optional(k.CONF_FROST_BELOW): NUMBER,
+    vol.Optional(k.CONF_PREVENTIVE): MINUTES,
+    vol.Optional(k.CONF_SOLAR): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_MIN_SOLAR): vol.All(NUMBER, vol.Range(min=0)),
+    vol.Optional(k.CONF_LOCK): vol.Any(None, cv.entity_ids),
+    vol.Optional(k.CONF_LOCK_POSITION): vol.Any(None, PERCENT),
 }
 DEVICE_SECTIONS = vol.Schema(
     {

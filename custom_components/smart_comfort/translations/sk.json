@@ -350,7 +350,16 @@
               "min_illuminance": "Svetlejšie ako",
               "wind": "Snímač vetra",
               "max_wind": "Zasunúť od",
-              "presence": "Prítomnosť"
+              "presence": "Prítomnosť",
+              "min_position": "Najnižšia poloha (%)",
+              "max_position": "Najvyššia poloha (%)",
+              "winter": "Zimný režim",
+              "frost_below": "Treskúca zima (°C)",
+              "preventive": "Preventívne zatvorenie (min)",
+              "solar": "Solárna výroba",
+              "min_solar": "Slnečno od (W)",
+              "lock": "Poveternostný zámok",
+              "lock_position": "Poloha zámku (%)"
             },
             "data_description": {
               "position": "0 % je zatiahnutá. Prázdne: zatiahnutá, markíza vysunutá.",
@@ -360,7 +369,16 @@
               "delay": "Minúty, počas ktorých musí podmienka trvať pred zatiahnutím či vytiahnutím.",
               "illuminance": "Zaťahuje sa len, kým je svetlejšie ako prah (skutočné slnko, nie mraky).",
               "wind": "Markíza sa zasúva od tejto rýchlosti vetra, až 15 min po jeho zoslabnutí, aj po ručnej zmene.",
-              "presence": "Nehýbe sa, kým je toto zapnuté (niekto v miestnosti). Ani počas tichej noci či zdriemnutí v miestnosti."
+              "presence": "Nehýbe sa, kým je toto zapnuté (niekto v miestnosti). Ani počas tichej noci či zdriemnutí v miestnosti.",
+              "min_position": "Smart Comfort ju nikdy nezatvorí viac (rastliny na parapete, vetracia škára). Prázdne: bez obmedzenia.",
+              "max_position": "Smart Comfort ju nikdy neotvorí viac. Prázdne: bez obmedzenia.",
+              "winter": "Otvorená, kým je slnko na fasáde, kvôli teplu zadarmo, zatvorená po západe slnka a v treskúcej zime. Auto: vo vykurovacej sezóne alebo v deň pod 12 °C.",
+              "frost_below": "V zimnom režime zatvorená mimo slnka pri tejto vonkajšej teplote alebo nižšej.",
+              "preventive": "V horúci deň zatvorená toľko pred tým, ako slnko dosiahne fasádu. 0: vypnuté.",
+              "solar": "Snímač solárneho výkonu (W), ktorý ukazuje, či svieti slnko, namiesto osvetlenia alebo spolu s ním.",
+              "min_solar": "Pod touto solárnou výrobou nie je dosť slnka na zatvorenie.",
+              "lock": "Entity výstrah počasia (zapnuté alebo oranžový či červený stupeň): roleta ide do polohy zámku a zostane tam.",
+              "lock_position": "Kam ide počas výstrahy počasia. Prázdne: markíza zatiahnutá, roleta ponechaná, kde je."
             }
           }
         }

@@ -185,6 +185,38 @@ The Overview shows it as a pill: amber with the number of rooms calling for heat
 | Position | closed | How far it goes down for the sun (e.g. 20 % to let a little light in) |
 | **Position, window open** | 50 % | No lower than this with a window open behind it |
 
+### Limits and glare
+
+**Lowest position** and **Highest position** keep a cover within a range whatever Smart Comfort does: 20 % keeps a gap for the plants on the sill. A **glare zone** lowers a cover when a low sun dazzles a TV or a desk, even on a cool day; it is set in YAML (see the README's cover options), as a sun azimuth range, the highest elevation and a position.
+
+> [!EXAMPLE]
+> The living room TV faces a south-west window. With a glare zone `azimuth: [200, 250]`, `max_elevation: 25`, `position: 30`, the blind goes down to 30 % on winter afternoons from 15:30, and back up when the sun has gone.
+
+### Winter mode
+
+In winter, shutters can heat and insulate the home for free. Set **Winter mode** to *Auto* (the heating season of the seasonal targets, or a day under 12 °C) or *On*: the cover opens while the sun is on its facade, closes after sunset, and stays closed out of the sun in **Hard cold** (0 °C by default). It opens again in the morning, and never closes on an open window. Awnings have no winter mode.
+
+> [!EXAMPLE]
+> January, 3 °C outside. The south shutters open at 10:00 when the sun reaches them, and the living room gains a degree by the afternoon. At 17:15, after sunset, they close for the night; at 08:30 they open again.
+
+### Preventive closing
+
+On a hot or very hot day (from the forecast, see the [morning briefing](alerts.md)), **Preventive closing** shuts a cover that many minutes before the sun reaches its facade, so the heat never gets in. It needs **Facing**.
+
+> [!EXAMPLE]
+> Preventive closing 60 min on the west shutters: on a 33 °C day they close at about 13:00, an hour before the sun gets round.
+
+### Sunshine from your solar panels
+
+No light sensor? Pick your solar production sensor in **Solar production**: below **Sunny from** (1000 W) it isn't sunny enough to close for the sun.
+
+### Weather lock
+
+Pick weather warning entities in **Weather lock** (a binary sensor or a boolean, or a warning level like orange or red). While a warning is on, the cover goes to its **Lock position** and stays there, even if someone moves it. Without a lock position, an awning is retracted and a shutter is left where it is. Afterwards, the cover goes back to its normal behaviour.
+
+> [!EXAMPLE]
+> A hail warning: with *Lock position* 0, the shutters close to protect the windows and stay closed until the warning ends.
+
 ## Indicator lights and screens
 
 The little lights and screens of your devices (a purifier's ring, a fan's display) are turned off during the quiet night and the naps, then back on. Discover finds them.

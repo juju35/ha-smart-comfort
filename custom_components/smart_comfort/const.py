@@ -277,6 +277,30 @@ CONF_ILLUMINANCE: Final = "illuminance"
 CONF_MIN_ILLUMINANCE: Final = "min_illuminance"
 CONF_WIND: Final = "wind"
 CONF_MAX_WIND: Final = "max_wind"
+# Covers: the positions Smart Comfort keeps them within (plants on the sill, an airing gap), glare zones (YAML: azimuth
+# range, highest sun elevation, position), the winter mode (auto, on, off) and its hard cold, preventive closing on a
+# hot day (minutes before the sun reaches the facade), sunshine from a solar production sensor (W), and the weather
+# lock: entities whose warning moves the covers to their lock_position and holds them.
+CONF_MIN_POSITION: Final = "min_position"
+CONF_MAX_POSITION: Final = "max_position"
+CONF_GLARE: Final = "glare"
+CONF_MAX_ELEVATION: Final = "max_elevation"
+CONF_WINTER: Final = "winter"
+CONF_FROST_BELOW: Final = "frost_below"
+CONF_PREVENTIVE: Final = "preventive"
+CONF_SOLAR: Final = "solar"
+CONF_MIN_SOLAR: Final = "min_solar"
+CONF_LOCK: Final = "lock"
+CONF_LOCK_POSITION: Final = "lock_position"
+WINTER_AUTO: Final = "auto"
+WINTER_ON: Final = "on"
+WINTER_OFF: Final = "off"
+WINTER_MODES: Final = (WINTER_OFF, WINTER_AUTO, WINTER_ON)
+# Winter in auto: the heating season of the seasonal targets, else a day (its forecast high, else the outdoor
+# temperature) below this.
+WINTER_BELOW: Final = 12.0
+# States of a weather lock entity that lock the covers (a boolean on, an orange or red warning level).
+LOCK_STATES: Final = frozenset({"on", "true", "orange", "red", "rouge", "3", "4"})
 # Air conditioners and fans: wait this long for the covers closing for the sun before starting.
 CONF_WAIT_COVERS: Final = "wait_covers"
 # Facades: the sun's azimuth (degrees) at their centre; a cover facing one shades while the sun is within
@@ -760,6 +784,15 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_WIND: None,
         CONF_MAX_WIND: 40.0,
         CONF_PRESENCE: None,
+        CONF_MIN_POSITION: None,
+        CONF_MAX_POSITION: None,
+        CONF_WINTER: WINTER_OFF,
+        CONF_FROST_BELOW: 0.0,
+        CONF_PREVENTIVE: 0,
+        CONF_SOLAR: None,
+        CONF_MIN_SOLAR: 1000.0,
+        CONF_LOCK: None,
+        CONF_LOCK_POSITION: None,
     },
 }
 

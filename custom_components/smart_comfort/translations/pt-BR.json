@@ -350,7 +350,16 @@
               "min_illuminance": "Mais claro que",
               "wind": "Sensor de vento",
               "max_wind": "Recolher a partir de",
-              "presence": "Presença"
+              "presence": "Presença",
+              "min_position": "Posição mínima (%)",
+              "max_position": "Posição máxima (%)",
+              "winter": "Modo inverno",
+              "frost_below": "Frio intenso (°C)",
+              "preventive": "Fechamento preventivo (min)",
+              "solar": "Produção solar",
+              "min_solar": "Ensolarado a partir de (W)",
+              "lock": "Bloqueio climático",
+              "lock_position": "Posição de bloqueio (%)"
             },
             "data_description": {
               "position": "0 % é fechada. Vazio: fechada, ou aberto para um toldo.",
@@ -360,7 +369,16 @@
               "delay": "Minutos que uma condição deve durar antes de fechar ou reabrir.",
               "illuminance": "Só fecha enquanto estiver mais claro que o limite (sol de verdade, não nuvens).",
               "wind": "Um toldo é recolhido a partir desta velocidade do vento, até 15 min depois que ela cai, mesmo após uma mudança manual.",
-              "presence": "Não se move enquanto isto estiver ligado (alguém no cômodo). Nem durante a noite tranquila ou as sonecas do cômodo."
+              "presence": "Não se move enquanto isto estiver ligado (alguém no cômodo). Nem durante a noite tranquila ou as sonecas do cômodo.",
+              "min_position": "O Smart Comfort nunca a fecha mais (plantas no parapeito, uma fresta de ventilação). Vazio: sem limite.",
+              "max_position": "O Smart Comfort nunca a abre mais. Vazio: sem limite.",
+              "winter": "Aberta enquanto o sol está na fachada para calor gratuito, fechada após o pôr do sol e no frio intenso. Auto: na estação de aquecimento, ou em um dia abaixo de 12 °C.",
+              "frost_below": "No modo inverno, fechada fora do sol nesta temperatura externa ou abaixo.",
+              "preventive": "Em um dia quente, fechada este tempo antes de o sol chegar à fachada. 0: desligado.",
+              "solar": "Um sensor de potência solar (W) que indica se há sol, em vez da luminosidade ou junto com ela.",
+              "min_solar": "Abaixo desta produção solar não há sol suficiente para fechar.",
+              "lock": "Entidades de alerta climático (ligadas, ou nível laranja ou vermelho): a persiana vai para a posição de bloqueio e fica lá.",
+              "lock_position": "Para onde vai durante um alerta climático. Vazio: um toldo recolhido, uma persiana deixada onde está."
             }
           }
         }

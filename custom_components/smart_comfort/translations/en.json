@@ -350,7 +350,16 @@
               "min_illuminance": "Brighter than",
               "wind": "Wind sensor",
               "max_wind": "Retract from",
-              "presence": "Presence"
+              "presence": "Presence",
+              "min_position": "Lowest position (%)",
+              "max_position": "Highest position (%)",
+              "winter": "Winter mode",
+              "frost_below": "Hard cold (°C)",
+              "preventive": "Preventive closing (min)",
+              "solar": "Solar production",
+              "min_solar": "Sunny from (W)",
+              "lock": "Weather lock",
+              "lock_position": "Lock position (%)"
             },
             "data_description": {
               "position": "0 % is closed. Empty: closed, or deployed for an awning.",
@@ -360,7 +369,16 @@
               "delay": "Minutes a condition must hold before it closes or reopens.",
               "illuminance": "Closes only while it is brighter than the threshold (real sun, not clouds).",
               "wind": "An awning is retracted from this wind speed, until 15 min after it drops, even after a change by hand.",
-              "presence": "Doesn't move while this is on (someone in the room). Nor during the quiet night or the room's naps."
+              "presence": "Doesn't move while this is on (someone in the room). Nor during the quiet night or the room's naps.",
+              "min_position": "Smart Comfort never closes it further (plants on the sill, an airing gap). Empty: no limit.",
+              "max_position": "Smart Comfort never opens it further. Empty: no limit.",
+              "winter": "Opened while the sun is on its facade for free heat, closed after sunset and in hard cold. Auto: in the heating season, or on a day below 12 °C.",
+              "frost_below": "In winter mode, closed out of the sun at or below this outdoor temperature.",
+              "preventive": "On a hot day, closed this long before the sun reaches its facade. 0: off.",
+              "solar": "A solar power sensor (W) telling whether it's sunny, instead of or with the illuminance.",
+              "min_solar": "Below this solar production it isn't sunny enough to close for the sun.",
+              "lock": "Weather warning entities (on, or an orange or red level): the cover goes to its lock position and stays there.",
+              "lock_position": "Where it goes during a weather warning. Empty: an awning retracted, a shutter left where it is."
             }
           }
         }

@@ -350,7 +350,16 @@
               "min_illuminance": "Světleji než",
               "wind": "Čidlo větru",
               "max_wind": "Zasunout od",
-              "presence": "Přítomnost"
+              "presence": "Přítomnost",
+              "min_position": "Nejnižší poloha (%)",
+              "max_position": "Nejvyšší poloha (%)",
+              "winter": "Zimní režim",
+              "frost_below": "Mráz (°C)",
+              "preventive": "Preventivní zavření (min)",
+              "solar": "Solární výroba",
+              "min_solar": "Slunečno od (W)",
+              "lock": "Povětrnostní zámek",
+              "lock_position": "Poloha zámku (%)"
             },
             "data_description": {
               "position": "0 % je zatažená. Prázdné: zatažená, markýza vysunutá.",
@@ -360,7 +369,16 @@
               "delay": "Minuty, po které musí podmínka trvat před zatažením či vytažením.",
               "illuminance": "Zatahuje se jen, dokud je světleji než práh (skutečné slunce, ne mraky).",
               "wind": "Markýza se zasouvá od této rychlosti větru, až 15 min po jeho zeslábnutí, i po ruční změně.",
-              "presence": "Nehýbe se, dokud je toto zapnuté (někdo v místnosti). Ani během tiché noci či zdřímnutí v místnosti."
+              "presence": "Nehýbe se, dokud je toto zapnuté (někdo v místnosti). Ani během tiché noci či zdřímnutí v místnosti.",
+              "min_position": "Smart Comfort ji nikdy nezavře víc (rostliny na parapetu, větrací štěrbina). Prázdné: bez omezení.",
+              "max_position": "Smart Comfort ji nikdy neotevře víc. Prázdné: bez omezení.",
+              "winter": "Otevřená, dokud je slunce na fasádě, kvůli teplu zdarma, zavřená po západu slunce a v mrazu. Auto: v topné sezóně nebo v den pod 12 °C.",
+              "frost_below": "V zimním režimu zavřená mimo slunce při této venkovní teplotě nebo nižší.",
+              "preventive": "V horký den zavřená tolik předtím, než slunce dosáhne fasády. 0: vypnuto.",
+              "solar": "Snímač solárního výkonu (W), který ukazuje, zda svítí slunce, místo osvětlení nebo spolu s ním.",
+              "min_solar": "Pod touto solární výrobou není dost slunce na zavření.",
+              "lock": "Entity výstrah počasí (zapnuté nebo oranžový či červený stupeň): roleta jede do polohy zámku a zůstane tam.",
+              "lock_position": "Kam jede během výstrahy počasí. Prázdné: markýza zatažená, roleta ponechaná, kde je."
             }
           }
         }

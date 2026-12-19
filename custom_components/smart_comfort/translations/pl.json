@@ -350,7 +350,16 @@
               "min_illuminance": "Jaśniej niż",
               "wind": "Czujnik wiatru",
               "max_wind": "Zwiń od",
-              "presence": "Obecność"
+              "presence": "Obecność",
+              "min_position": "Najniższe położenie (%)",
+              "max_position": "Najwyższe położenie (%)",
+              "winter": "Tryb zimowy",
+              "frost_below": "Silny mróz (°C)",
+              "preventive": "Zamknięcie zapobiegawcze (min)",
+              "solar": "Produkcja solarna",
+              "min_solar": "Słonecznie od (W)",
+              "lock": "Blokada pogodowa",
+              "lock_position": "Położenie blokady (%)"
             },
             "data_description": {
               "position": "0 % to zamknięta. Puste: zamknięta, a markiza rozwinięta.",
@@ -360,7 +369,16 @@
               "delay": "Minuty, przez które warunek musi trwać, zanim zamknie lub otworzy.",
               "illuminance": "Zamyka się tylko, gdy jest jaśniej niż próg (prawdziwe słońce, nie chmury).",
               "wind": "Markiza jest zwijana od tej prędkości wiatru, do 15 min po jej spadku, nawet po zmianie ręcznej.",
-              "presence": "Nie rusza się, gdy to jest włączone (ktoś w pokoju). Ani w cichą noc, ani podczas drzemek w pokoju."
+              "presence": "Nie rusza się, gdy to jest włączone (ktoś w pokoju). Ani w cichą noc, ani podczas drzemek w pokoju.",
+              "min_position": "Smart Comfort nigdy nie zamyka jej bardziej (rośliny na parapecie, szczelina wentylacyjna). Puste: bez limitu.",
+              "max_position": "Smart Comfort nigdy nie otwiera jej bardziej. Puste: bez limitu.",
+              "winter": "Otwarta, gdy słońce świeci na elewację (darmowe ciepło), zamknięta po zachodzie słońca i przy silnym mrozie. Auto: w sezonie grzewczym lub w dzień poniżej 12 °C.",
+              "frost_below": "W trybie zimowym zamknięta bez słońca przy tej temperaturze na zewnątrz lub niższej.",
+              "preventive": "W upalny dzień zamknięta tyle czasu, zanim słońce dotrze do elewacji. 0: wyłączone.",
+              "solar": "Czujnik mocy fotowoltaiki (W) mówiący, czy świeci słońce, zamiast lub obok natężenia światła.",
+              "min_solar": "Poniżej tej produkcji solarnej nie ma dość słońca, by zamknąć.",
+              "lock": "Encje ostrzeżeń pogodowych (włączone lub poziom pomarańczowy albo czerwony): roleta przechodzi do położenia blokady i tam zostaje.",
+              "lock_position": "Dokąd jedzie podczas ostrzeżenia pogodowego. Puste: markiza zwinięta, roleta zostaje, gdzie jest."
             }
           }
         }

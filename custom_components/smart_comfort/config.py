@@ -74,7 +74,9 @@ from .const import (
     CONF_FLOOD_MINUTES,
     CONF_FORECAST,
     CONF_FROST,
+    CONF_FROST_BELOW,
     CONF_FROST_PRESET,
+    CONF_GLARE,
     CONF_GUEST_MARGIN,
     CONF_HCHO,
     CONF_HEATING,
@@ -87,16 +89,22 @@ from .const import (
     CONF_KEEP_ON,
     CONF_LIGHTING,
     CONF_LIGHTS,
+    CONF_LOCK,
+    CONF_LOCK_POSITION,
     CONF_MANUAL_OVERRIDE,
     CONF_MAX_AIR,
+    CONF_MAX_ELEVATION,
     CONF_MAX_NOISE,
     CONF_MAX_OUTDOOR,
+    CONF_MAX_POSITION,
     CONF_MAX_RUNTIME,
     CONF_MAX_WIND,
     CONF_MIN_ELEVATION,
     CONF_MIN_ILLUMINANCE,
     CONF_MIN_INDOOR,
     CONF_MIN_OUTDOOR,
+    CONF_MIN_POSITION,
+    CONF_MIN_SOLAR,
     CONF_MODE,
     CONF_MODE_SELECT,
     CONF_MORNING,
@@ -153,6 +161,7 @@ from .const import (
     CONF_PRESENCE,
     CONF_PRESENCE_LIGHTS,
     CONF_PRESET,
+    CONF_PREVENTIVE,
     CONF_PURIFIERS,
     CONF_QUIET_END,
     CONF_QUIET_MORNING,
@@ -173,6 +182,7 @@ from .const import (
     CONF_SHOWER_PRESET,
     CONF_SHOWER_RISE,
     CONF_SNOOZE_DURATION,
+    CONF_SOLAR,
     CONF_STALE_AFTER,
     CONF_START,
     CONF_STARTUP_GRACE,
@@ -202,6 +212,7 @@ from .const import (
     CONF_WAIT_COVERS,
     CONF_WARMTH,
     CONF_WIND,
+    CONF_WINTER,
     DEFAULT_ALERTS,
     DEFAULT_ANNEX_ALERTS,
     DEFAULT_BRIEFING_DETAIL,
@@ -241,6 +252,7 @@ from .const import (
     SEASON_SUMMER,
     SEVERITY_INFO,
     WEEKDAYS,
+    WINTER_OFF,
 )
 
 
@@ -449,6 +461,22 @@ class DehumidifierDevice:
 
 
 @dataclass(frozen=True)
+class Glare:
+    """Where the sun dazzles (a TV, a desk): its azimuth range and highest elevation; the cover then goes no higher than
+    `position`."""
+
+    azimuth: tuple[float, float]
+    max_elevation: float = 30.0
+    position: int = 20
+
+    def reaches(self, azimuth: float, elevation: float) -> bool:
+        start, end = self.azimuth[0] % 360, self.azimuth[1] % 360
+        azimuth %= 360
+        inside = start <= azimuth <= end if start <= end else azimuth >= start or azimuth <= end
+        return inside and 0 <= elevation <= self.max_elevation
+
+
+@dataclass(frozen=True)
 class CoverDevice:
     """A roller shutter, blind, curtain or awning (cover entity): closed (an awning deployed) for solar protection
     while the sun is on its facade and it is warm, then back to the position it had before."""
@@ -474,6 +502,28 @@ class CoverDevice:
     presence: str | None = None
     display: str | None = None
     reset_at: time | None = None
+    # Positions it is kept within (None: no limit), its glare zones, the winter mode and its hard cold.
+    min_position: int | None = None
+    max_position: int | None = None
+    glare: tuple[Glare, ...] = ()
+    winter: str = WINTER_OFF
+    frost_below: float = 0.0
+    # Closed this many minutes before the sun reaches its facade on a hot day (0: off).
+    preventive: int = 0
+    # Sunshine from a solar production sensor (W): below min_solar it isn't sunny.
+    solar: str | None = None
+    min_solar: float = 1000.0
+    # Weather warnings that move it to lock_position (None: an awning retracted, another left where it is) and hold it.
+    lock: tuple[str, ...] = ()
+    lock_position: int | None = None
+
+    def clamp(self, position: int) -> int:
+        """A position within its limits."""
+        if self.min_position is not None:
+            position = max(position, self.min_position)
+        if self.max_position is not None:
+            position = min(position, self.max_position)
+        return position
 
     @property
     def gap(self) -> float:
@@ -492,8 +542,8 @@ class CoverDevice:
 
     @property
     def entities(self) -> tuple[str, ...]:
-        """The entities it reads (illuminance, wind, presence)."""
-        return tuple(e for e in (self.illuminance, self.wind, self.presence) if e)
+        """The entities it reads (illuminance, wind, presence, solar production, weather lock)."""
+        return (*(e for e in (self.illuminance, self.wind, self.presence, self.solar) if e), *self.lock)
 
 
 def cover_azimuth(facing: Any, azimuth: Any) -> tuple[float, float] | None:
@@ -1084,6 +1134,23 @@ def _room(
                 wind=v[CONF_WIND] or None,
                 max_wind=float(v[CONF_MAX_WIND] or 0),
                 presence=v[CONF_PRESENCE] or None,
+                min_position=_int(v[CONF_MIN_POSITION]),
+                max_position=_int(v[CONF_MAX_POSITION]),
+                glare=tuple(
+                    Glare(
+                        azimuth=(float(g[CONF_AZIMUTH][0]), float(g[CONF_AZIMUTH][1])),
+                        max_elevation=float(g.get(CONF_MAX_ELEVATION, 30.0)),
+                        position=int(g.get(CONF_POSITION, 20)),
+                    )
+                    for g in own.get(CONF_GLARE) or []
+                ),
+                winter=str(v[CONF_WINTER] or WINTER_OFF),
+                frost_below=float(v[CONF_FROST_BELOW] if v[CONF_FROST_BELOW] is not None else 0.0),
+                preventive=int(v[CONF_PREVENTIVE] or 0),
+                solar=v[CONF_SOLAR] or None,
+                min_solar=float(v[CONF_MIN_SOLAR] or 0),
+                lock=_ids(v[CONF_LOCK]),
+                lock_position=_int(v[CONF_LOCK_POSITION]),
             )
         )
     openings = raw.get(CONF_OPENINGS) or []

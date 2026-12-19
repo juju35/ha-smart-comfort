@@ -57,6 +57,8 @@ export const PICK = {
   cover: [{ domain: "cover", device_class: ["shutter", "blind", "curtain", "shade", "awning"] }],
   illuminance: [sensor("illuminance")],
   wind: [sensor("wind_speed")],
+  // Weather warnings: a binary sensor or boolean (on), or a warning level (orange, red).
+  weather_lock: [{ domain: "binary_sensor" }, { domain: "input_boolean" }, sensor("enum"), { domain: "sensor" }],
   occupancy: [{ domain: "binary_sensor", device_class: ["occupancy", "presence", "motion"] }, { domain: "input_boolean" }],
 };
 export const pick = (kind, extra = {}) => ({ entity: { filter: PICK[kind], ...extra } });

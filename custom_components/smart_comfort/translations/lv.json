@@ -350,7 +350,16 @@
               "min_illuminance": "Gaišāk par",
               "wind": "Vēja sensors",
               "max_wind": "Ievilkt no",
-              "presence": "Klātbūtne"
+              "presence": "Klātbūtne",
+              "min_position": "Zemākā pozīcija (%)",
+              "max_position": "Augstākā pozīcija (%)",
+              "winter": "Ziemas režīms",
+              "frost_below": "Liels sals (°C)",
+              "preventive": "Profilaktiska aizvēršana (min)",
+              "solar": "Saules ražošana",
+              "min_solar": "Saulains no (W)",
+              "lock": "Laikapstākļu bloķēšana",
+              "lock_position": "Bloķēšanas pozīcija (%)"
             },
             "data_description": {
               "position": "0 % ir aizvērts. Tukšs: aizvērts, markīze izvērsta.",
@@ -360,7 +369,16 @@
               "delay": "Minūtes, cik ilgi nosacījumam jāpastāv pirms aizvēršanas vai atvēršanas.",
               "illuminance": "Aizveras tikai, kamēr ir gaišāks par slieksni (īsta saule, nevis mākoņi).",
               "wind": "Markīze tiek ievilkta no šī vēja ātruma, līdz 15 min pēc tā norimšanas, arī pēc maiņas ar roku.",
-              "presence": "Nekustas, kamēr tas ir ieslēgts (kāds telpā). Ne klusajā naktī, ne telpas diendusas laikā."
+              "presence": "Nekustas, kamēr tas ir ieslēgts (kāds telpā). Ne klusajā naktī, ne telpas diendusas laikā.",
+              "min_position": "Smart Comfort to nekad neaizver vairāk (augi uz palodzes, vēdināšanas sprauga). Tukšs: bez ierobežojuma.",
+              "max_position": "Smart Comfort to nekad neatver vairāk. Tukšs: bez ierobežojuma.",
+              "winter": "Atvērts, kamēr saule ir uz fasādes, bezmaksas siltumam, aizvērts pēc saulrieta un lielā salā. Auto: apkures sezonā vai dienā zem 12 °C.",
+              "frost_below": "Ziemas režīmā aizvērts ārpus saules pie šīs āra temperatūras vai zemākas.",
+              "preventive": "Karstā dienā aizvērts tik ilgi, pirms saule sasniedz fasādi. 0: izslēgts.",
+              "solar": "Saules jaudas sensors (W), kas rāda, vai spīd saule, apgaismojuma vietā vai kopā ar to.",
+              "min_solar": "Zem šīs saules ražošanas nepietiek saules, lai aizvērtu.",
+              "lock": "Laikapstākļu brīdinājumu entītijas (ieslēgtas vai oranžs vai sarkans līmenis): žalūzija dodas uz bloķēšanas pozīciju un paliek tur.",
+              "lock_position": "Kur tā dodas laikapstākļu brīdinājuma laikā. Tukšs: markīze ievilkta, slēģis atstāts, kur ir."
             }
           }
         }

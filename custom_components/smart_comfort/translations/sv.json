@@ -350,7 +350,16 @@
               "min_illuminance": "Ljusare än",
               "wind": "Vindsensor",
               "max_wind": "Fäll in från",
-              "presence": "Närvaro"
+              "presence": "Närvaro",
+              "min_position": "Lägsta läge (%)",
+              "max_position": "Högsta läge (%)",
+              "winter": "Vinterläge",
+              "frost_below": "Sträng kyla (°C)",
+              "preventive": "Förebyggande stängning (min)",
+              "solar": "Solproduktion",
+              "min_solar": "Soligt från (W)",
+              "lock": "Väderlås",
+              "lock_position": "Låsläge (%)"
             },
             "data_description": {
               "position": "0 % är stängd. Tom: stängd, eller utfälld för en markis.",
@@ -360,7 +369,16 @@
               "delay": "Minuter ett villkor måste hålla innan den stänger eller öppnar igen.",
               "illuminance": "Stänger bara medan det är ljusare än tröskeln (riktig sol, inte moln).",
               "wind": "En markis fälls in från denna vindhastighet, till 15 min efter att den avtagit, även efter en ändring för hand.",
-              "presence": "Rör sig inte medan detta är på (någon i rummet). Inte heller under den lugna natten eller rummets tupplurar."
+              "presence": "Rör sig inte medan detta är på (någon i rummet). Inte heller under den lugna natten eller rummets tupplurar.",
+              "min_position": "Smart Comfort stänger den aldrig mer (växter i fönstret, en vädringsglipa). Tomt: ingen gräns.",
+              "max_position": "Smart Comfort öppnar den aldrig mer. Tomt: ingen gräns.",
+              "winter": "Öppen medan solen står på fasaden för gratis värme, stängd efter solnedgången och vid sträng kyla. Auto: under eldningssäsongen eller en dag under 12 °C.",
+              "frost_below": "I vinterläge stängd utanför solen vid denna utetemperatur eller lägre.",
+              "preventive": "En varm dag stängd så länge innan solen når fasaden. 0: av.",
+              "solar": "En solelsgivare (W) som visar om solen skiner, i stället för eller tillsammans med ljusstyrkan.",
+              "min_solar": "Under denna solproduktion är det inte soligt nog för att stänga.",
+              "lock": "Vädervarningsentiteter (på, eller orange eller röd nivå): solskyddet går till sitt låsläge och stannar där.",
+              "lock_position": "Vart det går under en vädervarning. Tomt: en markis indragen, en rullgardin lämnad där den är."
             }
           }
         }

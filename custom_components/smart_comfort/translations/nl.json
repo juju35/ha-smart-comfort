@@ -350,7 +350,16 @@
               "min_illuminance": "Lichter dan",
               "wind": "Windsensor",
               "max_wind": "Intrekken vanaf",
-              "presence": "Aanwezigheid"
+              "presence": "Aanwezigheid",
+              "min_position": "Laagste stand (%)",
+              "max_position": "Hoogste stand (%)",
+              "winter": "Wintermodus",
+              "frost_below": "Strenge kou (°C)",
+              "preventive": "Preventief sluiten (min)",
+              "solar": "Zonne-opbrengst",
+              "min_solar": "Zonnig vanaf (W)",
+              "lock": "Weervergrendeling",
+              "lock_position": "Vergrendelstand (%)"
             },
             "data_description": {
               "position": "0 % is dicht. Leeg: dicht, of uitgerold voor een zonnescherm.",
@@ -360,7 +369,16 @@
               "delay": "Minuten dat een voorwaarde moet aanhouden voor het sluit of weer opent.",
               "illuminance": "Sluit alleen zolang het lichter is dan de drempel (echte zon, geen wolken).",
               "wind": "Een zonnescherm wordt vanaf deze windsnelheid ingetrokken, tot 15 min nadat die zakt, ook na een wijziging met de hand.",
-              "presence": "Beweegt niet zolang dit aan is (iemand in de kamer). Ook niet tijdens de rustige nacht of de dutjes van de kamer."
+              "presence": "Beweegt niet zolang dit aan is (iemand in de kamer). Ook niet tijdens de rustige nacht of de dutjes van de kamer.",
+              "min_position": "Smart Comfort sluit hem nooit verder (planten op de vensterbank, een ventilatiekier). Leeg: geen grens.",
+              "max_position": "Smart Comfort opent hem nooit verder. Leeg: geen grens.",
+              "winter": "Open zolang de zon op de gevel staat voor gratis warmte, dicht na zonsondergang en bij strenge kou. Auto: in het stookseizoen, of op een dag onder 12 °C.",
+              "frost_below": "In de wintermodus dicht buiten de zon bij deze buitentemperatuur of lager.",
+              "preventive": "Op een warme dag zo lang dicht voordat de zon de gevel bereikt. 0: uit.",
+              "solar": "Een zonnevermogensensor (W) die aangeeft of de zon schijnt, in plaats van of naast de lichtsterkte.",
+              "min_solar": "Onder deze zonne-opbrengst is het niet zonnig genoeg om te sluiten.",
+              "lock": "Weerwaarschuwingsentiteiten (aan, of code oranje of rood): de zonwering gaat naar haar vergrendelstand en blijft daar.",
+              "lock_position": "Waar hij heen gaat bij een weerwaarschuwing. Leeg: een zonnescherm ingetrokken, een rolluik blijft waar het is."
             }
           }
         }

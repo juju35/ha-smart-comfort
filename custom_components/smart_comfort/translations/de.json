@@ -350,7 +350,16 @@
               "min_illuminance": "Heller als",
               "wind": "Windsensor",
               "max_wind": "Einfahren ab",
-              "presence": "Anwesenheit"
+              "presence": "Anwesenheit",
+              "min_position": "Niedrigste Position (%)",
+              "max_position": "Höchste Position (%)",
+              "winter": "Wintermodus",
+              "frost_below": "Strenge Kälte (°C)",
+              "preventive": "Vorbeugendes Schließen (min)",
+              "solar": "Solarertrag",
+              "min_solar": "Sonnig ab (W)",
+              "lock": "Wettersperre",
+              "lock_position": "Sperrposition (%)"
             },
             "data_description": {
               "position": "0 % ist geschlossen. Leer: geschlossen, bei einer Markise ausgefahren.",
@@ -360,7 +369,16 @@
               "delay": "Minuten, die eine Bedingung anhalten muss, bevor geschlossen oder wieder geöffnet wird.",
               "illuminance": "Schließt nur, solange es heller als die Schwelle ist (echte Sonne, keine Wolken).",
               "wind": "Eine Markise wird ab dieser Windgeschwindigkeit eingefahren, bis 15 min nach dem Abflauen, auch nach einer Änderung von Hand.",
-              "presence": "Bewegt sich nicht, solange dies an ist (jemand im Raum). Auch nicht in der ruhigen Nacht oder während der Nickerchen des Raums."
+              "presence": "Bewegt sich nicht, solange dies an ist (jemand im Raum). Auch nicht in der ruhigen Nacht oder während der Nickerchen des Raums.",
+              "min_position": "Smart Comfort schließt ihn nie weiter (Pflanzen auf der Fensterbank, Lüftungsspalt). Leer: keine Grenze.",
+              "max_position": "Smart Comfort öffnet ihn nie weiter. Leer: keine Grenze.",
+              "winter": "Geöffnet, solange die Sonne auf der Fassade steht (kostenlose Wärme), geschlossen nach Sonnenuntergang und bei strenger Kälte. Auto: in der Heizperiode oder an einem Tag unter 12 °C.",
+              "frost_below": "Im Wintermodus ohne Sonne geschlossen, ab dieser Außentemperatur und darunter.",
+              "preventive": "An einem heißen Tag so lange geschlossen, bevor die Sonne die Fassade erreicht. 0: aus.",
+              "solar": "Ein Solarleistungssensor (W), der sagt, ob die Sonne scheint, statt oder zusätzlich zur Helligkeit.",
+              "min_solar": "Unter diesem Solarertrag ist es nicht sonnig genug, um für die Sonne zu schließen.",
+              "lock": "Wetterwarnungs-Entitäten (an, oder Stufe Orange oder Rot): der Behang fährt in seine Sperrposition und bleibt dort.",
+              "lock_position": "Wohin er bei einer Wetterwarnung fährt. Leer: eine Markise eingefahren, ein Rollladen bleibt, wo er ist."
             }
           }
         }

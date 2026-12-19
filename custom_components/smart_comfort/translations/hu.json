@@ -350,7 +350,16 @@
               "min_illuminance": "Világosabb, mint",
               "wind": "Szélérzékelő",
               "max_wind": "Behúz ettől",
-              "presence": "Jelenlét"
+              "presence": "Jelenlét",
+              "min_position": "Legalsó helyzet (%)",
+              "max_position": "Legfelső helyzet (%)",
+              "winter": "Téli mód",
+              "frost_below": "Nagy hideg (°C)",
+              "preventive": "Megelőző zárás (min)",
+              "solar": "Napenergia-termelés",
+              "min_solar": "Napos ettől (W)",
+              "lock": "Időjárási zár",
+              "lock_position": "Zárási helyzet (%)"
             },
             "data_description": {
               "position": "0 % a leengedett. Üres: leengedve, napellenzőnél kiengedve.",
@@ -360,7 +369,16 @@
               "delay": "Ennyi percig kell tartania egy feltételnek a leengedés vagy felhúzás előtt.",
               "illuminance": "Csak addig enged le, amíg világosabb a küszöbnél (igazi napsütés, nem felhők).",
               "wind": "A napellenzőt ettől a szélsebességtől behúzza, egészen 15 min-ig a csillapodás után, kézi változtatás után is.",
-              "presence": "Nem mozdul, amíg ez be van kapcsolva (valaki a szobában). A csendes éjszakán és a szoba szundikálásai alatt sem."
+              "presence": "Nem mozdul, amíg ez be van kapcsolva (valaki a szobában). A csendes éjszakán és a szoba szundikálásai alatt sem.",
+              "min_position": "A Smart Comfort soha nem zárja tovább (növények a párkányon, szellőzőrés). Üres: nincs korlát.",
+              "max_position": "A Smart Comfort soha nem nyitja tovább. Üres: nincs korlát.",
+              "winter": "Nyitva, amíg a nap a homlokzaton van, az ingyen hőért, zárva naplemente után és nagy hidegben. Auto: a fűtési szezonban vagy 12 °C alatti napon.",
+              "frost_below": "Téli módban napon kívül zárva ezen a külső hőmérsékleten vagy alatta.",
+              "preventive": "Forró napon ennyivel azelőtt zárva, hogy a nap elérné a homlokzatot. 0: ki.",
+              "solar": "Napelemes teljesítményérzékelő (W), amely jelzi, süt-e a nap, a megvilágítás helyett vagy mellett.",
+              "min_solar": "E termelés alatt nincs elég nap a záráshoz.",
+              "lock": "Időjárási figyelmeztetés entitások (bekapcsolva, vagy narancs vagy piros szint): a redőny a zárási helyzetébe megy és ott marad.",
+              "lock_position": "Hová megy időjárási figyelmeztetéskor. Üres: a napellenző behúzva, a redőny ott marad, ahol van."
             }
           }
         }

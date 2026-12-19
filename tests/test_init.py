@@ -1816,3 +1816,19 @@ async def test_can_close_airing_sensor_and_unresponsive_repair(hass: HomeAssista
     assert len(fans) == sent + 1
     assert manager.controller.unresponsive == {"fan.sejour"}
     assert ir.async_get(hass).async_get_issue(DOMAIN, "unresponsive_devices") is not None
+
+
+async def test_cover_winter_mode_on_a_cold_day(hass: HomeAssistant, freezer) -> None:
+    """Winter in auto from the outdoor temperature (no seasonal targets): the shutter opens for the sun."""
+    freezer.move_to(dt_util.now().replace(hour=13, minute=0, second=0, microsecond=0))
+    hass.states.async_set("sensor.out1", "5")
+    hass.states.async_set("sensor.t", "19")
+    hass.states.async_set("sun.sun", "above_horizon", {"elevation": 20, "azimuth": 180})
+    attrs = {"current_position": 20, "device_class": "shutter", "supported_features": 15}
+    hass.states.async_set("cover.s", "open", attrs)
+    calls = async_mock_service(hass, "cover", "set_cover_position")
+    options = {**COVER_OPTIONS, "control": {"covers": {"winter": "auto"}}}
+    entry = await _setup(hass, options)
+    await _evaluate(hass, entry)
+    assert entry.runtime_data.winter() is True
+    assert [c.data["position"] for c in calls] == [100]

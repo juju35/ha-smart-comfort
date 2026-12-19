@@ -62,6 +62,7 @@ from .const import (
     MODE_VACATION,
     NOTIFY_TIMEOUT,
     OPENING_UNAVAILABLE,
+    SEASON_HEATING,
     SERVICE_TIMEOUT,
     SEVERITY_CRITICAL,
     SEVERITY_INFO,
@@ -71,6 +72,7 @@ from .const import (
     STORAGE_KEY,
     STORAGE_VERSION,
     SWITCH_HEATER_POWER,
+    WINTER_BELOW,
 )
 from .control import HOLD_BOOST, Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
@@ -1141,6 +1143,7 @@ class SmartComfort:
             self._advise(readings)
             away = self.away()
             stove = self.stove_heating()
+            winter, hot_day = self.winter(), self.day is not None and self.day.kind in HOT_DAYS
             if not (self.control_enabled and self.families.get("heating", True)):
                 self.controller.faults.clear()  # Its heaters left alone: no longer Smart Comfort's to judge.
             # Every room's context first: a device serving several rooms is driven by the one that needs it most.
@@ -1159,6 +1162,7 @@ class SmartComfort:
                     ctx.airing_since = min(damp, default=None)
                 ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
                 ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
+                ctx.winter, ctx.hot_day = winter, hot_day
             for room in self.settings.rooms:
                 if lighting and room.lights:
                     commands += self.lights.evaluate(
@@ -1224,6 +1228,14 @@ class SmartComfort:
                 self.open_since.pop(room.id, None)  # Closed (unknown: left as it is).
         rooms = {room.id for room in self.settings.rooms}
         self.open_since = {k: v for k, v in self.open_since.items() if k in rooms}
+
+    def winter(self) -> bool:
+        """Winter for the covers in auto: the heating season of the seasonal targets, else a day below WINTER_BELOW (its
+        forecast high, else the outdoor temperature)."""
+        if self.settings.season is not None:
+            return self.settings.season == SEASON_HEATING
+        high = self.day.high if self.day is not None and self.day.high is not None else self.outdoor()
+        return high is not None and high < WINTER_BELOW
 
     def _track_airing(self, now: datetime, readings: dict[str, RoomReading]) -> None:
         """When each room's openings were opened and its CO₂ then; how well they air it since (airing.efficiency)."""

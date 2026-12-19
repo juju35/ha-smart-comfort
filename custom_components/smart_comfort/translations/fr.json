@@ -350,7 +350,16 @@
               "min_illuminance": "Plus lumineux que",
               "wind": "Capteur de vent",
               "max_wind": "Replier dès",
-              "presence": "Présence"
+              "presence": "Présence",
+              "min_position": "Position minimale (%)",
+              "max_position": "Position maximale (%)",
+              "winter": "Mode hiver",
+              "frost_below": "Grand froid (°C)",
+              "preventive": "Fermeture préventive (min)",
+              "solar": "Production solaire",
+              "min_solar": "Ensoleillé à partir de (W)",
+              "lock": "Verrou météo",
+              "lock_position": "Position de verrouillage (%)"
             },
             "data_description": {
               "position": "0 % = fermé. Vide : fermé, ou déployé pour un store banne.",
@@ -360,7 +369,16 @@
               "delay": "Minutes pendant lesquelles une condition doit durer avant de fermer ou de rouvrir.",
               "illuminance": "Ne se ferme que s'il fait plus lumineux que le seuil (vrai soleil, pas des nuages).",
               "wind": "Un store banne est replié dès cette vitesse de vent, jusqu'à 15 min après qu'elle retombe, même après un changement à la main.",
-              "presence": "Ne bouge pas tant que ceci est actif (quelqu'un dans la pièce). Ni pendant la nuit calme ou les siestes de la pièce."
+              "presence": "Ne bouge pas tant que ceci est actif (quelqu'un dans la pièce). Ni pendant la nuit calme ou les siestes de la pièce.",
+              "min_position": "Smart Comfort ne le ferme jamais davantage (plantes sur le rebord, aération). Vide : sans limite.",
+              "max_position": "Smart Comfort ne l'ouvre jamais davantage. Vide : sans limite.",
+              "winter": "Ouvert quand le soleil est sur sa façade pour la chaleur gratuite, fermé après le coucher du soleil et par grand froid. Auto : pendant la saison de chauffe, ou un jour sous 12 °C.",
+              "frost_below": "En mode hiver, fermé hors soleil à cette température extérieure ou en dessous.",
+              "preventive": "Un jour chaud, fermé ce temps avant que le soleil n'atteigne sa façade. 0 : désactivé.",
+              "solar": "Un capteur de puissance solaire (W) qui dit s'il fait soleil, à la place ou en plus de la luminosité.",
+              "min_solar": "Sous cette production solaire, pas assez de soleil pour fermer.",
+              "lock": "Entités d'alerte météo (allumées, ou vigilance orange ou rouge) : le volet va à sa position de verrouillage et y reste.",
+              "lock_position": "Où il va pendant une alerte météo. Vide : un store banne rentré, un volet laissé où il est."
             }
           }
         }

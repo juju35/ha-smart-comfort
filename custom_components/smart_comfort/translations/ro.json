@@ -350,7 +350,16 @@
               "min_illuminance": "Mai luminos de",
               "wind": "Senzor de vânt",
               "max_wind": "Retrage de la",
-              "presence": "Prezență"
+              "presence": "Prezență",
+              "min_position": "Poziție minimă (%)",
+              "max_position": "Poziție maximă (%)",
+              "winter": "Mod iarnă",
+              "frost_below": "Ger (°C)",
+              "preventive": "Închidere preventivă (min)",
+              "solar": "Producție solară",
+              "min_solar": "Însorit de la (W)",
+              "lock": "Blocare meteo",
+              "lock_position": "Poziție de blocare (%)"
             },
             "data_description": {
               "position": "0 % înseamnă închis. Gol: închis, sau desfășurat pentru o copertină.",
@@ -360,7 +369,16 @@
               "delay": "Minutele cât o condiție trebuie să dureze înainte de a închide sau redeschide.",
               "illuminance": "Se închide doar cât e mai luminos decât pragul (soare adevărat, nu nori).",
               "wind": "O copertină e retrasă de la această viteză a vântului, până la 15 min după ce scade, chiar și după o schimbare manuală.",
-              "presence": "Nu se mișcă cât timp acesta e activ (cineva în cameră). Nici în noaptea liniștită sau în timpul somnului de zi din cameră."
+              "presence": "Nu se mișcă cât timp acesta e activ (cineva în cameră). Nici în noaptea liniștită sau în timpul somnului de zi din cameră.",
+              "min_position": "Smart Comfort nu o închide niciodată mai mult (plante pe pervaz, o fantă de aerisire). Gol: fără limită.",
+              "max_position": "Smart Comfort nu o deschide niciodată mai mult. Gol: fără limită.",
+              "winter": "Deschisă cât timp soarele bate pe fațadă pentru căldură gratuită, închisă după apus și pe ger. Auto: în sezonul de încălzire sau într-o zi sub 12 °C.",
+              "frost_below": "În modul iarnă, închisă în afara soarelui la această temperatură exterioară sau mai jos.",
+              "preventive": "Într-o zi caniculară, închisă cu atât timp înainte ca soarele să ajungă la fațadă. 0: oprit.",
+              "solar": "Un senzor de putere solară (W) care arată dacă e soare, în loc de luminozitate sau împreună cu ea.",
+              "min_solar": "Sub această producție solară nu e destul soare pentru a închide.",
+              "lock": "Entități de avertizare meteo (pornite, sau cod portocaliu ori roșu): jaluzeaua merge în poziția de blocare și rămâne acolo.",
+              "lock_position": "Unde merge în timpul unei avertizări meteo. Gol: o copertină retrasă, o jaluzea lăsată unde este."
             }
           }
         }

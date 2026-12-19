@@ -350,7 +350,16 @@
               "min_illuminance": "Lysere end",
               "wind": "Vindsensor",
               "max_wind": "Trækkes ind fra",
-              "presence": "Tilstedeværelse"
+              "presence": "Tilstedeværelse",
+              "min_position": "Laveste position (%)",
+              "max_position": "Højeste position (%)",
+              "winter": "Vintertilstand",
+              "frost_below": "Hård frost (°C)",
+              "preventive": "Forebyggende lukning (min)",
+              "solar": "Solproduktion",
+              "min_solar": "Solrigt fra (W)",
+              "lock": "Vejrlås",
+              "lock_position": "Låseposition (%)"
             },
             "data_description": {
               "position": "0 % er lukket. Tom: lukket, eller rullet ud for en markise.",
@@ -360,7 +369,16 @@
               "delay": "Minutter en betingelse skal holde, før den lukker eller åbner igen.",
               "illuminance": "Lukker kun, mens det er lysere end tærsklen (rigtig sol, ikke skyer).",
               "wind": "En markise trækkes ind fra denne vindhastighed, indtil 15 min efter den falder, også efter en ændring i hånden.",
-              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure."
+              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure.",
+              "min_position": "Smart Comfort lukker den aldrig mere (planter i vindueskarmen, en udluftningsspalte). Tom: ingen grænse.",
+              "max_position": "Smart Comfort åbner den aldrig mere. Tom: ingen grænse.",
+              "winter": "Åben, mens solen står på facaden, for gratis varme, lukket efter solnedgang og i hård frost. Auto: i fyringssæsonen eller på en dag under 12 °C.",
+              "frost_below": "I vintertilstand lukket uden for solen ved denne udetemperatur eller lavere.",
+              "preventive": "På en varm dag lukket så længe før solen når facaden. 0: fra.",
+              "solar": "En solcelleeffektsensor (W), der viser, om solen skinner, i stedet for eller sammen med lysstyrken.",
+              "min_solar": "Under denne solproduktion er der ikke sol nok til at lukke.",
+              "lock": "Vejrvarslingsenheder (tændt eller orange eller rødt niveau): solafskærmningen kører til sin låseposition og bliver der.",
+              "lock_position": "Hvor den kører hen under en vejrvarsling. Tom: en markise trukket ind, et rullegardin efterladt hvor det er."
             }
           }
         }

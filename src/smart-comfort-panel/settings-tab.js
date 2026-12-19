@@ -249,6 +249,23 @@ export class SmartComfortPanelSettings {
           // In the unit of the wind sensor set for every cover (km/h without one).
           { name: "max_wind", selector: num(this._unitOf(this._draft.control?.covers?.wind) || "km/h", { step: 1, min: 0, max: 300 }) },
         ]),
+        grid([
+          { name: "min_position", selector: percent },
+          { name: "max_position", selector: percent },
+        ]),
+        grid([
+          { name: "winter", selector: this._winterChoice() },
+          { name: "frost_below", selector: num("°C") },
+          { name: "preventive", selector: minutes() },
+        ]),
+        grid([
+          { name: "solar", selector: pick("power") },
+          { name: "min_solar", selector: num("W", { step: 100, min: 0, max: 100000 }) },
+        ]),
+        grid([
+          { name: "lock", selector: pick("weather_lock", { multiple: true }) },
+          { name: "lock_position", selector: percent },
+        ]),
       ]),
     ];
   }

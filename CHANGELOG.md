@@ -17,7 +17,13 @@
 - **You can close it now** (`can_close` alert, info): a window opened while the CO₂ was above 800 ppm, now back to it, with 15 °C or less outside — told once, with the air changes an hour; it ends when the window closes, and *window open in the cold* stays quiet meanwhile.
 - **Shared devices** (`serves`): an air conditioner, fan, purifier or dehumidifier that also serves other rooms runs for the one that needs it most (warmest, most humid, polluted); those rooms' alerts count as handled while it works for them.
 - **Device safety**: `max_runtime` / `rest_time` on air conditioners, fans and dehumidifiers turn them off for a rest after a long run; a command the device doesn't show after 3 minutes is sent again (`confirm_tries`, 3), then the **Devices not responding** repair lists it and the Activity tab says *No response from the device*.
-- **Panel**: a household alert on one line for its rooms; *quiet: flood guard* and *reminder N* on the alerts concerned; the new options in **Settings → Notifications**; *Command re-sends*, *Longest run* and *Rest* in **Settings → Device control**, *Also serves* on a device. The panel's status gives `household_mode`, `mode`, `household_alerts` and `floods`.
+- **Covers**:
+  - **Winter mode** (`winter`: `off`, `auto`, `on`; `frost_below`): opened while the sun is on the facade, closed after sunset and in hard cold, opened again in the morning. Auto follows the heating season, or a day below 12 °C.
+  - **Preventive closing** (`preventive`): on a hot day, closed that many minutes before the sun reaches the facade.
+  - **Sunshine from solar production** (`solar`, `min_solar`), with or instead of a light sensor.
+  - **Weather lock** (`lock`, `lock_position`): a weather warning moves the covers to a safe position and holds them.
+  - **Limits** (`min_position`, `max_position`) and **glare zones** (`glare`, YAML) that lower a cover while a low sun dazzles.
+- **Panel**: a household alert on one line for its rooms; *quiet: flood guard* and *reminder N* on the alerts concerned; the new options in **Settings → Notifications**; *Command re-sends*, *Longest run* and *Rest* in **Settings → Device control**, *Also serves* on a device; the new cover settings in **Settings → Device control → Covers** and on each cover. The panel's status gives `household_mode`, `mode`, `household_alerts` and `floods`.
 
 ## 3.1.2 - 2026-12-18
 

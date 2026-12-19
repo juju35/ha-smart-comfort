@@ -350,7 +350,16 @@
               "min_illuminance": "Svetlije od",
               "wind": "Senzor vetra",
               "max_wind": "Uvuci od",
-              "presence": "Prisustvo"
+              "presence": "Prisustvo",
+              "min_position": "Najniži položaj (%)",
+              "max_position": "Najviši položaj (%)",
+              "winter": "Zimski režim",
+              "frost_below": "Jaka hladnoća (°C)",
+              "preventive": "Preventivno zatvaranje (min)",
+              "solar": "Solarna proizvodnja",
+              "min_solar": "Sunčano od (W)",
+              "lock": "Vremenska blokada",
+              "lock_position": "Položaj blokade (%)"
             },
             "data_description": {
               "position": "0 % je spušteno. Prazno: spušteno, ili razvučeno za tendu.",
@@ -360,7 +369,16 @@
               "delay": "Minuti tokom kojih uslov mora da traje pre spuštanja ili podizanja.",
               "illuminance": "Spušta se samo dok je svetlije od praga (pravo sunce, ne oblaci).",
               "wind": "Tenda se uvlači od ove brzine vetra, do 15 min pošto oslabi, čak i posle ručne promene.",
-              "presence": "Ne pomera se dok je ovo uključeno (neko u prostoriji). Ni tokom mirne noći ni dremki u prostoriji."
+              "presence": "Ne pomera se dok je ovo uključeno (neko u prostoriji). Ni tokom mirne noći ni dremki u prostoriji.",
+              "min_position": "Smart Comfort ga nikada ne zatvara više (biljke na prozoru, procep za provetravanje). Prazno: bez ograničenja.",
+              "max_position": "Smart Comfort ga nikada ne otvara više. Prazno: bez ograničenja.",
+              "winter": "Otvoren dok je sunce na fasadi radi besplatne toplote, zatvoren posle zalaska sunca i pri jakoj hladnoći. Automatski: u grejnoj sezoni ili u danu ispod 12 °C.",
+              "frost_below": "U zimskom režimu zatvoren van sunca na ovoj spoljnoj temperaturi ili nižoj.",
+              "preventive": "U vrućem danu zatvoren toliko pre nego što sunce dođe do fasade. 0: isključeno.",
+              "solar": "Senzor solarne snage (W) koji govori da li je sunčano, umesto osvetljenosti ili uz nju.",
+              "min_solar": "Ispod ove solarne proizvodnje nema dovoljno sunca za zatvaranje.",
+              "lock": "Entiteti vremenskih upozorenja (uključeni, ili narandžasti ili crveni nivo): roletna ide u položaj blokade i ostaje tu.",
+              "lock_position": "Gde ide tokom vremenskog upozorenja. Prazno: tenda uvučena, roletna ostaje gde jeste."
             }
           }
         }
