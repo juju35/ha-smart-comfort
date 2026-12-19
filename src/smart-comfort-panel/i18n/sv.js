@@ -342,6 +342,8 @@ export default {
   sched_week_help: "De kommande dagarna enligt prognosen: typ, max / min och hushållsläge (semester från kalendern; Auto: närvaron avgör).",
   sched_tariff_ahead: "Troligen, som i går",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Dyra timmar i morgon",
+  sched_tariff_cheap: "Inga dyra timmar i morgon",
   sched_group_energy: "Energi",
   sched_tariff: "Dyra timmar",
   al_flood_room: "{room}: {count} larm hålls tillbaka sedan {time}",

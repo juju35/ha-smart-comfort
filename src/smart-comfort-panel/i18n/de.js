@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Die nächsten Tage laut Vorhersage: Typ, Höchst-/Tiefstwert und Haushaltsmodus (Urlaub aus seinem Kalender; Auto: die Anwesenheit entscheidet).",
   sched_tariff_ahead: "Wahrscheinlich, wie gestern",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Morgen teure Stunden",
+  sched_tariff_cheap: "Morgen keine teuren Stunden",
   sched_group_energy: "Energie",
   sched_tariff: "Teure Stunden",
   al_flood_room: "{room}: {count} Warnungen zurückgehalten seit {time}",

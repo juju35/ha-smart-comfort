@@ -114,7 +114,7 @@ See [Alerts and notifications](alerts.md) for what each setting does.
 
 ## Schedule
 
-All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **energy** (with a `tariff` entity: today's expensive hours, read back from its history so a restart loses none, and hatched the likely rest of the day — yesterday's expensive hours after now), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
+All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **energy** (with a `tariff` entity: today's expensive hours, read back from its history so a restart loses none, and hatched the likely rest of the day — yesterday's tariff changes a day later, told with today's Tempo colour: yesterday's peak hours on a blue day are expensive today if today is red; after the day's colour change (06:00 for Tempo), with **Tomorrow's tariff**), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
 
 | Window | Effect |
 |---|---|
@@ -124,7 +124,7 @@ All the time windows on one 24-hour line, with the time now, grouped: **quiet** 
 | **Window boost** | Fans and purifiers at full speed while a window is open |
 | **Displays off** | Indicator lights and screens of the devices off |
 
-**Week** shows the next days from the forecast instead: each one's type, high / low and household mode. Today shows the mode in force; the next days the mode you chose when it isn't **Auto** (it stays until you change it), **Vacation** where your `vacation` calendar has an event, else **Auto** (presence will decide).
+**Week** shows the next days from the forecast instead: each one's type, high / low and household mode, and on tomorrow's column the **Tomorrow's tariff** state (red when it has expensive hours). Today shows the mode in force; the next days the mode you chose when it isn't **Auto** (it stays until you change it), **Vacation** where your `vacation` calendar has an event, else **Auto** (presence will decide).
 
 > [!EXAMPLE]
 > Your `vacation` entity is `calendar.holidays` with an event from Monday to Wednesday: those days read *Vacation*, the others *Auto*.

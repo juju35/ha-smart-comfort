@@ -735,6 +735,7 @@ STATUS = {
     },
     "expensive_spans": [["06:00", "08:00"]],
     "expensive_ahead": [["17:00", "21:00"]],
+    "tariff_tomorrow": {"entity_id": "sensor.tariff_tomorrow", "state": "Red", "expensive": True},
     "floods": {
         "bedroom": {
             "since": "2026-10-24T11:10:00+00:00",
@@ -778,6 +779,7 @@ START_STATUS = {
     "floods": {},
     "expensive_spans": [],
     "expensive_ahead": [],
+    "tariff_tomorrow": None,
     "outdoor_sensors": {},
     "alerts": [],
     "outdoor_temperature": None,

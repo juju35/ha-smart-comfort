@@ -342,6 +342,8 @@ export default {
   sched_week_help: "The next days from the forecast: their type, high / low and household mode (vacation from its calendar; Auto: presence decides).",
   sched_tariff_ahead: "Likely, as yesterday",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Expensive hours tomorrow",
+  sched_tariff_cheap: "No expensive hours tomorrow",
   sched_group_energy: "Energy",
   sched_tariff: "Expensive hours",
   al_flood_room: "{room}: {count} alerts held back since {time}",

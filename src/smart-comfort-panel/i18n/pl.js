@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Kolejne dni z prognozy: typ, maks. / min. i tryb domu (urlop z kalendarza; Auto: decyduje obecność).",
   sched_tariff_ahead: "Prawdopodobnie, jak wczoraj",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Jutro drogie godziny",
+  sched_tariff_cheap: "Jutro bez drogich godzin",
   sched_group_energy: "Energia",
   sched_tariff: "Drogie godziny",
   al_flood_room: "{room}: {count} alertów wstrzymanych od {time}",

@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Следващите дни от прогнозата: тип, макс. / мин. и режим на дома (почивка от календара; Авто: решава присъствието).",
   sched_tariff_ahead: "Вероятно, като вчера",
   sched_mode_auto: "Авто",
+  sched_tariff_expensive: "Скъпи часове утре",
+  sched_tariff_cheap: "Без скъпи часове утре",
   sched_group_energy: "Енергия",
   sched_tariff: "Скъпи часове",
   al_flood_room: "{room}: {count} сигнала задържани от {time}",

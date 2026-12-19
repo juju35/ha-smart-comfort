@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Zilele următoare din prognoză: tip, max. / min. și modul casei (vacanță din calendar; Auto: decide prezența).",
   sched_tariff_ahead: "Probabil, ca ieri",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Ore scumpe mâine",
+  sched_tariff_cheap: "Fără ore scumpe mâine",
   sched_group_energy: "Energie",
   sched_tariff: "Ore scumpe",
   al_flood_room: "{room}: {count} alerte reținute din {time}",
