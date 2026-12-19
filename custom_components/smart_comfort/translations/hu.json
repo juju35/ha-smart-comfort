@@ -71,6 +71,7 @@
           "forecast": "Előrejelzés",
           "day_cutoffs": "Naptípusok",
           "tariff": "Áramtarifa",
+          "tariff_tomorrow": "Holnapi tarifa",
           "tariff_expensive": "Drága állapotok",
           "tariff_reduce": "Drága órák: fűtés",
           "tariff_cool_offset": "Drága órák: hűtés",
@@ -106,6 +107,7 @@
           "forecast": "Az időjárás-entitás, amelynek előrejelzését az összefoglaló olvassa (alapból a külső hőmérséklet első időjárás-entitása).",
           "day_cutoffs": "Előrejelzett maximumok (°C), amelyek alatt egy nap hideg, hűvös, enyhe, meleg; az utolsó felett nagyon meleg, pl. 7, 15, 24, 30.",
           "tariff": "Érzékelő vagy választó az aktuális tarifával (csúcs / völgy, Tempo…), vagy bináris érzékelő, amely a drága órákban be van kapcsolva.",
+          "tariff_tomorrow": "Nem kötelező: a holnapi tarifát adó érzékelő vagy választó (Tempo szín…). Az Ütemezés hete mutatja, és a napváltás után a következő drága órák az ő színét veszik fel.",
           "tariff_expensive": "Az állapotai, amelyek drágát jelentenek, pl. hp, rouge.",
           "tariff_reduce": "A drága órákban a radiátorok komfort és eco alapjelei ennyivel alacsonyabbak.",
           "tariff_cool_offset": "A drága órákban a klímák ennyivel később kezdenek hűteni.",
@@ -457,7 +459,8 @@
           "heating": "Fűtés",
           "dehumidifiers": "Páramentesítők",
           "lights": "Lámpák",
-          "type": "Típus"
+          "type": "Típus",
+          "area": "Terület"
         },
         "description": "A helyiség érzékelői és eszközei. Hagyja üresen, ami nincs benne.",
         "sections": {

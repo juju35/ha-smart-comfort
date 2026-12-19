@@ -1869,3 +1869,50 @@ async def test_simulation_sends_nothing_and_suggestions_apply(hass: HomeAssistan
     assert (await client.receive_json())["result"] == {"done": True}
     await hass.async_block_till_done()
     assert entry.options["rooms"][0]["alerts"]["too_hot"]["threshold"] == 28.0
+
+
+async def test_schedule_looks_back_at_the_tariff_and_ahead_in_the_vacation_calendar(hass: HomeAssistant):
+    """Today's expensive hours from the tariff's history (none lost on a restart), yesterday's as the likely rest of
+    today, and each forecast day's household mode from the vacation calendar."""
+    from homeassistant.core import State, SupportsResponse
+
+    _states(hass)
+    hass.states.async_set("sensor.tariff", "hp")
+    entry = await _setup(hass, {**OPTIONS, "tariff": "sensor.tariff", "vacation": "calendar.holidays"})
+    manager = entry.runtime_data
+    tz = dt_util.get_default_time_zone()
+    now = dt_util.now().replace(hour=7, minute=0, second=0, microsecond=0)
+    today = dt_util.start_of_local_day(now)
+    yesterday = today - timedelta(days=1)
+    states = [
+        State("sensor.tariff", "hc", last_changed=yesterday),
+        State("sensor.tariff", "hp", last_changed=yesterday + timedelta(hours=6)),
+        State("sensor.tariff", "hc", last_changed=yesterday + timedelta(hours=8)),
+        State("sensor.tariff", "hp", last_changed=today + timedelta(hours=6)),
+    ]
+
+    class Recorder:
+        async def async_add_executor_job(self, job):
+            return job()
+
+    hass.config.components.add("recorder")
+    tomorrow = (now + timedelta(days=1)).date().isoformat()
+
+    async def events(call):
+        return {
+            "calendar.holidays": {"events": [{"start": tomorrow, "end": (now + timedelta(days=2)).date().isoformat()}]}
+        }
+
+    hass.services.async_register("calendar", "get_events", events, supports_response=SupportsResponse.ONLY)
+    with (
+        patch("homeassistant.components.recorder.get_instance", return_value=Recorder()),
+        patch(
+            "homeassistant.components.recorder.history.state_changes_during_period",
+            return_value={"sensor.tariff": states},
+        ),
+    ):
+        await manager._look_ahead(now.astimezone(tz), force=True)
+    assert manager.expensive_spans == [["06:00", None]]
+    assert manager.expensive_ahead == [["07:00", "08:00"]]
+    assert manager.vacation_days == {tomorrow}
+    assert manager.day_mode(tomorrow, False) == "vacation"

@@ -203,7 +203,7 @@ export class SmartComfortPanelOverview {
     const card = this._card(this._t("ov_active"), "mdi:cog-play-outline");
     card.classList.add("active-card");
     const idle = new Set(["idle", "heat_off"]);
-    const list = this._el("div", "active");
+    const list = this._el("div", "active-list");
     for (const r of s.rooms || []) {
       for (const [entityId, d] of Object.entries(r.devices || {})) {
         if (!d.reason || idle.has(d.reason_code)) continue;
@@ -577,7 +577,10 @@ export class SmartComfortPanelOverview {
     link.addEventListener("click", () => {
       // The room opened in the Rooms tab.
       const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
-      if (index >= 0) this._expanded?.add(index);
+      if (index >= 0) {
+        this._expanded?.add(index);
+        this._roomSel = index;
+      }
       this._goTab("rooms");
     });
     detail.append(link);

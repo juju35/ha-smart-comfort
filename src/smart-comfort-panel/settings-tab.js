@@ -10,7 +10,9 @@ export class SmartComfortPanelSettings {
 
   // Settings: notifications, device control, adaptive lighting.
 
-  _renderSettings(content) {
+  _renderSettings(target) {
+    // The cards in a column, with a menu of their sections beside it (above it on a narrow screen).
+    const content = this._el("div", "setb-col");
     content.append(this._sourceCard());
     const notify = Object.keys(this._hass.services.notify || {})
       .filter((n) => !["send_message", "persistent_notification"].includes(n))
@@ -60,6 +62,7 @@ export class SmartComfortPanelSettings {
         { name: "day_cutoffs", selector: text },
         { name: "precool_margin", selector: num("°C", { min: 0, max: 5, step: 0.5 }) },
         { name: "tariff", selector: entity(["sensor", "select", "input_select", "binary_sensor"]) },
+        { name: "tariff_tomorrow", selector: entity(["sensor", "select", "input_select"]) },
         { name: "tariff_expensive", selector: text },
         { name: "tariff_reduce", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
         { name: "tariff_cool_offset", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
@@ -111,6 +114,19 @@ export class SmartComfortPanelSettings {
       ])
     );
     content.append(dashboards);
+    const nav = this._el("nav", "setb-nav");
+    nav.setAttribute("aria-label", this._t("settings"));
+    for (const card of content.children) {
+      const title = card.querySelector?.(".card-header")?.textContent || "";
+      if (!title) continue;
+      const b = this._el("button", "setb-link", title);
+      b.type = "button";
+      b.addEventListener("click", () => card.scrollIntoView?.({ behavior: "smooth", block: "start" }));
+      nav.append(b);
+    }
+    const grid = this._el("div", "setb");
+    grid.append(nav, content);
+    target.append(grid);
   }
 
   // Device control.
