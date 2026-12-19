@@ -180,12 +180,12 @@ The heating season runs from October 15 to April 15 (change the dates under the 
 
 ## The comfort score
 
-Each room has a score from 0 to 100 %: 100 when everything is fine. A heated room below its setpoint or a humidity outside 40–60 % takes a few points off; then each problem keeps a share of the score according to its severity — 90 % for an *info*, 75 % for a *warning*, 50 % for a *critical* one. So a room only drops to 0 when nothing goes.
+Each room has a score from 0 to 100 %: 100 when everything is fine. A heated room below its setpoint or a humidity outside 40–60 % takes a few points off; then each problem keeps a share of the score according to its severity — 81 % for an *info*, 56 % for a *warning*, 25 % for a *critical* one. So a room only drops to 0 when nothing goes.
 
-The home's score (in the top bar and the **Overview**) is the **average of its living spaces**, annexes aside: a big home is not marked lower than a studio for the same problems. A critical alert turns the ring red, even when the average stays high. The Overview lists the alerts by the points the home would win back. Each room's history tells you how comfortable it was over a day or a week.
+The home's score (in the top bar and the **Overview**) is **half the average of its living spaces, half the worst one**, annexes aside: a big home is not marked lower than a studio for the same problems, and a room in a bad way is not lost among the rooms that are fine. A critical alert turns the ring red, even when the score stays high. The Overview lists the alerts by the points the home would win back. Each room's history tells you how comfortable it was over a day or a week.
 
 > [!EXAMPLE]
-> Four living spaces: the living room is too hot (a warning, 75) and the three others are fine (100). The home reads 94, and the living room's alert shows **+6 pts**. Two warnings in the same room give it 56 (75 % of 75), not 50.
+> Four living spaces: the living room is too hot (a warning, 56) and the three others are fine (100). The average is 89, the worst 56: the home reads 73, and the living room's alert shows **+28 pts**. Two warnings in the same room give it 31 (56 % of 56).
 
 ## The alert calendar
 

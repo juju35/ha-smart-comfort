@@ -34,7 +34,7 @@ subtitle: The words of this manual and of the panel, in one sentence each.
 | **Reminder** | Notify again a problem that is still going on after this many minutes. Off by default. | Set to 120: a room still too hot is notified again every 2 hours |
 | **Snooze** | No notification for these problems for 4 hours. | You're cooking with the window shut on purpose: snooze the CO₂ alert |
 | **Got it** | You know about it: no more reminders or escalations for these problems until they end. | The cellar is damp and you know it: tap Got it, no more reminders until it's dry |
-| **Comfort score** | 100 % when everything is fine in a room, lower with each problem. The home's score is the average of its living spaces. | The living room at 100 %, the bedroom at 80 % because it's a bit warm |
+| **Comfort score** | 100 % when everything is fine in a room, lower with each problem. The home's score is half the average of its living spaces, half the worst one. | The living room at 100 %, the bedroom at 80 % because it's a bit warm |
 
 ## Time windows
 

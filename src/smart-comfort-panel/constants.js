@@ -3,8 +3,8 @@ export const DOMAIN = "smart_comfort";
 
 // Share of a room's comfort score a problem under way keeps, by its severity: mirrors SCORE_FACTOR in sensor.py so the
 // overview ring and the per-room comfort sensors agree. Applied one after the other, so a room only reaches 0 when
-// nothing goes (two warnings: 56, not 50).
-export const SCORE_FACTOR = { info: 0.9, warning: 0.75, critical: 0.5 };
+// nothing goes (two warnings: 31, not 0).
+export const SCORE_FACTOR = { info: 0.81, warning: 0.56, critical: 0.25 };
 
 export const KIND_ICONS = {
   too_hot: "mdi:thermometer-high",

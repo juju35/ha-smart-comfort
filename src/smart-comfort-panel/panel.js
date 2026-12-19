@@ -603,14 +603,16 @@ export class SmartComfortPanel extends HTMLElement {
     return Math.max(0, score);
   }
 
-  /** The home's comfort score, unrounded: the mean of its living spaces' scores (100 without any), so it does not
-   *  depend on how many rooms the home has. Annex rooms (cellar, garage…) stay out of it. */
+  /** The home's comfort score, unrounded: half the mean of its living spaces' scores, half its worst one (100 without
+   *  any). It does not depend on how many rooms the home has, and a room in a bad way is not lost among the rooms that
+   *  are fine. Annex rooms (cellar, garage…) stay out of it. */
   _homeScore(s, skip = null, gap = true) {
-    const rooms = (s.rooms || []).filter((r) => !r.is_annex);
-    return rooms.length ? rooms.reduce((sum, r) => sum + this._roomScore(s, r, skip, gap), 0) / rooms.length : 100;
+    const scores = (s.rooms || []).filter((r) => !r.is_annex).map((r) => this._roomScore(s, r, skip, gap));
+    if (!scores.length) return 100;
+    return (scores.reduce((sum, x) => sum + x, 0) / scores.length + Math.min(...scores)) / 2;
   }
 
-  /** The comfort score shown in the overview hero (the mean of the living spaces' scores, _homeScore), the tone from
+  /** The comfort score shown in the overview hero (half the living spaces' mean, half the worst, _homeScore), the tone from
    *  the worst alert, the active alerts grouped by kind, and how many rooms have nothing active. Annex rooms stay out
    *  of it, so a cold cellar never pulls the home down. */
   _comfort(s) {

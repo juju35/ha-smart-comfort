@@ -100,35 +100,35 @@ test("score: the ring and the counts, a bar per room group, the alerts by severi
   };
   const { content } = overview("", status);
   const kpis = content.all((e) => e.className.startsWith("kpi ")).map((e) => e.textContent);
-  // The mean of the living spaces' scores — living (100 − 4) × 0.9, office 100 × 0.75, bed 100 — the annex left out
-  assert.equal(content.all((e) => e.className === "ring-value")[0].textContent, "87/100");
+  // Half the living spaces' mean, half the worst — living (100 − 4) × 0.81, office 100 × 0.56, bed 100 — the annex out
+  assert.equal(content.all((e) => e.className === "ring-value")[0].textContent, "67/100");
   assert.equal(content.all((e) => e.className === "score-title")[0].textContent, "2 points to watch");
   assert.deepEqual(kpis, ["1 to watch", "1 info", "1 rooms OK"]);
   // A bar per group counted (the annex left out), with its score.
   assert.deepEqual(content.all((e) => e.className === "gbar-name").map((e) => e.textContent), ["Living spaces", "Bedrooms"]);
-  assert.deepEqual(content.all((e) => e.className.startsWith("gbar-score")).map((e) => e.textContent), ["81", "100"]);
+  assert.deepEqual(content.all((e) => e.className.startsWith("gbar-score")).map((e) => e.textContent), ["67", "100"]);
   const rows = content.all((e) => e.className.startsWith("prow "));
   assert.deepEqual(rows.map((r) => r.all((e) => e.className === "alert-title")[0].textContent), ["Cellar — condensation_risk", "Office — too_cold", "Living — too_hot"]);
-  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "gain").map((g) => g.textContent).join("")), ["", "+8 pts", "+3 pts"]);
+  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "gain").map((g) => g.textContent).join("")), ["", "+18 pts", "+3 pts"]);
   // The office's heating, boosted: the time left on its button
   const act = rows[1].all((e) => e.className.startsWith("act"))[0];
   assert.match(act.textContent, /^Boost · 40 min$/);
   const groups = content.all((e) => e.className === "group").map((g) => g.all((e) => e.className === "gname")[0].textContent);
   assert.deepEqual(groups, ["Living spaces", "Bedrooms", "Annexes · not counted"]);
   const scores = content.all((e) => e.className.startsWith("gscore")).map((e) => e.textContent);
-  assert.deepEqual(scores, ["81/100", "100/100"]);
+  assert.deepEqual(scores, ["67/100", "100/100"]);
   assert.deepEqual(content.all((e) => e.className.startsWith("rhold")).map((e) => e.textContent), ["Boost · 40 min"]);
   // The annex's alert: listed, out of the score
   assert.match(rows[0].all((e) => e.className === "alert-meta")[0].textContent, / · not counted$/);
 });
 
-test("three critical alerts in a room: 13, not 0, and each alert shows what the score wins back", () => {
+test("three critical alerts in a room: 2, not 0, and each alert shows what the score wins back", () => {
   const alerts = ["too_hot", "co2_high", "polluted_air"].map((kind) => ({ ...alert("living", "Living", kind), severity: "critical" }));
   const status = { ...STATUS, alerts, rooms: [{ ...room("living", "Living", alerts.map((a) => a.kind)), type: "living_space" }] };
   const { content } = overview("", status);
-  // 100 × 0.5 × 0.5 × 0.5; once one is over, 25
-  assert.equal(content.all((e) => e.className === "ring-value")[0].textContent, "13/100");
-  assert.deepEqual(content.all((e) => e.className === "gain").map((g) => g.textContent), ["+13 pts", "+13 pts", "+13 pts"]);
+  // 100 × 0.25 × 0.25 × 0.25; once one is over, 6
+  assert.equal(content.all((e) => e.className === "ring-value")[0].textContent, "2/100");
+  assert.deepEqual(content.all((e) => e.className === "gain").map((g) => g.textContent), ["+5 pts", "+5 pts", "+5 pts"]);
 });
 
 test("a room's tile unfolds its devices (target, left alone until) and a link to its settings", () => {

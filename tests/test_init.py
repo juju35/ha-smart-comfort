@@ -144,7 +144,7 @@ async def test_notifications_switch(hass: HomeAssistant, notify, fan_calls) -> N
 
 
 async def test_comfort_score(hass: HomeAssistant, notify, fan_calls) -> None:
-    """100 with nothing wrong, a share kept for each problem under way by its severity (too hot: a warning, 75 %)."""
+    """100 with nothing wrong, a share kept for each problem under way by its severity (too hot: a warning, 56 %)."""
     _states(hass)
     entry = await _setup(hass)
     state = hass.states.get("sensor.smart_comfort_chambre_comfort_score")
@@ -153,7 +153,7 @@ async def test_comfort_score(hass: HomeAssistant, notify, fan_calls) -> None:
     assert state.attributes["state_class"] == "measurement"
     _states(hass, chambre=28.0)
     await _evaluate(hass, entry)
-    assert hass.states.get("sensor.smart_comfort_chambre_comfort_score").state == "75"
+    assert hass.states.get("sensor.smart_comfort_chambre_comfort_score").state == "56"
 
 
 async def test_state_survives_reload(hass: HomeAssistant, notify, fan_calls) -> None:

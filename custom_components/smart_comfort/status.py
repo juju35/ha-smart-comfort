@@ -42,13 +42,15 @@ def episode_info(manager: SmartComfort, ep: Episode, now: datetime) -> dict[str,
     }
 
 
-# Comfortable relative humidity of a living space (%): a point off per % outside it, at most HUMIDITY_PENALTY_MAX.
+# Comfortable relative humidity of a living space (%): HUMIDITY_PENALTY points off per % outside it, at most
+# HUMIDITY_PENALTY_MAX.
 HUMIDITY_RANGE: Final = (40.0, 60.0)
-HUMIDITY_PENALTY_MAX: Final = 10
+HUMIDITY_PENALTY: Final = 2
+HUMIDITY_PENALTY_MAX: Final = 20
 # Points off per °C a heated room is below its setpoint beyond SETPOINT_SLACK, at most SETPOINT_PENALTY_MAX.
 SETPOINT_SLACK: Final = 0.5
-SETPOINT_PENALTY: Final = 5
-SETPOINT_PENALTY_MAX: Final = 15
+SETPOINT_PENALTY: Final = 10
+SETPOINT_PENALTY_MAX: Final = 30
 
 
 def comfort_gap(
@@ -72,7 +74,7 @@ def comfort_gap(
     if not room.is_annex and reading.humidity is not None and KIND_HUMIDITY not in alerting:
         low, high = HUMIDITY_RANGE
         off = max(low - reading.humidity, reading.humidity - high, 0)
-        penalty += min(HUMIDITY_PENALTY_MAX, round(off))
+        penalty += min(HUMIDITY_PENALTY_MAX, round(off * HUMIDITY_PENALTY))
     return penalty
 
 

@@ -1,5 +1,6 @@
-// The overview comfort score (_comfort): the mean of the living spaces' scores, annex rooms left out, so a cold cellar
-// never pulls the home down and a bigger home is not marked lower for the same problems.
+// The overview comfort score (_comfort): half the living spaces' mean, half the worst one, annex rooms left out, so a
+// cold cellar never pulls the home down, a bigger home is not marked lower for the same problems, and a room in a bad
+// way is not lost among the rooms that are fine.
 // Run by tests/test_frontend.py (pytest), or directly: node --test tests/js/
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -32,8 +33,8 @@ const status = {
 
 test("comfort score ignores annex rooms and their alerts", () => {
   const c = new Panel()._comfort(status);
-  // The mean of salon (one warning: 75) and chambre (100); the annex is out.
-  assert.equal(c.score, 88);
+  // salon (one warning: 56) and chambre (100): mean 78, worst 56; the annex is out.
+  assert.equal(c.score, 67);
   assert.equal(c.points, 1);
   assert.deepEqual(c.byKind, { too_hot: 1 });
   // OK rooms counts living spaces only (chambre); the annex is not in the universe.
@@ -56,9 +57,9 @@ test("the home's score does not depend on how many rooms it has", () => {
     rooms: Array.from({ length: n }, (_, i) => ({ room_id: `r${i}`, is_annex: false, alerts: ["too_hot"] })),
     alerts: Array.from({ length: n }, (_, i) => ({ room: `r${i}`, kind: "too_hot", severity: "warning" })),
   });
-  // One warning in each room: 75 for a studio as for a ten-room house (was 0 there).
-  assert.equal(new Panel()._comfort(home(1)).score, 75);
-  assert.equal(new Panel()._comfort(home(10)).score, 75);
+  // One warning in each room: 56 for a studio as for a ten-room house.
+  assert.equal(new Panel()._comfort(home(1)).score, 56);
+  assert.equal(new Panel()._comfort(home(10)).score, 56);
 });
 
 test("a room's alerts each keep a share of its score, a room reaches 0 only when nothing goes", () => {
@@ -70,8 +71,8 @@ test("a room's alerts each keep a share of its score, a room reaches 0 only when
       { room: "salon", kind: "co2_high", severity: "warning" },
     ],
   };
-  // Two warnings: 100 × 0.75 × 0.75.
-  assert.equal(panel._comfort(s).score, 56);
+  // Two warnings: 100 × 0.56 × 0.56.
+  assert.equal(panel._comfort(s).score, 31);
 });
 
 test("an alert's gain is what the home's score wins back once it is over", () => {
@@ -81,7 +82,8 @@ test("an alert's gain is what the home's score wins back once it is over", () =>
     alerts: [{ room: "r0", kind: "too_hot", severity: "warning" }],
   };
   const c = panel._ovScore(s);
-  assert.equal(c.score, 94);
-  // 75 → 100 in one room of four: about 6 points for the home, not 25.
-  assert.equal(c.gains.get(s.alerts[0]), 6);
+  // 56, 100, 100, 100: mean 89, worst 56.
+  assert.equal(c.score, 73);
+  // Once over, every room at 100: the worst room's alert weighs, it is not lost in the mean.
+  assert.equal(c.gains.get(s.alerts[0]), 28);
 });

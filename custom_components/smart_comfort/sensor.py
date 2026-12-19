@@ -168,8 +168,8 @@ class RoomSensor(SmartComfortEntity, SensorEntity):
 
 
 # Share of a room's comfort score a problem under way keeps, by its severity. Applied one after the other, so a room
-# only reaches 0 when nothing goes (two warnings: 56, not 50).
-SCORE_FACTOR: Final = {SEVERITY_INFO: 0.9, SEVERITY_WARNING: 0.75, SEVERITY_CRITICAL: 0.5}
+# only reaches 0 when nothing goes (two warnings: 31, not 0).
+SCORE_FACTOR: Final = {SEVERITY_INFO: 0.81, SEVERITY_WARNING: 0.56, SEVERITY_CRITICAL: 0.25}
 
 
 def comfort_score(manager: Any, room: Room) -> int:

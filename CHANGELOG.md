@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.0 - 2026-12-19
+
+### Features
+- **A stricter comfort score** (#182): each problem weighs twice as much — a room keeps 81 % of its score for an *info* problem, 56 % for a *warning*, 25 % for a *critical* one — and what is short of an alert counts double (2 points per % of humidity out of 40–60 %, at most 20; 10 points per °C below the heating setpoint, at most 30). The home's score is now half the average of the living spaces, half the worst one: it still does not depend on how many rooms the home has, and a room in a bad way is no longer lost among the rooms that are fine.
+
 ## 4.1.0 - 2026-12-19
 
 ### Features
