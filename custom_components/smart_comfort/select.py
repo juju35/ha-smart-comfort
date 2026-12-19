@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, ClassVar
 
 from homeassistant.components.select import SelectEntity
 from homeassistant.core import HomeAssistant
@@ -24,7 +24,7 @@ async def async_setup_entry(
 class HouseholdModeSelect(SmartComfortEntity, SelectEntity):
     """The household mode chosen; the one in force (auto resolved) is an attribute."""
 
-    _attr_options = list(HOUSEHOLD_MODES)
+    _attr_options: ClassVar[list[str]] = list(HOUSEHOLD_MODES)
     _attr_icon = "mdi:home-account"
 
     @property
