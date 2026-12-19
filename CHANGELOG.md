@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.1.0 - 2026-12-19
+
+### Features
+- **A fairer comfort score** (#182): the home's score is now the average of its living spaces' scores, so it no longer depends on how many rooms the home has (a few alerts spread over a big home used to pull it close to 0). In a room, each problem keeps a share of its score by its severity (90 % for *info*, 75 % for *warning*, 50 % for *critical*) instead of taking a fixed number of points off: one alert gives the same score as before, several no longer reach 0 so fast. The ring stays red while a critical alert is under way, and **To handle first** shows the points the home's score wins back once an alert is over.
+
 ## 4.0.1 - 2026-12-19
 
 ### Fixes

@@ -167,20 +167,21 @@ class RoomSensor(SmartComfortEntity, SensorEntity):
         return {"room_name": self.room.name, **room_info(self.manager, self.room, dt_util.utcnow())}
 
 
-# Points a problem under way takes off a room's comfort score, by its severity.
-SCORE_PENALTY: Final = {SEVERITY_INFO: 10, SEVERITY_WARNING: 25, SEVERITY_CRITICAL: 50}
+# Share of a room's comfort score a problem under way keeps, by its severity. Applied one after the other, so a room
+# only reaches 0 when nothing goes (two warnings: 56, not 50).
+SCORE_FACTOR: Final = {SEVERITY_INFO: 0.9, SEVERITY_WARNING: 0.75, SEVERITY_CRITICAL: 0.5}
 
 
 def comfort_score(manager: Any, room: Room) -> int:
-    """100 when nothing is wrong in the room, less for each problem under way (by its severity) and for what is short
-    of an alert (comfort_gap), never below 0."""
-    penalty = comfort_gap(manager, room)
+    """100 when nothing is wrong in the room: less what is short of an alert (comfort_gap), then each problem under way
+    keeps a share of it by its severity (SCORE_FACTOR), never below 0."""
+    score = float(100 - comfort_gap(manager, room))
     for episode in manager.engine.active():
         if episode.room != room.id:
             continue
         settings = room.alerts.get(episode.kind)
-        penalty += SCORE_PENALTY.get(settings.severity if settings else SEVERITY_INFO, SCORE_PENALTY[SEVERITY_INFO])
-    return max(0, 100 - penalty)
+        score *= SCORE_FACTOR.get(settings.severity if settings else SEVERITY_INFO, SCORE_FACTOR[SEVERITY_INFO])
+    return max(0, round(score))
 
 
 class ComfortScoreSensor(SmartComfortEntity, SensorEntity):

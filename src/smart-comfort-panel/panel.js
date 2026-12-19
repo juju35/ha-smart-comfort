@@ -1,5 +1,5 @@
 // ── Panel ──
-import { DOMAIN, ROOM_ICONS, SCORE_PENALTY } from "./constants.js";
+import { DOMAIN, ROOM_ICONS, SCORE_FACTOR } from "./constants.js";
 import { intlLocale, stringsFor } from "./language.js";
 import { OLD_TABS, TABS } from "./tabs.js";
 import { clone, prune } from "./configuration.js";
@@ -592,19 +592,33 @@ export class SmartComfortPanel extends HTMLElement {
     this._render();
   }
 
-  /** The comfort score shown in the overview hero: 100 minus a penalty per active alert, weighted by severity like the
-   *  per-room comfort sensors (SCORE_PENALTY), the tone from it, the active alerts grouped by kind, and how many rooms
-   *  have nothing active. Annex rooms (cellar, garage…) stay out of it, so a cold cellar never pulls the home down. */
+  /** A room's comfort score, unrounded: 100 less what is short of an alert (score_penalty), then each of its alerts
+   *  under way keeps a share of it by its severity (SCORE_FACTOR), like comfort_score in sensor.py. `skip`: alerts left
+   *  out, and `gap: false` leaves out what is short of an alert — the score once they are over. */
+  _roomScore(s, r, skip = null, gap = true) {
+    let score = 100 - (gap ? Number(r.score_penalty) || 0 : 0);
+    for (const a of s.alerts || []) {
+      if (a.room === r.room_id && !skip?.has(a)) score *= SCORE_FACTOR[a.severity] ?? SCORE_FACTOR.info;
+    }
+    return Math.max(0, score);
+  }
+
+  /** The home's comfort score, unrounded: the mean of its living spaces' scores (100 without any), so it does not
+   *  depend on how many rooms the home has. Annex rooms (cellar, garage…) stay out of it. */
+  _homeScore(s, skip = null, gap = true) {
+    const rooms = (s.rooms || []).filter((r) => !r.is_annex);
+    return rooms.length ? rooms.reduce((sum, r) => sum + this._roomScore(s, r, skip, gap), 0) / rooms.length : 100;
+  }
+
+  /** The comfort score shown in the overview hero (the mean of the living spaces' scores, _homeScore), the tone from
+   *  the worst alert, the active alerts grouped by kind, and how many rooms have nothing active. Annex rooms stay out
+   *  of it, so a cold cellar never pulls the home down. */
   _comfort(s) {
     const annex = new Set((s.rooms || []).filter((r) => r.is_annex).map((r) => r.room_id));
     const rooms = (s.rooms || []).filter((r) => !r.is_annex);
     const alerts = (s.alerts || []).filter((a) => !annex.has(a.room));
     const points = alerts.length;
-    // Short of an alert (below the heating setpoint, humidity out of range): the mean of the rooms' score_penalty, so
-    // a whole home of dry winter air takes a few points off, not a few per room.
-    const gaps = rooms.length ? Math.round(rooms.reduce((sum, r) => sum + (Number(r.score_penalty) || 0), 0) / rooms.length) : 0;
-    const penalty = gaps + alerts.reduce((sum, a) => sum + (SCORE_PENALTY[a.severity] ?? SCORE_PENALTY.info), 0);
-    const score = Math.max(0, 100 - penalty);
+    const score = Math.round(this._homeScore(s));
     const tone = !points ? "good" : alerts.some((a) => a.severity === "critical") ? "bad" : "warn";
     const byKind = {};
     for (const a of alerts) byKind[a.kind] = (byKind[a.kind] || 0) + 1;

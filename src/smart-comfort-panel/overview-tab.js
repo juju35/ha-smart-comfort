@@ -1,7 +1,7 @@
 // ── Overview tab ──
 // The Overview tab: the home at a glance, its rooms, the outdoor places and the device control menu; the start card
 // when nothing is set up yet. Methods of SmartComfortPanel, copied onto its prototype at registration.
-import { DOMAIN, KIND_ICONS, SCORE_PENALTY, unitOf } from "./constants.js";
+import { DOMAIN, KIND_ICONS, unitOf } from "./constants.js";
 
 import { intlLocale } from "./language.js";
 
@@ -85,10 +85,10 @@ export class SmartComfortPanelOverview {
   }
 
   /**
-   * The home's score and its tone, the header's (_comfort), so both always agree. With each alert's gain (the points
-   * its severity takes off: what the score wins back once it is over, also when the score is down to 0), the counts by
-   * severity, each room's own score, the rooms short of an alert, and the rooms fine (no alert, nothing short of one).
-   * The annexes stay out of it.
+   * The home's score and its tone, the header's (_comfort), so both always agree. With what the home's score wins
+   * back once some alerts are over (`gain`, at least 1 point while it wins anything), each alert's gain, the counts by
+   * severity, each room's own score, the rooms short of an alert and what fixing them wins, and the rooms fine (no
+   * alert, nothing short of one). The annexes stay out of it.
    */
   _ovScore(s) {
     const { score, tone } = this._comfort(s);
@@ -96,16 +96,17 @@ export class SmartComfortPanelOverview {
     const annex = new Set(rooms.filter((r) => r.is_annex).map((r) => r.room_id));
     const counted = (s.alerts || []).filter((a) => !annex.has(a.room));
     const living = rooms.filter((r) => !r.is_annex);
-    const gaps = living.length ? Math.round(living.reduce((sum, r) => sum + (Number(r.score_penalty) || 0), 0) / living.length) : 0;
-    const penalty = (a) => SCORE_PENALTY[a.severity] ?? SCORE_PENALTY.info;
-    const gains = new Map(counted.map((a) => [a, penalty(a)]));
+    const now = this._homeScore(s);
+    const won = (after) => (after - now > 0 ? Math.max(1, Math.round(after - now)) : 0);
+    const gain = (alerts) => won(this._homeScore(s, new Set(alerts)));
+    const gains = new Map(counted.map((a) => [a, gain([a])]));
     const counts = { critical: 0, warning: 0, info: 0 };
     for (const a of counted) counts[a.severity in counts ? a.severity : "info"] += 1;
-    const roomScore = (r) =>
-      Math.max(0, 100 - (Number(r.score_penalty) || 0) - (s.alerts || []).filter((a) => a.room === r.room_id).reduce((sum, a) => sum + penalty(a), 0));
+    const roomScore = (r) => Math.round(this._roomScore(s, r));
     const short = living.filter((r) => Number(r.score_penalty) > 0);
+    const gaps = won(this._homeScore(s, null, false));
     const okRooms = living.filter((r) => !(r.alerts || []).length && !(Number(r.score_penalty) > 0)).length;
-    return { score, tone, gains, counts, roomScore, short, gaps, annex, okRooms };
+    return { score, tone, gain, gains, counts, roomScore, short, gaps, annex, okRooms };
   }
 
   /**
@@ -390,7 +391,7 @@ export class SmartComfortPanelOverview {
     const values = members.map((a) => `${a.room_name} ${this._format(a.value, 1)} °C`);
     body.append(this._el("div", "alert-meta", [...values, this._t("household_rooms", { n: members.length })].join(" · ")));
     row.append(badge, body);
-    const gain = members.reduce((n, a) => n + (c.gains.get(a) ?? 0), 0);
+    const gain = c.gain(members);
     if (gain > 0) row.append(this._el("span", "gain", this._t("ov_gain", { n: gain })));
     const rooms = members.map((a) => a.room);
     row.append(
