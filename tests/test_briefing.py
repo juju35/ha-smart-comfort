@@ -27,7 +27,10 @@ def test_day_types_from_the_forecast_high():
 
 
 def test_hot_day_plan_with_an_hourly_forecast():
-    hourly = [(T0 + timedelta(hours=h), t) for h, t in enumerate([19, 21, 23, 25, 27, 29, 31, 31, 30, 28, 26, 24, 23, 22, 21, 20])]
+    hourly = [
+        (T0 + timedelta(hours=h), t)
+        for h, t in enumerate([19, 21, 23, 25, 27, 29, 31, 31, 30, 28, 26, 24, 23, 22, 21, 20])
+    ]
     day = plan(T0, 31.0, 18.0, 33.0, 27.0, hourly, 25.0, CUTS, covers=True, cooled=["Séjour"], precool_margin=1.0)
     assert (day.kind, day.change) == ("very_hot", 4.0)
     assert [(a.key, a.at, a.auto) for a in day.actions] == [
@@ -49,7 +52,11 @@ def test_hot_day_plan_with_an_hourly_forecast():
 
 def test_plan_without_hourly_forecast_and_tariff():
     day = plan(T0, 26.0, 16.0, None, None, [], 24.0, CUTS, expensive=True, tariff_reduce=1.5)
-    assert [(a.key, a.at) for a in day.actions] == [("air_morning", "10:00"), ("night_cooling", "22:00"), ("tariff", None)]
+    assert [(a.key, a.at) for a in day.actions] == [
+        ("air_morning", "10:00"),
+        ("night_cooling", "22:00"),
+        ("tariff", None),
+    ]
     mild = plan(T0, 18.0, 9.0, None, None, [], 21.0, CUTS)
     assert (mild.kind, mild.actions, mild.change) == ("mild", [], None)
     assert render_briefing(plan(T0, None, None, None, None, [], None, CUTS), {})[0] == "Comfort for today"
@@ -57,7 +64,9 @@ def test_plan_without_hourly_forecast_and_tariff():
 
 def _ctx(temp, **extra):
     since = T0 - timedelta(minutes=30)
-    return RoomContext(temperature=temp, any_open=False, closed_since=since, open_since=None, has_openings=True, local=T0, **extra)
+    return RoomContext(
+        temperature=temp, any_open=False, closed_since=since, open_since=None, has_openings=True, local=T0, **extra
+    )
 
 
 def test_offsets_move_the_cooling_threshold_and_the_heating_setpoint():
@@ -89,7 +98,9 @@ def test_offsets_move_the_cooling_threshold_and_the_heating_setpoint():
 
 
 def test_cooling_rate_and_time_to_the_setpoint():
-    s = build_settings({"rooms": [{"name": "Séjour", "temperature": "sensor.t", "climate": {"entity_id": "climate.ac"}}]})
+    s = build_settings(
+        {"rooms": [{"name": "Séjour", "temperature": "sensor.t", "climate": {"entity_id": "climate.ac"}}]}
+    )
     c, room = Controller(s), s.rooms[0]
     ctx = RoomContext(temperature=27.0, any_open=None, closed_since=None, open_since=None, has_openings=False, local=T0)
     off = {"climate.ac": DeviceState(on=False, hvac_mode="off")}
@@ -100,4 +111,9 @@ def test_cooling_rate_and_time_to_the_setpoint():
     c.track_cooling(room, ctx, T0 + timedelta(minutes=20))
     assert c.cool_rates["sejour"] == 1.8  # 0.6 °C in 20 min
     eta = c.eta(room, 26.4, {"climate.ac": DeviceState(on=True, hvac_mode="cool")})
-    assert eta == {"mode": "cool", "target": room.climate.setpoint, "minutes": round((26.4 - room.climate.setpoint) / 1.8 * 60), "rate": 1.8}
+    assert eta == {
+        "mode": "cool",
+        "target": room.climate.setpoint,
+        "minutes": round((26.4 - room.climate.setpoint) / 1.8 * 60),
+        "rate": 1.8,
+    }
