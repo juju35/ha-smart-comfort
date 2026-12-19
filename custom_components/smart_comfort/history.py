@@ -23,8 +23,8 @@ def spans(changes: Iterable[tuple[datetime, bool]], start: datetime, end: dateti
     in time order (the first one at or before `start`: its state then). A span still expensive at `end` ends None."""
     out: list[list[str | None]] = []
     on_since: datetime | None = None
-    for when, expensive in changes:
-        when = max(when, start)
+    for changed, expensive in changes:
+        when = max(changed, start)
         if when > end:
             break
         if expensive and on_since is None:
@@ -41,8 +41,8 @@ def spans(changes: Iterable[tuple[datetime, bool]], start: datetime, end: dateti
 def ahead(yesterday: list[list[str | None]], now_hhmm: str) -> list[list[str]]:
     """Yesterday's spans, as the likely rest of today: the parts after now (an open one ran to midnight)."""
     out = []
-    for begin, finish in yesterday:
-        finish = finish or "24:00"
+    for begin, end in yesterday:
+        finish = end or "24:00"
         if finish <= now_hhmm or begin is None:
             continue
         out.append([max(begin, now_hhmm), finish])
