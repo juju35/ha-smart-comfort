@@ -89,6 +89,13 @@ COMMON = {
 
 # Material Design Icons paths used by the panel, the form fields and the sidebar (from @mdi/js 7.4.47).
 ICONS = {
+    "cash-clock": "M17.5 16.82L19.94 18.23L19.19 19.53L16 17.69V14H17.5V16.82M24 17C24 20.87 20.87 24 17 24S10 20.87 10 17C10 16.66 10.03 16.33 10.08 16H2V4H20V10.68C22.36 11.81 24 14.21 24 17M10.68 14C10.86 13.64 11.05 13.3 11.28 12.97C11.19 13 11.1 13 11 13C9.34 13 8 11.66 8 10S9.34 7 11 7 14 8.34 14 10C14 10.25 13.96 10.5 13.9 10.73C14.84 10.27 15.89 10 17 10C17.34 10 17.67 10.03 18 10.08V8C16.9 8 16 7.11 16 6H6C6 7.11 5.11 8 4 8V12C5.11 12 6 12.9 6 14H10.68M22 17C22 14.24 19.76 12 17 12S12 14.24 12 17 14.24 22 17 22 22 19.76 22 17Z",
+    "white-balance-sunny": "M3.55 19.09L4.96 20.5L6.76 18.71L5.34 17.29M12 6C8.69 6 6 8.69 6 12S8.69 18 12 18 18 15.31 18 12C18 8.68 15.31 6 12 6M20 13H23V11H20M17.24 18.71L19.04 20.5L20.45 19.09L18.66 17.29M20.45 5L19.04 3.6L17.24 5.39L18.66 6.81M13 1H11V4H13M6.76 5.39L4.96 3.6L3.55 5L5.34 6.81L6.76 5.39M1 13H4V11H1M13 20H11V23H13",
+    "solar-power-variant": "M3.33 16H11V13H4L3.33 16M13 16H20.67L20 13H13V16M21.11 18H13V22H22L21.11 18M2 22H11V18H2.89L2 22M11 8H13V11H11V8M15.76 7.21L17.18 5.79L19.3 7.91L17.89 9.33L15.76 7.21M4.71 7.91L6.83 5.79L8.24 7.21L6.12 9.33L4.71 7.91M3 2H6V4H3V2M18 2H21V4H18V2M12 7C14.76 7 17 4.76 17 2H7C7 4.76 9.24 7 12 7Z",
+    "lightbulb-on-outline": "M20,11H23V13H20V11M1,11H4V13H1V11M13,1V4H11V1H13M4.92,3.5L7.05,5.64L5.63,7.05L3.5,4.93L4.92,3.5M16.95,5.63L19.07,3.5L20.5,4.93L18.37,7.05L16.95,5.63M12,6A6,6 0 0,1 18,12C18,14.22 16.79,16.16 15,17.2V19A1,1 0 0,1 14,20H10A1,1 0 0,1 9,19V17.2C7.21,16.16 6,14.22 6,12A6,6 0 0,1 12,6M14,21V22A1,1 0 0,1 13,23H11A1,1 0 0,1 10,22V21H14M11,18H13V15.87C14.73,15.43 16,13.86 16,12A4,4 0 0,0 12,8A4,4 0 0,0 8,12C8,13.86 9.27,15.43 11,15.87V18Z",
+    "cog-play-outline": "M13.54 22H10C9.75 22 9.54 21.82 9.5 21.58L9.13 18.93C8.5 18.68 7.96 18.34 7.44 17.94L4.95 18.95C4.73 19.03 4.46 18.95 4.34 18.73L2.34 15.27C2.21 15.05 2.27 14.78 2.46 14.63L4.57 12.97L4.5 12L4.57 11L2.46 9.37C2.27 9.22 2.21 8.95 2.34 8.73L4.34 5.27C4.46 5.05 4.73 4.96 4.95 5.05L7.44 6.05C7.96 5.66 8.5 5.32 9.13 5.07L9.5 2.42C9.54 2.18 9.75 2 10 2H14C14.25 2 14.46 2.18 14.5 2.42L14.87 5.07C15.5 5.32 16.04 5.66 16.56 6.05L19.05 5.05C19.27 4.96 19.54 5.05 19.66 5.27L21.66 8.73C21.79 8.95 21.73 9.22 21.54 9.37L19.43 11L19.5 12V12.19C19 12.07 18.5 12 18 12C17.83 12 17.66 12 17.5 12.03C17.5 11.41 17.4 10.79 17.2 10.2L19.31 8.65L18.56 7.35L16.15 8.39C15.38 7.5 14.32 6.86 13.12 6.62L12.75 4H11.25L10.88 6.61C9.68 6.86 8.62 7.5 7.85 8.39L5.44 7.35L4.69 8.65L6.8 10.2C6.4 11.37 6.4 12.64 6.8 13.8L4.68 15.36L5.43 16.66L7.86 15.62C8.63 16.5 9.68 17.14 10.87 17.38L11.24 20H12.35C12.61 20.75 13 21.42 13.54 22M15.96 12.36C16 12.24 16 12.12 16 12C16 9.79 14.21 8 12 8S8 9.79 8 12 9.79 16 12 16C12.12 16 12.24 16 12.36 15.96C12.97 14.29 14.29 12.97 15.96 12.36M12 14C10.9 14 10 13.11 10 12S10.9 10 12 10 14 10.9 14 12 13.11 14 12 14M16 15V21L21 18L16 15Z",
+    "test-tube": "M7,2V4H8V18A4,4 0 0,0 12,22A4,4 0 0,0 16,18V4H17V2H7M11,16C10.4,16 10,15.6 10,15C10,14.4 10.4,14 11,14C11.6,14 12,14.4 12,15C12,15.6 11.6,16 11,16M13,12C12.4,12 12,11.6 12,11C12,10.4 12.4,10 13,10C13.6,10 14,10.4 14,11C14,11.6 13.6,12 13,12M14,7H10V4H14V7Z",
+    "test-tube-off": "M2,5.27L3.28,4L20,20.72L18.73,22L15.84,19.11C15.36,20.77 13.82,22 12,22A4,4 0 0,1 8,18V11.27L2,5.27M7,2H17V4H16V14.18L13.63,11.81C13.86,11.63 14,11.35 14,11C14,10.4 13.6,10 13,10C12.65,10 12.37,10.14 12.19,10.37L8,6.18V4H7V2M11,16C11.5,16 11.88,15.71 12,15.24L10.76,14C10.29,14.12 10,14.5 10,15C10,15.6 10.4,16 11,16M14,7V4H10V7H14Z",
     "alert-outline": "M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16",
     "arrow-up-bold-circle-outline": "M12,7L17,12H14V16H10V12H7L12,7M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20Z",
     "window-shutter": "M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9M8 12H16V14H8V12M8 15H16V17H8V15M8 18H16V20H8V18Z",
@@ -438,6 +445,8 @@ main {{ margin-left: {256 if sidebar else 0}px; }}
 ENTITIES = {
     "sensor.living_room_temperature": ("Living room temperature", "mdi:thermometer", "living_room", "27.8"),
     "sensor.living_room_co2": ("Living room CO2", "mdi:molecule-co2", "living_room", "950"),
+    "sensor.living_room_illuminance": ("Living room light", "mdi:brightness-5", "living_room", "32000"),
+    "sensor.garden_wind": ("Garden wind", "mdi:weather-windy", "garden", "12"),
     "sensor.living_room_purifier_pm2_5": ("Living room purifier PM2.5", "mdi:blur", "living_room", "47"),
     "binary_sensor.living_room_window": ("Living room window", "mdi:window-closed", "living_room", "off"),
     "climate.living_room_ac": ("Living room AC", "mdi:air-conditioner", "living_room", "cool"),
@@ -490,7 +499,14 @@ ROOMS = {
                 "closed_mode": "automatic",
             }
         ],
-        "covers": [{"entity_id": "cover.living_room_shutter", "facing": "south"}],
+        "covers": [
+            {
+                "entity_id": "cover.living_room_shutter",
+                "facing": "south",
+                "illuminance": "sensor.living_room_illuminance",
+                "wind": "sensor.garden_wind",
+            }
+        ],
         "lights": ["light.living_room", "light.sofa"],
     },
     "Bedroom": {
@@ -535,6 +551,7 @@ SAVED = {
     "quiet_start": "22:30:00",
     "quiet_end": "08:00:00",
     "control": {"display_off": "20:00:00", "display_on": "10:00:00"},
+    "tariff": "sensor.electricity_tariff",
 }
 DISCOVERED = {"rooms": rooms(["Bathroom", "Bedroom", "Living Room", "Office"]), "outdoors": [GARDEN]}
 REPORT = {
@@ -607,22 +624,39 @@ STATUS = {
             "Living Room",
             ["too_hot", "polluted_air"],
             {
-                "climate.living_room_ac": {"target": "cool"},
-                "fan.living_room_fan": {"target": "on"},
-                "fan.living_room_purifier": {"target": "purify"},
-                "cover.living_room_shutter": {"target": "shade"},
+                "climate.living_room_ac": {
+                    "target": "cool",
+                    "reason": "Cooling: the room is too warm",
+                    "reason_code": "cooling",
+                },
+                "fan.living_room_fan": {
+                    "target": "on",
+                    "reason": "Blowing: the room is warm",
+                    "reason_code": "blowing",
+                },
+                "fan.living_room_purifier": {
+                    "target": "purify",
+                    "reason": "Purifying: the air is polluted",
+                    "reason_code": "purify",
+                },
+                "cover.living_room_shutter": {
+                    "target": "shade",
+                    "reason": "Closed for the sun",
+                    "reason_code": "shade",
+                },
             },
             {"light.living_room": {"target": "100 % · 4000 K"}, "light.sofa": {"target": "100 %"}},
             temperature=27.8,
             co2=950,
             pm25=47,
+            airing={"advice": "close", "reason": "heat"},
             families=["climate", "fans", "purifiers"],
             type="living_space",
         ),
         room_status(
             "Bedroom",
             ["bad_air_outside"],
-            {"fan.bedroom_purifier": {"target": "boost"}},
+            {"fan.bedroom_purifier": {"target": "boost", "reason": "Paused until 12:55", "reason_code": "paused"}},
             {"light.bedroom": {"target": "40 % · 3000 K"}, "light.bedroom_night_light": {"target": None}},
             temperature=21.3,
             noise=64,
@@ -652,7 +686,77 @@ STATUS = {
     "central_heating": {"entity_id": "switch.central_valve", "on": False, "manual": False},
     "lighting_enabled": True,
     "lighting_phase": "day",
-    "last_notification": None,
+    "last_notification": {
+        "title": "🌡️ Living Room",
+        "message": "27.8 °C, above 27.0 °C",
+        "at": "2026-10-24T11:40:00+00:00",
+    },
+    # Today's plan from the forecast (the briefing), shown as a timeline in the Overview.
+    "day": {
+        "type": "hot",
+        "title": "Hot day · 29.0 °C",
+        "high": 29.0,
+        "low": 17.0,
+        "change": 3.0,
+        "tomorrow_high": 30.0,
+        "actions": [
+            {
+                "key": "air_morning",
+                "at": "10:00",
+                "auto": False,
+                "text": "10:00 Air the rooms now, close them before 10:00",
+            },
+            {"key": "shade", "at": None, "auto": True, "text": "The shutters follow the sun"},
+            {"key": "precool", "at": None, "auto": True, "text": "Pre-cooling: Living Room"},
+            {"key": "night_cooling", "at": "21:00", "auto": False, "text": "21:00 Open the windows to cool the home"},
+        ],
+    },
+    # Outdoors: humidity, dew point and the next days from the weather entity; the covers' weather warning.
+    "outdoor_humidity": 48,
+    "outdoor_dew_point": 10.9,
+    "forecast": [
+        {"date": f"2026-10-{24 + i}T12:00:00+00:00", "high": high, "low": low, "type": kind, "mode": mode}
+        for i, (high, low, kind, mode) in enumerate(
+            [
+                (29.0, 17.0, "hot", "home"),
+                (31.0, 18.0, "very_hot", None),
+                (27.0, 16.0, "hot", "vacation"),
+                (22.0, 13.0, "mild", "vacation"),
+                (19.0, 11.0, "mild", None),
+            ]
+        )
+    ],
+    "weather_warnings": [{"entity_id": "binary_sensor.weather_warning_wind", "on": False}],
+    # The covers' light and wind sensors; today's expensive hours; a room the flood guard holds back.
+    "outdoor_sensors": {
+        "illuminance": [{"entity_id": "sensor.living_room_illuminance", "value": 32000, "threshold": 20000}],
+        "solar": [],
+        "wind": [{"entity_id": "sensor.garden_wind", "value": 12, "threshold": 40}],
+    },
+    "expensive_spans": [["06:00", "08:00"]],
+    "expensive_ahead": [["17:00", "21:00"]],
+    "tariff_tomorrow": {"entity_id": "sensor.tariff_tomorrow", "state": "Red", "expensive": True},
+    "floods": {
+        "bedroom": {
+            "since": "2026-10-24T11:10:00+00:00",
+            "count": 6,
+            "kinds": ["co2_high", "noise_high"],
+            "severity": "warning",
+            "until": "2026-10-24T13:10:00+00:00",
+        }
+    },
+    # A learned suggestion (an alert never acknowledged), applied or dismissed from the Overview.
+    "suggestions": [
+        {
+            "id": "alert_threshold:bedroom:too_hot",
+            "type": "alert_threshold",
+            "room": "bedroom",
+            "room_name": "Bedroom",
+            "kind": "too_hot",
+            "count": 6,
+            "value": 28.0,
+        }
+    ],
     # Paused by smart_comfort.pause_control: the mini card's "On hold" line and the room tile's badge.
     "holds": [
         {
@@ -670,6 +774,13 @@ STATUS = {
 # Nothing set up yet: no room, nothing measured, the last notification of an earlier setup.
 START_STATUS = {
     **STATUS,
+    "day": None,
+    "suggestions": [],
+    "floods": {},
+    "expensive_spans": [],
+    "expensive_ahead": [],
+    "tariff_tomorrow": None,
+    "outdoor_sensors": {},
     "alerts": [],
     "outdoor_temperature": None,
     "outdoor_noise": None,
@@ -712,6 +823,9 @@ def config(options):
                 "critical_volume": const.DEFAULT_CRITICAL_VOLUME,
                 "tag": const.DEFAULT_TAG,
                 "hide_header": "off",
+                "flood_guard_count": const.DEFAULT_FLOOD_COUNT,
+                "flood_guard_minutes": const.DEFAULT_FLOOD_MINUTES,
+                "household_min_rooms": const.DEFAULT_HOUSEHOLD_ROOMS,
             },
             "alerts": const.DEFAULT_ALERTS,
             "control": const.DEFAULT_CONTROL,
@@ -912,7 +1026,7 @@ SHOTS = [
         "options": SAVED,
         "status": STATUS,
         "tab": "rooms",
-        "clicks": [(".room-toggle", "Living Room"), (".section-head", "Sensors"), (".section-head", "Devices")],
+        "clicks": [(".room-pick", "Living Room"), (".room-subtab", "Devices")],
         "height": 1300,
     },
     {
@@ -920,8 +1034,8 @@ SHOTS = [
         "options": SAVED,
         "status": STATUS,
         "tab": "rooms",
-        "clicks": [(".room-toggle", "Bedroom"), (".section-head", "Lighting")],
-        "scroll": (".section-head", "Lighting"),
+        "clicks": [(".room-pick", "Bedroom"), (".room-subtab", "Lighting")],
+        "scroll": (".room-subtab", "Lighting"),
         "height": 900,
     },
     {
@@ -1011,21 +1125,28 @@ def card_mock(status):
             "snoozes": {},
             "holds": status.get("holds", []),
             "outdoor_temperature": status["outdoor_temperature"],
+            "suggestions": status.get("suggestions", []),
         },
     )
     for room in status["rooms"]:
         slug = room["name"].lower().replace(" ", "_")
         attributes = {"room_name": room["name"], **{k: v for k, v in room.items() if k != "name"}}
         add(f"sensor.smart_comfort_{slug}", "room", (room["alerts"] or ["ok"])[0], attributes)
-    for key, on in (("notifications", True), ("control", True), ("lighting", False)):
+    if status.get("day"):
+        add("sensor.smart_comfort_day", "day", "hot", {})
+    for key, on in (("notifications", True), ("control", True), ("lighting", False), ("simulation", False)):
         add(f"switch.smart_comfort_{key}", key, "on" if on else "off", {})
     room_states = TRANSLATIONS["entity"]["sensor"]["room"]["state"]
+    day_states = TRANSLATIONS["entity"]["sensor"]["day"]["state"]
     return {
         "states": states,
         "entities": entities,
         "language": "en",
         "activity": ACTIVITY,
-        "localize": {f"component.{DOMAIN}.entity.sensor.room.state.{k}": v for k, v in room_states.items()},
+        "localize": {
+            **{f"component.{DOMAIN}.entity.sensor.room.state.{k}": v for k, v in room_states.items()},
+            **{f"component.{DOMAIN}.entity.sensor.day.state.{k}": v for k, v in day_states.items()},
+        },
     }
 
 

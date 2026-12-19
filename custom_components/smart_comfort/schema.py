@@ -181,6 +181,27 @@ COVER = {
     vol.Optional(k.CONF_WIND): vol.Any(None, cv.entity_id),
     vol.Optional(k.CONF_MAX_WIND): vol.All(NUMBER, vol.Range(min=0)),
     vol.Optional(k.CONF_PRESENCE): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_MIN_POSITION): vol.Any(None, PERCENT),
+    vol.Optional(k.CONF_MAX_POSITION): vol.Any(None, PERCENT),
+    vol.Optional(k.CONF_GLARE): vol.Any(
+        None,
+        [
+            vol.Schema(
+                {
+                    vol.Required(k.CONF_AZIMUTH): vol.All(vol.ExactSequence([AZIMUTH, AZIMUTH]), list),
+                    vol.Optional(k.CONF_MAX_ELEVATION): vol.All(NUMBER, vol.Range(min=0, max=90)),
+                    vol.Optional(k.CONF_POSITION): PERCENT,
+                }
+            )
+        ],
+    ),
+    vol.Optional(k.CONF_WINTER): vol.In(k.WINTER_MODES),
+    vol.Optional(k.CONF_FROST_BELOW): NUMBER,
+    vol.Optional(k.CONF_PREVENTIVE): MINUTES,
+    vol.Optional(k.CONF_SOLAR): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_MIN_SOLAR): vol.All(NUMBER, vol.Range(min=0)),
+    vol.Optional(k.CONF_LOCK): vol.Any(None, cv.entity_ids),
+    vol.Optional(k.CONF_LOCK_POSITION): vol.Any(None, PERCENT),
 }
 DEVICE_SECTIONS = vol.Schema(
     {
@@ -206,6 +227,7 @@ CONTROL = DEVICE_SECTIONS.extend(
         vol.Optional(k.CONF_SHOWER_RISE): vol.Any(None, vol.All(NUMBER, vol.Range(min=0, max=100))),
         vol.Optional(k.CONF_SHOWER_BOOST): MINUTES,
         vol.Optional(k.CONF_CONFIRM_TRIES): vol.All(vol.Coerce(int), vol.Range(min=0, max=10)),
+        vol.Optional(k.CONF_SIMULATION_MINUTES): MINUTES,
         vol.Optional(k.CONF_CENTRAL_HEATING): vol.Schema(
             {
                 vol.Optional(k.CONF_ENTITY_ID): vol.Any(None, cv.entity_domain(["switch", "input_boolean"])),
@@ -355,6 +377,7 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_FORECAST): vol.Any(None, cv.entity_domain("weather")),
         vol.Optional(k.CONF_DAY_CUTOFFS): vol.Any(None, cv.string, [NUMBER]),
         vol.Optional(k.CONF_TARIFF): vol.Any(None, cv.entity_id),
+        vol.Optional(k.CONF_TARIFF_TOMORROW): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_TARIFF_EXPENSIVE): vol.Any(None, cv.string, [cv.string]),
         vol.Optional(k.CONF_TARIFF_REDUCE): vol.All(NUMBER, vol.Range(min=0, max=10)),
         vol.Optional(k.CONF_TARIFF_COOL): vol.All(NUMBER, vol.Range(min=0, max=10)),

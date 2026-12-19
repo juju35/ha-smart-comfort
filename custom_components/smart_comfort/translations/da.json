@@ -71,6 +71,7 @@
           "forecast": "Prognose",
           "day_cutoffs": "Dagtyper",
           "tariff": "Eltarif",
+          "tariff_tomorrow": "Morgendagens tarif",
           "tariff_expensive": "Dyre tilstande",
           "tariff_reduce": "Dyre timer: varme",
           "tariff_cool_offset": "Dyre timer: køling",
@@ -106,6 +107,7 @@
           "forecast": "Vejrentitet, hvis prognose briefingen læser (som standard den første vejrentitet for udetemperaturen).",
           "day_cutoffs": "Forventede højeste temperaturer (°C), under hvilke en dag er kold, kølig, mild, varm; meget varm over den sidste, f.eks. 7, 15, 24, 30.",
           "tariff": "En sensor eller vælger med den aktuelle tarif (spids / lav, Tempo…), eller en binær sensor, der er tændt i de dyre timer.",
+          "tariff_tomorrow": "Valgfrit: en sensor eller et valg med morgendagens tarif (en Tempo-farve…). Ugen i Tidsplanen viser den, og efter dagsskiftet får de kommende dyre timer dens farve.",
           "tariff_expensive": "Dens tilstande, der betyder dyrt, f.eks. hp, rouge.",
           "tariff_reduce": "I de dyre timer er radiatorernes komfort- og eco-setpunkter så meget lavere.",
           "tariff_cool_offset": "I de dyre timer begynder airconditionanlæggene at køle så meget senere.",
@@ -168,7 +170,8 @@
           "display_on": "Displays tændt fra",
           "shower_rise": "Brusebad: stigning i fugtighed",
           "shower_boost": "Boost efter bad (min)",
-          "confirm_tries": "Genafsendelser af kommando"
+          "confirm_tries": "Genafsendelser af kommando",
+          "simulation_minutes": "Simuleringens varighed (min)"
         },
         "data_description": {
           "start": "Ventilatorer og luftrensere går på fuld hastighed, når en åbning åbnes, kun mellem disse tidspunkter. Begge tomme: hele dagen.",
@@ -178,7 +181,8 @@
           "display": "Slukkes i timerne „Displays slukket“ på fanen Tidsplan og under rummets lure, tændes igen bagefter.",
           "reset_at": "På dette tidspunkt går enheden tilbage til sin normale tilstand, også efter en manuel ændring (en luftrenser tilbage på auto…).",
           "shower_rise": "Fugtighedspoint inden for 10 minutter, der tyder på et brusebad: rummets affugtere (og ventilatorer med en badhastighed) boostes. Tom: fra.",
-          "confirm_tries": "En kommando, som enheden ikke viser efter 3 minutter, sendes igen, højst så mange gange; derefter nævner en reparation enheden. 0: aldrig."
+          "confirm_tries": "En kommando, som enheden ikke viser efter 3 minutter, sendes igen, højst så mange gange; derefter nævner en reparation enheden. 0: aldrig.",
+          "simulation_minutes": "Simuleringen slukker af sig selv efter denne tid. 0: til du slukker den."
         },
         "sections": {
           "climate": {
@@ -350,7 +354,16 @@
               "min_illuminance": "Lysere end",
               "wind": "Vindsensor",
               "max_wind": "Trækkes ind fra",
-              "presence": "Tilstedeværelse"
+              "presence": "Tilstedeværelse",
+              "min_position": "Laveste position (%)",
+              "max_position": "Højeste position (%)",
+              "winter": "Vintertilstand",
+              "frost_below": "Hård frost (°C)",
+              "preventive": "Forebyggende lukning (min)",
+              "solar": "Solproduktion",
+              "min_solar": "Solrigt fra (W)",
+              "lock": "Vejrlås",
+              "lock_position": "Låseposition (%)"
             },
             "data_description": {
               "position": "0 % er lukket. Tom: lukket, eller rullet ud for en markise.",
@@ -360,7 +373,16 @@
               "delay": "Minutter en betingelse skal holde, før den lukker eller åbner igen.",
               "illuminance": "Lukker kun, mens det er lysere end tærsklen (rigtig sol, ikke skyer).",
               "wind": "En markise trækkes ind fra denne vindhastighed, indtil 15 min efter den falder, også efter en ændring i hånden.",
-              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure."
+              "presence": "Bevæger sig ikke, mens dette er tændt (nogen i rummet). Heller ikke i den stille nat eller under rummets lure.",
+              "min_position": "Smart Comfort lukker den aldrig mere (planter i vindueskarmen, en udluftningsspalte). Tom: ingen grænse.",
+              "max_position": "Smart Comfort åbner den aldrig mere. Tom: ingen grænse.",
+              "winter": "Åben, mens solen står på facaden, for gratis varme, lukket efter solnedgang og i hård frost. Auto: i fyringssæsonen eller på en dag under 12 °C.",
+              "frost_below": "I vintertilstand lukket uden for solen ved denne udetemperatur eller lavere.",
+              "preventive": "På en varm dag lukket så længe før solen når facaden. 0: fra.",
+              "solar": "En solcelleeffektsensor (W), der viser, om solen skinner, i stedet for eller sammen med lysstyrken.",
+              "min_solar": "Under denne solproduktion er der ikke sol nok til at lukke.",
+              "lock": "Vejrvarslingsenheder (tændt eller orange eller rødt niveau): solafskærmningen kører til sin låseposition og bliver der.",
+              "lock_position": "Hvor den kører hen under en vejrvarsling. Tom: en markise trukket ind, et rullegardin efterladt hvor det er."
             }
           }
         }
@@ -437,7 +459,8 @@
           "heating": "Opvarmning",
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
-          "type": "Type"
+          "type": "Type",
+          "area": "Område"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {
@@ -719,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptiv belysning"
+      },
+      "simulation": {
+        "name": "Simulering"
       }
     },
     "button": {
@@ -920,7 +946,34 @@
     "day_cool": "Kølig dag",
     "day_mild": "Mild dag",
     "day_hot": "Varm dag",
-    "day_very_hot": "Meget varm dag"
+    "day_very_hot": "Meget varm dag",
+    "reason_cooling": "Køler: rummet er for varmt",
+    "reason_off_open": "Slukket: et vindue står åbent",
+    "reason_blowing": "Blæser: rummet er varmt",
+    "reason_night": "Mere stille om natten",
+    "reason_boost": "Fuld fart: et vindue er åbent",
+    "reason_purify": "Renser: luften er forurenet",
+    "reason_shower": "Forstærket efter et bad",
+    "reason_drying": "Affugter: rummet er fugtigt",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Frostbeskyttelse",
+    "reason_heat_frost_open": "Frostbeskyttelse: et vindue står åbent",
+    "reason_heat_away": "Ude, {setpoint} °C",
+    "reason_heat_off": "Slukket: ingen varme nødvendig",
+    "reason_shade": "Lukket mod solen",
+    "reason_glare": "Sænket mod blænding",
+    "reason_winter_open": "Åbnet for vintersolen",
+    "reason_winter_close": "Lukket for natten eller kulden",
+    "reason_lock": "Låst af en vejrvarsling",
+    "reason_wind": "Trukket ind på grund af vind",
+    "reason_central_on": "Tændt: et rum kalder på varme",
+    "reason_idle": "Intet at gøre",
+    "reason_manual": "Ændret i hånden: ladet være til {time}",
+    "reason_paused": "Sat på pause til {time}",
+    "reason_boosted": "Forstærket til {time}",
+    "reason_rest": "Pause efter længste drift, til {time}",
+    "reason_unresponsive": "Svarer ikke på sine kommandoer"
   },
   "exceptions": {
     "not_loaded": {

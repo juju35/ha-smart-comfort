@@ -40,7 +40,13 @@ export class SmartComfortPanelRoomDevices {
   }
 
   /** Air conditioner, fans, purifiers, dehumidifiers, heaters and covers of a room, each with its settings. */
-  _roomDevices(body, room, index) {
+  /** The devices of a room; `covers`: only its covers (true), all but them (false), or everything (null). */
+  _roomDevices(body, room, index, covers = null) {
+    if (covers === true) {
+      this._deviceList(body, room, "covers");
+      this._addChips(body, [[this._t("cover"), () => this._addItem(room, "covers")]]);
+      return;
+    }
     if (room.climate || this._shown.has(`${index}:climate`)) {
       const climate = room.climate ? this._item(room.climate) : {};
       const defaults = this._effectiveControl(room, "climate");
@@ -66,7 +72,7 @@ export class SmartComfortPanelRoomDevices {
       );
       body.append(line);
     }
-    for (const key of ["fans", "purifiers", "dehumidifiers", "heating", "covers"]) this._deviceList(body, room, key);
+    for (const key of ["fans", "purifiers", "dehumidifiers", "heating", ...(covers === false ? [] : ["covers"])]) this._deviceList(body, room, key);
     this._addChips(body, [
       ...(room.climate || this._shown.has(`${index}:climate`)
         ? []
@@ -83,7 +89,7 @@ export class SmartComfortPanelRoomDevices {
       [this._t("purifier"), () => this._addItem(room, "purifiers")],
       [this._t("dehumidifier"), () => this._addItem(room, "dehumidifiers")],
       [this._t("heater"), () => this._addItem(room, "heating")],
-      [this._t("cover"), () => this._addItem(room, "covers")],
+      ...(covers === false ? [] : [[this._t("cover"), () => this._addItem(room, "covers")]]),
     ]);
   }
 
@@ -263,9 +269,19 @@ export class SmartComfortPanelRoomDevices {
         pair([{ name: "illuminance", selector: pick("illuminance") }, { name: "min_illuminance", selector: num("lx", { step: 1000, min: 0, max: 200000 }) }]),
         pair([{ name: "wind", selector: pick("wind") }, { name: "max_wind", selector: num(this._unitOf(item?.wind) || "km/h", { step: 1, min: 0, max: 300 }) }]),
         { name: "presence", selector: pick("occupancy") },
+        ...(awning ? [] : [pair([{ name: "min_position", selector: pct }, { name: "max_position", selector: pct }])]),
+        ...(awning ? [] : [pair([{ name: "winter", selector: this._winterChoice() }, { name: "frost_below", selector: num("°C") }])]),
+        { name: "preventive", selector: minutes() },
+        pair([{ name: "solar", selector: pick("power") }, { name: "min_solar", selector: num("W", { step: 100, min: 0, max: 100000 }) }]),
+        pair([{ name: "lock", selector: pick("weather_lock", { multiple: true }) }, { name: "lock_position", selector: pct }]),
       ],
       false
     );
+  }
+
+  /** Winter mode of the covers: off, auto (the heating season or a cold day) or on. */
+  _winterChoice() {
+    return { select: { mode: "dropdown", options: ["off", "auto", "on"].map((value) => ({ value, label: this._t(`winter_${value}`) })) } };
   }
 
   _unitOf(entityId) {

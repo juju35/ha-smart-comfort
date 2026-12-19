@@ -71,6 +71,7 @@
           "forecast": "Voorspelling",
           "day_cutoffs": "Dagtypes",
           "tariff": "Stroomtarief",
+          "tariff_tomorrow": "Tarief van morgen",
           "tariff_expensive": "Dure standen",
           "tariff_reduce": "Dure uren: verwarming",
           "tariff_cool_offset": "Dure uren: koeling",
@@ -106,6 +107,7 @@
           "forecast": "Weerentiteit waarvan de briefing de voorspelling leest (standaard de eerste weerentiteit van de buitentemperatuur).",
           "day_cutoffs": "Voorspelde maxima (°C) waaronder een dag koud, fris, zacht, warm is; heel warm boven de laatste, bijv. 7, 15, 24, 30.",
           "tariff": "Een sensor of keuzelijst met het huidige tarief (piek / dal, Tempo…), of een binaire sensor die aan is tijdens de dure uren.",
+          "tariff_tomorrow": "Optioneel: een sensor of selectie met het tarief van morgen (een Tempo-kleur…). De week van het Schema toont het, en na de dagwissel nemen de komende dure uren zijn kleur aan.",
           "tariff_expensive": "Zijn standen die duur betekenen, bijv. hp, rouge.",
           "tariff_reduce": "Tijdens de dure uren liggen de comfort- en eco-setpoints van de verwarming zoveel lager.",
           "tariff_cool_offset": "Tijdens de dure uren beginnen de airco's zoveel later met koelen.",
@@ -168,7 +170,8 @@
           "display_on": "Displays aan vanaf",
           "shower_rise": "Douche: stijging van de vochtigheid",
           "shower_boost": "Doucheboost (min)",
-          "confirm_tries": "Opdracht opnieuw sturen"
+          "confirm_tries": "Opdracht opnieuw sturen",
+          "simulation_minutes": "Duur van de simulatie (min)"
         },
         "data_description": {
           "start": "Ventilatoren en luchtreinigers gaan alleen tussen deze tijden op volle snelheid als een opening opengaat. Beide leeg: de hele dag.",
@@ -178,7 +181,8 @@
           "display": "Uitgeschakeld in de uren \"Displays uit\" van het tabblad Planning en tijdens de dutjes van de kamer, daarna weer aan.",
           "reset_at": "Op dit tijdstip gaat het apparaat terug naar zijn normale toestand, ook na een handmatige wijziging (een luchtreiniger terug op auto…).",
           "shower_rise": "Vochtigheidspunten binnen 10 minuten die op een douche wijzen: de ontvochtigers van de ruimte (en ventilatoren met een douchesnelheid) krijgen een boost. Leeg: uit.",
-          "confirm_tries": "Een opdracht die het apparaat na 3 minuten niet toont, wordt opnieuw gestuurd, hooguit zo vaak; daarna noemt een reparatie het apparaat. 0: nooit."
+          "confirm_tries": "Een opdracht die het apparaat na 3 minuten niet toont, wordt opnieuw gestuurd, hooguit zo vaak; daarna noemt een reparatie het apparaat. 0: nooit.",
+          "simulation_minutes": "De simulatie gaat na deze tijd vanzelf uit. 0: tot u haar uitzet."
         },
         "sections": {
           "climate": {
@@ -350,7 +354,16 @@
               "min_illuminance": "Lichter dan",
               "wind": "Windsensor",
               "max_wind": "Intrekken vanaf",
-              "presence": "Aanwezigheid"
+              "presence": "Aanwezigheid",
+              "min_position": "Laagste stand (%)",
+              "max_position": "Hoogste stand (%)",
+              "winter": "Wintermodus",
+              "frost_below": "Strenge kou (°C)",
+              "preventive": "Preventief sluiten (min)",
+              "solar": "Zonne-opbrengst",
+              "min_solar": "Zonnig vanaf (W)",
+              "lock": "Weervergrendeling",
+              "lock_position": "Vergrendelstand (%)"
             },
             "data_description": {
               "position": "0 % is dicht. Leeg: dicht, of uitgerold voor een zonnescherm.",
@@ -360,7 +373,16 @@
               "delay": "Minuten dat een voorwaarde moet aanhouden voor het sluit of weer opent.",
               "illuminance": "Sluit alleen zolang het lichter is dan de drempel (echte zon, geen wolken).",
               "wind": "Een zonnescherm wordt vanaf deze windsnelheid ingetrokken, tot 15 min nadat die zakt, ook na een wijziging met de hand.",
-              "presence": "Beweegt niet zolang dit aan is (iemand in de kamer). Ook niet tijdens de rustige nacht of de dutjes van de kamer."
+              "presence": "Beweegt niet zolang dit aan is (iemand in de kamer). Ook niet tijdens de rustige nacht of de dutjes van de kamer.",
+              "min_position": "Smart Comfort sluit hem nooit verder (planten op de vensterbank, een ventilatiekier). Leeg: geen grens.",
+              "max_position": "Smart Comfort opent hem nooit verder. Leeg: geen grens.",
+              "winter": "Open zolang de zon op de gevel staat voor gratis warmte, dicht na zonsondergang en bij strenge kou. Auto: in het stookseizoen, of op een dag onder 12 °C.",
+              "frost_below": "In de wintermodus dicht buiten de zon bij deze buitentemperatuur of lager.",
+              "preventive": "Op een warme dag zo lang dicht voordat de zon de gevel bereikt. 0: uit.",
+              "solar": "Een zonnevermogensensor (W) die aangeeft of de zon schijnt, in plaats van of naast de lichtsterkte.",
+              "min_solar": "Onder deze zonne-opbrengst is het niet zonnig genoeg om te sluiten.",
+              "lock": "Weerwaarschuwingsentiteiten (aan, of code oranje of rood): de zonwering gaat naar haar vergrendelstand en blijft daar.",
+              "lock_position": "Waar hij heen gaat bij een weerwaarschuwing. Leeg: een zonnescherm ingetrokken, een rolluik blijft waar het is."
             }
           }
         }
@@ -437,7 +459,8 @@
           "heating": "Verwarming",
           "dehumidifiers": "Ontvochtigers",
           "lights": "Lampen",
-          "type": "Type"
+          "type": "Type",
+          "area": "Ruimte"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
         "sections": {
@@ -719,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptieve verlichting"
+      },
+      "simulation": {
+        "name": "Simulatie"
       }
     },
     "button": {
@@ -920,7 +946,34 @@
     "day_cool": "Frisse dag",
     "day_mild": "Zachte dag",
     "day_hot": "Warme dag",
-    "day_very_hot": "Heel warme dag"
+    "day_very_hot": "Heel warme dag",
+    "reason_cooling": "Koelt: de ruimte is te warm",
+    "reason_off_open": "Uit: een raam blijft open",
+    "reason_blowing": "Blaast: de ruimte is warm",
+    "reason_night": "Stiller voor de nacht",
+    "reason_boost": "Volle kracht: een raam staat open",
+    "reason_purify": "Zuivert: de lucht is vervuild",
+    "reason_shower": "Versterkt na een douche",
+    "reason_drying": "Ontvochtigt: de ruimte is vochtig",
+    "reason_heat_comfort": "Comfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Vorstbeveiliging",
+    "reason_heat_frost_open": "Vorstbeveiliging: een raam blijft open",
+    "reason_heat_away": "Afwezig, {setpoint} °C",
+    "reason_heat_off": "Uit: geen verwarming nodig",
+    "reason_shade": "Dicht tegen de zon",
+    "reason_glare": "Verlaagd tegen verblinding",
+    "reason_winter_open": "Open voor de winterzon",
+    "reason_winter_close": "Dicht voor de nacht of de kou",
+    "reason_lock": "Vergrendeld door een weerwaarschuwing",
+    "reason_wind": "Ingetrokken door de wind",
+    "reason_central_on": "Aan: een ruimte vraagt warmte",
+    "reason_idle": "Niets te doen",
+    "reason_manual": "Met de hand gewijzigd: met rust gelaten tot {time}",
+    "reason_paused": "Gepauzeerd tot {time}",
+    "reason_boosted": "Versterkt tot {time}",
+    "reason_rest": "Pauze na de langste looptijd, tot {time}",
+    "reason_unresponsive": "Reageert niet op zijn opdrachten"
   },
   "exceptions": {
     "not_loaded": {

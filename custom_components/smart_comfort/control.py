@@ -43,8 +43,11 @@ from .const import (
     KIND_POLLUTED,
     KIND_TOO_COLD,
     KIND_TOO_HOT,
+    LOCK_STATES,
     SHOWER_WINDOW,
     WIND_HOLD,
+    WINTER_AUTO,
+    WINTER_ON,
 )
 
 TARGET_COOL = "cool"
@@ -80,6 +83,15 @@ TARGET_SHADE_OPEN = "shade_open"
 TARGET_RESTORE = "restore"
 TARGET_WIND = "wind"
 SHADING = frozenset({TARGET_SHADE, TARGET_SHADE_OPEN})
+# Lowered for the glare of a low sun (put back afterwards, as the solar protection); opened for the winter sun, closed
+# for the night or the hard cold (left so once the winter is over); held for a weather warning.
+TARGET_GLARE = "glare"
+TARGET_WINTER_OPEN = "winter_open"
+TARGET_WINTER_CLOSE = "winter_close"
+TARGET_LOCK = "lock"
+RESTORED = SHADING | {TARGET_GLARE}
+# The sun's mean course (degrees of azimuth an hour), for the preventive closing before it reaches a facade.
+SUN_DEGREES_PER_HOUR = 15.0
 # What a climate entity does while it really heats: heating, or preheating (thermostats that anticipate).
 HEATING_ACTIONS = frozenset({"heating", "preheating"})
 # The central heating switch: on while a heater heats, off once none has for its off_delay.
@@ -270,6 +282,9 @@ class RoomContext:
     # to the heaters' comfort and eco setpoints (expensive hours: lower).
     cool_offset: float = 0.0
     heat_offset: float = 0.0
+    # Winter for the covers in auto (the heating season, or a cold day), and a hot day forecast (preventive closing).
+    winter: bool = False
+    hot_day: bool = False
 
 
 @dataclass
@@ -586,7 +601,7 @@ class Controller:
         calm = _calm()
         if isinstance(dev, CoverDevice):
             # Closed for the sun: back to its position before. Retracted for the wind: left so.
-            if driven not in SHADING or (state := states.get(dev.entity_id)) is None:
+            if driven not in RESTORED or (state := states.get(dev.entity_id)) is None:
                 return None
             return self._cover_restore(dev, state)
         if isinstance(dev, DehumidifierDevice):
@@ -1707,7 +1722,7 @@ class Controller:
         if state is None or not state.available:
             return []
         decision = self._cover(dev, room, ctx, now, state, held)
-        if decision is not None and decision[0] == TARGET_WIND:
+        if decision is not None and decision[0] in (TARGET_WIND, TARGET_LOCK):
             # Retracted for the wind whatever was done by hand, before or during the wind: an awning out in a gust is
             # damaged. One deployed again since it was retracted gets the command again.
             self.overrides.pop(dev.entity_id, None)
@@ -1724,6 +1739,11 @@ class Controller:
         # Closed by Smart Comfort, even when a command failed (target forgotten, held for a retry).
         driven = self.targets.get(entity_id) or (retry[0] if retry else None)
         shading = driven in SHADING
+        restored = driven in RESTORED
+        if any(ctx.values.get(e) in LOCK_STATES for e in dev.lock):
+            # A weather warning: to its safe position (an awning retracted), held there; else left where it is.
+            position = dev.lock_position if dev.lock_position is not None else (0 if state.awning else None)
+            return None if position is None else self._cover_decision(entity_id, TARGET_LOCK, position)
         wind = _number(ctx.values.get(dev.wind)) if dev.wind else None
         if wind is not None and wind >= dev.max_wind:
             self.wind_until[entity_id] = now + timedelta(minutes=WIND_HOLD)
@@ -1736,30 +1756,39 @@ class Controller:
         # The quiet night, a nap, someone in the room: it doesn't move.
         if held or (dev.presence and ctx.values.get(dev.presence) in PRESENT_STATES):
             return None
-        want = self._wants_shade(dev, ctx, shading)
+        heat = self._wants_shade(dev, ctx, shading)
+        glare = None if state.awning else self._glare(dev, ctx, driven == TARGET_GLARE)
+        want = True if glare is not None else heat
         if want is None:
-            return None
+            return self._winter(dev, room, ctx, state, driven)
         mark = self.cover_want.get(entity_id)
         if mark is None or mark[0] != want:
             mark = self.cover_want[entity_id] = (want, now)
+        saved = self.before_boost.get(entity_id) or {}
+        if not want and not restored and not saved.get(RESTORE_PENDING):
+            self.before_boost.pop(entity_id, None)  # A position kept from before a manual change: stale.
+            return self._winter(dev, room, ctx, state, driven)  # Nothing to put back: no delay to wait.
         if now - mark[1] < timedelta(minutes=dev.delay):
             return None
-        saved = self.before_boost.get(entity_id) or {}
         if not want:
-            if shading or saved.get(RESTORE_PENDING):
-                # Back to its position before; again when that command failed or could not be sent (its target lost).
-                return self._cover_restore(dev, state)
-            self.before_boost.pop(entity_id, None)  # A position kept from before a manual change: stale.
-            return None
+            # Back to its position before; again when that command failed or could not be sent (its target lost).
+            if (winter := self._winter(dev, room, ctx, state, driven)) is not None:
+                self.before_boost.pop(entity_id, None)
+                return winter  # The winter mode decides from here.
+            return self._cover_restore(dev, state)
         protect = dev.position if dev.position is not None else (100 if state.awning else 0)
+        if not heat:
+            protect = glare  # type: ignore[assignment]  # Lowered for the glare only.
+        elif glare is not None:
+            protect = min(protect, glare)
         behind = dev.openings or room.openings
         if not state.awning and any(e in ctx.open_entities for e in behind):
             if dev.open_position is None:
                 return None  # Doesn't move while an opening is open behind it.
             target, position = TARGET_SHADE_OPEN, max(protect, dev.open_position)
         else:
-            target, position = TARGET_SHADE, protect
-        if not shading:
+            target, position = (TARGET_SHADE if heat else TARGET_GLARE), protect
+        if not restored:
             # Its position before the protection, put back when it ends (taken once: not by a change of target). A
             # restore still pending is no longer: the cover shades again from where it is.
             saved = {k: v for k, v in saved.items() if k != RESTORE_PENDING} or {
@@ -1772,19 +1801,38 @@ class Controller:
         return self._cover_decision(entity_id, target, position, info=info)
 
     @staticmethod
-    def _wants_shade(dev: CoverDevice, ctx: RoomContext, shading: bool) -> bool | None:
-        """The cover should shade: the sun on its facade, bright (with an illuminance sensor) and warm, outdoors from
-        close_above or in the room from room_above; held until below open_below and room_above minus the gap.
-        None: not known."""
+    def _bright(dev: CoverDevice, ctx: RoomContext, shading: bool) -> bool:
+        """Sunny enough by its illuminance sensor and its solar production sensor (unknown or none: yes)."""
+        ratio = ILLUMINANCE_RATIO if shading else 1
+        lux = _number(ctx.values.get(dev.illuminance)) if dev.illuminance else None
+        if lux is not None and lux < dev.min_illuminance * ratio:
+            return False
+        solar = _number(ctx.values.get(dev.solar)) if dev.solar else None
+        return solar is None or solar >= dev.min_solar * ratio
+
+    @staticmethod
+    def _approaching(dev: CoverDevice, azimuth: float) -> bool:
+        """The sun reaches its facade within `preventive` minutes (by its mean course)."""
+        if not dev.preventive or dev.azimuth is None:
+            return False
+        ahead = (dev.azimuth[0] - azimuth) % 360
+        return 0 < ahead <= SUN_DEGREES_PER_HOUR * dev.preventive / 60
+
+    @classmethod
+    def _wants_shade(cls, dev: CoverDevice, ctx: RoomContext, shading: bool) -> bool | None:
+        """The cover should shade: the sun on its facade, bright (illuminance or solar production sensor) and warm,
+        outdoors from close_above or in the room from room_above; held until below open_below and room_above minus the
+        gap. On a hot day, `preventive` minutes before the sun reaches the facade too. None: not known."""
         elevation, azimuth = ctx.sun_elevation, ctx.sun_azimuth
         if elevation is None or (dev.azimuth is not None and azimuth is None):
             return None
+        if ctx.hot_day and elevation >= 0 and azimuth is not None and cls._approaching(dev, azimuth):
+            return True  # A hot day: closed before the sun gets there.
         if elevation < dev.min_elevation - (ELEVATION_HYSTERESIS if shading else 0):
             return False
         if azimuth is not None and not dev.faces(azimuth):
             return False
-        lux = _number(ctx.values.get(dev.illuminance)) if dev.illuminance else None
-        if lux is not None and lux < dev.min_illuminance * (ILLUMINANCE_RATIO if shading else 1):
+        if not cls._bright(dev, ctx, shading):
             return False
         outdoor, room = ctx.outdoor, ctx.temperature
         hot = []
@@ -1795,6 +1843,34 @@ class Controller:
         if not hot:
             return None
         return any(hot)
+
+    def _glare(self, dev: CoverDevice, ctx: RoomContext, glaring: bool) -> int | None:
+        """The position its glare zones want (the lowest), while the sun is in one and bright; None: no glare."""
+        elevation, azimuth = ctx.sun_elevation, ctx.sun_azimuth
+        if not dev.glare or elevation is None or azimuth is None or not self._bright(dev, ctx, glaring):
+            return None
+        return min((g.position for g in dev.glare if g.reaches(azimuth, elevation)), default=None)
+
+    def _winter(self, dev: CoverDevice, room: Room, ctx: RoomContext, state: DeviceState, driven: str | None) -> Any:
+        """Winter mode (not for an awning): opened while the sun is on its facade (free heat), closed after sunset and
+        in hard cold out of the sun (insulation), opened again in the morning. None: left as it is."""
+        on = dev.winter == WINTER_ON or (dev.winter == WINTER_AUTO and ctx.winter)
+        elevation, azimuth = ctx.sun_elevation, ctx.sun_azimuth
+        if not on or state.awning or elevation is None:
+            return None
+        sunny = (
+            elevation >= dev.min_elevation
+            and (azimuth is None or dev.faces(azimuth))
+            and self._bright(dev, ctx, driven == TARGET_WINTER_OPEN)
+        )
+        frost = ctx.outdoor is not None and ctx.outdoor <= dev.frost_below
+        if elevation < 0 or (frost and not sunny):
+            if any(e in ctx.open_entities for e in dev.openings or room.openings):
+                return None  # Not closed on an open window.
+            return self._cover_decision(dev.entity_id, TARGET_WINTER_CLOSE, 0)
+        if sunny or driven == TARGET_WINTER_CLOSE:
+            return self._cover_decision(dev.entity_id, TARGET_WINTER_OPEN, 100)
+        return None
 
     def _cover_restore(self, dev: CoverDevice, state: DeviceState) -> Any:
         """Back to the position it had before the protection: open (retracted for an awning) when not known."""
@@ -1814,8 +1890,11 @@ class Controller:
         saved: dict[str, Any] | None = None,
         info: dict[str, Any] | None = None,
     ) -> Any:
-        """`saved`: the position before the protection that this restores (dropped once applied, kept for a retry)."""
+        """`saved`: the position before the protection that this restores (dropped once applied, kept for a retry).
+        The position is kept within the cover's limits, except to retract it for the wind or a weather warning."""
         restoring = target == TARGET_RESTORE
+        if isinstance(dev := self._index.get(entity_id), CoverDevice) and target not in (TARGET_WIND, TARGET_LOCK):
+            position = dev.clamp(position)
 
         def commands(state: DeviceState) -> list[Command]:
             if restoring:

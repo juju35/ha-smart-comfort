@@ -71,6 +71,7 @@
           "forecast": "Previsão",
           "day_cutoffs": "Tipos de dia",
           "tariff": "Tarifa elétrica",
+          "tariff_tomorrow": "Tarifa de amanhã",
           "tariff_expensive": "Estados caros",
           "tariff_reduce": "Horas caras: aquecimento",
           "tariff_cool_offset": "Horas caras: arrefecimento",
@@ -106,6 +107,7 @@
           "forecast": "Entidade meteorológica cuja previsão o resumo lê (por omissão a primeira entidade meteorológica da temperatura exterior).",
           "day_cutoffs": "Máximas previstas (°C) abaixo das quais um dia é frio, fresco, ameno, quente; muito quente acima da última, p. ex. 7, 15, 24, 30.",
           "tariff": "Um sensor ou seletor com a tarifa atual (ponta / vazio, Tempo…), ou um sensor binário ligado nas horas caras.",
+          "tariff_tomorrow": "Opcional: um sensor ou seleção com a tarifa de amanhã (uma cor Tempo…). A semana do Horário mostra-a e, depois da mudança de dia, as horas caras seguintes tomam a sua cor.",
           "tariff_expensive": "Os seus estados que significam caro, p. ex. hp, rouge.",
           "tariff_reduce": "Nas horas caras, as temperaturas conforto e eco dos aquecedores baixam nesta medida.",
           "tariff_cool_offset": "Nas horas caras, os ares condicionados começam a arrefecer mais tarde nesta medida.",
@@ -168,7 +170,8 @@
           "display_on": "Ecrãs ligados a partir das",
           "shower_rise": "Duche: subida de humidade",
           "shower_boost": "Reforço após o duche (min)",
-          "confirm_tries": "Reenvios do comando"
+          "confirm_tries": "Reenvios do comando",
+          "simulation_minutes": "Duração da simulação (min)"
         },
         "data_description": {
           "start": "As ventoinhas e os purificadores passam para a velocidade máxima quando uma abertura se abre só entre estas horas. Ambos vazios: todo o dia.",
@@ -178,7 +181,8 @@
           "display": "Desligado nas horas \"Ecrãs desligados\" do separador Horário e durante as sestas da divisão, ligado de novo depois.",
           "reset_at": "A esta hora o dispositivo volta ao seu estado normal, mesmo após uma alteração à mão (um purificador de volta ao automático…).",
           "shower_rise": "Pontos de humidade ganhos em 10 minutos que indicam um duche: os desumidificadores da divisão (e as ventoinhas com velocidade de duche) são reforçados. Vazio: desligado.",
-          "confirm_tries": "Um comando que o dispositivo não mostra ao fim de 3 minutos é enviado de novo, no máximo este número de vezes; depois uma reparação indica o dispositivo. 0: nunca."
+          "confirm_tries": "Um comando que o dispositivo não mostra ao fim de 3 minutos é enviado de novo, no máximo este número de vezes; depois uma reparação indica o dispositivo. 0: nunca.",
+          "simulation_minutes": "A simulação desliga-se sozinha ao fim deste tempo. 0: até a desligar."
         },
         "sections": {
           "climate": {
@@ -350,7 +354,16 @@
               "min_illuminance": "Mais luminoso que",
               "wind": "Sensor de vento",
               "max_wind": "Recolher a partir de",
-              "presence": "Presença"
+              "presence": "Presença",
+              "min_position": "Posição mínima (%)",
+              "max_position": "Posição máxima (%)",
+              "winter": "Modo inverno",
+              "frost_below": "Frio intenso (°C)",
+              "preventive": "Fecho preventivo (min)",
+              "solar": "Produção solar",
+              "min_solar": "Ensolarado a partir de (W)",
+              "lock": "Bloqueio meteorológico",
+              "lock_position": "Posição de bloqueio (%)"
             },
             "data_description": {
               "position": "0 % é fechado. Vazio: fechado, ou aberto para um toldo.",
@@ -360,7 +373,16 @@
               "delay": "Minutos que uma condição deve durar antes de fechar ou reabrir.",
               "illuminance": "Só fecha enquanto houver mais luz que o limiar (sol a sério, não nuvens).",
               "wind": "Um toldo é recolhido a partir desta velocidade do vento, até 15 min depois de baixar, mesmo após uma alteração à mão.",
-              "presence": "Não se mexe enquanto isto estiver ligado (alguém na divisão). Nem durante a noite calma ou as sestas da divisão."
+              "presence": "Não se mexe enquanto isto estiver ligado (alguém na divisão). Nem durante a noite calma ou as sestas da divisão.",
+              "min_position": "O Smart Comfort nunca a fecha mais (plantas no parapeito, uma fresta de arejamento). Vazio: sem limite.",
+              "max_position": "O Smart Comfort nunca a abre mais. Vazio: sem limite.",
+              "winter": "Aberta enquanto o sol está na fachada para calor gratuito, fechada após o pôr do sol e com frio intenso. Auto: na época de aquecimento, ou num dia abaixo de 12 °C.",
+              "frost_below": "No modo inverno, fechada fora do sol a esta temperatura exterior ou abaixo.",
+              "preventive": "Num dia quente, fechada este tempo antes de o sol chegar à fachada. 0: desligado.",
+              "solar": "Um sensor de potência solar (W) que indica se há sol, em vez da luminosidade ou junto com ela.",
+              "min_solar": "Abaixo desta produção solar não há sol suficiente para fechar.",
+              "lock": "Entidades de aviso meteorológico (ligadas, ou nível laranja ou vermelho): o estore vai para a posição de bloqueio e fica lá.",
+              "lock_position": "Para onde vai durante um aviso meteorológico. Vazio: um toldo recolhido, um estore deixado onde está."
             }
           }
         }
@@ -437,7 +459,8 @@
           "heating": "Aquecimento",
           "dehumidifiers": "Desumidificadores",
           "lights": "Luzes",
-          "type": "Tipo"
+          "type": "Tipo",
+          "area": "Área"
         },
         "description": "Sensores e dispositivos da divisão. Deixe vazio o que ela não tem.",
         "sections": {
@@ -719,6 +742,9 @@
       },
       "lighting": {
         "name": "Iluminação adaptativa"
+      },
+      "simulation": {
+        "name": "Simulação"
       }
     },
     "button": {
@@ -920,7 +946,34 @@
     "day_cool": "Dia fresco",
     "day_mild": "Dia ameno",
     "day_hot": "Dia quente",
-    "day_very_hot": "Dia muito quente"
+    "day_very_hot": "Dia muito quente",
+    "reason_cooling": "A arrefecer: a divisão está demasiado quente",
+    "reason_off_open": "Desligado: uma janela continua aberta",
+    "reason_blowing": "A ventilar: a divisão está quente",
+    "reason_night": "Mais silencioso para a noite",
+    "reason_boost": "No máximo: uma janela está aberta",
+    "reason_purify": "A purificar: o ar está poluído",
+    "reason_shower": "Reforçado após um duche",
+    "reason_drying": "A desumidificar: a divisão está húmida",
+    "reason_heat_comfort": "Conforto, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Anticongelamento",
+    "reason_heat_frost_open": "Anticongelamento: uma janela continua aberta",
+    "reason_heat_away": "Ausente, {setpoint} °C",
+    "reason_heat_off": "Desligado: não é preciso aquecer",
+    "reason_shade": "Fechado contra o sol",
+    "reason_glare": "Baixado contra o encandeamento",
+    "reason_winter_open": "Aberto para o sol de inverno",
+    "reason_winter_close": "Fechado para a noite ou o frio",
+    "reason_lock": "Bloqueado por um aviso meteorológico",
+    "reason_wind": "Recolhido por causa do vento",
+    "reason_central_on": "Ligado: uma divisão pede calor",
+    "reason_idle": "Nada a fazer",
+    "reason_manual": "Alterado à mão: deixado em paz até às {time}",
+    "reason_paused": "Em pausa até às {time}",
+    "reason_boosted": "Reforçado até às {time}",
+    "reason_rest": "Em pausa após o funcionamento máximo, até às {time}",
+    "reason_unresponsive": "Não responde aos comandos"
   },
   "exceptions": {
     "not_loaded": {

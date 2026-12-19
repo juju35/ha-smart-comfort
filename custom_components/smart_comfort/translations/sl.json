@@ -71,6 +71,7 @@
           "forecast": "Napoved",
           "day_cutoffs": "Vrste dni",
           "tariff": "Tarifa elektrike",
+          "tariff_tomorrow": "Jutrišnja tarifa",
           "tariff_expensive": "Draga stanja",
           "tariff_reduce": "Dragi časi: ogrevanje",
           "tariff_cool_offset": "Dragi časi: hlajenje",
@@ -106,6 +107,7 @@
           "forecast": "Vremenska entiteta, katere napoved bere povzetek (privzeto prva vremenska entiteta zunanje temperature).",
           "day_cutoffs": "Napovedane najvišje temperature (°C), pod katerimi je dan hladen, svež, mil, topel; zelo topel nad zadnjo, npr. 7, 15, 24, 30.",
           "tariff": "Senzor ali izbira s trenutno tarifo (višja / nižja, Tempo…) ali binarni senzor, vklopljen v dragih urah.",
+          "tariff_tomorrow": "Neobvezno: senzor ali izbira z jutrišnjo tarifo (barva Tempo…). Teden v Urniku jo prikaže, po menjavi dneva pa naslednje drage ure prevzamejo njeno barvo.",
           "tariff_expensive": "Njegova stanja, ki pomenijo drago, npr. hp, rouge.",
           "tariff_reduce": "V dragih urah so nastavljene vrednosti udobje in eko radiatorjev toliko nižje.",
           "tariff_cool_offset": "V dragih urah klimatske naprave začnejo hladiti toliko pozneje.",
@@ -168,7 +170,8 @@
           "display_on": "Zasloni vklopljeni od",
           "shower_rise": "Prha: porast vlažnosti",
           "shower_boost": "Okrepitev po prhanju (min)",
-          "confirm_tries": "Ponovna pošiljanja ukaza"
+          "confirm_tries": "Ponovna pošiljanja ukaza",
+          "simulation_minutes": "Trajanje simulacije (min)"
         },
         "data_description": {
           "start": "Ventilatorji in čistilniki preklopijo na polno hitrost ob odprtju okna ali vrat le med temi urami. Obe prazni: ves dan.",
@@ -178,7 +181,8 @@
           "display": "Izklopi se v urah »Zasloni izklopljeni« na zavihku Urnik in med dremeži v prostoru, nato se znova vklopi.",
           "reset_at": "Ob tej uri se naprava vrne v običajno stanje, tudi po ročni spremembi (čistilnik nazaj na samodejno…).",
           "shower_rise": "Točke vlažnosti v 10 minutah, ki kažejo na prhanje: razvlaževalniki prostora (in ventilatorji s hitrostjo za prho) delujejo okrepljeno. Prazno: izklopljeno.",
-          "confirm_tries": "Ukaz, ki ga naprava po 3 minutah ne pokaže, se pošlje znova, največ tolikokrat; nato popravilo navede napravo. 0: nikoli."
+          "confirm_tries": "Ukaz, ki ga naprava po 3 minutah ne pokaže, se pošlje znova, največ tolikokrat; nato popravilo navede napravo. 0: nikoli.",
+          "simulation_minutes": "Simulacija se po tem času sama izklopi. 0: dokler je ne izklopite."
         },
         "sections": {
           "climate": {
@@ -350,7 +354,16 @@
               "min_illuminance": "Svetleje od",
               "wind": "Senzor vetra",
               "max_wind": "Zloži od",
-              "presence": "Prisotnost"
+              "presence": "Prisotnost",
+              "min_position": "Najnižji položaj (%)",
+              "max_position": "Najvišji položaj (%)",
+              "winter": "Zimski način",
+              "frost_below": "Hud mraz (°C)",
+              "preventive": "Preventivno zapiranje (min)",
+              "solar": "Sončna proizvodnja",
+              "min_solar": "Sončno od (W)",
+              "lock": "Vremenska zapora",
+              "lock_position": "Položaj zapore (%)"
             },
             "data_description": {
               "position": "0 % je spuščena. Prazno: spuščena, tenda razprta.",
@@ -360,7 +373,16 @@
               "delay": "Minute, ki jih mora pogoj trajati pred spuščanjem ali dviganjem.",
               "illuminance": "Spusti se le, dokler je svetleje od praga (pravo sonce, ne oblaki).",
               "wind": "Tenda se zloži od te hitrosti vetra, do 15 min po tem, ko oslabi, tudi po ročni spremembi.",
-              "presence": "Ne premika se, dokler je to vklopljeno (nekdo v prostoru). Niti med mirno nočjo ali dremeži v prostoru."
+              "presence": "Ne premika se, dokler je to vklopljeno (nekdo v prostoru). Niti med mirno nočjo ali dremeži v prostoru.",
+              "min_position": "Smart Comfort je nikoli ne zapre bolj (rastline na polici, reža za zračenje). Prazno: brez omejitve.",
+              "max_position": "Smart Comfort je nikoli ne odpre bolj. Prazno: brez omejitve.",
+              "winter": "Odprta, dokler je sonce na fasadi, zaradi brezplačne toplote, zaprta po sončnem zahodu in v hudem mrazu. Samodejno: v ogrevalni sezoni ali na dan pod 12 °C.",
+              "frost_below": "V zimskem načinu zaprta zunaj sonca pri tej zunanji temperaturi ali nižji.",
+              "preventive": "Na vroč dan zaprta toliko časa, preden sonce doseže fasado. 0: izklopljeno.",
+              "solar": "Senzor sončne moči (W), ki kaže, ali sije sonce, namesto osvetljenosti ali skupaj z njo.",
+              "min_solar": "Pod to sončno proizvodnjo ni dovolj sonca za zapiranje.",
+              "lock": "Entitete vremenskih opozoril (vklopljene ali oranžna ali rdeča stopnja): senčilo gre v položaj zapore in tam ostane.",
+              "lock_position": "Kam gre med vremenskim opozorilom. Prazno: tenda uvlečena, roleta ostane, kjer je."
             }
           }
         }
@@ -437,7 +459,8 @@
           "heating": "Ogrevanje",
           "dehumidifiers": "Razvlaževalniki",
           "lights": "Luči",
-          "type": "Vrsta"
+          "type": "Vrsta",
+          "area": "Območje"
         },
         "description": "Tipala in naprave prostora. Pustite prazno, česar nima.",
         "sections": {
@@ -719,6 +742,9 @@
       },
       "lighting": {
         "name": "Prilagodljiva razsvetljava"
+      },
+      "simulation": {
+        "name": "Simulacija"
       }
     },
     "button": {
@@ -920,7 +946,34 @@
     "day_cool": "Svež dan",
     "day_mild": "Mil dan",
     "day_hot": "Topel dan",
-    "day_very_hot": "Zelo topel dan"
+    "day_very_hot": "Zelo topel dan",
+    "reason_cooling": "Hladi: v prostoru je pretoplo",
+    "reason_off_open": "Izklopljeno: okno ostaja odprto",
+    "reason_blowing": "Piha: v prostoru je toplo",
+    "reason_night": "Tišje za noč",
+    "reason_boost": "S polno močjo: okno je odprto",
+    "reason_purify": "Čisti: zrak je onesnažen",
+    "reason_shower": "Okrepljeno po prhanju",
+    "reason_drying": "Razvlažuje: prostor je vlažen",
+    "reason_heat_comfort": "Udobje, {setpoint} °C",
+    "reason_heat_eco": "Eko, {setpoint} °C",
+    "reason_heat_frost": "Zaščita pred zmrzaljo",
+    "reason_heat_frost_open": "Zaščita pred zmrzaljo: okno ostaja odprto",
+    "reason_heat_away": "Odsotnost, {setpoint} °C",
+    "reason_heat_off": "Izklopljeno: ogrevanje ni potrebno",
+    "reason_shade": "Zaprta zaradi sonca",
+    "reason_glare": "Spuščena proti bleščanju",
+    "reason_winter_open": "Odprta za zimsko sonce",
+    "reason_winter_close": "Zaprta za noč ali mraz",
+    "reason_lock": "Zaklenjena zaradi vremenskega opozorila",
+    "reason_wind": "Uvlečena zaradi vetra",
+    "reason_central_on": "Vklopljeno: prostor potrebuje toploto",
+    "reason_idle": "Nič za narediti",
+    "reason_manual": "Spremenjeno ročno: pri miru do {time}",
+    "reason_paused": "Začasno ustavljeno do {time}",
+    "reason_boosted": "Okrepljeno do {time}",
+    "reason_rest": "Počitek po najdaljšem delovanju, do {time}",
+    "reason_unresponsive": "Se ne odziva na ukaze"
   },
   "exceptions": {
     "not_loaded": {

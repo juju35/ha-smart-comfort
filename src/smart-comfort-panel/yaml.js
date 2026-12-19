@@ -29,6 +29,26 @@ export async function scCopyText(text, root) {
   }
 }
 
+// Top-level options new in 4.0, tagged in the outline.
+const YAML_NEW_KEYS = new Set([
+  "critical_reminders",
+  "flood_guard_count",
+  "flood_guard_minutes",
+  "household_min_rooms",
+  "vacation",
+  "guest_margin",
+  "briefing_time",
+  "briefing_detail",
+  "forecast",
+  "day_cutoffs",
+  "tariff",
+  "tariff_tomorrow",
+  "tariff_expensive",
+  "tariff_reduce",
+  "tariff_cool_offset",
+  "precool_margin",
+]);
+
 export class SmartComfortPanelYaml {
 
   // YAML: the configuration of the integration, as it goes under `smart_comfort:` in configuration.yaml.
@@ -56,7 +76,26 @@ export class SmartComfortPanelYaml {
       }
     });
     card.append(copy, pre);
-    content.append(card);
+    // The outline: each top-level key (and how many items a list holds), the keys new in 4.0 tagged; a click scrolls
+    // the YAML to it.
+    const outline = this._card(this._t("yaml_outline"), "mdi:file-tree-outline");
+    const lines = text.split("\n");
+    const indent = file ? "" : "  ";
+    for (const [key, value] of Object.entries(this._draft || {})) {
+      const row = this._el("button", "yaml-key");
+      row.type = "button";
+      row.append(this._el("code", "", key));
+      if (Array.isArray(value)) row.append(this._el("span", "muted", ` · ${value.length}`));
+      if (YAML_NEW_KEYS.has(key)) row.append(this._el("span", "rhold boost", this._t("yaml_new")));
+      row.addEventListener("click", () => {
+        const at = lines.findIndex((l) => l.startsWith(`${indent}${key}:`));
+        if (at >= 0) pre.scrollTop = (at / lines.length) * pre.scrollHeight;
+      });
+      outline.append(row);
+    }
+    const grid = this._el("div", "actb");
+    grid.append(card, outline);
+    content.append(grid);
   }
 
   /** Settings: smart_comfort.yaml, kept in sync both ways (or how to start it). */

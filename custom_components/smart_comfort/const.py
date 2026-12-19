@@ -40,6 +40,8 @@ CONF_DAY_CUTOFFS: Final = "day_cutoffs"
 # are lowered and the air conditioners start later. Pre-cooling: on hot days they start this much earlier.
 CONF_TARIFF: Final = "tariff"
 CONF_TARIFF_EXPENSIVE: Final = "tariff_expensive"
+# Tomorrow's tariff (a Tempo colour…): shown on the Schedule's week, and the day ahead of the expensive hours.
+CONF_TARIFF_TOMORROW: Final = "tariff_tomorrow"
 CONF_TARIFF_REDUCE: Final = "tariff_reduce"
 CONF_TARIFF_COOL: Final = "tariff_cool_offset"
 CONF_PRECOOL_MARGIN: Final = "precool_margin"
@@ -215,6 +217,8 @@ CONF_SERVES: Final = "serves"
 CONF_MAX_RUNTIME: Final = "max_runtime"
 CONF_REST_TIME: Final = "rest_time"
 CONF_CONFIRM_TRIES: Final = "confirm_tries"
+# Simulation: decided as usual, nothing sent; off by itself after this many minutes (0: until turned off).
+CONF_SIMULATION_MINUTES: Final = "simulation_minutes"
 # The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater heats.
 CONF_CENTRAL_HEATING: Final = "central_heating"
 CONF_OFF_DELAY: Final = "off_delay"
@@ -277,6 +281,30 @@ CONF_ILLUMINANCE: Final = "illuminance"
 CONF_MIN_ILLUMINANCE: Final = "min_illuminance"
 CONF_WIND: Final = "wind"
 CONF_MAX_WIND: Final = "max_wind"
+# Covers: the positions Smart Comfort keeps them within (plants on the sill, an airing gap), glare zones (YAML: azimuth
+# range, highest sun elevation, position), the winter mode (auto, on, off) and its hard cold, preventive closing on a
+# hot day (minutes before the sun reaches the facade), sunshine from a solar production sensor (W), and the weather
+# lock: entities whose warning moves the covers to their lock_position and holds them.
+CONF_MIN_POSITION: Final = "min_position"
+CONF_MAX_POSITION: Final = "max_position"
+CONF_GLARE: Final = "glare"
+CONF_MAX_ELEVATION: Final = "max_elevation"
+CONF_WINTER: Final = "winter"
+CONF_FROST_BELOW: Final = "frost_below"
+CONF_PREVENTIVE: Final = "preventive"
+CONF_SOLAR: Final = "solar"
+CONF_MIN_SOLAR: Final = "min_solar"
+CONF_LOCK: Final = "lock"
+CONF_LOCK_POSITION: Final = "lock_position"
+WINTER_AUTO: Final = "auto"
+WINTER_ON: Final = "on"
+WINTER_OFF: Final = "off"
+WINTER_MODES: Final = (WINTER_OFF, WINTER_AUTO, WINTER_ON)
+# Winter in auto: the heating season of the seasonal targets, else a day (its forecast high, else the outdoor
+# temperature) below this.
+WINTER_BELOW: Final = 12.0
+# States of a weather lock entity that lock the covers (a boolean on, an orange or red warning level).
+LOCK_STATES: Final = frozenset({"on", "true", "orange", "red", "rouge", "3", "4"})
 # Air conditioners and fans: wait this long for the covers closing for the sun before starting.
 CONF_WAIT_COVERS: Final = "wait_covers"
 # Facades: the sun's azimuth (degrees) at their centre; a cover facing one shades while the sun is within
@@ -669,6 +697,7 @@ DEFAULT_CONTROL: Final[dict] = {
     CONF_SHOWER_BOOST: 30,
     # A command sent again (after CONFIRM_AFTER minutes) while the device doesn't show it, this many times at most.
     CONF_CONFIRM_TRIES: 3,
+    CONF_SIMULATION_MINUTES: 240,
     # The central heating switch: on while a heater of a room heats, off once none has for off_delay minutes; a heater
     # without hvac_action heats while its room is below its setpoint minus the hysteresis (until it reaches it).
     CONF_CENTRAL_HEATING: {
@@ -760,6 +789,15 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_WIND: None,
         CONF_MAX_WIND: 40.0,
         CONF_PRESENCE: None,
+        CONF_MIN_POSITION: None,
+        CONF_MAX_POSITION: None,
+        CONF_WINTER: WINTER_OFF,
+        CONF_FROST_BELOW: 0.0,
+        CONF_PREVENTIVE: 0,
+        CONF_SOLAR: None,
+        CONF_MIN_SOLAR: 1000.0,
+        CONF_LOCK: None,
+        CONF_LOCK_POSITION: None,
     },
 }
 
