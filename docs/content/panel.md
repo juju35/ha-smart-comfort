@@ -70,7 +70,7 @@ What Smart Comfort did, and why: "Cooling", "Window boost", "Off: a window stays
 
 ![The Activity tab](shot:panel-activity|700)
 
-This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, lights, notifications or changes by hand, and by room. Click a line to open its entity.
+This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, shutters, lights, notifications, changes by hand or simulated lines, and by room. Each day shows how many actions and notifications it had. On the right, **Today** counts the actions, the notifications, the changes by hand and the simulated lines, and **Most active today** lists the devices Smart Comfort moved the most. Click a line to open its entity.
 
 ## Rooms
 
@@ -96,7 +96,11 @@ Outdoor values decide the window advice: open when it's cooler outside, close wh
 
 ## Alerts
 
-One line per alert with its state, threshold and severity. Open a line to change it; hysteresis, delay and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)). The **Annex defaults** group holds the same settings for cellars, garages and the like.
+At the top, the **alerts under way** and the **household mode**, one button per mode.
+
+**Kinds of alert** is a table: each alert with its threshold, its priority (its severity), its delay, its reminders (the critical ones until you acknowledge them) and whether it is on. **Living spaces** and **Annexes** switch between the defaults of the living spaces and those of the cellars, garages and the like. Open a line to change it; hysteresis and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)).
+
+Below, three cards sum up the **household alerts**, the **flood guard** (both set in Settings → Notifications) and **what each mode sends**: every severity at home and with guests, only the critical alerts when away or on vacation.
 
 See [Alerts and notifications](alerts.md) for what each setting does.
 
