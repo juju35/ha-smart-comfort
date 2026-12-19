@@ -13,6 +13,7 @@ from .const import BOOST_FAMILIES, KIND_HUMIDITY, KIND_TOO_COLD, SEVERITY_INFO
 from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
 from .engine import Episode, RoomReading, is_handled
 from .lighting import phase
+from .reasons import reason, render_reason
 
 if TYPE_CHECKING:
     from .manager import SmartComfort
@@ -119,6 +120,8 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
                 # Device safety: resting after its longest run (until when), never showing a command sent again.
                 "rest_until": until.isoformat() if (until := controller.resting.get(d)) and until > now else None,
                 "unresponsive": d in controller.unresponsive,
+                # Why it is in its state, in words (and its code): its target, or what holds it.
+                **device_reason(manager, d, now, held.get(d)),
             }
             for d in room.devices
         },
@@ -137,6 +140,25 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
             for light in room.lights
         },
     }
+
+
+def device_reason(manager: SmartComfort, entity_id: str, now: datetime, hold: Any) -> dict[str, Any]:
+    """`reason` (in Home Assistant's language) and `reason_code` of a device; nothing when it was never driven."""
+    controller = manager.controller
+    override = controller.overrides.get(entity_id)
+    resting = controller.resting.get(entity_id)
+    found = reason(
+        controller.targets.get(entity_id),
+        manual=override if override is not None and override > now else None,
+        paused=hold[0] if hold and hold[1] == HOLD_PAUSE else None,
+        boosted=hold[0] if hold and hold[1] == HOLD_BOOST else None,
+        resting=resting if resting is not None and resting > now else None,
+        unresponsive=entity_id in controller.unresponsive,
+    )
+    if found is None:
+        return {}
+    code, values = found
+    return {"reason": render_reason(manager.texts, code, values, dt_util.as_local), "reason_code": code}
 
 
 def central_info(manager: SmartComfort, now: datetime) -> dict[str, Any] | None:
@@ -200,6 +222,11 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         "household_alerts": household_info(manager, now),
         # Rooms whose alerts the flood guard keeps quiet: since when and how many alerts meanwhile.
         "floods": {room: {"since": f["since"].isoformat(), "count": f["count"]} for room, f in engine.floods.items()},
+        # Simulation: on (nothing is sent), until when (None: until turned off).
+        "simulation": manager.simulation,
+        "simulation_until": manager.simulation_until.isoformat() if manager.simulation_until else None,
+        # Learned suggestions: the habits spotted and the setting change each would make.
+        "suggestions": manager.suggestions(now),
     }
 
 

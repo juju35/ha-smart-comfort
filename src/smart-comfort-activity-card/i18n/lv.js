@@ -44,6 +44,7 @@ export default {
   reset: "Atpakaļ uz normālu (noteikts laiks)",
   failed: "Nevarēja nosūtīt",
   unconfirmed: "Ierīce neatbild",
+  simulated: "Simulēts",
   f_title: "Virsraksts",
   f_show_title: "Rādīt virsrakstu",
   f_limit: "Ieraksti",

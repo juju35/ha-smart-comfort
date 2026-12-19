@@ -44,6 +44,7 @@ export default {
   reset: "Revenire la normal (oră fixă)",
   failed: "Nu a putut fi trimisă",
   unconfirmed: "Dispozitivul nu răspunde",
+  simulated: "Simulat",
   f_title: "Titlu",
   f_show_title: "Afișează titlul",
   f_limit: "Intrări",

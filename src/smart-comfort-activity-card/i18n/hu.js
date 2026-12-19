@@ -44,6 +44,7 @@ export default {
   reset: "Vissza a normálra (rögzített idő)",
   failed: "Nem sikerült elküldeni",
   unconfirmed: "Az eszköz nem válaszol",
+  simulated: "Szimulált",
   f_title: "Cím",
   f_show_title: "Cím megjelenítése",
   f_limit: "Bejegyzések",

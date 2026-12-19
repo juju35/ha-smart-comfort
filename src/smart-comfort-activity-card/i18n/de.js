@@ -44,6 +44,7 @@ export default {
   reset: "Zurück zum Normalzustand (feste Uhrzeit)",
   failed: "Konnte nicht gesendet werden",
   unconfirmed: "Keine Antwort vom Gerät",
+  simulated: "Simuliert",
   f_title: "Titel",
   f_show_title: "Titel anzeigen",
   f_limit: "Einträge",

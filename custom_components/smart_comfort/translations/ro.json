@@ -168,7 +168,8 @@
           "display_on": "Afișaje aprinse de la",
           "shower_rise": "Duș: creșterea umidității",
           "shower_boost": "Impuls după duș (min)",
-          "confirm_tries": "Retrimiteri ale comenzii"
+          "confirm_tries": "Retrimiteri ale comenzii",
+          "simulation_minutes": "Durata simulării (min)"
         },
         "data_description": {
           "start": "Ventilatoarele și purificatoarele trec la viteză maximă când se deschide o fereastră sau o ușă doar între aceste ore. Ambele goale: toată ziua.",
@@ -178,7 +179,8 @@
           "display": "Stins în orele „Afișaje stinse” din fila Program și în timpul siestelor din cameră, reaprins după.",
           "reset_at": "La această oră aparatul revine la starea normală, chiar și după o modificare manuală (un purificator înapoi pe auto…).",
           "shower_rise": "Puncte de umiditate câștigate în 10 minute care indică un duș: dezumidificatoarele camerei (și ventilatoarele cu viteză de duș) trec pe impuls. Gol: oprit.",
-          "confirm_tries": "O comandă pe care dispozitivul nu o arată după 3 minute este trimisă din nou, de cel mult atâtea ori; apoi o reparație indică dispozitivul. 0: niciodată."
+          "confirm_tries": "O comandă pe care dispozitivul nu o arată după 3 minute este trimisă din nou, de cel mult atâtea ori; apoi o reparație indică dispozitivul. 0: niciodată.",
+          "simulation_minutes": "Simularea se oprește singură după acest timp. 0: până o opriți."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Iluminare adaptivă"
+      },
+      "simulation": {
+        "name": "Simulare"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Zi răcoroasă",
     "day_mild": "Zi blândă",
     "day_hot": "Zi caldă",
-    "day_very_hot": "Zi foarte caldă"
+    "day_very_hot": "Zi foarte caldă",
+    "reason_cooling": "Răcește: camera e prea caldă",
+    "reason_off_open": "Oprit: o fereastră rămâne deschisă",
+    "reason_blowing": "Ventilează: camera e caldă",
+    "reason_night": "Mai silențios pentru noapte",
+    "reason_boost": "La maximum: o fereastră e deschisă",
+    "reason_purify": "Purifică: aerul e poluat",
+    "reason_shower": "Accelerat după un duș",
+    "reason_drying": "Dezumidifică: camera e umedă",
+    "reason_heat_comfort": "Confort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Protecție la îngheț",
+    "reason_heat_frost_open": "Protecție la îngheț: o fereastră rămâne deschisă",
+    "reason_heat_away": "Absență, {setpoint} °C",
+    "reason_heat_off": "Oprit: nu e nevoie de încălzire",
+    "reason_shade": "Închisă contra soarelui",
+    "reason_glare": "Coborâtă contra orbirii",
+    "reason_winter_open": "Deschisă pentru soarele de iarnă",
+    "reason_winter_close": "Închisă pentru noapte sau frig",
+    "reason_lock": "Blocată de o avertizare meteo",
+    "reason_wind": "Retrasă din cauza vântului",
+    "reason_central_on": "Pornit: o cameră cere căldură",
+    "reason_idle": "Nimic de făcut",
+    "reason_manual": "Schimbat manual: lăsat în pace până la {time}",
+    "reason_paused": "În pauză până la {time}",
+    "reason_boosted": "Accelerat până la {time}",
+    "reason_rest": "Pauză după funcționarea maximă, până la {time}",
+    "reason_unresponsive": "Nu răspunde la comenzi"
   },
   "exceptions": {
     "not_loaded": {

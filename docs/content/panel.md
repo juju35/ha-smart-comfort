@@ -45,6 +45,22 @@ Your daily view, laid out like System Hub's Status tab.
 > [!EXAMPLE]
 > The score reads 55: the office is too cold (**+25 pts**) and the bedroom's windows should be closed (**+10 pts**). Click **Heat 1 h** on the office's line: the heating goes to comfort at once, and the office tile shows *Boost · 60 min*.
 
+### Suggestions
+
+After two weeks, Smart Comfort spots your habits and suggests a setting in a **Suggestions** card: an alert notified 5 times or more without you ever tapping *Got it* (its threshold moved by a step, or an advice alert like *Open the windows* turned off in that room), an air conditioner or a fan you changed by hand 5 times or more (started 1 °C later). **Apply** changes the setting; **Dismiss** hides it. Either way it stays away for 30 days.
+
+> [!EXAMPLE]
+> "Bedroom: “Too hot” was notified 6 times in two weeks and never acknowledged. Move its threshold to 28 °C?" — you find 27.5 °C fine at night: **Apply**.
+
+### Simulation
+
+Turn on `switch.smart_comfort_simulation` to try a new setup safely: Smart Comfort decides as usual but sends nothing to your devices. The Overview shows a banner until when, and the **Activity** tab lists what would have been done, marked *Simulated*. It turns itself off after 4 hours (**Simulation length**, in Settings → Device control); then the real state is applied.
+
+> [!EXAMPLE]
+> You've just added the covers' winter mode: turn the simulation on for the afternoon, then check in Activity that the shutters would have opened at 10:00 and closed at 17:15.
+
+Each device of an unfolded room tile says why it is in its state, in words: "Cooling: the room is too warm", "Changed by hand: left alone until 16:00", "Resting after its longest run, until 15:15".
+
 ## Activity
 
 What Smart Comfort did, and why: "Cooling", "Window boost", "Off: a window stays open", "Changed by hand: left alone until 15:20", notifications sent and cleared…

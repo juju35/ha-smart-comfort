@@ -23,6 +23,9 @@
   - **Sunshine from solar production** (`solar`, `min_solar`), with or instead of a light sensor.
   - **Weather lock** (`lock`, `lock_position`): a weather warning moves the covers to a safe position and holds them.
   - **Limits** (`min_position`, `max_position`) and **glare zones** (`glare`, YAML) that lower a cover while a low sun dazzles.
+- **Reason per device**: each device of the room sensors' `devices` attribute (and the Overview's unfolded tiles) has a `reason` in plain words and its `reason_code`: what it does and why, or what holds it (a change by hand, a pause, a boost, a rest, no response).
+- **Simulation mode** (`switch.smart_comfort_simulation`, `simulation_minutes`: 240): decided as usual, nothing sent, the Activity lines marked *Simulated*; off by itself, then the real state applied from scratch.
+- **Learned suggestions**: alerts notified 5 times or more in two weeks without being acknowledged (threshold moved by a step, advice alerts turned off in the room), an air conditioner or fan changed by hand 5 times or more (started 1 °C later). Applied or dismissed from the Overview's **Suggestions** card (`smart_comfort/suggestion`); either way gone for 30 days.
 - **Panel**: a household alert on one line for its rooms; *quiet: flood guard* and *reminder N* on the alerts concerned; the new options in **Settings → Notifications**; *Command re-sends*, *Longest run* and *Rest* in **Settings → Device control**, *Also serves* on a device; the new cover settings in **Settings → Device control → Covers** and on each cover. The panel's status gives `household_mode`, `mode`, `household_alerts` and `floods`.
 
 ## 3.1.2 - 2026-12-18

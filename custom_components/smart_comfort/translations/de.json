@@ -168,7 +168,8 @@
           "display_on": "Anzeigen an ab",
           "shower_rise": "Dusche: Feuchtigkeitsanstieg",
           "shower_boost": "Duschboost (min)",
-          "confirm_tries": "Befehlswiederholungen"
+          "confirm_tries": "Befehlswiederholungen",
+          "simulation_minutes": "Simulationsdauer (min)"
         },
         "data_description": {
           "start": "Lüfter und Luftreiniger laufen beim Öffnen nur zwischen diesen Zeiten auf voller Stufe. Beide leer: ganztägig.",
@@ -178,7 +179,8 @@
           "display": "Aus in den Stunden „Anzeigen aus“ im Tab Zeitplan und während der Mittagsschläfchen im Raum, danach wieder an.",
           "reset_at": "Zu dieser Uhrzeit kehrt das Gerät in seinen Normalzustand zurück, auch nach einer manuellen Änderung (ein Luftreiniger wieder auf Auto…).",
           "shower_rise": "Feuchtigkeitspunkte innerhalb von 10 Minuten, die eine Dusche anzeigen: Luftentfeuchter des Raums (und Ventilatoren mit Duschstufe) laufen im Boost. Leer: aus.",
-          "confirm_tries": "Ein Befehl, den das Gerät nach 3 Minuten nicht zeigt, wird erneut gesendet, höchstens so oft; danach nennt eine Reparatur das Gerät. 0: nie."
+          "confirm_tries": "Ein Befehl, den das Gerät nach 3 Minuten nicht zeigt, wird erneut gesendet, höchstens so oft; danach nennt eine Reparatur das Gerät. 0: nie.",
+          "simulation_minutes": "Die Simulation endet nach dieser Zeit von selbst. 0: bis Sie sie ausschalten."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Adaptive Beleuchtung"
+      },
+      "simulation": {
+        "name": "Simulation"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Kühler Tag",
     "day_mild": "Milder Tag",
     "day_hot": "Warmer Tag",
-    "day_very_hot": "Sehr warmer Tag"
+    "day_very_hot": "Sehr warmer Tag",
+    "reason_cooling": "Kühlt: der Raum ist zu warm",
+    "reason_off_open": "Aus: ein Fenster bleibt offen",
+    "reason_blowing": "Lüftet: der Raum ist warm",
+    "reason_night": "Leiser für die Nacht",
+    "reason_boost": "Volle Stufe: ein Fenster ist offen",
+    "reason_purify": "Reinigt: die Luft ist belastet",
+    "reason_shower": "Verstärkt nach dem Duschen",
+    "reason_drying": "Entfeuchtet: der Raum ist feucht",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Frostschutz",
+    "reason_heat_frost_open": "Frostschutz: ein Fenster bleibt offen",
+    "reason_heat_away": "Abwesend, {setpoint} °C",
+    "reason_heat_off": "Aus: keine Heizung nötig",
+    "reason_shade": "Gegen die Sonne geschlossen",
+    "reason_glare": "Gegen Blendung gesenkt",
+    "reason_winter_open": "Für die Wintersonne geöffnet",
+    "reason_winter_close": "Für die Nacht oder die Kälte geschlossen",
+    "reason_lock": "Wegen einer Wetterwarnung gesperrt",
+    "reason_wind": "Wegen Wind eingefahren",
+    "reason_central_on": "An: ein Raum fordert Wärme an",
+    "reason_idle": "Nichts zu tun",
+    "reason_manual": "Von Hand geändert: in Ruhe gelassen bis {time}",
+    "reason_paused": "Pausiert bis {time}",
+    "reason_boosted": "Verstärkt bis {time}",
+    "reason_rest": "Pause nach der längsten Laufzeit, bis {time}",
+    "reason_unresponsive": "Reagiert nicht auf seine Befehle"
   },
   "exceptions": {
     "not_loaded": {

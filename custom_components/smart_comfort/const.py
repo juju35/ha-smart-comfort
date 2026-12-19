@@ -215,6 +215,8 @@ CONF_SERVES: Final = "serves"
 CONF_MAX_RUNTIME: Final = "max_runtime"
 CONF_REST_TIME: Final = "rest_time"
 CONF_CONFIRM_TRIES: Final = "confirm_tries"
+# Simulation: decided as usual, nothing sent; off by itself after this many minutes (0: until turned off).
+CONF_SIMULATION_MINUTES: Final = "simulation_minutes"
 # The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater heats.
 CONF_CENTRAL_HEATING: Final = "central_heating"
 CONF_OFF_DELAY: Final = "off_delay"
@@ -693,6 +695,7 @@ DEFAULT_CONTROL: Final[dict] = {
     CONF_SHOWER_BOOST: 30,
     # A command sent again (after CONFIRM_AFTER minutes) while the device doesn't show it, this many times at most.
     CONF_CONFIRM_TRIES: 3,
+    CONF_SIMULATION_MINUTES: 240,
     # The central heating switch: on while a heater of a room heats, off once none has for off_delay minutes; a heater
     # without hvac_action heats while its room is below its setpoint minus the hysteresis (until it reaches it).
     CONF_CENTRAL_HEATING: {

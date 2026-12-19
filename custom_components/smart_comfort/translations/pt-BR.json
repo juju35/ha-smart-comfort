@@ -168,7 +168,8 @@
           "display_on": "Ecrãs ligados a partir das",
           "shower_rise": "Banho: aumento de umidade",
           "shower_boost": "Reforço após o banho (min)",
-          "confirm_tries": "Reenvios do comando"
+          "confirm_tries": "Reenvios do comando",
+          "simulation_minutes": "Duração da simulação (min)"
         },
         "data_description": {
           "start": "As ventoinhas e os purificadores passam para a velocidade máxima quando uma abertura se abre só entre estas horas. Ambos vazios: todo o dia.",
@@ -178,7 +179,8 @@
           "display": "Desligado nas horas \"Ecrãs desligados\" do separador Horário e durante as sestas da divisão, ligado de novo depois.",
           "reset_at": "A esta hora o dispositivo volta ao seu estado normal, mesmo após uma alteração à mão (um purificador de volta ao automático…).",
           "shower_rise": "Pontos de umidade ganhos em 10 minutos que indicam um banho: os desumidificadores do cômodo (e os ventiladores com velocidade de banho) são reforçados. Vazio: desligado.",
-          "confirm_tries": "Um comando que o dispositivo não mostra após 3 minutos é enviado de novo, no máximo este número de vezes; depois um reparo indica o dispositivo. 0: nunca."
+          "confirm_tries": "Um comando que o dispositivo não mostra após 3 minutos é enviado de novo, no máximo este número de vezes; depois um reparo indica o dispositivo. 0: nunca.",
+          "simulation_minutes": "A simulação desliga sozinha após esse tempo. 0: até você desligar."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Iluminação adaptativa"
+      },
+      "simulation": {
+        "name": "Simulação"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Dia fresco",
     "day_mild": "Dia ameno",
     "day_hot": "Dia quente",
-    "day_very_hot": "Dia muito quente"
+    "day_very_hot": "Dia muito quente",
+    "reason_cooling": "Resfriando: o cômodo está quente demais",
+    "reason_off_open": "Desligado: uma janela continua aberta",
+    "reason_blowing": "Ventilando: o cômodo está quente",
+    "reason_night": "Mais silencioso para a noite",
+    "reason_boost": "No máximo: uma janela está aberta",
+    "reason_purify": "Purificando: o ar está poluído",
+    "reason_shower": "Reforçado após um banho",
+    "reason_drying": "Desumidificando: o cômodo está úmido",
+    "reason_heat_comfort": "Conforto, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Anticongelamento",
+    "reason_heat_frost_open": "Anticongelamento: uma janela continua aberta",
+    "reason_heat_away": "Ausente, {setpoint} °C",
+    "reason_heat_off": "Desligado: não é preciso aquecer",
+    "reason_shade": "Fechada contra o sol",
+    "reason_glare": "Abaixada contra o ofuscamento",
+    "reason_winter_open": "Aberta para o sol de inverno",
+    "reason_winter_close": "Fechada para a noite ou o frio",
+    "reason_lock": "Bloqueada por um alerta climático",
+    "reason_wind": "Recolhido por causa do vento",
+    "reason_central_on": "Ligado: um cômodo pede calor",
+    "reason_idle": "Nada a fazer",
+    "reason_manual": "Alterado à mão: deixado em paz até {time}",
+    "reason_paused": "Em pausa até {time}",
+    "reason_boosted": "Reforçado até {time}",
+    "reason_rest": "Em pausa após o funcionamento máximo, até {time}",
+    "reason_unresponsive": "Não responde aos comandos"
   },
   "exceptions": {
     "not_loaded": {

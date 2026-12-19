@@ -44,6 +44,7 @@ export default {
   reset: "Návrat do normálu (pevný čas)",
   failed: "Nepodarilo sa odoslať",
   unconfirmed: "Zariadenie nereaguje",
+  simulated: "Simulované",
   f_title: "Názov",
   f_show_title: "Zobraziť názov",
   f_limit: "Záznamy",

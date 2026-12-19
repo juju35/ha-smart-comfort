@@ -44,6 +44,7 @@ export default {
   reset: "Повратак на нормално (задато време)",
   failed: "Није могло да се пошаље",
   unconfirmed: "Уређај не одговара",
+  simulated: "Симулирано",
   f_title: "Наслов",
   f_show_title: "Прикажи наслов",
   f_limit: "Ставке",

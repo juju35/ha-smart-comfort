@@ -168,7 +168,8 @@
           "display_on": "Display accesi dalle",
           "shower_rise": "Doccia: aumento di umidità",
           "shower_boost": "Boost doccia (min)",
-          "confirm_tries": "Reinvii del comando"
+          "confirm_tries": "Reinvii del comando",
+          "simulation_minutes": "Durata della simulazione (min)"
         },
         "data_description": {
           "start": "Ventilatori e purificatori vanno alla massima velocità quando si apre un'apertura solo tra questi orari. Entrambi vuoti: tutto il giorno.",
@@ -178,7 +179,8 @@
           "display": "Spento nelle ore \"Display spenti\" della scheda Programma e durante i riposini della stanza, riacceso dopo.",
           "reset_at": "A quest'ora il dispositivo torna al suo stato normale, anche dopo una modifica manuale (un purificatore di nuovo in automatico…).",
           "shower_rise": "Punti di umidità guadagnati in 10 minuti che indicano una doccia: i deumidificatori della stanza (e i ventilatori con velocità doccia) vanno in boost. Vuoto: disattivato.",
-          "confirm_tries": "Un comando che il dispositivo non mostra dopo 3 minuti viene reinviato, al massimo questo numero di volte; poi una riparazione segnala il dispositivo. 0: mai."
+          "confirm_tries": "Un comando che il dispositivo non mostra dopo 3 minuti viene reinviato, al massimo questo numero di volte; poi una riparazione segnala il dispositivo. 0: mai.",
+          "simulation_minutes": "La simulazione si spegne da sola dopo questo tempo. 0: finché non la spegni."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Illuminazione adattiva"
+      },
+      "simulation": {
+        "name": "Simulazione"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Giornata fresca",
     "day_mild": "Giornata mite",
     "day_hot": "Giornata calda",
-    "day_very_hot": "Giornata molto calda"
+    "day_very_hot": "Giornata molto calda",
+    "reason_cooling": "Raffresca: la stanza è troppo calda",
+    "reason_off_open": "Spento: una finestra resta aperta",
+    "reason_blowing": "Ventila: la stanza è calda",
+    "reason_night": "Più silenzioso per la notte",
+    "reason_boost": "Al massimo: una finestra è aperta",
+    "reason_purify": "Purifica: l'aria è inquinata",
+    "reason_shower": "Potenziato dopo una doccia",
+    "reason_drying": "Deumidifica: la stanza è umida",
+    "reason_heat_comfort": "Comfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Antigelo",
+    "reason_heat_frost_open": "Antigelo: una finestra resta aperta",
+    "reason_heat_away": "Assenza, {setpoint} °C",
+    "reason_heat_off": "Spento: nessun bisogno di riscaldare",
+    "reason_shade": "Chiusa contro il sole",
+    "reason_glare": "Abbassata contro l'abbagliamento",
+    "reason_winter_open": "Aperta per il sole d'inverno",
+    "reason_winter_close": "Chiusa per la notte o il freddo",
+    "reason_lock": "Bloccata per un'allerta meteo",
+    "reason_wind": "Ritirata per il vento",
+    "reason_central_on": "Acceso: una stanza chiede calore",
+    "reason_idle": "Niente da fare",
+    "reason_manual": "Cambiato a mano: lasciato stare fino alle {time}",
+    "reason_paused": "In pausa fino alle {time}",
+    "reason_boosted": "Potenziato fino alle {time}",
+    "reason_rest": "In pausa dopo il funzionamento massimo, fino alle {time}",
+    "reason_unresponsive": "Non risponde ai comandi"
   },
   "exceptions": {
     "not_loaded": {

@@ -168,7 +168,8 @@
           "display_on": "Displays tændt fra",
           "shower_rise": "Brusebad: stigning i fugtighed",
           "shower_boost": "Boost efter bad (min)",
-          "confirm_tries": "Genafsendelser af kommando"
+          "confirm_tries": "Genafsendelser af kommando",
+          "simulation_minutes": "Simuleringens varighed (min)"
         },
         "data_description": {
           "start": "Ventilatorer og luftrensere går på fuld hastighed, når en åbning åbnes, kun mellem disse tidspunkter. Begge tomme: hele dagen.",
@@ -178,7 +179,8 @@
           "display": "Slukkes i timerne „Displays slukket“ på fanen Tidsplan og under rummets lure, tændes igen bagefter.",
           "reset_at": "På dette tidspunkt går enheden tilbage til sin normale tilstand, også efter en manuel ændring (en luftrenser tilbage på auto…).",
           "shower_rise": "Fugtighedspoint inden for 10 minutter, der tyder på et brusebad: rummets affugtere (og ventilatorer med en badhastighed) boostes. Tom: fra.",
-          "confirm_tries": "En kommando, som enheden ikke viser efter 3 minutter, sendes igen, højst så mange gange; derefter nævner en reparation enheden. 0: aldrig."
+          "confirm_tries": "En kommando, som enheden ikke viser efter 3 minutter, sendes igen, højst så mange gange; derefter nævner en reparation enheden. 0: aldrig.",
+          "simulation_minutes": "Simuleringen slukker af sig selv efter denne tid. 0: til du slukker den."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Adaptiv belysning"
+      },
+      "simulation": {
+        "name": "Simulering"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Kølig dag",
     "day_mild": "Mild dag",
     "day_hot": "Varm dag",
-    "day_very_hot": "Meget varm dag"
+    "day_very_hot": "Meget varm dag",
+    "reason_cooling": "Køler: rummet er for varmt",
+    "reason_off_open": "Slukket: et vindue står åbent",
+    "reason_blowing": "Blæser: rummet er varmt",
+    "reason_night": "Mere stille om natten",
+    "reason_boost": "Fuld fart: et vindue er åbent",
+    "reason_purify": "Renser: luften er forurenet",
+    "reason_shower": "Forstærket efter et bad",
+    "reason_drying": "Affugter: rummet er fugtigt",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Frostbeskyttelse",
+    "reason_heat_frost_open": "Frostbeskyttelse: et vindue står åbent",
+    "reason_heat_away": "Ude, {setpoint} °C",
+    "reason_heat_off": "Slukket: ingen varme nødvendig",
+    "reason_shade": "Lukket mod solen",
+    "reason_glare": "Sænket mod blænding",
+    "reason_winter_open": "Åbnet for vintersolen",
+    "reason_winter_close": "Lukket for natten eller kulden",
+    "reason_lock": "Låst af en vejrvarsling",
+    "reason_wind": "Trukket ind på grund af vind",
+    "reason_central_on": "Tændt: et rum kalder på varme",
+    "reason_idle": "Intet at gøre",
+    "reason_manual": "Ændret i hånden: ladet være til {time}",
+    "reason_paused": "Sat på pause til {time}",
+    "reason_boosted": "Forstærket til {time}",
+    "reason_rest": "Pause efter længste drift, til {time}",
+    "reason_unresponsive": "Svarer ikke på sine kommandoer"
   },
   "exceptions": {
     "not_loaded": {

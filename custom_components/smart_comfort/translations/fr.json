@@ -168,7 +168,8 @@
           "display_on": "Voyants rallumés à partir de",
           "shower_rise": "Douche : hausse d'humidité",
           "shower_boost": "Boost douche (min)",
-          "confirm_tries": "Renvois de commande"
+          "confirm_tries": "Renvois de commande",
+          "simulation_minutes": "Durée de la simulation (min)"
         },
         "data_description": {
           "start": "Ventilateurs et purificateurs passent à fond à l'ouverture d'une fenêtre seulement entre ces heures. Les deux vides : toute la journée.",
@@ -178,7 +179,8 @@
           "display": "Éteint pendant les heures « Voyants éteints » de l'onglet Horaires et pendant les siestes de la pièce, rallumé après.",
           "reset_at": "À cette heure, l'appareil revient à son état normal, même après un changement à la main (un purificateur en auto…).",
           "shower_rise": "Points d'humidité gagnés en 10 minutes qui signalent une douche : les déshumidificateurs de la pièce (et les ventilateurs ayant une vitesse douche) passent en boost. Vide : désactivé.",
-          "confirm_tries": "Une commande que l'appareil n'affiche pas au bout de 3 minutes est renvoyée, au plus ce nombre de fois ; ensuite une réparation signale l'appareil. 0 : jamais."
+          "confirm_tries": "Une commande que l'appareil n'affiche pas au bout de 3 minutes est renvoyée, au plus ce nombre de fois ; ensuite une réparation signale l'appareil. 0 : jamais.",
+          "simulation_minutes": "La simulation s'arrête d'elle-même au bout de cette durée. 0 : jusqu'à ce que vous l'arrêtiez."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Éclairage adaptatif"
+      },
+      "simulation": {
+        "name": "Simulation"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Journée fraîche",
     "day_mild": "Journée douce",
     "day_hot": "Journée chaude",
-    "day_very_hot": "Journée très chaude"
+    "day_very_hot": "Journée très chaude",
+    "reason_cooling": "Refroidit : la pièce est trop chaude",
+    "reason_off_open": "Éteint : une fenêtre reste ouverte",
+    "reason_blowing": "Ventile : la pièce est chaude",
+    "reason_night": "Plus silencieux pour la nuit",
+    "reason_boost": "À fond : une fenêtre est ouverte",
+    "reason_purify": "Purifie : l'air est pollué",
+    "reason_shower": "Accéléré après une douche",
+    "reason_drying": "Déshumidifie : la pièce est humide",
+    "reason_heat_comfort": "Confort, {setpoint} °C",
+    "reason_heat_eco": "Éco, {setpoint} °C",
+    "reason_heat_frost": "Hors-gel",
+    "reason_heat_frost_open": "Hors-gel : une fenêtre reste ouverte",
+    "reason_heat_away": "Absence, {setpoint} °C",
+    "reason_heat_off": "Éteint : pas besoin de chauffer",
+    "reason_shade": "Fermé contre le soleil",
+    "reason_glare": "Baissé contre l'éblouissement",
+    "reason_winter_open": "Ouvert pour le soleil d'hiver",
+    "reason_winter_close": "Fermé pour la nuit ou le froid",
+    "reason_lock": "Bloqué pour une alerte météo",
+    "reason_wind": "Rentré à cause du vent",
+    "reason_central_on": "Allumé : une pièce demande de la chaleur",
+    "reason_idle": "Rien à faire",
+    "reason_manual": "Changé à la main : laissé tranquille jusqu'à {time}",
+    "reason_paused": "En pause jusqu'à {time}",
+    "reason_boosted": "Boosté jusqu'à {time}",
+    "reason_rest": "En pause après sa marche maximale, jusqu'à {time}",
+    "reason_unresponsive": "Ne répond pas à ses commandes"
   },
   "exceptions": {
     "not_loaded": {

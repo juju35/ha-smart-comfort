@@ -145,6 +145,8 @@ export class SmartComfortPanelActivity {
     } else {
       text = this._t(`a_${entry.kind}`);
     }
+    // The simulation mode: decided, never sent.
+    if (entry.simulated) text = `${text} · ${this._t("simulated")}`;
     return { icon, text };
   }
 

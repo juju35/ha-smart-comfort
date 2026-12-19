@@ -156,6 +156,7 @@ PANEL_ONLY = frozenset(
         k.CONF_SHOWER_RISE,
         k.CONF_SHOWER_BOOST,
         k.CONF_CONFIRM_TRIES,
+        k.CONF_SIMULATION_MINUTES,
         k.CONF_CENTRAL_HEATING,
     }
 )

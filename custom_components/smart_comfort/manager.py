@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import logging
 from collections import deque
 from collections.abc import Callable
@@ -81,6 +82,9 @@ from .health import referenced
 from .lighting import LightController, LightState
 from .message import format_text, render, render_summary
 from .moisture import absolute_humidity, dew_point, surface_temperature
+from .schema import OPTIONS
+from .suggestions import DISMISS_DAYS, apply, suggest
+from .suggestions import WINDOW_DAYS as SUGGEST_DAYS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -314,6 +318,12 @@ class SmartComfort:
         self.aired: dict[str, tuple[datetime, float | None]] = {}
         self.advice: dict[str, Advice] = {}
         self._unresponsive: set[str] = set()
+        # Learned suggestions: the times each device was changed by hand (two weeks), those dismissed or accepted (until
+        # when they stay away). Simulation: on, until when (None: until turned off).
+        self.manual_log: dict[str, list[str]] = {}
+        self.dismissed: dict[str, datetime] = {}
+        self.simulation = False
+        self.simulation_until: datetime | None = None
 
     # Lifecycle.
 
@@ -344,6 +354,19 @@ class SmartComfort:
                 self.open_since[str(room_id)] = datetime.fromisoformat(since)
             except (TypeError, ValueError):
                 continue
+        self.manual_log = {
+            str(k): [str(t) for t in v] for k, v in (data.get("manual_log") or {}).items() if isinstance(v, list)
+        }
+        for key, until in (data.get("dismissed") or {}).items():
+            try:
+                self.dismissed[str(key)] = datetime.fromisoformat(until)
+            except (TypeError, ValueError):
+                continue
+        self.simulation = bool(data.get("simulation"))
+        try:
+            self.simulation_until = datetime.fromisoformat(data["simulation_until"])
+        except (KeyError, TypeError, ValueError):
+            self.simulation_until = None
         for room_id, (since, co2) in (data.get("aired") or {}).items():
             try:
                 self.aired[str(room_id)] = (datetime.fromisoformat(since), _number(co2))
@@ -453,6 +476,10 @@ class SmartComfort:
             "briefing_sent": self.briefing_sent,
             "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
             "aired": {k: [since.isoformat(), co2] for k, (since, co2) in self.aired.items()},
+            "manual_log": self.manual_log,
+            "dismissed": {k: v.isoformat() for k, v in self.dismissed.items()},
+            "simulation": self.simulation,
+            "simulation_until": _iso(self.simulation_until),
         }
 
     # Triggers.
@@ -655,6 +682,11 @@ class SmartComfort:
             _LOGGER.debug("Manual change of %s, control paused", entity_id)
             self.controller.manual_change(entity_id, now)
             self._log(now, MANUAL, entity_id, until=_iso(self.controller.overrides.get(entity_id)))
+            # For the learned suggestions: the last two weeks.
+            since = (now - timedelta(days=SUGGEST_DAYS)).isoformat()
+            self.manual_log[entity_id] = [t for t in self.manual_log.get(entity_id, []) if t >= since] + [
+                now.isoformat()
+            ]
 
     @callback
     def _light_changed(self, entity_id: str, old: State | None, new: State | None) -> bool:
@@ -1115,6 +1147,8 @@ class SmartComfort:
             self._outdoor_cache = None
             self.refresh_naps()
             self.controller.expire_holds(now)
+            if self.simulation and self.simulation_until is not None and now >= self.simulation_until:
+                self._end_simulation()
             readings: dict[str, RoomReading] = {}
             commands: list[Command] = []
             handled: set[str] = set()
@@ -1205,9 +1239,11 @@ class SmartComfort:
             ok = {id(c) for c, done in sent if done}
             failed = {c.device for c in commands if id(c) not in ok}
             if sent:
-                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent))
+                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent, self.simulation))
             for device in {c.device for c in commands if c.device} - failed:
                 self.controller.command_succeeded(device)
+                if self.simulation:
+                    self.controller.pending.pop(device, None)  # Never sent: nothing to wait for.
             result = None if self._deliveries else self.engine.step(now, self.gates(now), handled)
             if result is not None:
                 self._deliveries += 1
@@ -1330,6 +1366,9 @@ class SmartComfort:
         unavailable device, or of one paused after a failure, are not sent (nor returned).
         """
         self._paused = {k: until for k, until in self._paused.items() if until > now}
+        if self.simulation:
+            # Decided as usual, sent to nothing: logged as simulated.
+            return [(cmd, True) for cmd in commands]
         groups: dict[str, list[Command]] = {}
         for cmd in commands:
             if (reason := self._held(cmd)) is not None:
@@ -1619,6 +1658,51 @@ class SmartComfort:
         sent = await self._deliver(digest, now)
         self._update_listeners()
         return sent
+
+    @callback
+    def set_simulation(self, enabled: bool) -> None:
+        """Simulation on: decided as usual, nothing sent (the Activity tab shows what would be), off by itself after
+        simulation_minutes. Off: every target forgotten, so that the real state is applied from scratch."""
+        if enabled == self.simulation:
+            return
+        if enabled:
+            self.simulation = True
+            minutes = self.settings.simulation_minutes
+            self.simulation_until = dt_util.utcnow() + timedelta(minutes=minutes) if minutes else None
+        else:
+            self._end_simulation()
+        self.save()
+        self._update_listeners()
+        self.hass.async_create_task(self.async_evaluate())
+
+    def _end_simulation(self) -> None:
+        self.simulation, self.simulation_until = False, None
+        devices = [d for room in self.settings.rooms for d in room.devices]
+        if self.settings.central is not None:
+            devices.append(self.settings.central.entity_id)
+        self.controller.forget(devices)
+        self.lights.targets.clear()
+        self.displays.wanted.clear()
+
+    def suggestions(self, now: datetime | None = None) -> list[dict[str, Any]]:
+        """The learned suggestions now (suggestions.suggest)."""
+        return suggest(self.settings, self.engine.history, self.manual_log, self.dismissed, now or dt_util.utcnow())
+
+    async def async_suggestion(self, suggestion_id: str, accept: bool) -> bool:
+        """Accept (the setting changed, the entry reloads) or dismiss a suggestion: it stays away for DISMISS_DAYS.
+        False when no such suggestion is due."""
+        now = dt_util.utcnow()
+        found = next((s for s in self.suggestions(now) if s["id"] == suggestion_id), None)
+        if found is None:
+            return False
+        self.dismissed = {k: v for k, v in self.dismissed.items() if v > now}
+        self.dismissed[suggestion_id] = now + timedelta(days=DISMISS_DAYS)
+        self.save()
+        self._update_listeners()
+        if accept and (entry := self.hass.config_entries.async_entries(DOMAIN)):
+            options = apply(copy.deepcopy(dict(entry[0].options)), self.settings, found)
+            self.hass.config_entries.async_update_entry(entry[0], options=OPTIONS(options))
+        return True
 
     @callback
     def set_notifications(self, enabled: bool) -> None:

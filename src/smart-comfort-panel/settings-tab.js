@@ -130,6 +130,8 @@ export class SmartComfortPanelSettings {
       { name: "shower_boost", selector: minutes() },
       // A command the device doesn't show is sent again, this many times; then a repair lists it.
       { name: "confirm_tries", selector: num("", { step: 1, min: 0, max: 10 }) },
+      // Simulation (its switch): off by itself after this long.
+      { name: "simulation_minutes", selector: minutes() },
       sec("climate", "mdi:air-conditioner", [
         grid([
           { name: "cool_above", selector: num("°C") },

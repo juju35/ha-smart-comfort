@@ -227,6 +227,7 @@ CONTROL = DEVICE_SECTIONS.extend(
         vol.Optional(k.CONF_SHOWER_RISE): vol.Any(None, vol.All(NUMBER, vol.Range(min=0, max=100))),
         vol.Optional(k.CONF_SHOWER_BOOST): MINUTES,
         vol.Optional(k.CONF_CONFIRM_TRIES): vol.All(vol.Coerce(int), vol.Range(min=0, max=10)),
+        vol.Optional(k.CONF_SIMULATION_MINUTES): MINUTES,
         vol.Optional(k.CONF_CENTRAL_HEATING): vol.Schema(
             {
                 vol.Optional(k.CONF_ENTITY_ID): vol.Any(None, cv.entity_domain(["switch", "input_boolean"])),

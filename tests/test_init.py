@@ -1832,3 +1832,40 @@ async def test_cover_winter_mode_on_a_cold_day(hass: HomeAssistant, freezer) -> 
     await _evaluate(hass, entry)
     assert entry.runtime_data.winter() is True
     assert [c.data["position"] for c in calls] == [100]
+
+
+async def test_simulation_sends_nothing_and_suggestions_apply(hass: HomeAssistant, hass_ws_client) -> None:
+    """Simulation: the fan's commands logged as simulated, none sent, the reason shown; off: applied for real. A
+    suggestion accepted from the panel changes the options."""
+    _states(hass, sejour=25.0)
+    fans = async_mock_service(hass, "fan", "turn_on")
+    async_mock_service(hass, "fan", "set_percentage")
+    entry = await _setup(hass)
+    manager = entry.runtime_data
+    fans.clear()
+    manager.controller.targets.clear()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.smart_comfort_simulation"}, blocking=True)
+    await _evaluate(hass, entry)
+    assert hass.states.get("switch.smart_comfort_simulation").state == "on"
+    assert fans == [] and manager.simulation_until is not None
+    assert manager.activity.as_list()[0]["simulated"] is True
+    device = hass.states.get("sensor.smart_comfort_sejour_comfort").attributes["devices"]["fan.sejour"]
+    assert device["reason"] == "Blowing: the room is warm" and device["reason_code"] == "blowing"
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": "switch.smart_comfort_simulation"}, blocking=True
+    )
+    await _evaluate(hass, entry)
+    assert len(fans) == 1
+    # A too hot alert notified again and again, never acknowledged: its threshold moved, from the panel.
+    now = dt_util.utcnow()
+    manager.engine.history = [
+        {"room": "sejour", "kind": "too_hot", "end": (now - timedelta(hours=h)).isoformat(), "notified": True}
+        for h in range(5)
+    ]
+    assert [g["id"] for g in manager.suggestions()] == ["alert_threshold:sejour:too_hot"]
+    client = await hass_ws_client(hass)
+    message = {"type": f"{DOMAIN}/suggestion", "suggestion": "alert_threshold:sejour:too_hot", "accept": True}
+    await client.send_json({"id": 1, **message})
+    assert (await client.receive_json())["result"] == {"done": True}
+    await hass.async_block_till_done()
+    assert entry.options["rooms"][0]["alerts"]["too_hot"]["threshold"] == 28.0

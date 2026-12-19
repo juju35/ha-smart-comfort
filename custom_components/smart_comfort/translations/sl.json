@@ -168,7 +168,8 @@
           "display_on": "Zasloni vklopljeni od",
           "shower_rise": "Prha: porast vlažnosti",
           "shower_boost": "Okrepitev po prhanju (min)",
-          "confirm_tries": "Ponovna pošiljanja ukaza"
+          "confirm_tries": "Ponovna pošiljanja ukaza",
+          "simulation_minutes": "Trajanje simulacije (min)"
         },
         "data_description": {
           "start": "Ventilatorji in čistilniki preklopijo na polno hitrost ob odprtju okna ali vrat le med temi urami. Obe prazni: ves dan.",
@@ -178,7 +179,8 @@
           "display": "Izklopi se v urah »Zasloni izklopljeni« na zavihku Urnik in med dremeži v prostoru, nato se znova vklopi.",
           "reset_at": "Ob tej uri se naprava vrne v običajno stanje, tudi po ročni spremembi (čistilnik nazaj na samodejno…).",
           "shower_rise": "Točke vlažnosti v 10 minutah, ki kažejo na prhanje: razvlaževalniki prostora (in ventilatorji s hitrostjo za prho) delujejo okrepljeno. Prazno: izklopljeno.",
-          "confirm_tries": "Ukaz, ki ga naprava po 3 minutah ne pokaže, se pošlje znova, največ tolikokrat; nato popravilo navede napravo. 0: nikoli."
+          "confirm_tries": "Ukaz, ki ga naprava po 3 minutah ne pokaže, se pošlje znova, največ tolikokrat; nato popravilo navede napravo. 0: nikoli.",
+          "simulation_minutes": "Simulacija se po tem času sama izklopi. 0: dokler je ne izklopite."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Prilagodljiva razsvetljava"
+      },
+      "simulation": {
+        "name": "Simulacija"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Svež dan",
     "day_mild": "Mil dan",
     "day_hot": "Topel dan",
-    "day_very_hot": "Zelo topel dan"
+    "day_very_hot": "Zelo topel dan",
+    "reason_cooling": "Hladi: v prostoru je pretoplo",
+    "reason_off_open": "Izklopljeno: okno ostaja odprto",
+    "reason_blowing": "Piha: v prostoru je toplo",
+    "reason_night": "Tišje za noč",
+    "reason_boost": "S polno močjo: okno je odprto",
+    "reason_purify": "Čisti: zrak je onesnažen",
+    "reason_shower": "Okrepljeno po prhanju",
+    "reason_drying": "Razvlažuje: prostor je vlažen",
+    "reason_heat_comfort": "Udobje, {setpoint} °C",
+    "reason_heat_eco": "Eko, {setpoint} °C",
+    "reason_heat_frost": "Zaščita pred zmrzaljo",
+    "reason_heat_frost_open": "Zaščita pred zmrzaljo: okno ostaja odprto",
+    "reason_heat_away": "Odsotnost, {setpoint} °C",
+    "reason_heat_off": "Izklopljeno: ogrevanje ni potrebno",
+    "reason_shade": "Zaprta zaradi sonca",
+    "reason_glare": "Spuščena proti bleščanju",
+    "reason_winter_open": "Odprta za zimsko sonce",
+    "reason_winter_close": "Zaprta za noč ali mraz",
+    "reason_lock": "Zaklenjena zaradi vremenskega opozorila",
+    "reason_wind": "Uvlečena zaradi vetra",
+    "reason_central_on": "Vklopljeno: prostor potrebuje toploto",
+    "reason_idle": "Nič za narediti",
+    "reason_manual": "Spremenjeno ročno: pri miru do {time}",
+    "reason_paused": "Začasno ustavljeno do {time}",
+    "reason_boosted": "Okrepljeno do {time}",
+    "reason_rest": "Počitek po najdaljšem delovanju, do {time}",
+    "reason_unresponsive": "Se ne odziva na ukaze"
   },
   "exceptions": {
     "not_loaded": {

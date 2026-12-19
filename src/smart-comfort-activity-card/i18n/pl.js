@@ -44,6 +44,7 @@ export default {
   reset: "Powrót do normy (stała godzina)",
   failed: "Nie udało się wysłać",
   unconfirmed: "Urządzenie nie odpowiada",
+  simulated: "Symulowane",
   f_title: "Tytuł",
   f_show_title: "Pokaż tytuł",
   f_limit: "Wpisy",

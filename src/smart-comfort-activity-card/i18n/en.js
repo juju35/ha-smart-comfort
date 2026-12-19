@@ -44,6 +44,7 @@ export default {
   reset: "Back to normal (set time)",
   failed: "Could not be sent",
   unconfirmed: "No response from the device",
+  simulated: "Simulated",
   f_title: "Title",
   f_show_title: "Show title",
   f_limit: "Entries",

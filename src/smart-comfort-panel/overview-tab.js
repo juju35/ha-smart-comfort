@@ -61,8 +61,13 @@ export class SmartComfortPanelOverview {
     // one that gains the most points first; the rooms by type in columns, each with its score, and the outdoor places.
     const score = this._ovScore(s);
     this._ovClock(s);
+    if (s.simulation) {
+      const until = s.simulation_until ? this._t("sim_until", { time: this._time(s.simulation_until) }) : this._t("sim_on");
+      content.append(this._el("div", "banner", until));
+    }
     content.append(this._ovSummary(s, score));
     if (s.day) content.append(this._ovToday(s));
+    if (s.suggestions?.length) content.append(this._ovSuggestions(s));
     content.append(this._ovPriority(s, score), this._ovGroups(s, score));
 
     if (s.last_notification) {
@@ -293,6 +298,26 @@ export class SmartComfortPanelOverview {
     return card;
   }
 
+  /** The learned suggestions: what was spotted and the change each would make, applied or dismissed here. */
+  _ovSuggestions(s) {
+    const card = this._card(this._t("sg_title"), "mdi:lightbulb-on-outline");
+    for (const g of s.suggestions) {
+      const row = this._el("div", "today-row");
+      const values = {
+        room: g.room_name,
+        alert: g.kind ? this._kindName(g.kind) : "",
+        count: g.count,
+        value: g.value != null ? this._format(g.value, 1) : "",
+        device: this._hass.states?.[g.entity_id]?.attributes?.friendly_name || g.entity_id || "",
+      };
+      row.append(this._el("span", "today-text", this._t(`sg_${g.type}`, values)));
+      const send = (accept) => this._hass.callWS({ type: `${DOMAIN}/suggestion`, suggestion: g.id, accept });
+      row.append(this._button(this._t("sg_accept"), () => send(true), "primary"), this._button(this._t("sg_dismiss"), () => send(false)));
+      card.append(row);
+    }
+    return card;
+  }
+
   /** A household alert: one row for the living spaces too hot (or too cold) at once, their values listed. */
   _ovHousehold(s, c, g) {
     const members = g.rooms.map((r) => (s.alerts || []).find((a) => a.room === r && a.kind === g.kind)).filter(Boolean);
@@ -459,8 +484,12 @@ export class SmartComfortPanelOverview {
         const line = this._el("div", "device");
         line.append(this._el("span", "device-name", state?.attributes?.friendly_name || entityId));
         const info = [state ? (this._hass.formatEntityState?.(state) ?? state.state) : "–"];
-        if (d.target) info.push(`${this._t("target")} ${this._targetLabel(d.target) ?? d.target}`);
-        if (d.override_until) info.push(`${this._t("manual")} ${this._time(d.override_until)}`);
+        // Why it is in its state, in words (the server's); else its target and a change by hand.
+        if (d.reason) info.push(d.reason);
+        else {
+          if (d.target) info.push(`${this._t("target")} ${this._targetLabel(d.target) ?? d.target}`);
+          if (d.override_until) info.push(`${this._t("manual")} ${this._time(d.override_until)}`);
+        }
         line.append(this._el("span", "device-state", info.join(" · ")));
         list.append(line);
       }

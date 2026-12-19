@@ -44,6 +44,7 @@ export default {
   reset: "Terug naar normaal (vaste tijd)",
   failed: "Kon niet worden verzonden",
   unconfirmed: "Geen reactie van het apparaat",
+  simulated: "Gesimuleerd",
   f_title: "Titel",
   f_show_title: "Titel tonen",
   f_limit: "Items",

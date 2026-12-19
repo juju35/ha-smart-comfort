@@ -181,6 +181,7 @@ from .const import (
     CONF_SHOWER_PERCENTAGE,
     CONF_SHOWER_PRESET,
     CONF_SHOWER_RISE,
+    CONF_SIMULATION_MINUTES,
     CONF_SNOOZE_DURATION,
     CONF_SOLAR,
     CONF_STALE_AFTER,
@@ -908,6 +909,8 @@ class Settings:
     shower_boost: int = 30
     # A command sent again while the device doesn't show it, this many times at most (0: never).
     confirm_tries: int = 3
+    # Simulation: off by itself after this many minutes (0: until turned off).
+    simulation_minutes: int = 240
     # The central heating switch driven from the heaters' demand (None: none).
     central: CentralHeating | None = None
 
@@ -1383,6 +1386,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         shower_rise=_float(control[CONF_SHOWER_RISE]) or None,
         shower_boost=int(control[CONF_SHOWER_BOOST]),
         confirm_tries=int(control.get(CONF_CONFIRM_TRIES) or 0),
+        simulation_minutes=int(control.get(CONF_SIMULATION_MINUTES) or 0),
         central=_central(control[CONF_CENTRAL_HEATING], rooms),
     )
 

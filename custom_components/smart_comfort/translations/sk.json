@@ -168,7 +168,8 @@
           "display_on": "Displeje zapnuté od",
           "shower_rise": "Sprcha: nárast vlhkosti",
           "shower_boost": "Posilnenie po sprche (min)",
-          "confirm_tries": "Opakované odoslania príkazu"
+          "confirm_tries": "Opakované odoslania príkazu",
+          "simulation_minutes": "Dĺžka simulácie (min)"
         },
         "data_description": {
           "start": "Ventilátory a čističky prejdú na plný výkon pri otvorení okna alebo dverí len medzi týmito časmi. Obe prázdne: celý deň.",
@@ -178,7 +179,8 @@
           "display": "Vypne sa v hodinách „Displeje vypnuté“ na karte Plán a počas zdriemnutí v miestnosti, potom sa znova zapne.",
           "reset_at": "V tomto čase sa zariadenie vráti do normálneho stavu, aj po ručnej zmene (čistička späť na auto…).",
           "shower_rise": "Body vlhkosti za 10 minút, ktoré naznačujú sprchovanie: odvlhčovače miestnosti (a ventilátory s rýchlosťou pre sprchu) bežia posilnene. Prázdne: vypnuté.",
-          "confirm_tries": "Príkaz, ktorý zariadenie neukáže po 3 minútach, sa odošle znova, najviac toľkokrát; potom oprava uvedie zariadenie. 0: nikdy."
+          "confirm_tries": "Príkaz, ktorý zariadenie neukáže po 3 minútach, sa odošle znova, najviac toľkokrát; potom oprava uvedie zariadenie. 0: nikdy.",
+          "simulation_minutes": "Simulácia sa po tomto čase sama vypne. 0: kým ju nevypnete."
         },
         "sections": {
           "climate": {
@@ -737,6 +739,9 @@
       },
       "lighting": {
         "name": "Adaptívne osvetlenie"
+      },
+      "simulation": {
+        "name": "Simulácia"
       }
     },
     "button": {
@@ -938,7 +943,34 @@
     "day_cool": "Chladný deň",
     "day_mild": "Mierny deň",
     "day_hot": "Teplý deň",
-    "day_very_hot": "Veľmi teplý deň"
+    "day_very_hot": "Veľmi teplý deň",
+    "reason_cooling": "Chladí: v miestnosti je príliš teplo",
+    "reason_off_open": "Vypnuté: okno zostáva otvorené",
+    "reason_blowing": "Fúka: v miestnosti je teplo",
+    "reason_night": "Tichšie na noc",
+    "reason_boost": "Naplno: okno je otvorené",
+    "reason_purify": "Čistí: vzduch je znečistený",
+    "reason_shower": "Zosilnené po sprche",
+    "reason_drying": "Odvlhčuje: v miestnosti je vlhko",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Ochrana pred mrazom",
+    "reason_heat_frost_open": "Ochrana pred mrazom: okno zostáva otvorené",
+    "reason_heat_away": "Neprítomnosť, {setpoint} °C",
+    "reason_heat_off": "Vypnuté: kúrenie netreba",
+    "reason_shade": "Zatvorená proti slnku",
+    "reason_glare": "Spustená proti oslneniu",
+    "reason_winter_open": "Otvorená pre zimné slnko",
+    "reason_winter_close": "Zatvorená na noc alebo pre chlad",
+    "reason_lock": "Zablokovaná výstrahou počasia",
+    "reason_wind": "Zatiahnutá kvôli vetru",
+    "reason_central_on": "Zapnuté: miestnosť žiada teplo",
+    "reason_idle": "Nič na práci",
+    "reason_manual": "Zmenené ručne: ponechané do {time}",
+    "reason_paused": "Pozastavené do {time}",
+    "reason_boosted": "Zosilnené do {time}",
+    "reason_rest": "Prestávka po najdlhšom chode, do {time}",
+    "reason_unresponsive": "Nereaguje na príkazy"
   },
   "exceptions": {
     "not_loaded": {
