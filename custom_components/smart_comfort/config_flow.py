@@ -55,9 +55,10 @@ def _minutes(minimum: int = 0) -> NumberSelector:
 
 
 def _number(unit: str | None = None, step: float = 0.1, minimum: float = -50, maximum: float = 5000) -> NumberSelector:
-    return NumberSelector(
-        NumberSelectorConfig(min=minimum, max=maximum, step=step, mode=NumberSelectorMode.BOX, unit_of_measurement=unit)
-    )
+    config: dict[str, Any] = {"min": minimum, "max": maximum, "step": step, "mode": NumberSelectorMode.BOX}
+    if unit is not None:
+        config["unit_of_measurement"] = unit
+    return NumberSelector(NumberSelectorConfig(**config))
 
 
 PERCENT = NumberSelector(
@@ -92,6 +93,19 @@ AIR_INDEX = [
     *({"integration": platform, "domain": "sensor"} for platform in k.AIR_PLATFORMS),
 ]
 OPENINGS = [{"domain": "binary_sensor", "device_class": ["window", "door", "opening", "garage_door"]}]
+# What can say "on vacation": a boolean, a calendar (an event on), a schedule or a binary sensor.
+VACATION = ["input_boolean", "calendar", "schedule", "binary_sensor"]
+
+
+def _minutes_text(value: Any) -> str:
+    """The critical reminders as the form's text ("15, 30, 60")."""
+    if value is None:
+        value = k.DEFAULT_CRITICAL_REMINDERS
+    if isinstance(value, str):
+        return value
+    return ", ".join(str(v) for v in value)
+
+
 PRESENCE = [
     {"domain": "zone"},
     {"domain": "person"},
@@ -188,6 +202,16 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
                 k.CONF_DIGEST_WINDOW, default=o.get(k.CONF_DIGEST_WINDOW, k.DEFAULT_DIGEST_WINDOW)
             ): _minutes(),
             vol.Required(k.CONF_REMINDER, default=o.get(k.CONF_REMINDER, k.DEFAULT_REMINDER)): _minutes(),
+            vol.Required(k.CONF_CRITICAL_REMINDERS, default=_minutes_text(o.get(k.CONF_CRITICAL_REMINDERS))): TEXT,
+            vol.Required(k.CONF_FLOOD_COUNT, default=o.get(k.CONF_FLOOD_COUNT, k.DEFAULT_FLOOD_COUNT)): _number(
+                None, 1, 0, 100
+            ),
+            vol.Required(k.CONF_FLOOD_MINUTES, default=o.get(k.CONF_FLOOD_MINUTES, k.DEFAULT_FLOOD_MINUTES)): _minutes(
+                1
+            ),
+            vol.Required(
+                k.CONF_HOUSEHOLD_ROOMS, default=o.get(k.CONF_HOUSEHOLD_ROOMS, k.DEFAULT_HOUSEHOLD_ROOMS)
+            ): _number(None, 1, 0, 50),
             vol.Required(k.CONF_SNOOZE_DURATION, default=o.get(k.CONF_SNOOZE_DURATION, k.DEFAULT_SNOOZE)): _minutes(1),
             vol.Required(
                 k.CONF_STARTUP_GRACE, default=o.get(k.CONF_STARTUP_GRACE, k.DEFAULT_STARTUP_GRACE)
@@ -196,6 +220,10 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
             _opt(k.CONF_QUIET_START, o.get(k.CONF_QUIET_START)): TimeSelector(),
             _opt(k.CONF_QUIET_END, o.get(k.CONF_QUIET_END)): TimeSelector(),
             _opt(k.CONF_PRESENCE, _as_list(o.get(k.CONF_PRESENCE))): _pick(PRESENCE, multiple=True),
+            _opt(k.CONF_VACATION, o.get(k.CONF_VACATION)): _entity(VACATION),
+            vol.Required(k.CONF_GUEST_MARGIN, default=o.get(k.CONF_GUEST_MARGIN, k.DEFAULT_GUEST_MARGIN)): _number(
+                "°C", 0.5, 0, 5
+            ),
             vol.Required(
                 k.CONF_CLEAR_WHEN_RESOLVED, default=o.get(k.CONF_CLEAR_WHEN_RESOLVED, True)
             ): BooleanSelector(),

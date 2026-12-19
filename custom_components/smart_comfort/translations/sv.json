@@ -59,7 +59,13 @@
           "tag": "Aviseringstagg",
           "hide_header": "Dölj det övre fältet",
           "outdoor_humidity": "Luftfuktighet ute",
-          "stale_after": "Sensortystnad"
+          "stale_after": "Sensortystnad",
+          "critical_reminders": "Kritiska påminnelser",
+          "flood_guard_count": "Flodskydd: larm",
+          "flood_guard_minutes": "Flodskydd: minuter",
+          "household_min_rooms": "Hushållslarm: rum",
+          "vacation": "Semester",
+          "guest_margin": "Gästmarginal"
         },
         "data_description": {
           "notify": "Vart varningarna skickas (notify.mobile_app_…, en notify-grupp…).",
@@ -79,7 +85,13 @@
           "tag": "Varje avisering ersätter den föregående med denna tagg i stället för att samlas på hög.",
           "hide_header": "Instrumentpanelernas övre fält (titel, meny, redigerings- och sökknappar); vyernas flikar finns kvar. Även den här panelens övre fält; dess flikar finns kvar. Lägg till ?show_header i en instrumentpanels adress för att ändå se det.",
           "outdoor_humidity": "Sensorer för relativ luftfuktighet ute (%), utöver de för utomhusplatserna: visar om vädring skulle torka ett fuktigt rum.",
-          "stale_after": "Minuter utan avläsning efter vilka en sensors senaste värde inte längre litas på: varningarna och styrningen av apparaterna utelämnar det, och en reparation listar den. 0: aldrig."
+          "stale_after": "Minuter utan avläsning efter vilka en sensors senaste värde inte längre litas på: varningarna och styrningen av apparaterna utelämnar det, och en reparation listar den. 0: aldrig.",
+          "critical_reminders": "Minuter mellan påminnelserna om ett kritiskt larm tills du kvitterar det, t.ex. 15, 30, 60 (den sista upprepas). Tomt: bara påminnelsen ovan.",
+          "flood_guard_count": "Över så många larm inom minuterna nedan för ett rum förblir dess nya larm tysta, och en sammanfattning skickas när det lugnat sig. 0: av.",
+          "flood_guard_minutes": "Tidsfönstret för flodskyddet.",
+          "household_min_rooms": "När så många bostadsrum är för varma (eller kalla) ersätter ett hushållslarm deras. 0: av.",
+          "vacation": "En boolean, kalender eller ett schema som är på betyder semester (hushållsläge på Auto): bara kritiska larm skickas.",
+          "guest_margin": "Gästläge: larmen för varmt och för kallt kommer så mycket tidigare."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Komfortvarningar"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Hushållsläge",
+        "state": {
+          "auto": "Auto",
+          "home": "Hemma",
+          "away": "Borta",
+          "vacation": "Semester",
+          "guests": "Gäster"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "luftkvalitet ute {value}/6 — stäng {openings}",
     "action_snooze": "Snooza {hours} h",
     "action_snooze_minutes": "Snooza {minutes} min",
-    "action_ack": "Uppfattat"
+    "action_ack": "Uppfattat",
+    "household_too_hot": "Värmebölja hemma",
+    "household_too_cold": "Köldknäpp hemma",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} larm på {duration}",
+    "line_summary": "{icons} — samlade för att bespara dig aviseringar, rummet är lugnt igen"
   },
   "exceptions": {
     "not_loaded": {

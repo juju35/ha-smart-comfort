@@ -34,6 +34,8 @@ _.async_turn_off  # unused method (custom_components/smart_comfort/switch.py:39)
 _.is_on  # unused property (custom_components/smart_comfort/switch.py:46)
 _.is_on  # unused property (custom_components/smart_comfort/switch.py:57)
 _.async_get_events  # unused method (custom_components/smart_comfort/calendar.py:88)
+_.current_option  # read by the select entity (custom_components/smart_comfort/select.py)
+_.async_select_option  # called by the select integration (custom_components/smart_comfort/select.py)
 async_get_config_entry_diagnostics  # unused function (custom_components/smart_comfort/diagnostics.py:19)
 async_create_fix_flow  # called by the repairs integration (custom_components/smart_comfort/repairs.py)
 

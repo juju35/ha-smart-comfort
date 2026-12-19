@@ -154,6 +154,7 @@ export class SmartComfortPanelOverview {
     };
     row.append(
       toggle(s.notifications_enabled, "mdi:bell", "mdi:bell-off", "notifications_on", "notifications_off", "notifications"),
+      this._modeMenu(s),
       this._controlMenu(s, toggle),
       ...(s.central_heating ? [this._centralPill(s)] : []),
       ...((s.rooms || []).some((r) => Object.keys(r.lights || {}).length)
@@ -210,15 +211,21 @@ export class SmartComfortPanelOverview {
     return b;
   }
 
-  /** To handle first: every alert, tinted by its severity, the one that gains the most points first. */
+  /**
+   * To handle first: every alert, tinted by its severity, the most severe first, then the one that gains the most
+   * points. A household alert (too hot or too cold in enough living spaces) stands for its rooms' alerts.
+   */
   _ovPriority(s, c) {
-    const alerts = [...(s.alerts || [])];
+    const groups = s.household_alerts || [];
+    const grouped = new Set(groups.flatMap((g) => g.rooms.map((r) => `${r}|${g.kind}`)));
+    const alerts = (s.alerts || []).filter((a) => !grouped.has(`${a.room}|${a.kind}`));
     const card = this._card(`${this._t("ov_first")} · ${alerts.length}`, "mdi:arrow-up-bold-circle-outline");
     card.classList.add("prio");
     card.children[0]?.append(this._el("span", "muted hint", this._t("ov_first_hint")));
     if (!alerts.length) card.append(this._el("div", "empty", this._t("no_alerts")));
     const rank = { critical: 3, warning: 2, info: 1 };
-    alerts.sort((x, y) => (c.gains.get(y) ?? 0) - (c.gains.get(x) ?? 0) || (rank[y.severity] ?? 1) - (rank[x.severity] ?? 1));
+    alerts.sort((x, y) => (rank[y.severity] ?? 1) - (rank[x.severity] ?? 1) || (c.gains.get(y) ?? 0) - (c.gains.get(x) ?? 0));
+    for (const g of groups) card.append(this._ovHousehold(s, c, g));
     for (const a of alerts) {
       const tone = a.severity === "critical" ? "bad" : a.severity === "warning" ? "warn" : "info";
       const row = this._el("div", `prow ${tone}`);
@@ -233,6 +240,8 @@ export class SmartComfortPanelOverview {
       parts.push(`${this._t("since")} ${this._time(a.since)}`);
       parts.push(a.notified_at ? `${this._t("notified")} ${this._time(a.notified_at)}` : this._t("pending"));
       for (const flag of ["snoozed", "acknowledged", "handled"]) if (a[flag]) parts.push(this._t(flag));
+      if (a.flooded) parts.push(this._t("flooded"));
+      if (a.reminders) parts.push(this._t("reminder_n", { n: a.reminders }));
       // An annex's alert: listed, but out of the score and of the counts above.
       if (c.annex.has(a.room)) parts.push(this._t("ov_not_counted"));
       body.append(this._el("div", "alert-meta", parts.join(" · ")));
@@ -254,6 +263,64 @@ export class SmartComfortPanelOverview {
     }
     card.append(footer);
     return card;
+  }
+
+  /** A household alert: one row for the living spaces too hot (or too cold) at once, their values listed. */
+  _ovHousehold(s, c, g) {
+    const members = g.rooms.map((r) => (s.alerts || []).find((a) => a.room === r && a.kind === g.kind)).filter(Boolean);
+    const rank = { critical: 3, warning: 2, info: 1 };
+    const top = members.reduce((x, y) => ((rank[y.severity] ?? 1) > (rank[x.severity] ?? 1) ? y : x), members[0]);
+    const tone = top?.severity === "critical" ? "bad" : top?.severity === "warning" ? "warn" : "info";
+    const row = this._el("div", `prow ${tone}`);
+    const badge = this._el("span", "kbadge");
+    badge.append(this._iconOf(g.kind === "too_cold" ? "mdi:home-thermometer-outline" : "mdi:home-thermometer"));
+    const body = this._el("div", "alert-body");
+    body.append(this._el("div", "alert-title", `${this._t("home")} — ${this._t(`household_${g.kind}`)}`));
+    const values = members.map((a) => `${a.room_name} ${this._format(a.value, 1)} °C`);
+    body.append(this._el("div", "alert-meta", [...values, this._t("household_rooms", { n: members.length })].join(" · ")));
+    row.append(badge, body);
+    const gain = members.reduce((n, a) => n + (c.gains.get(a) ?? 0), 0);
+    if (gain > 0) row.append(this._el("span", "gain", this._t("ov_gain", { n: gain })));
+    const rooms = members.map((a) => a.room);
+    row.append(
+      this._iconButton("mdi:alarm-snooze", this._t("snooze"), () => this._service("snooze", { rooms, kinds: [g.kind] })),
+      this._iconButton("mdi:check", this._t("acknowledge"), () => this._service("acknowledge", { rooms, kinds: [g.kind] }))
+    );
+    return row;
+  }
+
+  /** The household mode: one pill (the mode in force, "Auto · …" when automatic) opening the five choices. */
+  _modeMenu(s) {
+    const modes = ["auto", "home", "away", "vacation", "guests"];
+    const chosen = s.household_mode || "auto";
+    const inForce = s.mode || "home";
+    const icons = { auto: "mdi:home-automation", home: "mdi:home", away: "mdi:home-export-outline", vacation: "mdi:beach", guests: "mdi:account-group" };
+    const menu = this._el("details", "more ctl");
+    menu.open = !!this._modeOpen;
+    menu.addEventListener("toggle", () => (this._modeOpen = menu.open));
+    const sum = this._el("summary", `pill${inForce === "home" ? " on" : " part"}`);
+    const label = chosen === "auto" ? this._t("mode_auto", { mode: this._t(`mode_${inForce}`) }) : this._t(`mode_${chosen}`);
+    const chevron = this._iconOf("mdi:chevron-down");
+    chevron.className = "chev";
+    sum.append(this._iconOf(icons[inForce] || icons.home), document.createTextNode(label), chevron);
+    sum.title = this._t("mode_title");
+    const pop = this._el("div", "pop");
+    for (const mode of modes) {
+      const b = this._el("button", `crow${mode === chosen ? " on" : ""}`);
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(mode === chosen));
+      b.append(this._iconOf(icons[mode]), this._el("span", "cl", mode === "auto" ? this._t("mode_auto", { mode: this._t(`mode_${inForce}`) }) : this._t(`mode_${mode}`)));
+      b.addEventListener("click", () => {
+        const entity = Object.values(this._hass.entities || {}).find(
+          (e) => e.platform === DOMAIN && e.entity_id.startsWith("select.") && e.translation_key === "household_mode"
+        );
+        this._hass.callService("select", "select_option", { entity_id: entity?.entity_id || "select.smart_comfort_household_mode", option: mode });
+        menu.open = false;
+      });
+      pop.append(b);
+    }
+    menu.append(sum, pop);
+    return menu;
   }
 
   /** The rooms by type in columns (living spaces, bedrooms, bathrooms, annexes not counted), then the outdoors. */

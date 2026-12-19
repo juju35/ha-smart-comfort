@@ -62,7 +62,14 @@ from .yaml_file import FILE_POLL, ConfigFile
 _LOGGER = logging.getLogger(__name__)
 ISSUE_YAML_CONFLICTS = "yaml_conflicts"
 
-PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.CALENDAR, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS = [
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.CALENDAR,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.SWITCH,
+]
 CONFIG_SCHEMA = _CONFIG_SCHEMA
 
 type SmartComfortConfigEntry = ConfigEntry[SmartComfort]

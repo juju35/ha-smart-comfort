@@ -59,7 +59,13 @@
           "tag": "Paziņojuma tags",
           "hide_header": "Paslēpt augšējo joslu",
           "outdoor_humidity": "Āra mitrums",
-          "stale_after": "Sensora klusums"
+          "stale_after": "Sensora klusums",
+          "critical_reminders": "Kritiski atgādinājumi",
+          "flood_guard_count": "Plūdu aizsardzība: brīdinājumi",
+          "flood_guard_minutes": "Plūdu aizsardzība: minūtes",
+          "household_min_rooms": "Mājas brīdinājumi: telpas",
+          "vacation": "Atvaļinājums",
+          "guest_margin": "Viesu rezerve"
         },
         "data_description": {
           "notify": "Kur nonāk brīdinājumi (notify.mobile_app_…, notify grupa…).",
@@ -79,7 +85,13 @@
           "tag": "Katrs paziņojums aizstāj iepriekšējo ar šo tagu, nevis tie krājas.",
           "hide_header": "Informācijas paneļu augšējā josla (virsraksts, izvēlne, rediģēšanas un meklēšanas pogas); skatu cilnes paliek. Arī šī paneļa augšējā josla; tā cilnes paliek. Pievienojiet ?show_header paneļa adresei, lai to tomēr redzētu.",
           "outdoor_humidity": "Relatīvā mitruma sensori ārā (%), papildus āra vietu sensoriem: rāda, vai vēdināšana izžāvētu mitru telpu.",
-          "stale_after": "Minūtes bez rādījuma, pēc kurām sensora pēdējai vērtībai vairs neuzticas: brīdinājumi un ierīču vadība to izlaiž, un labojums to norāda. 0: nekad."
+          "stale_after": "Minūtes bez rādījuma, pēc kurām sensora pēdējai vērtībai vairs neuzticas: brīdinājumi un ierīču vadība to izlaiž, un labojums to norāda. 0: nekad.",
+          "critical_reminders": "Minūtes starp kritiska brīdinājuma atgādinājumiem, līdz to apstiprināsiet, piem., 15, 30, 60 (pēdējais atkārtojas). Tukšs: tikai atgādinājums augstāk.",
+          "flood_guard_count": "Virs šī brīdinājumu skaita zemāk norādītajās minūtēs vienai telpai tās jaunie brīdinājumi paliek klusi, un, kad tā nomierinās, tiek nosūtīts viens kopsavilkums. 0: izslēgts.",
+          "flood_guard_minutes": "Plūdu aizsardzības logs.",
+          "household_min_rooms": "Kad tik daudz dzīvojamo telpu ir pārāk siltas (vai aukstas), viens mājas brīdinājums aizstāj to brīdinājumus. 0: izslēgts.",
+          "vacation": "Ieslēgts slēdzis, kalendārs vai grafiks nozīmē atvaļinājumu (mājas režīms Auto): tiek sūtīti tikai kritiski brīdinājumi.",
+          "guest_margin": "Viesu režīms: brīdinājumi pārāk silts un pārāk auksts pienāk tik daudz agrāk."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Komforta brīdinājumi"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Mājas režīms",
+        "state": {
+          "auto": "Auto",
+          "home": "Mājās",
+          "away": "Prom",
+          "vacation": "Atvaļinājums",
+          "guests": "Viesi"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "gaisa kvalitāte ārā {value}/6 — aizveriet: {openings}",
     "action_snooze": "Atlikt uz {hours} h",
     "action_snooze_minutes": "Atlikt uz {minutes} min",
-    "action_ack": "Sapratu"
+    "action_ack": "Sapratu",
+    "household_too_hot": "Karstuma vilnis mājās",
+    "household_too_cold": "Aukstuma vilnis mājās",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} brīdinājumi {duration} laikā",
+    "line_summary": "{icons} — sagrupēti, lai jūs saudzētu no paziņojumiem, telpā atkal ir mierīgi"
   },
   "exceptions": {
     "not_loaded": {

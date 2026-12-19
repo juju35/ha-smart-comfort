@@ -59,7 +59,13 @@
           "tag": "Tag powiadomienia",
           "hide_header": "Ukryj górny pasek",
           "outdoor_humidity": "Wilgotność na zewnątrz",
-          "stale_after": "Cisza czujnika"
+          "stale_after": "Cisza czujnika",
+          "critical_reminders": "Przypomnienia krytyczne",
+          "flood_guard_count": "Ochrona przed zalewem: alerty",
+          "flood_guard_minutes": "Ochrona przed zalewem: minuty",
+          "household_min_rooms": "Alerty domu: pomieszczenia",
+          "vacation": "Urlop",
+          "guest_margin": "Margines gości"
         },
         "data_description": {
           "notify": "Dokąd trafiają alerty (notify.mobile_app_…, grupa powiadomień…).",
@@ -79,7 +85,13 @@
           "tag": "Każde powiadomienie zastępuje poprzednie z tym tagiem zamiast się gromadzić.",
           "hide_header": "Górny pasek pulpitów (tytuł, menu, przyciski edycji i wyszukiwania); karty widoków zostają. Również górny pasek tego panelu; jego karty zostają. Dodaj ?show_header do adresu pulpitu, aby mimo to go zobaczyć.",
           "outdoor_humidity": "Czujniki wilgotności względnej na zewnątrz (%), dodane do czujników miejsc zewnętrznych: mówią, czy wietrzenie osuszyłoby wilgotne pomieszczenie.",
-          "stale_after": "Minuty bez odczytu, po których ostatnia wartość czujnika nie jest już brana pod uwagę: alerty i sterowanie urządzeniami ją pomijają, a naprawa go wskazuje. 0: nigdy."
+          "stale_after": "Minuty bez odczytu, po których ostatnia wartość czujnika nie jest już brana pod uwagę: alerty i sterowanie urządzeniami ją pomijają, a naprawa go wskazuje. 0: nigdy.",
+          "critical_reminders": "Minuty między przypomnieniami o alercie krytycznym, dopóki go nie potwierdzisz, np. 15, 30, 60 (ostatnie się powtarza). Puste: tylko przypomnienie powyżej.",
+          "flood_guard_count": "Powyżej tylu alertów w ciągu minut poniżej dla jednego pomieszczenia jego nowe alerty są wyciszane, a po uspokojeniu wysyłane jest jedno podsumowanie. 0: wyłączone.",
+          "flood_guard_minutes": "Okno ochrony przed zalewem.",
+          "household_min_rooms": "Gdy tyle pomieszczeń mieszkalnych jest za ciepłych (lub za zimnych), jeden alert domu zastępuje ich alerty. 0: wyłączone.",
+          "vacation": "Włączony przełącznik, kalendarz lub harmonogram oznacza urlop (tryb domu na Auto): wysyłane są tylko alerty krytyczne.",
+          "guest_margin": "Tryb gości: alerty za ciepło i za zimno pojawiają się o tyle wcześniej."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Alerty komfortu"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Tryb domu",
+        "state": {
+          "auto": "Auto",
+          "home": "W domu",
+          "away": "Poza domem",
+          "vacation": "Urlop",
+          "guests": "Goście"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "jakość powietrza na zewnątrz {value}/6 — zamknij: {openings}",
     "action_snooze": "Wycisz na {hours} h",
     "action_snooze_minutes": "Wycisz na {minutes} min",
-    "action_ack": "Rozumiem"
+    "action_ack": "Rozumiem",
+    "household_too_hot": "Fala upałów w domu",
+    "household_too_cold": "Fala zimna w domu",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alertów w {duration}",
+    "line_summary": "{icons} — zgrupowane, by oszczędzić ci powiadomień, w pomieszczeniu znów jest spokojnie"
   },
   "exceptions": {
     "not_loaded": {

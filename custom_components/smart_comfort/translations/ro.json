@@ -59,7 +59,13 @@
           "tag": "Etichetă notificare",
           "hide_header": "Ascunde bara de sus",
           "outdoor_humidity": "Umiditate exterioară",
-          "stale_after": "Tăcerea unui senzor"
+          "stale_after": "Tăcerea unui senzor",
+          "critical_reminders": "Mementouri critice",
+          "flood_guard_count": "Anti-avalanșă: alerte",
+          "flood_guard_minutes": "Anti-avalanșă: minute",
+          "household_min_rooms": "Alerte ale locuinței: camere",
+          "vacation": "Vacanță",
+          "guest_margin": "Marjă pentru oaspeți"
         },
         "data_description": {
           "notify": "Unde ajung alertele (notify.mobile_app_…, un grup notify…).",
@@ -79,7 +85,13 @@
           "tag": "Fiecare notificare o înlocuiește pe cea anterioară cu această etichetă, în loc să se adune.",
           "hide_header": "Bara de sus a tablourilor de bord (titlu, meniu, butoanele de editare și căutare); filele vizualizărilor rămân. Și bara de sus a acestui panou; filele lui rămân. Adaugă ?show_header la adresa unui tablou de bord ca s-o vezi totuși.",
           "outdoor_humidity": "Senzori de umiditate relativă afară (%), adăugați celor ale locurilor exterioare: arată dacă aerisirea ar usca o cameră umedă.",
-          "stale_after": "Minute fără citire după care ultima valoare a unui senzor nu mai este luată în calcul: alertele și controlul dispozitivelor o ignoră, iar o reparație îl semnalează. 0: niciodată."
+          "stale_after": "Minute fără citire după care ultima valoare a unui senzor nu mai este luată în calcul: alertele și controlul dispozitivelor o ignoră, iar o reparație îl semnalează. 0: niciodată.",
+          "critical_reminders": "Minute între mementourile unei alerte critice până o confirmi, de ex. 15, 30, 60 (ultimul se repetă). Gol: doar mementoul de mai sus.",
+          "flood_guard_count": "Peste acest număr de alerte în minutele de mai jos pentru o cameră, alertele ei noi rămân silențioase și se trimite un rezumat când se liniștește. 0: dezactivat.",
+          "flood_guard_minutes": "Fereastra anti-avalanșă.",
+          "household_min_rooms": "Când atâtea camere de locuit sunt prea calde (sau prea reci), o singură alertă a locuinței le înlocuiește pe ale lor. 0: dezactivat.",
+          "vacation": "Un boolean, calendar sau program pornit înseamnă vacanță (modul locuinței pe Auto): se trimit doar alertele critice.",
+          "guest_margin": "Modul Oaspeți: alertele prea cald și prea rece vin mai devreme cu atât."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Alerte de confort"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Modul locuinței",
+        "state": {
+          "auto": "Auto",
+          "home": "Acasă",
+          "away": "Plecat",
+          "vacation": "Vacanță",
+          "guests": "Oaspeți"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "calitatea aerului afară {value}/6 — închideți: {openings}",
     "action_snooze": "Amână {hours} h",
     "action_snooze_minutes": "Amână {minutes} min",
-    "action_ack": "Am înțeles"
+    "action_ack": "Am înțeles",
+    "household_too_hot": "Val de căldură acasă",
+    "household_too_cold": "Val de frig acasă",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alerte în {duration}",
+    "line_summary": "{icons} — grupate ca să te scutească de notificări, camera e din nou liniștită"
   },
   "exceptions": {
     "not_loaded": {

@@ -59,7 +59,13 @@
           "tag": "Benachrichtigungs-Tag",
           "hide_header": "Obere Leiste ausblenden",
           "outdoor_humidity": "Außenluftfeuchtigkeit",
-          "stale_after": "Sensor-Funkstille"
+          "stale_after": "Sensor-Funkstille",
+          "critical_reminders": "Kritische Erinnerungen",
+          "flood_guard_count": "Flutschutz: Alarme",
+          "flood_guard_minutes": "Flutschutz: Minuten",
+          "household_min_rooms": "Haushaltsalarme: Räume",
+          "vacation": "Urlaub",
+          "guest_margin": "Gästemarge"
         },
         "data_description": {
           "notify": "Wohin die Meldungen gehen (notify.mobile_app_…, eine notify-Gruppe…).",
@@ -79,7 +85,13 @@
           "tag": "Jede Benachrichtigung ersetzt die vorherige mit diesem Tag, statt sich zu stapeln.",
           "hide_header": "Die obere Leiste der Dashboards (Titel, Menü, Bearbeiten- und Suchschaltflächen); die Ansichts-Tabs bleiben. Die obere Leiste dieses Panels ebenfalls; seine Tabs bleiben. Mit ?show_header in der Adresse eines Dashboards wird sie trotzdem angezeigt.",
           "outdoor_humidity": "Sensoren für die relative Luftfeuchtigkeit draußen (%), zusätzlich zu denen der Außenbereiche: zeigt, ob Lüften einen feuchten Raum trocknen würde.",
-          "stale_after": "Minuten ohne Meldung, nach denen dem letzten Wert eines Sensors nicht mehr vertraut wird: Warnungen und Gerätesteuerung lassen ihn aus, eine Reparatur listet ihn. 0: nie."
+          "stale_after": "Minuten ohne Meldung, nach denen dem letzten Wert eines Sensors nicht mehr vertraut wird: Warnungen und Gerätesteuerung lassen ihn aus, eine Reparatur listet ihn. 0: nie.",
+          "critical_reminders": "Minuten zwischen den Erinnerungen eines kritischen Alarms, bis du ihn bestätigst, z. B. 15, 30, 60 (die letzte wiederholt sich). Leer: nur die Erinnerung oben.",
+          "flood_guard_count": "Ab so vielen Alarmen innerhalb der Minuten unten für einen Raum bleiben seine neuen Alarme still, und eine Zusammenfassung wird gesendet, sobald er sich beruhigt. 0: aus.",
+          "flood_guard_minutes": "Das Zeitfenster des Flutschutzes.",
+          "household_min_rooms": "Sobald so viele Wohnräume zu warm (oder zu kalt) sind, ersetzt ein Haushaltsalarm ihre Alarme. 0: aus.",
+          "vacation": "Ein eingeschalteter Boolean, Kalender oder Zeitplan bedeutet Urlaub (Haushaltsmodus auf Auto): nur kritische Alarme werden gesendet.",
+          "guest_margin": "Gästemodus: die Alarme zu warm und zu kalt kommen um so viel früher."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Komfortwarnungen"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Haushaltsmodus",
+        "state": {
+          "auto": "Auto",
+          "home": "Zuhause",
+          "away": "Abwesend",
+          "vacation": "Urlaub",
+          "guests": "Gäste"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "Außenluftqualität {value}/6 — {openings} schließen",
     "action_snooze": "{hours} Std. stumm",
     "action_snooze_minutes": "{minutes} Min. stumm",
-    "action_ack": "Verstanden"
+    "action_ack": "Verstanden",
+    "household_too_hot": "Hitzewelle zu Hause",
+    "household_too_cold": "Kältewelle zu Hause",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} Alarme in {duration}",
+    "line_summary": "{icons} — gebündelt, um dir Benachrichtigungen zu ersparen, der Raum ist wieder ruhig"
   },
   "exceptions": {
     "not_loaded": {

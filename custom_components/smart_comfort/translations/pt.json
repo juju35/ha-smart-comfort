@@ -59,7 +59,13 @@
           "tag": "Etiqueta da notificação",
           "hide_header": "Ocultar a barra superior",
           "outdoor_humidity": "Humidade exterior",
-          "stale_after": "Silêncio de um sensor"
+          "stale_after": "Silêncio de um sensor",
+          "critical_reminders": "Lembretes críticos",
+          "flood_guard_count": "Antirressalto: alertas",
+          "flood_guard_minutes": "Antirressalto: minutos",
+          "household_min_rooms": "Alertas da casa: divisões",
+          "vacation": "Férias",
+          "guest_margin": "Margem de convidados"
         },
         "data_description": {
           "notify": "Para onde vão os alertas (notify.mobile_app_…, um grupo de notificação…).",
@@ -79,7 +85,13 @@
           "tag": "Cada notificação substitui a anterior com esta etiqueta em vez de se acumular.",
           "hide_header": "A barra superior dos painéis (título, menu, botões de edição e pesquisa); os separadores das vistas ficam. Também a barra superior deste painel; os seus separadores ficam. Adicione ?show_header ao endereço de um painel para a ver na mesma.",
           "outdoor_humidity": "Sensores de humidade relativa no exterior (%), somados aos dos locais exteriores: indicam se arejar secaria uma divisão húmida.",
-          "stale_after": "Minutos sem leitura após os quais o último valor de um sensor deixa de ser fiável: os alertas e o controlo dos aparelhos ignoram-no e uma reparação indica-o. 0: nunca."
+          "stale_after": "Minutos sem leitura após os quais o último valor de um sensor deixa de ser fiável: os alertas e o controlo dos aparelhos ignoram-no e uma reparação indica-o. 0: nunca.",
+          "critical_reminders": "Minutos entre os lembretes de um alerta crítico até o confirmar, p. ex. 15, 30, 60 (o último repete-se). Vazio: apenas o lembrete acima.",
+          "flood_guard_count": "A partir deste número de alertas nos minutos abaixo para uma divisão, os novos alertas ficam em silêncio e é enviado um resumo quando acalmar. 0: desligado.",
+          "flood_guard_minutes": "A janela do antirressalto.",
+          "household_min_rooms": "Quando este número de divisões habitáveis está demasiado quente (ou frio), um só alerta da casa substitui os delas. 0: desligado.",
+          "vacation": "Um booleano, calendário ou horário ligado significa férias (modo da casa em Auto): só são enviados os alertas críticos.",
+          "guest_margin": "Modo Convidados: os alertas de demasiado quente e frio chegam mais cedo nesta medida."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Alertas de conforto"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Modo da casa",
+        "state": {
+          "auto": "Auto",
+          "home": "Em casa",
+          "away": "Ausente",
+          "vacation": "Férias",
+          "guests": "Convidados"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "qualidade do ar exterior {value}/6 — feche {openings}",
     "action_snooze": "Adiar {hours} h",
     "action_snooze_minutes": "Adiar {minutes} min",
-    "action_ack": "Entendido"
+    "action_ack": "Entendido",
+    "household_too_hot": "Onda de calor em casa",
+    "household_too_cold": "Onda de frio em casa",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alertas em {duration}",
+    "line_summary": "{icons} — agrupados para lhe poupar notificações, a divisão voltou a estar calma"
   },
   "exceptions": {
     "not_loaded": {

@@ -59,7 +59,13 @@
           "tag": "Značka oznámenia",
           "hide_header": "Skryť horný panel",
           "outdoor_humidity": "Vonkajšia vlhkosť",
-          "stale_after": "Ticho senzora"
+          "stale_after": "Ticho senzora",
+          "critical_reminders": "Kritické pripomienky",
+          "flood_guard_count": "Ochrana pred záplavou: upozornenia",
+          "flood_guard_minutes": "Ochrana pred záplavou: minúty",
+          "household_min_rooms": "Upozornenia domácnosti: miestnosti",
+          "vacation": "Dovolenka",
+          "guest_margin": "Rezerva pre hostí"
         },
         "data_description": {
           "notify": "Kam idú upozornenia (notify.mobile_app_…, skupina notify…).",
@@ -79,7 +85,13 @@
           "tag": "Každé oznámenie nahradí predchádzajúce s touto značkou namiesto hromadenia.",
           "hide_header": "Horný panel dashboardov (názov, ponuka, tlačidlá úprav a hľadania); karty zobrazení zostávajú. Aj horná lišta tohto panela; jeho karty zostávajú. Pridajte ?show_header k adrese dashboardu, ak ho chcete aj tak vidieť.",
           "outdoor_humidity": "Snímače relatívnej vlhkosti vonku (%), pridané k snímačom vonkajších miest: ukazujú, či by vetranie vysušilo vlhkú miestnosť.",
-          "stale_after": "Minúty bez hlásenia, po ktorých sa poslednej hodnote senzora už neverí: upozornenia a ovládanie zariadení ju vynechajú a oprava ho uvedie. 0: nikdy."
+          "stale_after": "Minúty bez hlásenia, po ktorých sa poslednej hodnote senzora už neverí: upozornenia a ovládanie zariadení ju vynechajú a oprava ho uvedie. 0: nikdy.",
+          "critical_reminders": "Minúty medzi pripomienkami kritického upozornenia, kým ho nepotvrdíte, napr. 15, 30, 60 (posledná sa opakuje). Prázdne: len pripomienka vyššie.",
+          "flood_guard_count": "Nad tento počet upozornení v minútach nižšie pre jednu miestnosť zostanú jej nové upozornenia tiché a po upokojení sa odošle jeden súhrn. 0: vypnuté.",
+          "flood_guard_minutes": "Okno ochrany pred záplavou.",
+          "household_min_rooms": "Keď je toľko obytných miestností príliš teplých (alebo studených), jedno upozornenie domácnosti nahradí ich upozornenia. 0: vypnuté.",
+          "vacation": "Zapnutý prepínač, kalendár alebo plán znamená dovolenku (režim domácnosti na Auto): posielajú sa len kritické upozornenia.",
+          "guest_margin": "Režim Hostia: upozornenia príliš teplo a príliš chladno prídu o toľko skôr."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Upozornenia na komfort"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Režim domácnosti",
+        "state": {
+          "auto": "Auto",
+          "home": "Doma",
+          "away": "Preč",
+          "vacation": "Dovolenka",
+          "guests": "Hostia"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "kvalita vzduchu vonku {value}/6 — zatvorte: {openings}",
     "action_snooze": "Odložiť na {hours} h",
     "action_snooze_minutes": "Odložiť na {minutes} min",
-    "action_ack": "Rozumiem"
+    "action_ack": "Rozumiem",
+    "household_too_hot": "Vlna horúčav doma",
+    "household_too_cold": "Vlna chladu doma",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} upozornení za {duration}",
+    "line_summary": "{icons} — zoskupené, aby vás ušetrili notifikácií, v miestnosti je opäť pokoj"
   },
   "exceptions": {
     "not_loaded": {

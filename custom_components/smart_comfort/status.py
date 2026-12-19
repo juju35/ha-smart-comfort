@@ -30,6 +30,8 @@ def episode_info(manager: SmartComfort, ep: Episode, now: datetime) -> dict[str,
         "notified_at": ep.notified_at.isoformat() if ep.notified_at else None,
         "snoozed": manager.engine.snoozed(ep, now),
         "acknowledged": ep.acknowledged,
+        "reminders": ep.reminders,
+        "flooded": manager.engine.flooding(ep.room) and ep.notified_at is None,
         # Suppressed because a running device takes care of it (too hot: AC or fan; polluted air: a purifier).
         "handled": is_handled(ep, manager.handled),
         **{k: v for k, v in ep.details.items() if k != "openings"},
@@ -178,4 +180,16 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         "lighting_enabled": manager.lighting_enabled,
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation()),
         "last_notification": manager.last_notification,
+        # Household mode: the one chosen (auto, home, away, vacation, guests) and the one in force.
+        "household_mode": manager.household_mode,
+        "mode": manager.mode(),
+        # Household alerts (too hot / too cold in enough living spaces): the kind and its rooms, worst first.
+        "household_alerts": household_info(manager, now),
+        # Rooms whose alerts the flood guard keeps quiet: since when and how many alerts meanwhile.
+        "floods": {room: {"since": f["since"].isoformat(), "count": f["count"]} for room, f in engine.floods.items()},
     }
+
+
+def household_info(manager: SmartComfort, now: datetime) -> list[dict[str, Any]]:
+    groups = manager.engine.household(manager.engine.visible(now, manager.handled))
+    return [{"kind": kind, "rooms": [ep.room for ep, _ in hit]} for kind, hit in groups.items()]

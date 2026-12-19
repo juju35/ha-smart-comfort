@@ -79,7 +79,7 @@ const overview = (selected = "", status = STATUS) => {
   return { p, content };
 };
 
-test("score: the counts as tiles, the alerts by the points they'd win, the rooms by type with their score", () => {
+test("score: the counts as tiles, the alerts by severity then by the points they'd win, the rooms by type with their score", () => {
   const status = {
     ...STATUS,
     alerts: [
@@ -102,10 +102,10 @@ test("score: the counts as tiles, the alerts by the points they'd win, the rooms
   // 100 less the mean gap (4 / 3 rooms: 1) and the counted alerts (info 10, warning 25): the annex is left out
   assert.deepEqual(kpis, ["64 / 100comfort", "0critical", "1to watch", "1info", "1rooms OK"]);
   const rows = content.all((e) => e.className.startsWith("prow "));
-  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "alert-title")[0].textContent), ["Office — too_cold", "Living — too_hot", "Cellar — condensation_risk"]);
-  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "gain").map((g) => g.textContent).join("")), ["+25 pts", "+10 pts", ""]);
+  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "alert-title")[0].textContent), ["Cellar — condensation_risk", "Office — too_cold", "Living — too_hot"]);
+  assert.deepEqual(rows.map((r) => r.all((e) => e.className === "gain").map((g) => g.textContent).join("")), ["", "+25 pts", "+10 pts"]);
   // The office's heating, boosted: the time left on its button
-  const act = rows[0].all((e) => e.className.startsWith("act"))[0];
+  const act = rows[1].all((e) => e.className.startsWith("act"))[0];
   assert.match(act.textContent, /^Boost · 40 min$/);
   const groups = content.all((e) => e.className === "group").map((g) => g.all((e) => e.className === "gname")[0].textContent);
   assert.deepEqual(groups, ["Living spaces", "Bedrooms", "Annexes · not counted"]);
@@ -113,7 +113,7 @@ test("score: the counts as tiles, the alerts by the points they'd win, the rooms
   assert.deepEqual(scores, ["81/100", "100/100"]);
   assert.deepEqual(content.all((e) => e.className.startsWith("rhold")).map((e) => e.textContent), ["Boost · 40 min"]);
   // The annex's alert: listed, out of the score
-  assert.match(rows[2].all((e) => e.className === "alert-meta")[0].textContent, / · not counted$/);
+  assert.match(rows[0].all((e) => e.className === "alert-meta")[0].textContent, / · not counted$/);
 });
 
 test("score down to 0: each alert still shows the points its severity takes off", () => {
@@ -151,7 +151,8 @@ test("a room's tile unfolds its devices (target, left alone until) and a link to
 test("device control: one pill opening a switch per family set up, partial while one is off", () => {
   const status = { ...STATUS, control_enabled: true, control_families: { climate: false, fans: true } };
   const { content } = overview("", status);
-  const menu = content.all((e) => e.className === "more ctl")[0];
+  // The first menu is the household mode's.
+  const menu = content.all((e) => e.className === "more ctl")[1];
   assert.ok(menu, "a menu instead of a plain pill");
   const pill = menu.children[0];
   assert.equal(pill.className, "pill part");
@@ -168,11 +169,11 @@ test("device control: one pill opening a switch per family set up, partial while
   );
   // The general switch off: the families greyed out, their own state kept.
   const off = overview("", { ...status, control_enabled: false }).content;
-  const famRows = off.all((e) => e.className.startsWith("crow")).slice(1);
+  const famRows = off.all((e) => e.className === "more ctl")[1].all((e) => e.className.startsWith("crow")).slice(1);
   assert.ok(famRows.every((r) => r.disabled));
   // No family set up: the plain pill as before.
   const plain = overview("", { ...STATUS, control_enabled: true, control_families: {} }).content;
-  assert.equal(plain.all((e) => e.className === "more ctl").length, 0);
+  assert.equal(plain.all((e) => e.className === "more ctl").length, 1, "the household mode's menu only");
 });
 
 test("central heating (#151): a pill with the rooms calling for heat, opening the switch's more-info", () => {
@@ -195,4 +196,24 @@ test("the overview's card does not clip its popovers (device control menu, + N O
   // Every family switch must stay reachable: the card around the pills lets the menu open past it.
   const rule = source.match(/\.shtop \{([^}]*)\}/)?.[1] || "";
   assert.doesNotMatch(rule, /overflow:\s*(hidden|clip)/);
+});
+
+test("household alert: one row for the living spaces too hot at once; the household mode's menu", () => {
+  const status = {
+    ...STATUS,
+    alerts: ["a", "b", "c"].map((r, i) => ({ ...alert(r, r.toUpperCase(), "too_hot"), value: 27 + i, severity: "warning" })),
+    rooms: ["a", "b", "c"].map((r) => ({ ...room(r, r.toUpperCase(), ["too_hot"]), type: "living_space" })),
+    household_alerts: [{ kind: "too_hot", rooms: ["c", "b", "a"] }],
+    household_mode: "auto",
+    mode: "away",
+  };
+  const { content } = overview("", status);
+  const rows = content.all((e) => e.className.startsWith("prow "));
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].all((e) => e.className === "alert-title")[0].textContent, "Home — Heat wave");
+  assert.equal(rows[0].all((e) => e.className === "alert-meta")[0].textContent, "C 29 °C · B 28 °C · A 27 °C · one alert for 3 rooms");
+  const mode = content.all((e) => e.className === "more ctl")[0];
+  assert.match(mode.children[0].textContent, /^Auto · Away/);
+  assert.equal(mode.children[0].className, "pill part");
+  assert.deepEqual(mode.all((e) => e.className.startsWith("crow")).map((e) => e.className), ["crow on", "crow", "crow", "crow", "crow"]);
 });

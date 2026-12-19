@@ -59,7 +59,13 @@
           "tag": "Meldingstag",
           "hide_header": "Bovenste balk verbergen",
           "outdoor_humidity": "Buitenluchtvochtigheid",
-          "stale_after": "Stilte van een sensor"
+          "stale_after": "Stilte van een sensor",
+          "critical_reminders": "Kritieke herinneringen",
+          "flood_guard_count": "Floodbeveiliging: meldingen",
+          "flood_guard_minutes": "Floodbeveiliging: minuten",
+          "household_min_rooms": "Huishoudmeldingen: ruimtes",
+          "vacation": "Vakantie",
+          "guest_margin": "Gastenmarge"
         },
         "data_description": {
           "notify": "Waar de waarschuwingen naartoe gaan (notify.mobile_app_…, een meldingsgroep…).",
@@ -79,7 +85,13 @@
           "tag": "Elke melding vervangt de vorige met deze tag in plaats van zich op te stapelen.",
           "hide_header": "De bovenste balk van de dashboards (titel, menu, bewerk- en zoekknoppen); de tabbladen van de weergaven blijven. Ook de bovenbalk van dit paneel; de tabbladen blijven. Voeg ?show_header toe aan het adres van een dashboard om hem toch te zien.",
           "outdoor_humidity": "Sensoren voor de relatieve luchtvochtigheid buiten (%), naast die van de buitenruimtes: geeft aan of luchten een vochtige ruimte zou drogen.",
-          "stale_after": "Minuten zonder melding waarna de laatste waarde van een sensor niet meer wordt vertrouwd: de meldingen en de apparaatsturing laten hem weg en een reparatie noemt hem. 0: nooit."
+          "stale_after": "Minuten zonder melding waarna de laatste waarde van een sensor niet meer wordt vertrouwd: de meldingen en de apparaatsturing laten hem weg en een reparatie noemt hem. 0: nooit.",
+          "critical_reminders": "Minuten tussen de herinneringen van een kritieke melding tot je hem bevestigt, bijv. 15, 30, 60 (de laatste herhaalt zich). Leeg: alleen de herinnering hierboven.",
+          "flood_guard_count": "Boven dit aantal meldingen binnen de minuten hieronder voor één ruimte blijven de nieuwe meldingen stil en volgt één samenvatting zodra de ruimte tot rust komt. 0: uit.",
+          "flood_guard_minutes": "Het tijdvenster van de floodbeveiliging.",
+          "household_min_rooms": "Zodra zoveel woonruimtes te warm (of te koud) zijn, vervangt één huishoudmelding die van hen. 0: uit.",
+          "vacation": "Een ingeschakelde boolean, agenda of schema betekent vakantie (huishoudmodus op Auto): alleen kritieke meldingen worden verstuurd.",
+          "guest_margin": "Gastenmodus: de meldingen te warm en te koud komen zoveel eerder."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Comfortmeldingen"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Huishoudmodus",
+        "state": {
+          "auto": "Auto",
+          "home": "Thuis",
+          "away": "Afwezig",
+          "vacation": "Vakantie",
+          "guests": "Gasten"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "buitenluchtkwaliteit {value}/6 — sluit {openings}",
     "action_snooze": "Sluimer {hours} h",
     "action_snooze_minutes": "Sluimer {minutes} min",
-    "action_ack": "Begrepen"
+    "action_ack": "Begrepen",
+    "household_too_hot": "Hittegolf thuis",
+    "household_too_cold": "Koudegolf thuis",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} meldingen in {duration}",
+    "line_summary": "{icons} — gebundeld om je meldingen te besparen, de ruimte is weer rustig"
   },
   "exceptions": {
     "not_loaded": {

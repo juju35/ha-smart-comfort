@@ -310,6 +310,14 @@ SEASONAL = vol.Schema(
     }
 )
 
+
+def reminder_list(value: Any) -> list[int]:
+    """Minutes between the reminders: a list, or a text such as "15, 30, 60" (the panel's field)."""
+    if isinstance(value, str):
+        value = [v for v in value.replace(";", ",").split(",") if v.strip()]
+    return [vol.All(vol.Coerce(int), vol.Range(min=1, max=k.MAX_MINUTES))(v) for v in cv.ensure_list(value)]
+
+
 OPTIONS = vol.Schema(
     {
         vol.Optional(k.CONF_NOTIFY): vol.All(cv.ensure_list, [notify_service]),
@@ -321,6 +329,12 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_DIGEST_WINDOW): MINUTES,
         vol.Optional(k.CONF_STARTUP_GRACE): MINUTES,
         vol.Optional(k.CONF_REMINDER): MINUTES,
+        vol.Optional(k.CONF_CRITICAL_REMINDERS): vol.Any(None, reminder_list),
+        vol.Optional(k.CONF_FLOOD_COUNT): vol.All(vol.Coerce(int), vol.Range(min=0, max=100)),
+        vol.Optional(k.CONF_FLOOD_MINUTES): vol.All(MINUTES, vol.Range(min=1)),
+        vol.Optional(k.CONF_HOUSEHOLD_ROOMS): vol.All(vol.Coerce(int), vol.Range(min=0, max=50)),
+        vol.Optional(k.CONF_VACATION): vol.Any(None, cv.entity_id),
+        vol.Optional(k.CONF_GUEST_MARGIN): vol.All(NUMBER, vol.Range(min=0, max=5)),
         vol.Optional(k.CONF_SNOOZE_DURATION): vol.All(MINUTES, vol.Range(min=1)),
         vol.Optional(k.CONF_QUIET_START): time_string,
         vol.Optional(k.CONF_QUIET_END): time_string,

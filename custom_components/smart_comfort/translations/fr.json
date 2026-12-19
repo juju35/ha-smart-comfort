@@ -59,7 +59,13 @@
           "tag": "Tag de notification",
           "hide_header": "Masquer la barre du haut",
           "outdoor_humidity": "Humidité extérieure",
-          "stale_after": "Silence d'un capteur"
+          "stale_after": "Silence d'un capteur",
+          "critical_reminders": "Rappels critiques",
+          "flood_guard_count": "Anti-rebond : alertes",
+          "flood_guard_minutes": "Anti-rebond : minutes",
+          "household_min_rooms": "Alertes de foyer : pièces",
+          "vacation": "Vacances",
+          "guest_margin": "Marge invités"
         },
         "data_description": {
           "notify": "Où envoyer les alertes (notify.mobile_app_…, un groupe notify…).",
@@ -79,7 +85,13 @@
           "tag": "Chaque notification remplace la précédente de même tag au lieu de s'empiler.",
           "hide_header": "La barre du haut des tableaux de bord (titre, menu, boutons de modification et de recherche) ; les onglets des vues restent. La barre du haut de ce panneau aussi ; ses onglets restent. Ajoutez ?show_header à l'adresse d'un tableau de bord pour l'afficher quand même.",
           "outdoor_humidity": "Capteurs d'humidité relative extérieurs (%), ajoutés à ceux des lieux extérieurs : indique si aérer assècherait une pièce humide.",
-          "stale_after": "Minutes sans relevé au-delà desquelles la dernière valeur d'un capteur n'est plus prise en compte : les alertes et le pilotage des appareils l'ignorent, et une réparation le signale. 0 : jamais."
+          "stale_after": "Minutes sans relevé au-delà desquelles la dernière valeur d'un capteur n'est plus prise en compte : les alertes et le pilotage des appareils l'ignorent, et une réparation le signale. 0 : jamais.",
+          "critical_reminders": "Minutes entre les rappels d'une alerte critique jusqu'à son acquittement, par ex. 15, 30, 60 (le dernier se répète). Vide : seulement le rappel ci-dessus.",
+          "flood_guard_count": "Au-delà de ce nombre d'alertes en quelques minutes (ci-dessous) pour une pièce, ses nouvelles alertes restent silencieuses et une synthèse part une fois la pièce calmée. 0 : désactivé.",
+          "flood_guard_minutes": "La fenêtre de l'anti-rebond.",
+          "household_min_rooms": "Dès que ce nombre de pièces de vie a trop chaud (ou trop froid), une seule alerte de foyer remplace les leurs. 0 : désactivé.",
+          "vacation": "Un booléen, calendrier ou planning allumé signifie vacances (mode du foyer sur Auto) : seules les alertes critiques sont envoyées.",
+          "guest_margin": "Mode Invités : les alertes trop chaud et trop froid arrivent d'autant plus tôt."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Alertes confort"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Mode du foyer",
+        "state": {
+          "auto": "Auto",
+          "home": "Maison",
+          "away": "Absent",
+          "vacation": "Vacances",
+          "guests": "Invités"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "qualité de l'air dehors {value}/6 — fermez {openings}",
     "action_snooze": "Ignorer {hours} h",
     "action_snooze_minutes": "Ignorer {minutes} min",
-    "action_ack": "C'est noté"
+    "action_ack": "C'est noté",
+    "household_too_hot": "Canicule à la maison",
+    "household_too_cold": "Vague de froid à la maison",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room} : {count} alertes en {duration}",
+    "line_summary": "{icons} — regroupées pour vous épargner les notifications, la pièce est redevenue calme"
   },
   "exceptions": {
     "not_loaded": {

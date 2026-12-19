@@ -18,6 +18,18 @@ CONF_OUTDOOR_HUMIDITY: Final = "outdoor_humidity"
 CONF_DIGEST_WINDOW: Final = "digest_window"
 CONF_STARTUP_GRACE: Final = "startup_grace"
 CONF_REMINDER: Final = "reminder"
+# Reminders of the critical alerts until acknowledged: minutes after the notification, then after each reminder (the
+# last one repeats). Empty: none beyond `reminder`.
+CONF_CRITICAL_REMINDERS: Final = "critical_reminders"
+# Flood guard: past `flood_guard_count` alerts in `flood_guard_minutes` for one room, its new alerts stay quiet and
+# one summary goes out once the room settles (0: off).
+CONF_FLOOD_COUNT: Final = "flood_guard_count"
+CONF_FLOOD_MINUTES: Final = "flood_guard_minutes"
+# Household alerts: once this many living spaces are too hot (or too cold), one alert stands for all of them (0: off).
+CONF_HOUSEHOLD_ROOMS: Final = "household_min_rooms"
+# Household mode: a boolean or calendar on means vacation; the guests mode tightens the comfort thresholds by this.
+CONF_VACATION: Final = "vacation"
+CONF_GUEST_MARGIN: Final = "guest_margin"
 CONF_SNOOZE_DURATION: Final = "snooze_duration"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
@@ -316,6 +328,13 @@ ROOM_TYPE_BATHROOM: Final = "bathroom"
 ROOM_TYPES: Final = (ROOM_TYPE_LIVING, ROOM_TYPE_BEDROOM, ROOM_TYPE_BATHROOM, ROOM_TYPE_ANNEX)
 
 AGGREGATES: Final = ("min", "max", "mean")
+# Household mode (select entity): automatic from the presence and vacation entities, or forced.
+MODE_AUTO: Final = "auto"
+MODE_HOME: Final = "home"
+MODE_AWAY_HOUSEHOLD: Final = "away"
+MODE_VACATION: Final = "vacation"
+MODE_GUESTS: Final = "guests"
+HOUSEHOLD_MODES: Final = (MODE_AUTO, MODE_HOME, MODE_AWAY_HOUSEHOLD, MODE_VACATION, MODE_GUESTS)
 # Who the dashboards' top bar is hidden for (smart-comfort-header.js, loaded on every page).
 HIDE_HEADER_MODES: Final = ("off", "everyone", "non_admins")
 
@@ -323,6 +342,13 @@ HIDE_HEADER_MODES: Final = ("off", "everyone", "non_admins")
 DEFAULT_DIGEST_WINDOW: Final = 5
 DEFAULT_STARTUP_GRACE: Final = 10
 DEFAULT_REMINDER: Final = 0
+DEFAULT_CRITICAL_REMINDERS: Final = (15, 30, 60)
+DEFAULT_FLOOD_COUNT: Final = 5
+DEFAULT_FLOOD_MINUTES: Final = 30
+# A flood summary goes out at the latest this long after the flood started, even if the room is still restless.
+FLOOD_SUMMARY_AFTER: Final = 120
+DEFAULT_HOUSEHOLD_ROOMS: Final = 3
+DEFAULT_GUEST_MARGIN: Final = 1.0
 DEFAULT_SNOOZE: Final = 240
 DEFAULT_MANUAL_OVERRIDE: Final = 60
 DEFAULT_STALE_AFTER: Final = 240

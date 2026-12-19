@@ -694,6 +694,8 @@ PURIFIER_OPTIONS = {
 
 
 async def _purifier_setup(hass: HomeAssistant):
+    # The select integration first (Smart Comfort's household mode loads it): its services, then the mock over them.
+    assert await async_setup_component(hass, "select", {})
     select = async_mock_service(hass, "select", "select_option")
     for service in ("turn_on", "turn_off", "set_percentage", "set_preset_mode"):
         async_mock_service(hass, "fan", service)
@@ -1097,6 +1099,7 @@ async def test_calendar_parses_the_history_once(hass: HomeAssistant, notify, fan
 
 async def test_polluted_air_boosts_the_purifier_then_restores_it(hass: HomeAssistant, notify, freezer) -> None:
     """The living room at 47 µg/m³ with its purifier in manual: the alert, the purifier boosted (handled), restored."""
+    assert await async_setup_component(hass, "select", {})
     select = async_mock_service(hass, "select", "select_option")
     fans = {s: async_mock_service(hass, "fan", s) for s in ("turn_on", "set_percentage", "set_preset_mode")}
     registry = er.async_get(hass)
@@ -1707,3 +1710,30 @@ async def test_switch_heater_power_and_cut_off(hass: HomeAssistant, notify, fan_
     await _evaluate(hass, entry)
     assert [c.data["entity_id"] for c in switch_calls["turn_off"]] == ["switch.heater"]
     assert switch_calls["turn_on"] == []
+
+
+async def test_household_mode_select(hass: HomeAssistant) -> None:
+    """The household mode: auto follows the vacation entity and the presence; a mode chosen wins; kept on reload."""
+    _states(hass)
+    hass.states.async_set("input_boolean.vacances", "off")
+    entry = await _setup(hass, {**OPTIONS, "vacation": "input_boolean.vacances"})
+    manager = entry.runtime_data
+    state = hass.states.get("select.smart_comfort_household_mode")
+    assert state is not None and state.state == "auto"
+    assert state.attributes["options"] == ["auto", "home", "away", "vacation", "guests"]
+    assert manager.mode() == "home"
+    hass.states.async_set("input_boolean.vacances", "on")
+    assert manager.mode() == "vacation" and manager.away()
+    assert manager.gates(dt_util.utcnow()).hold, "on vacation only the critical alerts go out"
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": "select.smart_comfort_household_mode", "option": "guests"},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    assert manager.mode() == "guests" and not manager.away() and manager.engine.guests
+    assert hass.states.get("select.smart_comfort_household_mode").attributes["in_force"] == "guests"
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.household_mode == "guests"

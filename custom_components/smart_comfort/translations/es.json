@@ -59,7 +59,13 @@
           "tag": "Etiqueta de notificación",
           "hide_header": "Ocultar la barra superior",
           "outdoor_humidity": "Humedad exterior",
-          "stale_after": "Silencio de un sensor"
+          "stale_after": "Silencio de un sensor",
+          "critical_reminders": "Recordatorios críticos",
+          "flood_guard_count": "Antirrebote: alertas",
+          "flood_guard_minutes": "Antirrebote: minutos",
+          "household_min_rooms": "Alertas del hogar: estancias",
+          "vacation": "Vacaciones",
+          "guest_margin": "Margen de invitados"
         },
         "data_description": {
           "notify": "Adónde van las alertas (notify.mobile_app_…, un grupo notify…).",
@@ -79,7 +85,13 @@
           "tag": "Cada notificación sustituye a la anterior con esta etiqueta en lugar de acumularse.",
           "hide_header": "La barra superior de los paneles (título, menú, botones de edición y búsqueda); las pestañas de las vistas se quedan. La barra superior de este panel también; sus pestañas se quedan. Añade ?show_header a la dirección de un panel para verla igualmente.",
           "outdoor_humidity": "Sensores de humedad relativa exterior (%), añadidos a los de los lugares exteriores: indican si ventilar secaría una habitación húmeda.",
-          "stale_after": "Minutos sin lectura tras los que ya no se confía en el último valor de un sensor: las alertas y el control de los aparatos lo ignoran, y una reparación lo indica. 0: nunca."
+          "stale_after": "Minutos sin lectura tras los que ya no se confía en el último valor de un sensor: las alertas y el control de los aparatos lo ignoran, y una reparación lo indica. 0: nunca.",
+          "critical_reminders": "Minutos entre los recordatorios de una alerta crítica hasta que la confirmes, p. ej. 15, 30, 60 (el último se repite). Vacío: solo el recordatorio de arriba.",
+          "flood_guard_count": "A partir de este número de alertas en los minutos de abajo para una estancia, sus nuevas alertas se silencian y se envía un resumen cuando se calma. 0: desactivado.",
+          "flood_guard_minutes": "La ventana del antirrebote.",
+          "household_min_rooms": "Cuando este número de estancias habitables tiene demasiado calor (o frío), una sola alerta del hogar sustituye a las suyas. 0: desactivado.",
+          "vacation": "Un booleano, calendario o programa activado significa vacaciones (modo del hogar en Auto): solo se envían las alertas críticas.",
+          "guest_margin": "Modo Invitados: las alertas de demasiado calor y frío llegan antes en esta medida."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Alertas de confort"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Modo del hogar",
+        "state": {
+          "auto": "Auto",
+          "home": "En casa",
+          "away": "Ausente",
+          "vacation": "Vacaciones",
+          "guests": "Invitados"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "calidad del aire fuera {value}/6 — cierre {openings}",
     "action_snooze": "Posponer {hours} h",
     "action_snooze_minutes": "Posponer {minutes} min",
-    "action_ack": "Entendido"
+    "action_ack": "Entendido",
+    "household_too_hot": "Ola de calor en casa",
+    "household_too_cold": "Ola de frío en casa",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alertas en {duration}",
+    "line_summary": "{icons} — agrupadas para ahorrarte notificaciones, la estancia vuelve a estar tranquila"
   },
   "exceptions": {
     "not_loaded": {

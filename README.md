@@ -266,11 +266,16 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `outdoor_air_quality` | none | Outdoor air quality index sensors (the worst counts) |
 | `digest_window` | 5 min | Wait for other alerts before sending one grouped notification (not for critical ones) |
 | `reminder` | 0 | Notify a problem still going on again after this many minutes. 0: never |
+| `critical_reminders` | `[15, 30, 60]` | A critical alert not acknowledged is reminded after these minutes, then after each reminder (the last one repeats). `[]`: only `reminder` |
+| `flood_guard_count` / `flood_guard_minutes` | 5 / 30 min | Past this many alerts in this many minutes for one room, its new alerts stay quiet; one summary once it settles (at the latest after 2 h). 0: off |
+| `household_min_rooms` | 3 | Living spaces too hot (or too cold) at once from which one household alert replaces theirs. 0: off |
 | `snooze_duration` | 240 min | Duration of the **Snooze** button |
 | `startup_grace` | 10 min | Nothing is sent this long after Home Assistant starts |
 | `stale_after` | 240 min | A sensor that has reported nothing for this long has gone quiet: its last value is left out (as if unavailable) and a repair lists it (HomeKit indoor PM2.5, PM10 and air quality sensors follow Home Assistant availability instead). 0: never |
 | `quiet_start` / `quiet_end` | none | Quiet hours (may cross midnight): only critical alerts |
 | `presence` | none | Zones, persons, groups, trackers, booleans (nobody home when none says so) or calendars (away during their events). Away: only critical alerts, heating at its away setpoint |
+| `vacation` | none | A boolean, calendar, schedule or binary sensor on means vacation (household mode on `auto`): as away |
+| `guest_margin` | 1 °C | Household mode `guests`: too hot and too cold come this much sooner in the living spaces |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
 | `critical_volume` | 0.5 | Volume of the iOS critical sound, 0 to 1 |
 | `url` | none | Opened when the notification is tapped |
@@ -714,6 +719,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `switch.smart_comfort_device_control` | Control the devices |
 | `switch.smart_comfort_air_conditioner_control`, `_fan_control`, `_purifier_control`, `_dehumidifier_control`, `_heating_control`, `_cover_control` | Control one family. Turned off, the devices Smart Comfort was driving go back to rest; those changed by hand are left as they are |
 | `switch.smart_comfort_adaptive_lighting` | Adapt the brightness of the lights |
+| `select.smart_comfort_household_mode` | Household mode: `auto` (from `vacation` and `presence`), `home`, `away`, `vacation`, `guests`; the mode in force in `in_force`. Kept across restarts |
 | `button.smart_comfort_notify_now` | Send every current problem now |
 | `button.smart_comfort_cancel_snoozes` | Cancel every snooze |
 
@@ -768,10 +774,11 @@ data:
 Every 30 seconds, and a few seconds after a watched sensor changes, Smart Comfort reads the rooms, drives the devices, then decides whether to notify:
 
 1. A problem is **pending** while its condition holds for less than the delay, **active** after, and over once the value is back past the threshold by the hysteresis
-2. An active problem is **due** when it has never been notified, got worse by the escalation step, or after the reminder delay. Snoozed problems are skipped
+2. An active problem is **due** when it has never been notified, got worse by the escalation step, or after the reminder delay (the critical reminders' steps for a critical one not acknowledged). Snoozed problems are skipped, and so are the new ones of a room the flood guard keeps quiet (told in its summary)
 3. The first due problem opens the digest window; at its end, **one** notification lists every current problem. Critical problems go out at once
-4. During quiet hours or while nobody is home, only critical problems are sent; the others wait
-5. When no notified problem is left, the notification is cleared
+4. Living spaces too hot (or too cold) together are told as one household alert
+5. During quiet hours, or while away or on vacation (household mode), only critical problems are sent; the others wait
+6. When no notified problem is left, the notification is cleared
 
 Episodes, snoozes and device targets survive a restart, so nothing is notified twice.
 

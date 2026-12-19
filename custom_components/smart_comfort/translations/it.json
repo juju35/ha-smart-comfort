@@ -59,7 +59,13 @@
           "tag": "Tag della notifica",
           "hide_header": "Nascondi la barra superiore",
           "outdoor_humidity": "Umidità esterna",
-          "stale_after": "Silenzio di un sensore"
+          "stale_after": "Silenzio di un sensore",
+          "critical_reminders": "Promemoria critici",
+          "flood_guard_count": "Antirimbalzo: avvisi",
+          "flood_guard_minutes": "Antirimbalzo: minuti",
+          "household_min_rooms": "Avvisi della casa: stanze",
+          "vacation": "Vacanza",
+          "guest_margin": "Margine ospiti"
         },
         "data_description": {
           "notify": "Dove vanno gli avvisi (notify.mobile_app_…, un gruppo di notifica…).",
@@ -79,7 +85,13 @@
           "tag": "Ogni notifica sostituisce la precedente con questo tag invece di accumularsi.",
           "hide_header": "La barra superiore delle dashboard (titolo, menu, pulsanti di modifica e ricerca); le schede delle viste restano. Anche la barra superiore di questo pannello; le sue schede restano. Aggiungi ?show_header all'indirizzo di una dashboard per vederla comunque.",
           "outdoor_humidity": "Sensori di umidità relativa all'esterno (%), aggiunti a quelli dei luoghi esterni: indicano se arieggiare asciugherebbe una stanza umida.",
-          "stale_after": "Minuti senza rilevazioni dopo i quali l'ultimo valore di un sensore non è più considerato affidabile: gli avvisi e il controllo dei dispositivi lo ignorano e una riparazione lo segnala. 0: mai."
+          "stale_after": "Minuti senza rilevazioni dopo i quali l'ultimo valore di un sensore non è più considerato affidabile: gli avvisi e il controllo dei dispositivi lo ignorano e una riparazione lo segnala. 0: mai.",
+          "critical_reminders": "Minuti tra i promemoria di un avviso critico finché non lo confermi, ad es. 15, 30, 60 (l'ultimo si ripete). Vuoto: solo il promemoria qui sopra.",
+          "flood_guard_count": "Oltre questo numero di avvisi nei minuti qui sotto per una stanza, i suoi nuovi avvisi restano silenziosi e viene inviato un riepilogo quando si calma. 0: disattivato.",
+          "flood_guard_minutes": "La finestra dell'antirimbalzo.",
+          "household_min_rooms": "Quando questo numero di stanze abitate è troppo caldo (o freddo), un solo avviso della casa sostituisce i loro. 0: disattivato.",
+          "vacation": "Un booleano, calendario o programma attivo significa vacanza (modalità della casa su Auto): vengono inviati solo gli avvisi critici.",
+          "guest_margin": "Modalità Ospiti: gli avvisi troppo caldo e troppo freddo arrivano prima di questo valore."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Avvisi comfort"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Modalità della casa",
+        "state": {
+          "auto": "Auto",
+          "home": "A casa",
+          "away": "Fuori",
+          "vacation": "Vacanza",
+          "guests": "Ospiti"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "qualità dell'aria esterna {value}/6 — chiudi {openings}",
     "action_snooze": "Posticipa {hours} h",
     "action_snooze_minutes": "Posticipa {minutes} min",
-    "action_ack": "Ho capito"
+    "action_ack": "Ho capito",
+    "household_too_hot": "Ondata di caldo in casa",
+    "household_too_cold": "Ondata di freddo in casa",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} avvisi in {duration}",
+    "line_summary": "{icons} — raggruppati per risparmiarti le notifiche, la stanza è di nuovo tranquilla"
   },
   "exceptions": {
     "not_loaded": {

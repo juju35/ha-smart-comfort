@@ -59,7 +59,13 @@
           "tag": "Etiqueta da notificação",
           "hide_header": "Ocultar a barra superior",
           "outdoor_humidity": "Umidade externa",
-          "stale_after": "Silêncio de um sensor"
+          "stale_after": "Silêncio de um sensor",
+          "critical_reminders": "Lembretes críticos",
+          "flood_guard_count": "Antirrepique: alertas",
+          "flood_guard_minutes": "Antirrepique: minutos",
+          "household_min_rooms": "Alertas da casa: cômodos",
+          "vacation": "Férias",
+          "guest_margin": "Margem de convidados"
         },
         "data_description": {
           "notify": "Para onde vão os alertas (notify.mobile_app_…, um grupo de notificação…).",
@@ -79,7 +85,13 @@
           "tag": "Cada notificação substitui a anterior com esta etiqueta em vez de se acumular.",
           "hide_header": "A barra superior dos painéis (título, menu, botões de edição e pesquisa); os separadores das vistas ficam. A barra superior deste painel também; as abas dele ficam. Adicione ?show_header ao endereço de um painel para a ver na mesma.",
           "outdoor_humidity": "Sensores de umidade relativa externos (%), somados aos dos locais externos: indicam se ventilar secaria um cômodo úmido.",
-          "stale_after": "Minutos sem leitura após os quais o último valor de um sensor deixa de ser confiável: os alertas e o controle dos aparelhos o ignoram e um reparo o indica. 0: nunca."
+          "stale_after": "Minutos sem leitura após os quais o último valor de um sensor deixa de ser confiável: os alertas e o controle dos aparelhos o ignoram e um reparo o indica. 0: nunca.",
+          "critical_reminders": "Minutos entre os lembretes de um alerta crítico até você confirmá-lo, ex. 15, 30, 60 (o último se repete). Vazio: apenas o lembrete acima.",
+          "flood_guard_count": "A partir deste número de alertas nos minutos abaixo para um cômodo, os novos alertas ficam em silêncio e um resumo é enviado quando ele se acalmar. 0: desligado.",
+          "flood_guard_minutes": "A janela do antirrepique.",
+          "household_min_rooms": "Quando este número de cômodos de convivência está quente (ou frio) demais, um único alerta da casa substitui os deles. 0: desligado.",
+          "vacation": "Um booleano, calendário ou agenda ligado significa férias (modo da casa em Auto): só os alertas críticos são enviados.",
+          "guest_margin": "Modo Convidados: os alertas de quente e frio demais chegam mais cedo nesta medida."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Alertas de conforto"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Modo da casa",
+        "state": {
+          "auto": "Auto",
+          "home": "Em casa",
+          "away": "Fora",
+          "vacation": "Férias",
+          "guests": "Convidados"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "qualidade do ar exterior {value}/6 — feche {openings}",
     "action_snooze": "Adiar {hours} h",
     "action_snooze_minutes": "Adiar {minutes} min",
-    "action_ack": "Entendido"
+    "action_ack": "Entendido",
+    "household_too_hot": "Onda de calor em casa",
+    "household_too_cold": "Onda de frio em casa",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alertas em {duration}",
+    "line_summary": "{icons} — agrupados para poupar você das notificações, o cômodo está calmo de novo"
   },
   "exceptions": {
     "not_loaded": {

@@ -59,7 +59,13 @@
           "tag": "Notification tag",
           "hide_header": "Hide the top bar",
           "outdoor_humidity": "Outdoor humidity",
-          "stale_after": "Sensor silence limit"
+          "stale_after": "Sensor silence limit",
+          "critical_reminders": "Critical reminders",
+          "flood_guard_count": "Flood guard: alerts",
+          "flood_guard_minutes": "Flood guard: minutes",
+          "household_min_rooms": "Household alerts: rooms",
+          "vacation": "Vacation",
+          "guest_margin": "Guest margin"
         },
         "data_description": {
           "notify": "Where the alerts go (notify.mobile_app_…, a notify group…).",
@@ -79,7 +85,13 @@
           "tag": "Each notification replaces the previous one with this tag instead of piling up.",
           "hide_header": "The dashboards' top bar (title, menu, edit and search buttons); the view tabs stay. This panel's top bar goes too; its tabs stay. Add ?show_header to a dashboard's address to see it anyway.",
           "outdoor_humidity": "Relative humidity sensors outside (%), added to those of the outdoor places: tells whether airing would dry a damp room.",
-          "stale_after": "Minutes without a report after which a sensor's last value is no longer trusted: the alerts and the device control leave it out, and a repair lists it. 0: never."
+          "stale_after": "Minutes without a report after which a sensor's last value is no longer trusted: the alerts and the device control leave it out, and a repair lists it. 0: never.",
+          "critical_reminders": "Minutes between the reminders of a critical alert until you acknowledge it, e.g. 15, 30, 60 (the last one repeats). Empty: only the reminder above.",
+          "flood_guard_count": "Past this many alerts within the minutes below for one room, its new alerts stay quiet and one summary is sent once it settles. 0: off.",
+          "flood_guard_minutes": "The window of the flood guard.",
+          "household_min_rooms": "Once this many living spaces are too hot (or too cold), one household alert replaces theirs. 0: off.",
+          "vacation": "A boolean, calendar or schedule that is on means vacation (household mode on Auto): only critical alerts are sent.",
+          "guest_margin": "Guests mode: the too hot and too cold alerts come this much sooner."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Comfort alerts"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Household mode",
+        "state": {
+          "auto": "Auto",
+          "home": "Home",
+          "away": "Away",
+          "vacation": "Vacation",
+          "guests": "Guests"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "outdoor air quality {value}/6 — close {openings}",
     "action_snooze": "Snooze {hours} h",
     "action_snooze_minutes": "Snooze {minutes} min",
-    "action_ack": "Got it"
+    "action_ack": "Got it",
+    "household_too_hot": "Heat wave at home",
+    "household_too_cold": "Cold spell at home",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alerts in {duration}",
+    "line_summary": "{icons} — grouped to spare you the notifications, the room is quiet again"
   },
   "exceptions": {
     "not_loaded": {

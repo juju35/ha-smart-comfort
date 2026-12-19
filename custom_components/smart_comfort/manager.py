@@ -42,12 +42,18 @@ from .const import (
     EVENT_NOTIFIED,
     FAILURE_PAUSE,
     FAMILIES,
+    HOUSEHOLD_MODES,
     ISSUE_MISSING_ENTITIES,
     ISSUE_STALE_SENSORS,
     KIND_AIR_TO_DRY,
     KIND_CONDENSATION,
     KIND_HUMIDITY,
     KIND_POLLUTED,
+    MODE_AUTO,
+    MODE_AWAY_HOUSEHOLD,
+    MODE_GUESTS,
+    MODE_HOME,
+    MODE_VACATION,
     NOTIFY_TIMEOUT,
     OPENING_UNAVAILABLE,
     SERVICE_TIMEOUT,
@@ -62,10 +68,10 @@ from .const import (
 )
 from .control import HOLD_BOOST, Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
-from .engine import Clear, Digest, Engine, Gates, RoomReading
+from .engine import Clear, Digest, Engine, Gates, RoomReading, Summary
 from .health import referenced
 from .lighting import LightController, LightState
-from .message import format_text, render
+from .message import format_text, render, render_summary
 from .moisture import absolute_humidity, dew_point, surface_temperature
 
 _LOGGER = logging.getLogger(__name__)
@@ -242,6 +248,8 @@ class SmartComfort:
         # Each device family (air conditioners, fans, purifiers), controlled or left alone, under control_enabled.
         self.families: dict[str, bool] = dict.fromkeys(FAMILIES, True)
         self.lighting_enabled = True
+        # Household mode (select entity): auto follows the presence and vacation entities.
+        self.household_mode = MODE_AUTO
         self.started_at: datetime | None = None
         self.last_notification: dict[str, Any] | None = None
         self.handled: set[str] = set()
@@ -301,6 +309,8 @@ class SmartComfort:
         families = data.get("families") or {}
         self.families = {family: bool(families.get(family, True)) for family in FAMILIES}
         self.lighting_enabled = bool(data.get("lighting_enabled", True))
+        if (mode := data.get("household_mode")) in HOUSEHOLD_MODES:
+            self.household_mode = mode
         for room_id, since in (data.get("open_since") or {}).items():
             try:
                 self.open_since[str(room_id)] = datetime.fromisoformat(since)
@@ -405,6 +415,7 @@ class SmartComfort:
             "control_enabled": self.control_enabled,
             "families": self.families,
             "lighting_enabled": self.lighting_enabled,
+            "household_mode": self.household_mode,
             "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
         }
 
@@ -897,13 +908,35 @@ class SmartComfort:
             return True
         return bool(others) and not any(present(state) for state in others)
 
+    def mode(self) -> str:
+        """The household mode in force: the one chosen, or in auto, vacation (its entity on), away (nobody home) or
+        home."""
+        if self.household_mode != MODE_AUTO:
+            return self.household_mode
+        vacation = self.settings.vacation
+        if vacation and (state := self.hass.states.get(vacation)) is not None and state.state == "on":
+            return MODE_VACATION
+        return MODE_AWAY_HOUSEHOLD if self.nobody_home() else MODE_HOME
+
+    def away(self) -> bool:
+        """Away or on vacation: only the critical alerts go out, the heaters go to their away setpoint."""
+        return self.mode() in (MODE_AWAY_HOUSEHOLD, MODE_VACATION)
+
+    @callback
+    def set_household_mode(self, mode: str) -> None:
+        if mode not in HOUSEHOLD_MODES or mode == self.household_mode:
+            return
+        self.household_mode = mode
+        self.save()
+        self._update_listeners()
+        self.hass.async_create_task(self.async_evaluate())
+
     def gates(self, now: datetime) -> Gates:
         s = self.settings
         starting = self.started_at is not None and now - self.started_at < timedelta(minutes=s.startup_grace)
         local = dt_util.as_local(now).time()
         quiet = s.quiet_start is not None and s.quiet_end is not None and in_window(local, s.quiet_start, s.quiet_end)
-        away = self.nobody_home()
-        return Gates(enabled=self.notifications_enabled, starting=starting, hold=quiet or away)
+        return Gates(enabled=self.notifications_enabled, starting=starting, hold=quiet or self.away())
 
     async def async_evaluate(self) -> None:
         if self._stopped:
@@ -935,9 +968,10 @@ class SmartComfort:
                 if room.heating and self.control_enabled and self.families.get("heating", True):
                     setpoints = self.controller.heater_setpoints(room, states_by_room[room.id])
                     readings[room.id].heat_setpoint = max(setpoints, default=None)
+            self.engine.guests = self.mode() == MODE_GUESTS
             self.engine.evaluate(now, readings, self.outdoor())
             self._track_open(readings, contexts)
-            away = self.nobody_home()
+            away = self.away()
             stove = self.stove_heating()
             if not (self.control_enabled and self.families.get("heating", True)):
                 self.controller.faults.clear()  # Its heaters left alone: no longer Smart Comfort's to judge.
@@ -1226,7 +1260,7 @@ class SmartComfort:
                 sent = True
         return sent
 
-    async def _deliver(self, result: Digest | Clear, now: datetime) -> bool:
+    async def _deliver(self, result: Digest | Clear | Summary, now: datetime) -> bool:
         """Send a digest or clear the notification, out of the evaluation lock (counted in `_deliveries`)."""
         try:
             async with self._notify_lock:
@@ -1243,6 +1277,10 @@ class SmartComfort:
                     return False
                 if self._stopped:
                     return False  # Not marked sent: the next instance sends it.
+                if isinstance(result, Summary):
+                    sent = await self._send_summary(result, now)
+                    self.save()
+                    return sent
                 sent = await self._send(result, now)
                 self.save()
                 return sent
@@ -1270,6 +1308,17 @@ class SmartComfort:
         }
         self.hass.bus.async_fire(EVENT_NOTIFIED, {**self.last_notification})
         self._log(now, NOTIFIED, title=title, message=message, severity=digest.severity)
+        return True
+
+    async def _send_summary(self, summary: Summary, now: datetime) -> bool:
+        """The flood guard's summary of a room gone quiet (taken out of the engine: not sent again if it fails)."""
+        title, message = render_summary(summary, self._texts)
+        payload = {"push": {"interruption-level": "passive"}, "tag": f"{self.settings.tag}_summary_{summary.room}"}
+        if not await self._notify({"title": title, "message": message, "data": payload}):
+            _LOGGER.warning("No notifier could send the summary of %s", summary.room_name)
+            return False
+        self.hass.bus.async_fire(EVENT_NOTIFIED, {"at": now.isoformat(), "title": title, "message": message})
+        self._log(now, NOTIFIED, title=title, message=message, severity=summary.severity, summary=True)
         return True
 
     async def _clear(self, quiet: bool = False) -> bool:

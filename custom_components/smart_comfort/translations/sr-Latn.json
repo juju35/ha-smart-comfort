@@ -59,7 +59,13 @@
           "tag": "Oznaka obaveštenja",
           "hide_header": "Sakrij gornju traku",
           "outdoor_humidity": "Spoljna vlažnost",
-          "stale_after": "Tišina senzora"
+          "stale_after": "Tišina senzora",
+          "critical_reminders": "Kritični podsetnici",
+          "flood_guard_count": "Zaštita od poplave: upozorenja",
+          "flood_guard_minutes": "Zaštita od poplave: minuti",
+          "household_min_rooms": "Upozorenja doma: prostorije",
+          "vacation": "Odmor",
+          "guest_margin": "Margina za goste"
         },
         "data_description": {
           "notify": "Gde se šalju obaveštenja (notify.mobile_app_…, grupa za obaveštenja…).",
@@ -79,7 +85,13 @@
           "tag": "Svako obaveštenje zamenjuje prethodno sa ovom oznakom umesto da se gomilaju.",
           "hide_header": "Gornja traka kontrolnih tabli (naslov, meni, dugmad za uređivanje i pretragu); kartice prikaza ostaju. Takođe i gornja traka ovog panela; njegove kartice ostaju. Dodajte ?show_header na adresu table da biste je ipak videli.",
           "outdoor_humidity": "Senzori relativne vlažnosti napolju (%), pored onih iz spoljnih mesta: pokazuju da li bi provetravanje isušilo vlažnu prostoriju.",
-          "stale_after": "Minuti bez očitavanja nakon kojih se poslednjoj vrednosti senzora više ne veruje: upozorenja i upravljanje uređajima je izostavljaju, a popravka ga navodi. 0: nikad."
+          "stale_after": "Minuti bez očitavanja nakon kojih se poslednjoj vrednosti senzora više ne veruje: upozorenja i upravljanje uređajima je izostavljaju, a popravka ga navodi. 0: nikad.",
+          "critical_reminders": "Minuti između podsetnika kritičnog upozorenja dok ga ne potvrdite, npr. 15, 30, 60 (poslednji se ponavlja). Prazno: samo podsetnik iznad.",
+          "flood_guard_count": "Iznad ovog broja upozorenja u minutima ispod za jednu prostoriju, njena nova upozorenja ostaju tiha i šalje se jedan pregled kada se smiri. 0: isključeno.",
+          "flood_guard_minutes": "Prozor zaštite od poplave.",
+          "household_min_rooms": "Kada je toliko stambenih prostorija previše toplo (ili hladno), jedno upozorenje doma zamenjuje njihova. 0: isključeno.",
+          "vacation": "Uključen prekidač, kalendar ili raspored znači odmor (režim doma na Auto): šalju se samo kritična upozorenja.",
+          "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Upozorenja za udobnost"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Režim doma",
+        "state": {
+          "auto": "Auto",
+          "home": "Kod kuće",
+          "away": "Odsutni",
+          "vacation": "Odmor",
+          "guests": "Gosti"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "spoljašnji kvalitet vazduha {value}/6 — zatvorite {openings}",
     "action_snooze": "Odloži na {hours} h",
     "action_snooze_minutes": "Odloži na {minutes} min",
-    "action_ack": "Potvrdi"
+    "action_ack": "Potvrdi",
+    "household_too_hot": "Toplotni talas kod kuće",
+    "household_too_cold": "Hladni talas kod kuće",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} upozorenja za {duration}",
+    "line_summary": "{icons} — grupisano da vas poštedi obaveštenja, prostorija je ponovo mirna"
   },
   "exceptions": {
     "not_loaded": {

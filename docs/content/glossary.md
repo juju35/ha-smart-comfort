@@ -56,3 +56,6 @@ subtitle: The words of this manual and of the panel, in one sentence each.
 | **Anticipation** | Heating starts early enough for the room to be warm at the start of comfort time. | Comfort from 06:30: the bedroom starts heating at 05:50 |
 | **Solar protection** | Covers closed while the sun is on their facade and it's warm outside, then back to where they were. | West shutters down at 15:00 when the sun hits, back up at 19:30 |
 | **Back to normal at** | A time when a device goes back to its normal state, even after a change by hand. | The purifier back to Auto at 20:40, every evening |
+| **Flood guard** | An alert that keeps coming back in a room is no longer notified each time: one summary once the room settles. | CO₂ around 1,200 ppm all evening: one summary instead of six notifications |
+| **Household alert** | One alert for the living spaces too hot (or too cold) at the same time. | *Heat wave at home*: living room, office and bedroom |
+| **Household mode** | Who is home: Auto, Home, Away, Vacation or Guests. | On vacation, only critical alerts reach your phone |

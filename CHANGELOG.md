@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0.0 - 2026-12-19
+
+### Breaking changes
+- **Critical alerts are reminded until acknowledged**: 15, 30, then every 60 minutes by default (`critical_reminders`; `[]` keeps the previous behaviour).
+- **Household alerts**: three living spaces too hot (or too cold) at once are now told as one *Heat wave at home* (*Cold spell at home*) alert (`household_min_rooms`; 0 keeps one alert per room).
+- **Overview — the most severe alerts first**, then the points they would win back.
+
+### Features
+- **Flood guard**: past 5 alerts in 30 minutes for one room (`flood_guard_count`, `flood_guard_minutes`), its new alerts stay quiet and one summary goes out once the room settles (at the latest after 2 hours).
+- **Household mode** (`select.smart_comfort_household_mode`): Auto, Home, Away, Vacation, Guests. Auto follows the new `vacation` entity (a boolean, calendar or schedule) and `presence`; Away and Vacation send only critical alerts; Guests make too hot and too cold come sooner by `guest_margin` (1 °C). Kept across restarts; a pill of the Overview opens the five choices.
+- **Panel**: a household alert on one line for its rooms; *quiet: flood guard* and *reminder N* on the alerts concerned; the new options in **Settings → Notifications**. The panel's status gives `household_mode`, `mode`, `household_alerts` and `floods`.
+
 ## 3.1.2 - 2026-12-18
 
 ### Fixes

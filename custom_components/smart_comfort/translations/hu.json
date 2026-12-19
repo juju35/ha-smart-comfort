@@ -59,7 +59,13 @@
           "tag": "Értesítési címke",
           "hide_header": "Felső sáv elrejtése",
           "outdoor_humidity": "Kültéri páratartalom",
-          "stale_after": "Érzékelő csendje"
+          "stale_after": "Érzékelő csendje",
+          "critical_reminders": "Kritikus emlékeztetők",
+          "flood_guard_count": "Áradásvédelem: riasztások",
+          "flood_guard_minutes": "Áradásvédelem: percek",
+          "household_min_rooms": "Háztartási riasztások: helyiségek",
+          "vacation": "Szabadság",
+          "guest_margin": "Vendégtartalék"
         },
         "data_description": {
           "notify": "Hová mennek a riasztások (notify.mobile_app_…, egy notify csoport…).",
@@ -79,7 +85,13 @@
           "tag": "Minden értesítés lecseréli az előzőt ezzel a címkével, ahelyett hogy felhalmozódnának.",
           "hide_header": "Az irányítópultok felső sávja (cím, menü, szerkesztés és keresés gombok); a nézetek fülei maradnak. Ennek a panelnek a felső sávja is; a lapjai maradnak. Az irányítópult címéhez fűzött ?show_header mégis megjeleníti.",
           "outdoor_humidity": "Kültéri relatív páratartalom-érzékelők (%), a kültéri helyek érzékelői mellett: megmutatják, hogy a szellőztetés kiszárítaná-e a nedves helyiséget.",
-          "stale_after": "Percek leolvasás nélkül, amelyek után egy érzékelő utolsó értéke már nem megbízható: a riasztások és az eszközvezérlés kihagyják, és egy javítás jelzi. 0: soha."
+          "stale_after": "Percek leolvasás nélkül, amelyek után egy érzékelő utolsó értéke már nem megbízható: a riasztások és az eszközvezérlés kihagyják, és egy javítás jelzi. 0: soha.",
+          "critical_reminders": "Percek egy kritikus riasztás emlékeztetői között, amíg nyugtázod, pl. 15, 30, 60 (az utolsó ismétlődik). Üres: csak a fenti emlékeztető.",
+          "flood_guard_count": "Ennyi riasztás felett az alábbi perceken belül egy helyiségnél az új riasztásai csendben maradnak, és egy összegzés megy ki, amikor megnyugszik. 0: ki.",
+          "flood_guard_minutes": "Az áradásvédelem időablaka.",
+          "household_min_rooms": "Ha ennyi lakóhelyiség túl meleg (vagy túl hideg), egyetlen háztartási riasztás helyettesíti az övéiket. 0: ki.",
+          "vacation": "Egy bekapcsolt logikai érték, naptár vagy ütemezés szabadságot jelent (háztartási mód Auto): csak kritikus riasztások mennek ki.",
+          "guest_margin": "Vendég mód: a túl meleg és túl hideg riasztások ennyivel korábban jönnek."
         }
       },
       "alerts": {
@@ -653,6 +665,18 @@
       "alerts_calendar": {
         "name": "Komfortriasztások"
       }
+    },
+    "select": {
+      "household_mode": {
+        "name": "Háztartási mód",
+        "state": {
+          "auto": "Auto",
+          "home": "Otthon",
+          "away": "Távol",
+          "vacation": "Szabadság",
+          "guests": "Vendégek"
+        }
+      }
     }
   },
   "services": {
@@ -800,7 +824,12 @@
     "line_bad_air_outside": "kültéri levegőminőség {value}/6 — csukja be: {openings}",
     "action_snooze": "Szundi {hours} óra",
     "action_snooze_minutes": "Szundi {minutes} perc",
-    "action_ack": "Értem"
+    "action_ack": "Értem",
+    "household_too_hot": "Hőhullám otthon",
+    "household_too_cold": "Hideghullám otthon",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} riasztás {duration} alatt",
+    "line_summary": "{icons} — csoportosítva, hogy megkíméljen az értesítésektől, a helyiség újra nyugodt"
   },
   "exceptions": {
     "not_loaded": {

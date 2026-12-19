@@ -25,7 +25,7 @@ from .const import (
     KIND_VENTILATE,
     KIND_WINDOW_OPEN_COLD,
 )
-from .engine import REASON_NEW, REASON_WORSE, Digest, _severity_rank
+from .engine import REASON_NEW, REASON_WORSE, Digest, Summary, _severity_rank
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,6 +86,11 @@ FALLBACK = {
     "action_snooze": "Snooze {hours} h",
     "action_snooze_minutes": "Snooze {minutes} min",
     "action_ack": "Got it",
+    "household_too_hot": "Heat wave at home",
+    "household_too_cold": "Cold spell at home",
+    "household_room": "{room} {value} °C",
+    "title_summary": "{room}: {count} alerts in {duration}",
+    "line_summary": "{icons} — grouped to spare you the notifications, the room is quiet again",
 }
 
 DIGITS = {
@@ -161,7 +166,15 @@ def render(
     problems: list[str] = []
     for item in digest.items:
         ep = item.episode
-        problem = problem_text(texts, ep.kind, ep.value, ep.details, names)
+        if item.household:
+            problem = ", ".join(
+                format_text(texts, "household_room", room=room, value=number(texts, e.value))
+                for room, e in zip(item.rooms, item.all_episodes, strict=False)
+            )
+            room_label = format_text(texts, f"household_{ep.kind}")
+        else:
+            problem = problem_text(texts, ep.kind, ep.value, ep.details, names)
+            room_label = item.room_name
         if item.reason == REASON_WORSE:
             problem += f" ({format_text(texts, 'worse')})"
         elif item.reason != REASON_NEW:
@@ -169,14 +182,28 @@ def render(
                 f" ({format_text(texts, 'since', duration=duration(texts, (now - ep.since).total_seconds() / 60))})"
             )
         problems.append(problem)
-        line = format_text(texts, "room_line", room=item.room_name, problem=problem)
+        line = format_text(texts, "room_line", room=room_label, problem=problem)
         lines.append(f"{ICONS.get(ep.kind, '')} {line}".strip())
     top = max(digest.items, key=lambda i: (i.reason != "ongoing", _severity_rank(i.severity)))
     icon = ICONS.get(top.episode.kind, "")
     if len(digest.items) == 1:
-        title = format_text(texts, "title_one", room=top.room_name)
+        title = format_text(
+            texts,
+            "title_one",
+            room=format_text(texts, f"household_{top.episode.kind}") if top.household else top.room_name,
+        )
         message = problems[0]
     else:
         title = format_text(texts, "title_many", count=len(digest.items))
         message = "\n".join(lines)
     return f"{icon} {title}".strip(), message, icon
+
+
+def render_summary(summary: Summary, texts: dict[str, str]) -> tuple[str, str]:
+    """(title, message) of a flood guard summary."""
+    minutes = (summary.end - summary.start).total_seconds() / 60
+    title = format_text(
+        texts, "title_summary", room=summary.room_name, count=summary.count, duration=duration(texts, minutes)
+    )
+    icons = " ".join(ICONS.get(kind, "") for kind in summary.kinds).strip()
+    return title, format_text(texts, "line_summary", icons=icons)

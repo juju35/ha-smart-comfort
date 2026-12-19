@@ -43,6 +43,7 @@ from .const import (
     CONF_CONTROL,
     CONF_COOL_ABOVE,
     CONF_COVERS,
+    CONF_CRITICAL_REMINDERS,
     CONF_CRITICAL_VOLUME,
     CONF_DAY,
     CONF_DAY_KELVIN,
@@ -65,12 +66,16 @@ from .const import (
     CONF_FAN_MODE,
     CONF_FANS,
     CONF_FAULT_AFTER,
+    CONF_FLOOD_COUNT,
+    CONF_FLOOD_MINUTES,
     CONF_FROST,
     CONF_FROST_PRESET,
+    CONF_GUEST_MARGIN,
     CONF_HCHO,
     CONF_HEATING,
     CONF_HEATING_FROM,
     CONF_HEATING_TO,
+    CONF_HOUSEHOLD_ROOMS,
     CONF_HUMIDITY,
     CONF_HYSTERESIS,
     CONF_ILLUMINANCE,
@@ -180,14 +185,20 @@ from .const import (
     CONF_TVOC,
     CONF_TYPE,
     CONF_URL,
+    CONF_VACATION,
     CONF_WAIT_COVERS,
     CONF_WARMTH,
     CONF_WIND,
     DEFAULT_ALERTS,
     DEFAULT_ANNEX_ALERTS,
     DEFAULT_CONTROL,
+    DEFAULT_CRITICAL_REMINDERS,
     DEFAULT_CRITICAL_VOLUME,
     DEFAULT_DIGEST_WINDOW,
+    DEFAULT_FLOOD_COUNT,
+    DEFAULT_FLOOD_MINUTES,
+    DEFAULT_GUEST_MARGIN,
+    DEFAULT_HOUSEHOLD_ROOMS,
     DEFAULT_LIGHTING,
     DEFAULT_REMINDER,
     DEFAULT_SEASONAL,
@@ -762,6 +773,16 @@ class Settings:
     startup_grace: int = DEFAULT_STARTUP_GRACE
     stale_after: int = DEFAULT_STALE_AFTER
     reminder: int = DEFAULT_REMINDER
+    # The critical alerts' reminders until acknowledged (minutes; the last one repeats). Empty: `reminder` only.
+    critical_reminders: tuple[int, ...] = DEFAULT_CRITICAL_REMINDERS
+    # Flood guard: more than `flood_count` alerts within `flood_minutes` for one room (0: off).
+    flood_count: int = DEFAULT_FLOOD_COUNT
+    flood_minutes: int = DEFAULT_FLOOD_MINUTES
+    # Living spaces too hot (or too cold) at once from which one household alert replaces theirs (0: off).
+    household_rooms: int = DEFAULT_HOUSEHOLD_ROOMS
+    # Vacation: an entity on (boolean, calendar…) means vacation; guests tighten the comfort thresholds by the margin.
+    vacation: str | None = None
+    guest_margin: float = DEFAULT_GUEST_MARGIN
     snooze: int = DEFAULT_SNOOZE
     quiet_start: time | None = None
     quiet_end: time | None = None
@@ -1061,6 +1082,25 @@ def _wait(value: Any) -> int:
     return DEFAULT_CONTROL[CONF_CLIMATE][CONF_WAIT_COVERS] if value is None else int(value)
 
 
+def _minutes_list(value: Any) -> tuple[int, ...]:
+    """Minutes from a list or a text such as "15, 30, 60" (the panel's field); bad items are skipped."""
+    if value is None:
+        return ()
+    if isinstance(value, str):
+        value = value.replace(";", ",").split(",")
+    elif not isinstance(value, (list, tuple)):
+        value = [value]
+    out = []
+    for item in value:
+        try:
+            minutes = int(str(item).strip())
+        except ValueError:
+            continue
+        if minutes > 0:
+            out.append(minutes)
+    return tuple(out)
+
+
 def _ids(value: Any) -> tuple[str, ...]:
     """Entity ids of an option: one, a list, or none."""
     if not value:
@@ -1158,6 +1198,12 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         startup_grace=int(options.get(CONF_STARTUP_GRACE, DEFAULT_STARTUP_GRACE)),
         stale_after=int(options.get(CONF_STALE_AFTER, DEFAULT_STALE_AFTER)),
         reminder=int(options.get(CONF_REMINDER, DEFAULT_REMINDER)),
+        critical_reminders=_minutes_list(options.get(CONF_CRITICAL_REMINDERS, DEFAULT_CRITICAL_REMINDERS)),
+        flood_count=int(options.get(CONF_FLOOD_COUNT, DEFAULT_FLOOD_COUNT)),
+        flood_minutes=max(1, int(options.get(CONF_FLOOD_MINUTES, DEFAULT_FLOOD_MINUTES))),
+        household_rooms=int(options.get(CONF_HOUSEHOLD_ROOMS, DEFAULT_HOUSEHOLD_ROOMS)),
+        vacation=options.get(CONF_VACATION) or None,
+        guest_margin=float(options.get(CONF_GUEST_MARGIN, DEFAULT_GUEST_MARGIN)),
         snooze=int(options.get(CONF_SNOOZE_DURATION, DEFAULT_SNOOZE)),
         quiet_start=parse_time(options.get(CONF_QUIET_START)),
         quiet_end=parse_time(options.get(CONF_QUIET_END)),

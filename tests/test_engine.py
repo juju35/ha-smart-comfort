@@ -862,3 +862,102 @@ def test_seasonal_targets_mid_season_and_bounds():
     assert s.season == "mid_season"
     s = build_settings(_seasonal_rooms(targets={"bedroom": {"heating": 17}}), today=date(2026, 12, 1))
     assert s.rooms[1].alerts["too_cold"].threshold == 17
+
+
+def test_critical_reminders_escalate_until_acknowledged():
+    """A critical alert is reminded 15, 30 then every 60 minutes until acknowledged."""
+    e = Engine(settings(alerts={"too_hot": {"severity": "critical", "delay": 0}}))
+    assert isinstance(run(e, 0, hot())[1], Digest)
+    assert run(e, 14, hot())[1] is None
+    _, result = run(e, 15, hot())
+    assert result.items[0].reason == REASON_REMINDER
+    assert run(e, 44, hot())[1] is None
+    assert isinstance(run(e, 45, hot())[1], Digest)
+    assert run(e, 104, hot())[1] is None
+    assert isinstance(run(e, 105, hot())[1], Digest)
+    assert isinstance(run(e, 165, hot())[1], Digest)  # The last one repeats.
+    assert e.episodes["sejour|too_hot"].reminders == 4
+    e.acknowledge(rooms=["sejour"])
+    assert all(run(e, m, hot())[1] is None for m in range(166, 400, 10))
+
+
+def test_critical_reminders_off_falls_back_to_the_reminder():
+    e = Engine(settings(critical_reminders=[], alerts={"too_hot": {"severity": "critical", "delay": 0}}))
+    run(e, 0, hot())
+    assert all(run(e, m, hot())[1] is None for m in range(1, 300, 10))
+
+
+def test_flood_guard_goes_quiet_then_sends_one_summary():
+    """A room whose alert keeps coming back: past the limit its new alerts stay quiet, one summary once it settles."""
+    from custom_components.smart_comfort.engine import Summary
+
+    e = Engine(
+        settings(flood_guard_count=2, flood_guard_minutes=30, alerts={"co2_high": {"severity": "critical", "delay": 0}})
+    )
+
+    def co2(value):
+        return {"chambre_lea": RoomReading(temperature=21.0, co2=value)}
+
+    sent = []
+    for minute in range(0, 14, 2):
+        _, result = run(e, minute, co2(1500 if minute % 4 == 0 else 500))
+        if isinstance(result, Digest):
+            sent.append(minute)
+    assert sent == [0, 4], "the third start makes the room quiet"
+    assert e.flooding("chambre_lea")
+    summaries = []
+    for minute in range(14, 60):
+        _, result = run(e, minute, co2(500))
+        if isinstance(result, Summary):
+            summaries.append((minute, result))
+    assert [m for m, _ in summaries] == [38]
+    summary = summaries[0][1]
+    assert (summary.room_name, summary.count, summary.kinds) == ("Chambre Léa", 4, ["co2_high"])
+    from custom_components.smart_comfort.message import render_summary
+
+    title, message = render_summary(summary, {})
+    assert title == "Chambre Léa: 4 alerts in 38 min"  # From the first alert of the window to the summary.
+    assert message.startswith("🌬️")
+
+
+def test_household_alert_stands_for_the_living_spaces():
+    """Three living spaces too hot at once: one household alert (the annex has no such alert)."""
+    rooms = [
+        {"name": "Séjour", "temperature": "sensor.t1"},
+        {"name": "Bureau", "temperature": "sensor.t2"},
+        {"name": "Chambre", "temperature": "sensor.t3", "type": "bedroom"},
+        {"name": "Garage", "temperature": "sensor.t4", "type": "annex"},
+    ]
+    e = Engine(build_settings({"rooms": rooms, "alerts": {"too_hot": {"delay": 0}}}))
+    readings = {
+        "sejour": RoomReading(temperature=28.4),
+        "bureau": RoomReading(temperature=27.6),
+        "chambre": RoomReading(temperature=29.1),
+        "garage": RoomReading(temperature=31.0),
+    }
+    run(e, 0, readings)
+    _, result = run(e, 5, readings)
+    assert isinstance(result, Digest)
+    household = [i for i in result.items if i.household]
+    assert len(household) == 1
+    assert household[0].rooms == ["Chambre", "Séjour", "Bureau"], "worst first"
+    assert sorted(result.keys) == sorted(f"{r}|too_hot" for r in ("sejour", "bureau", "chambre"))
+    title, message, _ = render(result, {}, T0 + timedelta(minutes=5))
+    assert title.endswith("Heat wave at home")
+    assert message == "Chambre 29.1 °C, Séjour 28.4 °C, Bureau 27.6 °C"
+    # Every episode it stands for is notified: nothing due again.
+    assert run(e, 20, readings)[1] is None
+    # Below the minimum: the rooms' own alerts.
+    e2 = Engine(build_settings({"rooms": rooms, "household_min_rooms": 4, "alerts": {"too_hot": {"delay": 0}}}))
+    run(e2, 0, readings)
+    _, result = run(e2, 5, readings)
+    assert not any(i.household for i in result.items)
+
+
+def test_guests_tighten_the_comfort_thresholds():
+    e = Engine(settings(alerts={"too_hot": {"delay": 0}}))
+    run(e, 0, hot(26.4))
+    assert "sejour|too_hot" not in e.episodes
+    e.guests = True
+    run(e, 1, hot(26.4))
+    assert e.episodes["sejour|too_hot"].active, "27 °C less the 1 °C guest margin"

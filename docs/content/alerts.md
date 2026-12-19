@@ -52,6 +52,26 @@ Each alert has a **severity**:
 | **Warning** | Normal notification with sound |
 | **Critical** | Breaks through silent mode and Focus, sent immediately, even during quiet hours |
 
+The severity is also the alert's **priority**: the panel and the cards list the critical ones first, then the warnings, then the info alerts.
+
+## Reminders until you acknowledge
+
+A critical alert is reminded until you tap **Got it**: 15 minutes after the notification, then 30 minutes later, then every 60 minutes. Change the steps in **Settings → Notifications → Critical reminders** (`15, 30, 60`; the last one repeats), or empty the field to keep only the general **Reminder**.
+
+> [!EXAMPLE]
+> A leak sensor under the washing machine is critical. You miss the first notification: it comes back at 15 min, 45 min, 1 h 45, then every hour, until you tap **Got it** or the floor is dry.
+
+## Flood guard
+
+When an alert keeps coming back in one room (CO₂ around its threshold while someone comes and goes, a door that opens and closes), Smart Comfort stops notifying it after **5 alerts in 30 minutes**. The room's new alerts stay in the panel, marked *quiet: flood guard*, and **one summary** goes out once the room settles (at the latest 2 hours later): "Bedroom: 6 alerts in 40 min". Change the limit in **Settings → Notifications → Flood guard**, or set it to 0 to turn it off.
+
+## Household alerts
+
+When at least **3 living spaces** are too hot (or too cold) at the same time, you get **one** alert, *Heat wave at home* (or *Cold spell at home*), listing the rooms and their temperatures, instead of one alert per room. Annexes don't count. Change the number in **Settings → Notifications → Household alerts: rooms**, or set it to 0 to keep the rooms' own alerts.
+
+> [!EXAMPLE]
+> A hot July afternoon: the living room is at 28.4 °C, the office at 27.6 °C and the bedroom at 29.1 °C. Your phone shows a single *Heat wave at home* notification with the three rooms, worst first.
+
 ## On your phone
 
 Each notification lists every current problem and offers two buttons:
@@ -64,9 +84,22 @@ The **Overview** of the panel offers the same buttons.
 ## When Smart Comfort stays quiet
 
 - **Quiet hours** — only critical alerts are sent; the others wait for the end, and are dropped if the problem ended meanwhile.
-- **Nobody home** (with the `presence` option) — same rule.
+- **Away or on vacation** (the household mode, below) — same rule.
 - **A device is already handling it** — a room being cooled by the air conditioner Smart Comfort turned on doesn't get a "too hot" alert. Same for a purifier boosted for polluted air, a dehumidifier drying, a heater heating.
 - **After a restart** — nothing is sent for 10 minutes, and alerts already notified before the restart aren't sent again.
+
+## Household mode
+
+The **Household mode** pill of the Overview (and `select.smart_comfort_household_mode`) tells Smart Comfort who is home:
+
+| Mode | What changes |
+|---|---|
+| **Auto** (default) | *Vacation* while the `vacation` entity is on, *Away* while nobody is home (`presence`), *Home* otherwise. The pill shows the mode in force, e.g. *Auto · Away* |
+| **Home** | Everything as usual |
+| **Away** / **Vacation** | Only critical alerts are sent; the heating goes to its away setpoint |
+| **Guests** | Too hot and too cold come 1 °C sooner (the **Guest margin**), so the guest room is comfortable |
+
+Choose a mode to force it (it stays across restarts); choose **Auto** to go back to the automatic one. The vacation entity (a boolean, a calendar with your holidays, a schedule) is set in **Settings → Notifications → Vacation**.
 
 ## Common adjustments
 
