@@ -41,7 +41,12 @@ def test_outdoor_sensors_once_each_with_their_threshold():
                     "name": "Living Room",
                     "temperature": "sensor.lr_t",
                     "covers": [
-                        {"entity_id": "cover.a", "illuminance": "sensor.lux", "min_illuminance": 15000, "wind": "sensor.wind"},
+                        {
+                            "entity_id": "cover.a",
+                            "illuminance": "sensor.lux",
+                            "min_illuminance": 15000,
+                            "wind": "sensor.wind",
+                        },
                         {"entity_id": "cover.b", "illuminance": "sensor.lux", "solar": "sensor.pv"},
                     ],
                 }
@@ -54,3 +59,42 @@ def test_outdoor_sensors_once_each_with_their_threshold():
     assert out["illuminance"] == [{"entity_id": "sensor.lux", "value": 32000.0, "threshold": 15000.0}]
     assert out["wind"][0]["value"] is None
     assert out["solar"][0]["entity_id"] == "sensor.pv"
+
+
+def test_spans_from_the_tariff_history_and_yesterday_as_the_rest_of_today():
+    from datetime import timedelta
+
+    from custom_components.smart_comfort.history import ahead, spans
+
+    dt_util.set_default_time_zone(UTC)
+    day = datetime(2026, 12, 18, tzinfo=UTC)
+    at = lambda h, m=0: day + timedelta(hours=h, minutes=m)  # noqa: E731
+    # Expensive from before midnight to 01:00, 06:00-08:00, then from 17:00 into the night.
+    changes = [(day - timedelta(hours=2), True), (at(1), False), (at(6), True), (at(8), False), (at(17), True)]
+    yesterday = spans(changes, day, day + timedelta(days=1))
+    assert yesterday == [["00:00", "01:00"], ["06:00", "08:00"], ["17:00", None]]
+    # Today up to 07:00: still in the morning span.
+    assert spans([(day, False), (at(6), True)], day, at(7)) == [["06:00", None]]
+    assert ahead(yesterday, "07:00") == [["07:00", "08:00"], ["17:00", "24:00"]]
+    assert ahead(yesterday, "23:00") == [["23:00", "24:00"]]
+
+
+def test_vacation_days_from_calendar_events_and_the_mode_of_each_day():
+    from datetime import date, timedelta
+
+    from custom_components.smart_comfort.history import vacation_days
+
+    dt_util.set_default_time_zone(UTC)
+    days = [date(2026, 12, 19) + timedelta(days=i) for i in range(5)]
+    events = [
+        {"start": "2026-12-21", "end": "2026-12-23"},  # all-day: the 21st and 22nd
+        {"start": "2026-12-23T18:00:00+00:00", "end": "2026-12-23T20:00:00+00:00"},
+        {"start": None, "end": "2026-12-20"},
+    ]
+    assert vacation_days(events, days) == {"2026-12-21", "2026-12-22", "2026-12-23"}
+    m = SimpleNamespace(household_mode="auto", vacation_days={"2026-12-21"}, mode=lambda: "home")
+    assert SmartComfort.day_mode(m, "2026-12-19", True) == "home"
+    assert SmartComfort.day_mode(m, "2026-12-21", False) == "vacation"
+    assert SmartComfort.day_mode(m, "2026-12-20", False) is None
+    m.household_mode = "guests"
+    assert SmartComfort.day_mode(m, "2026-12-21", False) == "guests"

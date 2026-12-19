@@ -79,6 +79,7 @@ from .control import HOLD_BOOST, Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
 from .engine import Clear, Digest, Engine, Gates, RoomReading, Summary
 from .health import referenced
+from .history import ahead, spans, vacation_days
 from .lighting import LightController, LightState
 from .message import format_text, render, render_summary
 from .moisture import absolute_humidity, dew_point, surface_temperature
@@ -274,6 +275,11 @@ class SmartComfort:
         # Today's expensive hours seen so far (local "HH:MM" start, end; end None while still expensive).
         self.expensive_spans: list[list[str | None]] = []
         self._expensive_day: str | None = None
+        # The likely rest of today's expensive hours (yesterday's after now), and the days a vacation calendar
+        # covers (ISO dates), both read again with the forecast.
+        self.expensive_ahead: list[list[str]] = []
+        self.vacation_days: set[str] = set()
+        self._looked_ahead: datetime | None = None
         self.day: Day | None = None
         self.briefing_sent: str | None = None
         self.started_at: datetime | None = None
@@ -530,6 +536,7 @@ class SmartComfort:
 
     async def _interval(self, _now: datetime) -> None:
         await self._refresh_forecast(dt_util.utcnow())
+        await self._look_ahead(dt_util.utcnow())
         await self.async_evaluate()
         await self._briefing_due(dt_util.utcnow())
 
@@ -561,9 +568,83 @@ class SmartComfort:
         entity = self.settings.tariff
         if not entity or (state := self.hass.states.get(entity)) is None:
             return False
+        return self._expensive_state(state.state)
+
+    def _expensive_state(self, value: str) -> bool:
+        entity = self.settings.tariff or ""
         if entity.split(".")[0] in ("binary_sensor", "input_boolean"):
-            return state.state == "on"
-        return slugify(state.state) in self.settings.tariff_expensive
+            return value == "on"
+        return slugify(value) in self.settings.tariff_expensive
+
+    async def _look_ahead(self, now: datetime, force: bool = False) -> None:
+        """Every FORECAST_EVERY: today's expensive hours from the tariff's history (so a restart loses none) and
+        yesterday's as the likely rest of today; the vacation calendar's days over the forecast's."""
+        if not force and self._looked_ahead is not None and now - self._looked_ahead < FORECAST_EVERY:
+            return
+        self._looked_ahead = now
+        await self._tariff_history(now)
+        await self._vacation_calendar(now)
+
+    async def _tariff_history(self, now: datetime) -> None:
+        entity = self.settings.tariff
+        if not entity or "recorder" not in self.hass.config.components:
+            self.expensive_ahead = []
+            return
+        from homeassistant.components.recorder import get_instance, history  # noqa: PLC0415 - only with a recorder
+
+        today = dt_util.start_of_local_day(dt_util.as_local(now))
+        yesterday = dt_util.start_of_local_day(today - timedelta(hours=12))
+        try:
+            found = await get_instance(self.hass).async_add_executor_job(
+                lambda: history.state_changes_during_period(
+                    self.hass, yesterday, now, entity, no_attributes=True, include_start_time_state=True
+                )
+            )
+        except Exception as err:  # noqa: BLE001 - the recorder busy or the entity excluded: keep what was tracked
+            _LOGGER.debug("No history for %s: %s", entity, err)
+            return
+        changes = [
+            (st.last_changed, self._expensive_state(st.state))
+            for st in found.get(entity, [])
+            if st.state not in ("unknown", "unavailable")
+        ]
+        self.expensive_spans = spans(changes, today, now)
+        self._expensive_day = dt_util.as_local(now).date().isoformat()
+        self.expensive_ahead = ahead(spans(changes, yesterday, today), dt_util.as_local(now).strftime("%H:%M"))
+
+    async def _vacation_calendar(self, now: datetime) -> None:
+        entity = self.settings.vacation
+        if not entity or not entity.startswith("calendar."):
+            self.vacation_days = set()
+            return
+        local = dt_util.as_local(now)
+        days = [local.date() + timedelta(days=i) for i in range(7)]
+        try:
+            response = await self.hass.services.async_call(
+                "calendar",
+                "get_events",
+                {
+                    "entity_id": entity,
+                    "start_date_time": dt_util.start_of_local_day(days[0]).isoformat(),
+                    "end_date_time": (dt_util.start_of_local_day(days[-1]) + timedelta(days=1)).isoformat(),
+                },
+                blocking=True,
+                return_response=True,
+            )
+        except Exception as err:  # noqa: BLE001 - a calendar that can't be read: no day known ahead
+            _LOGGER.debug("No events from %s: %s", entity, err)
+            return
+        events = ((response or {}).get(entity) or {}).get("events") or []
+        self.vacation_days = vacation_days(events, days)
+
+    def day_mode(self, day: str, today: bool) -> str | None:
+        """A forecast day's household mode: today the one in force; ahead the one chosen when not auto (it stays
+        until changed), else vacation when the calendar covers the day, else unknown (None: presence decides)."""
+        if today:
+            return self.mode()
+        if self.household_mode != MODE_AUTO:
+            return self.household_mode
+        return MODE_VACATION if day in self.vacation_days else None
 
     def _track_expensive(self, now: datetime) -> None:
         """Today's expensive hours (the Schedule's energy row): a span opens when the tariff turns expensive, closes
@@ -661,6 +742,7 @@ class SmartComfort:
         """Send the briefing now (smart_comfort.send_briefing, and each morning)."""
         now = now or dt_util.utcnow()
         await self._refresh_forecast(now, force=True)
+        await self._look_ahead(now)
         self.day = self.plan_day(now)
         rooms = [
             (room.name, r.temperature)

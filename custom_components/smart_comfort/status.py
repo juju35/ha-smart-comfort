@@ -235,6 +235,8 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         },
         # Today's expensive hours so far (the Schedule's energy row).
         "expensive_spans": manager.expensive_spans,
+        # The likely rest of today's expensive hours: yesterday's, after now (from the tariff's history).
+        "expensive_ahead": manager.expensive_ahead,
         # The covers' light, wind and solar production sensors now, with the threshold each is compared with.
         "outdoor_sensors": outdoor_sensors(manager),
         # Outdoors: humidity and dew point, the next days' forecast and type, the covers' weather warnings.
@@ -287,19 +289,24 @@ def day_info(manager: SmartComfort) -> dict[str, Any] | None:
 
 
 def forecast_info(manager: SmartComfort, days: int = 5) -> list[dict[str, Any]]:
-    """The next days of the weather entity's daily forecast: their date, high, low and day type (briefing.day_type)."""
+    """The next days of the weather entity's daily forecast: their date, high, low, day type (briefing.day_type) and
+    household mode (manager.day_mode: None where presence will decide)."""
     out = []
+    today = dt_util.now().date()
     for item in (manager.forecast.get("daily") or [])[:days]:
         high = item.get("temperature")
         if not isinstance(high, (int, float)):
             continue
         low = item.get("templow")
+        when = dt_util.parse_datetime(str(item.get("datetime") or ""))
+        day = dt_util.as_local(when).date() if when else None
         out.append(
             {
                 "date": item.get("datetime"),
                 "high": high,
                 "low": low if isinstance(low, (int, float)) else None,
                 "type": day_type(float(high), manager.settings.day_cutoffs),
+                "mode": manager.day_mode(day.isoformat(), day <= today) if day else None,
             }
         )
     return out

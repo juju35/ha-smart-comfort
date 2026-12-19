@@ -715,14 +715,14 @@ STATUS = {
     "outdoor_humidity": 48,
     "outdoor_dew_point": 10.9,
     "forecast": [
-        {"date": f"2026-10-{24 + i}T12:00:00+00:00", "high": high, "low": low, "type": kind}
-        for i, (high, low, kind) in enumerate(
+        {"date": f"2026-10-{24 + i}T12:00:00+00:00", "high": high, "low": low, "type": kind, "mode": mode}
+        for i, (high, low, kind, mode) in enumerate(
             [
-                (29.0, 17.0, "hot"),
-                (31.0, 18.0, "very_hot"),
-                (27.0, 16.0, "hot"),
-                (22.0, 13.0, "mild"),
-                (19.0, 11.0, "mild"),
+                (29.0, 17.0, "hot", "home"),
+                (31.0, 18.0, "very_hot", None),
+                (27.0, 16.0, "hot", "vacation"),
+                (22.0, 13.0, "mild", "vacation"),
+                (19.0, 11.0, "mild", None),
             ]
         )
     ],
@@ -733,7 +733,8 @@ STATUS = {
         "solar": [],
         "wind": [{"entity_id": "sensor.garden_wind", "value": 12, "threshold": 40}],
     },
-    "expensive_spans": [["06:00", "08:00"], ["17:00", None]],
+    "expensive_spans": [["06:00", "08:00"]],
+    "expensive_ahead": [["17:00", "21:00"]],
     "floods": {
         "bedroom": {
             "since": "2026-10-24T11:10:00+00:00",
@@ -776,6 +777,7 @@ START_STATUS = {
     "suggestions": [],
     "floods": {},
     "expensive_spans": [],
+    "expensive_ahead": [],
     "outdoor_sensors": {},
     "alerts": [],
     "outdoor_temperature": None,
