@@ -20,7 +20,7 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-const { SmartComfortPanel, activityGroup } = vm.runInContext(`${source}\n;({ SmartComfortPanel, activityGroup })`, context);
+const { SmartComfortPanel, activityGroup, inActivityGroup } = vm.runInContext(`${source}\n;({ SmartComfortPanel, activityGroup, inActivityGroup })`, context);
 
 const panel = (language = "en") => {
   const p = Object.create(SmartComfortPanel.prototype);
@@ -58,4 +58,13 @@ test("activity lines: what happened in a few words, the device's setting, the br
 test("activity: the panel no longer embeds the activity card", () => {
   const panelCode = source.slice(source.indexOf("class SmartComfortPanel"));
   assert.ok(!panelCode.includes('createElement("smart-comfort-activity-card")'));
+});
+
+test("activity filters: the shutters apart from the devices, the simulated lines in their group and in Simulated", () => {
+  const shutter = { kind: "device", entity_id: "cover.south", target: "shade" };
+  const fan = { kind: "device", entity_id: "fan.office", target: "on", simulated: true };
+  assert.equal(activityGroup(shutter), "covers");
+  assert.equal(activityGroup({ kind: "manual", entity_id: "cover.south" }), "covers");
+  assert.ok(inActivityGroup(fan, "devices") && inActivityGroup(fan, "simulated") && inActivityGroup(fan, "all"));
+  assert.ok(!inActivityGroup(shutter, "simulated") && !inActivityGroup(shutter, "devices"));
 });

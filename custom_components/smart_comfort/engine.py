@@ -381,6 +381,7 @@ class Episode:
             "peak": self.peak if self.peak is not None else self.value,
             "details": self.details,
             "notified": self.notified_at is not None,
+            "acknowledged": self.acknowledged,
         }
 
     @classmethod

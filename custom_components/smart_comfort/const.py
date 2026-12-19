@@ -40,6 +40,8 @@ CONF_DAY_CUTOFFS: Final = "day_cutoffs"
 # are lowered and the air conditioners start later. Pre-cooling: on hot days they start this much earlier.
 CONF_TARIFF: Final = "tariff"
 CONF_TARIFF_EXPENSIVE: Final = "tariff_expensive"
+# Tomorrow's tariff (a Tempo colour…): shown on the Schedule's week, and the day ahead of the expensive hours.
+CONF_TARIFF_TOMORROW: Final = "tariff_tomorrow"
 CONF_TARIFF_REDUCE: Final = "tariff_reduce"
 CONF_TARIFF_COOL: Final = "tariff_cool_offset"
 CONF_PRECOOL_MARGIN: Final = "precool_margin"
@@ -215,6 +217,8 @@ CONF_SERVES: Final = "serves"
 CONF_MAX_RUNTIME: Final = "max_runtime"
 CONF_REST_TIME: Final = "rest_time"
 CONF_CONFIRM_TRIES: Final = "confirm_tries"
+# Simulation: decided as usual, nothing sent; off by itself after this many minutes (0: until turned off).
+CONF_SIMULATION_MINUTES: Final = "simulation_minutes"
 # The home's central heating (a valve, a boiler relay or a circulator, as a switch): on while a heater heats.
 CONF_CENTRAL_HEATING: Final = "central_heating"
 CONF_OFF_DELAY: Final = "off_delay"
@@ -693,6 +697,7 @@ DEFAULT_CONTROL: Final[dict] = {
     CONF_SHOWER_BOOST: 30,
     # A command sent again (after CONFIRM_AFTER minutes) while the device doesn't show it, this many times at most.
     CONF_CONFIRM_TRIES: 3,
+    CONF_SIMULATION_MINUTES: 240,
     # The central heating switch: on while a heater of a room heats, off once none has for off_delay minutes; a heater
     # without hvac_action heats while its room is below its setpoint minus the hysteresis (until it reaches it).
     CONF_CENTRAL_HEATING: {

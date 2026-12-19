@@ -44,6 +44,7 @@ export default {
   reset: "Tillbaka till normalt (fast tid)",
   failed: "Kunde inte skickas",
   unconfirmed: "Enheten svarar inte",
+  simulated: "Simulerad",
   f_title: "Titel",
   f_show_title: "Visa rubrik",
   f_limit: "Poster",

@@ -42,6 +42,12 @@ export const STYLE = `
     min-width: 0; overflow: hidden; }
   .rstate span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .room.alerting .rstate { color: color-mix(in srgb, var(--warning-color, #ffa600) 70%, var(--primary-text-color)); }
+  .suggestion { font-size: 14px; line-height: 20px; } .sg-acts { display: flex; gap: 8px; margin-top: 8px; }
+  .rwhy { align-self: flex-start; margin-top: 2px; font-size: 11px; line-height: 15px; padding: 1px 6px; border-radius: 8px; overflow-wrap: anywhere;
+    background: color-mix(in srgb, var(--primary-color, #03a9f4) 12%, transparent); color: color-mix(in srgb, var(--primary-color, #03a9f4) 45%, var(--primary-text-color)); }
+  .aprio { margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 11px; font-weight: 500; vertical-align: 1px;
+    --c: #2f80ed; color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color)); background: color-mix(in srgb, var(--c) 15%, transparent); }
+  .aprio.critical { --c: var(--error-color, #db4437); } .aprio.warning { --c: #f5a623; }
   .rstate.ok { color: color-mix(in srgb, var(--success-color, #43a047) 70%, var(--primary-text-color)); }
   .clickable { cursor: pointer; }
   .alert.clickable { border-radius: 8px; }

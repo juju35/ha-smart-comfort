@@ -10,7 +10,7 @@ subtitle: Answers to the most common questions and problems.
 
 ## First reflex: the Activity tab
 
-Whatever surprises you — a device turning on, a light dimming, a notification — the **Activity** tab of the panel says what Smart Comfort did and why. If an action isn't listed there, it wasn't Smart Comfort.
+Whatever surprises you — a device turning on, a light dimming, a notification — the **Activity** tab of the panel says what Smart Comfort did and why. If an action isn't listed there, it wasn't Smart Comfort. Lines marked *Simulated* were not sent: the simulation is on (`switch.smart_comfort_simulation`). In the Overview, unfold a room's tile: each device says why it is in its state.
 
 ## Notifications
 

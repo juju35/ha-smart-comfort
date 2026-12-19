@@ -71,6 +71,7 @@
           "forecast": "Prognoza",
           "day_cutoffs": "Vrste dana",
           "tariff": "Tarifa struje",
+          "tariff_tomorrow": "Sutrašnja tarifa",
           "tariff_expensive": "Skupa stanja",
           "tariff_reduce": "Skupi sati: grejanje",
           "tariff_cool_offset": "Skupi sati: hlađenje",
@@ -106,6 +107,7 @@
           "forecast": "Meteo entitet čiju prognozu pregled čita (podrazumevano prvi meteo entitet spoljne temperature).",
           "day_cutoffs": "Prognozirane najviše temperature (°C) ispod kojih je dan hladan, svež, blag, topao; veoma topao iznad poslednje, npr. 7, 15, 24, 30.",
           "tariff": "Senzor ili izbor sa trenutnom tarifom (viša / niža, Tempo…), ili binarni senzor uključen tokom skupih sati.",
+          "tariff_tomorrow": "Opciono: senzor ili izbor sa sutrašnjom tarifom (boja Tempo…). Nedelja u Rasporedu je prikazuje, a posle promene dana naredni skupi sati dobijaju njenu boju.",
           "tariff_expensive": "Njegova stanja koja znače skupo, npr. hp, rouge.",
           "tariff_reduce": "Tokom skupih sati zadate vrednosti komfor i eko grejalica su toliko niže.",
           "tariff_cool_offset": "Tokom skupih sati klima uređaji počinju da hlade toliko kasnije.",
@@ -168,7 +170,8 @@
           "display_on": "Indikatori ponovo uključeni od",
           "shower_rise": "Tuširanje: porast vlažnosti",
           "shower_boost": "Pojačanje posle tuširanja (min)",
-          "confirm_tries": "Ponovna slanja komande"
+          "confirm_tries": "Ponovna slanja komande",
+          "simulation_minutes": "Trajanje simulacije (min)"
         },
         "data_description": {
           "start": "Ventilatori i prečišćivači prelaze na maksimalnu brzinu kada se prozor/vrata otvori samo između ovih vremena. Ako su oba prazna: ceo dan.",
@@ -178,7 +181,8 @@
           "display": "Isključuje se u periodu „Indikatori isključeni“ iz kartice Raspored i tokom dremke u sobi, a zatim se ponovo uključuje.",
           "reset_at": "U ovo vreme uređaj se vraća u normalno stanje, čak i nakon ručne promene (prečišćivač ponovo na automatski…).",
           "shower_rise": "Porast vlažnosti za 10 minuta koji ukazuje na tuširanje: odvlaživači prostorije (i ventilatori sa brzinom za tuširanje) rade pojačano. Prazno: isključeno.",
-          "confirm_tries": "Komanda koju uređaj ne prikaže posle 3 minuta šalje se ponovo, najviše ovaj broj puta; zatim popravka navodi uređaj. 0: nikada."
+          "confirm_tries": "Komanda koju uređaj ne prikaže posle 3 minuta šalje se ponovo, najviše ovaj broj puta; zatim popravka navodi uređaj. 0: nikada.",
+          "simulation_minutes": "Simulacija se sama gasi posle ovog vremena. 0: dok je ne ugasite."
         },
         "sections": {
           "climate": {
@@ -455,7 +459,8 @@
           "heating": "Grejanje",
           "dehumidifiers": "Odvlaživači",
           "lights": "Svetla",
-          "type": "Tip"
+          "type": "Tip",
+          "area": "Područje"
         },
         "description": "Senzori i uređaji u sobi. Ostavite prazno ono što soba nema.",
         "sections": {
@@ -737,6 +742,9 @@
       },
       "lighting": {
         "name": "Prilagodljivo osvetljenje"
+      },
+      "simulation": {
+        "name": "Simulacija"
       }
     },
     "button": {
@@ -938,7 +946,34 @@
     "day_cool": "Svež dan",
     "day_mild": "Blag dan",
     "day_hot": "Topao dan",
-    "day_very_hot": "Veoma topao dan"
+    "day_very_hot": "Veoma topao dan",
+    "reason_cooling": "Hladi: prostorija je previše topla",
+    "reason_off_open": "Ugašeno: prozor ostaje otvoren",
+    "reason_blowing": "Duva: prostorija je topla",
+    "reason_night": "Tiše za noć",
+    "reason_boost": "Punom snagom: prozor je otvoren",
+    "reason_purify": "Prečišćava: vazduh je zagađen",
+    "reason_shower": "Pojačano posle tuširanja",
+    "reason_drying": "Suši: prostorija je vlažna",
+    "reason_heat_comfort": "Udobno, {setpoint} °C",
+    "reason_heat_eco": "Štednja, {setpoint} °C",
+    "reason_heat_frost": "Zaštita od mraza",
+    "reason_heat_frost_open": "Zaštita od mraza: prozor ostaje otvoren",
+    "reason_heat_away": "Odsustvo, {setpoint} °C",
+    "reason_heat_off": "Ugašeno: grejanje nije potrebno",
+    "reason_shade": "Zatvoreno zbog sunca",
+    "reason_glare": "Spušteno zbog bleštanja",
+    "reason_winter_open": "Otvoreno za zimsko sunce",
+    "reason_winter_close": "Zatvoreno za noć ili hladnoću",
+    "reason_lock": "Blokirano zbog vremenskog upozorenja",
+    "reason_wind": "Uvučeno zbog vetra",
+    "reason_central_on": "Uključeno: prostorija traži toplotu",
+    "reason_idle": "Nema šta da se radi",
+    "reason_manual": "Promenjeno ručno: ostavljeno do {time}",
+    "reason_paused": "Pauzirano do {time}",
+    "reason_boosted": "Pojačano do {time}",
+    "reason_rest": "Odmor posle najdužeg rada, do {time}",
+    "reason_unresponsive": "Ne odgovara na komande"
   },
   "exceptions": {
     "not_loaded": {

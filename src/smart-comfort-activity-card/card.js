@@ -193,6 +193,7 @@ export class SmartComfortActivityCard extends HTMLElement {
       default:
         text = this._t(entry.kind);
     }
+    if (entry.simulated) text = `${text} · ${this._t("simulated")}`;
     return { icon, text };
   }
 

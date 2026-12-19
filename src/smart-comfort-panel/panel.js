@@ -269,7 +269,11 @@ export class SmartComfortPanel extends HTMLElement {
           return;
         }
         if (this._tab === "overview") this._renderTab();
-        else this._renderHead();
+        else {
+          this._renderHead();
+          // The schedule's line shows today's night cooling, briefing and expensive hours: redrawn with each status.
+          if (this._tab === "schedule") this._renderSchedulePreview();
+        }
       },
       { type: `${DOMAIN}/subscribe` }
     );
@@ -405,6 +409,14 @@ export class SmartComfortPanel extends HTMLElement {
       if (menu) hmenu.append(menu);
       slot?.prepend(hmenu);
       const acts = this._el("div", "hacts");
+      // YAML or a configuration file: a badge instead of a banner on every tab; a click reloads it.
+      if (this._config?.file || this._config?.yaml) {
+        const badge = this._el("button", "ybadge", this._reloadingYaml ? "…" : this._t("yaml_badge"));
+        badge.type = "button";
+        badge.title = this._config.file ? this._t("yaml_file", { file: this._config.file.name }) : this._t("yaml");
+        badge.addEventListener("click", () => this._reloadYaml());
+        acts.append(badge);
+      }
       if (this._status) {
         const notify = this._iconButton("mdi:bell-ring-outline", this._t("notify_now"), () => this._service("notify_now"));
         acts.append(notify);
@@ -469,6 +481,18 @@ export class SmartComfortPanel extends HTMLElement {
     if (cls) e.className = cls;
     if (content !== undefined) e.textContent = content;
     return e;
+  }
+
+  /** Readings as small tiles: [label key, value, unit, digits] each, only those with a number. */
+  _kpis(items) {
+    const kpis = this._el("div", "od-kpis");
+    for (const [key, value, unit, digits] of items) {
+      if (typeof value !== "number") continue;
+      const k = this._el("div", "act-kpi");
+      k.append(this._el("b", "", `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
+      kpis.append(k);
+    }
+    return kpis;
   }
 
   _card(title, icon) {
@@ -542,7 +566,8 @@ export class SmartComfortPanel extends HTMLElement {
     content.append(top);
     if (this._conflict) content.append(this._conflictCard());
     // Settings shows the file in its Source card.
-    const banner = this._config.file ? !["overview", "settings"].includes(this._tab) : this._config.yaml && this._tab !== "overview";
+    // The YAML banner on the YAML tab only (the top bar's badge stands for it elsewhere), and while a reload says so.
+    const banner = (this._config.file || this._config.yaml) && (this._tab === "yaml_tab" || this._yamlNote);
     if (banner) content.append(this._yamlBanner());
     render();
     const body = this._el("div", "shbody");

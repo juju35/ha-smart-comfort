@@ -71,6 +71,7 @@
           "forecast": "Prognoze",
           "day_cutoffs": "Dienu veidi",
           "tariff": "Elektrības tarifs",
+          "tariff_tomorrow": "Rītdienas tarifs",
           "tariff_expensive": "Dārgie stāvokļi",
           "tariff_reduce": "Dārgās stundas: apkure",
           "tariff_cool_offset": "Dārgās stundas: dzesēšana",
@@ -106,6 +107,7 @@
           "forecast": "Laikapstākļu entītija, kuras prognozi lasa pārskats (pēc noklusējuma pirmā āra temperatūras laikapstākļu entītija).",
           "day_cutoffs": "Prognozētās augstākās temperatūras (°C), zem kurām diena ir auksta, vēsa, maiga, silta; ļoti silta virs pēdējās, piem., 7, 15, 24, 30.",
           "tariff": "Sensors vai izvēle ar pašreizējo tarifu (maksimuma / ārpus maksimuma, Tempo…), vai binārs sensors, kas ieslēgts dārgajās stundās.",
+          "tariff_tomorrow": "Neobligāti: sensors vai izvēle ar rītdienas tarifu (Tempo krāsa…). Grafika nedēļa to rāda, un pēc dienas maiņas nākamās dārgās stundas iegūst tā krāsu.",
           "tariff_expensive": "Tā stāvokļi, kas nozīmē dārgi, piem., hp, rouge.",
           "tariff_reduce": "Dārgajās stundās radiatoru komforta un eko iestatījumi ir par tik zemāki.",
           "tariff_cool_offset": "Dārgajās stundās kondicionieri sāk dzesēt par tik vēlāk.",
@@ -168,7 +170,8 @@
           "display_on": "Displeji ieslēgti no",
           "shower_rise": "Duša: mitruma pieaugums",
           "shower_boost": "Pastiprinājums pēc dušas (min)",
-          "confirm_tries": "Komandas atkārtotas sūtīšanas"
+          "confirm_tries": "Komandas atkārtotas sūtīšanas",
+          "simulation_minutes": "Simulācijas ilgums (min)"
         },
         "data_description": {
           "start": "Ventilatori un attīrītāji pāriet uz pilnu ātrumu, kad atveras logs vai durvis, tikai starp šiem laikiem. Abi tukši: visu dienu.",
@@ -178,7 +181,8 @@
           "display": "Izslēgts cilnes Grafiks stundās „Displeji izslēgti“ un telpas diendusas laikā, pēc tam atkal ieslēgts.",
           "reset_at": "Šajā laikā ierīce atgriežas normālā stāvoklī, arī pēc manuālas maiņas (attīrītājs atpakaļ uz auto…).",
           "shower_rise": "Mitruma punkti 10 minūtēs, kas norāda uz dušu: telpas mitruma savācēji (un ventilatori ar dušas ātrumu) darbojas pastiprināti. Tukšs: izslēgts.",
-          "confirm_tries": "Komanda, ko ierīce neparāda pēc 3 minūtēm, tiek nosūtīta vēlreiz, ne vairāk kā tik reizes; pēc tam labojums norāda ierīci. 0: nekad."
+          "confirm_tries": "Komanda, ko ierīce neparāda pēc 3 minūtēm, tiek nosūtīta vēlreiz, ne vairāk kā tik reizes; pēc tam labojums norāda ierīci. 0: nekad.",
+          "simulation_minutes": "Simulācija pēc šī laika izslēdzas pati. 0: līdz jūs to izslēdzat."
         },
         "sections": {
           "climate": {
@@ -455,7 +459,8 @@
           "heating": "Apkure",
           "dehumidifiers": "Mitruma savācēji",
           "lights": "Gaismas",
-          "type": "Tips"
+          "type": "Tips",
+          "area": "Zona"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
         "sections": {
@@ -737,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptīvais apgaismojums"
+      },
+      "simulation": {
+        "name": "Simulācija"
       }
     },
     "button": {
@@ -938,7 +946,34 @@
     "day_cool": "Vēsa diena",
     "day_mild": "Maiga diena",
     "day_hot": "Silta diena",
-    "day_very_hot": "Ļoti silta diena"
+    "day_very_hot": "Ļoti silta diena",
+    "reason_cooling": "Dzesē: telpā ir par siltu",
+    "reason_off_open": "Izslēgts: logs paliek vaļā",
+    "reason_blowing": "Pūš: telpā ir silti",
+    "reason_night": "Klusāk naktij",
+    "reason_boost": "Ar pilnu jaudu: logs ir vaļā",
+    "reason_purify": "Attīra: gaiss ir piesārņots",
+    "reason_shower": "Pastiprināts pēc dušas",
+    "reason_drying": "Žāvē: telpa ir mitra",
+    "reason_heat_comfort": "Komforts, {setpoint} °C",
+    "reason_heat_eco": "Eko, {setpoint} °C",
+    "reason_heat_frost": "Aizsardzība pret salu",
+    "reason_heat_frost_open": "Aizsardzība pret salu: logs paliek vaļā",
+    "reason_heat_away": "Prombūtne, {setpoint} °C",
+    "reason_heat_off": "Izslēgts: apkure nav vajadzīga",
+    "reason_shade": "Aizvērts pret sauli",
+    "reason_glare": "Nolaists pret žilbināšanu",
+    "reason_winter_open": "Atvērts ziemas saulei",
+    "reason_winter_close": "Aizvērts naktij vai aukstumam",
+    "reason_lock": "Bloķēts laikapstākļu brīdinājuma dēļ",
+    "reason_wind": "Ievilkts vēja dēļ",
+    "reason_central_on": "Ieslēgts: telpa prasa siltumu",
+    "reason_idle": "Nav ko darīt",
+    "reason_manual": "Mainīts ar roku: atstāts līdz {time}",
+    "reason_paused": "Pauzēts līdz {time}",
+    "reason_boosted": "Pastiprināts līdz {time}",
+    "reason_rest": "Atpūta pēc ilgākās darbības, līdz {time}",
+    "reason_unresponsive": "Neatbild uz komandām"
   },
   "exceptions": {
     "not_loaded": {

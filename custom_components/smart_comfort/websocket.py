@@ -70,6 +70,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_discover)
     websocket_api.async_register_command(hass, ws_activity)
     websocket_api.async_register_command(hass, ws_header)
+    websocket_api.async_register_command(hass, ws_suggestion)
 
 
 @websocket_api.require_admin
@@ -247,3 +248,22 @@ def ws_header(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
     entry = _entry(hass)
     mode = entry.options.get(k.CONF_HIDE_HEADER, "off") if entry is not None else "off"
     connection.send_result(msg["id"], {k.CONF_HIDE_HEADER: mode})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{k.DOMAIN}/suggestion",
+        vol.Required("suggestion"): str,
+        vol.Required("accept"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Accept (the setting changed) or dismiss a learned suggestion."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
+        return
+    done = await entry.runtime_data.async_suggestion(msg["suggestion"], msg["accept"])
+    connection.send_result(msg["id"], {"done": done})

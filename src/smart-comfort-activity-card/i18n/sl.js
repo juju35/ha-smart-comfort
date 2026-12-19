@@ -44,6 +44,7 @@ export default {
   reset: "Nazaj na običajno (določena ura)",
   failed: "Ni bilo mogoče poslati",
   unconfirmed: "Naprava se ne odziva",
+  simulated: "Simulirano",
   f_title: "Naslov",
   f_show_title: "Prikaži naslov",
   f_limit: "Vnosi",

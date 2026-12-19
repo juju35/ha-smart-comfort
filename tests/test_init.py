@@ -1832,3 +1832,87 @@ async def test_cover_winter_mode_on_a_cold_day(hass: HomeAssistant, freezer) -> 
     await _evaluate(hass, entry)
     assert entry.runtime_data.winter() is True
     assert [c.data["position"] for c in calls] == [100]
+
+
+async def test_simulation_sends_nothing_and_suggestions_apply(hass: HomeAssistant, hass_ws_client) -> None:
+    """Simulation: the fan's commands logged as simulated, none sent, the reason shown; off: applied for real. A
+    suggestion accepted from the panel changes the options."""
+    _states(hass, sejour=25.0)
+    fans = async_mock_service(hass, "fan", "turn_on")
+    async_mock_service(hass, "fan", "set_percentage")
+    entry = await _setup(hass)
+    manager = entry.runtime_data
+    fans.clear()
+    manager.controller.targets.clear()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.smart_comfort_simulation"}, blocking=True)
+    await _evaluate(hass, entry)
+    assert hass.states.get("switch.smart_comfort_simulation").state == "on"
+    assert fans == [] and manager.simulation_until is not None
+    assert manager.activity.as_list()[0]["simulated"] is True
+    device = hass.states.get("sensor.smart_comfort_sejour_comfort").attributes["devices"]["fan.sejour"]
+    assert device["reason"] == "Blowing: the room is warm" and device["reason_code"] == "blowing"
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": "switch.smart_comfort_simulation"}, blocking=True
+    )
+    await _evaluate(hass, entry)
+    assert len(fans) == 1
+    # A too hot alert notified again and again, never acknowledged: its threshold moved, from the panel.
+    now = dt_util.utcnow()
+    manager.engine.history = [
+        {"room": "sejour", "kind": "too_hot", "end": (now - timedelta(hours=h)).isoformat(), "notified": True}
+        for h in range(5)
+    ]
+    assert [g["id"] for g in manager.suggestions()] == ["alert_threshold:sejour:too_hot"]
+    client = await hass_ws_client(hass)
+    message = {"type": f"{DOMAIN}/suggestion", "suggestion": "alert_threshold:sejour:too_hot", "accept": True}
+    await client.send_json({"id": 1, **message})
+    assert (await client.receive_json())["result"] == {"done": True}
+    await hass.async_block_till_done()
+    assert entry.options["rooms"][0]["alerts"]["too_hot"]["threshold"] == 28.0
+
+
+async def test_schedule_looks_back_at_the_tariff_and_ahead_in_the_vacation_calendar(hass: HomeAssistant):
+    """Today's expensive hours from the tariff's history (none lost on a restart), yesterday's as the likely rest of
+    today, and each forecast day's household mode from the vacation calendar."""
+    from homeassistant.core import State, SupportsResponse
+
+    _states(hass)
+    hass.states.async_set("sensor.tariff", "hp")
+    entry = await _setup(hass, {**OPTIONS, "tariff": "sensor.tariff", "vacation": "calendar.holidays"})
+    manager = entry.runtime_data
+    tz = dt_util.get_default_time_zone()
+    now = dt_util.now().replace(hour=7, minute=0, second=0, microsecond=0)
+    today = dt_util.start_of_local_day(now)
+    yesterday = today - timedelta(days=1)
+    states = [
+        State("sensor.tariff", "hc", last_changed=yesterday),
+        State("sensor.tariff", "hp", last_changed=yesterday + timedelta(hours=6)),
+        State("sensor.tariff", "hc", last_changed=yesterday + timedelta(hours=8)),
+        State("sensor.tariff", "hp", last_changed=today + timedelta(hours=6)),
+    ]
+
+    class Recorder:
+        async def async_add_executor_job(self, job):
+            return job()
+
+    hass.config.components.add("recorder")
+    tomorrow = (now + timedelta(days=1)).date().isoformat()
+
+    async def events(call):
+        return {
+            "calendar.holidays": {"events": [{"start": tomorrow, "end": (now + timedelta(days=2)).date().isoformat()}]}
+        }
+
+    hass.services.async_register("calendar", "get_events", events, supports_response=SupportsResponse.ONLY)
+    with (
+        patch("homeassistant.components.recorder.get_instance", return_value=Recorder()),
+        patch(
+            "homeassistant.components.recorder.history.state_changes_during_period",
+            return_value={"sensor.tariff": states},
+        ),
+    ):
+        await manager._look_ahead(now.astimezone(tz), force=True)
+    assert manager.expensive_spans == [["06:00", None]]
+    assert manager.expensive_ahead == [["07:00", "08:00"]]
+    assert manager.vacation_days == {tomorrow}
+    assert manager.day_mode(tomorrow, False) == "vacation"

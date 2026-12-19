@@ -71,6 +71,7 @@
           "forecast": "Předpověď",
           "day_cutoffs": "Typy dnů",
           "tariff": "Tarif elektřiny",
+          "tariff_tomorrow": "Zítřejší tarif",
           "tariff_expensive": "Drahé stavy",
           "tariff_reduce": "Drahé hodiny: topení",
           "tariff_cool_offset": "Drahé hodiny: chlazení",
@@ -106,6 +107,7 @@
           "forecast": "Entita počasí, jejíž předpověď přehled čte (výchozí je první entita počasí venkovní teploty).",
           "day_cutoffs": "Předpovídaná maxima (°C), pod kterými je den studený, chladný, mírný, teplý; velmi teplý nad posledním, např. 7, 15, 24, 30.",
           "tariff": "Senzor nebo výběr s aktuálním tarifem (vysoký / nízký, Tempo…), nebo binární senzor zapnutý během drahých hodin.",
+          "tariff_tomorrow": "Volitelné: senzor nebo výběr se zítřejším tarifem (barva Tempo…). Týden v Rozvrhu jej ukazuje a po změně dne převezmou následující drahé hodiny jeho barvu.",
           "tariff_expensive": "Jeho stavy, které znamenají draho, např. hp, rouge.",
           "tariff_reduce": "Během drahých hodin jsou požadované teploty komfort a eko radiátorů o tolik nižší.",
           "tariff_cool_offset": "Během drahých hodin začnou klimatizace chladit o tolik později.",
@@ -168,7 +170,8 @@
           "display_on": "Displeje zapnuté od",
           "shower_rise": "Sprcha: nárůst vlhkosti",
           "shower_boost": "Posílení po sprše (min)",
-          "confirm_tries": "Opakovaná odeslání příkazu"
+          "confirm_tries": "Opakovaná odeslání příkazu",
+          "simulation_minutes": "Délka simulace (min)"
         },
         "data_description": {
           "start": "Ventilátory a čističky přejdou na plný výkon při otevření okna nebo dveří jen mezi těmito časy. Obě prázdné: celý den.",
@@ -178,7 +181,8 @@
           "display": "Vypne se v hodinách „Displeje vypnuté“ na kartě Plán a během zdřímnutí v místnosti, potom se znovu zapne.",
           "reset_at": "V tuto dobu se zařízení vrátí do normálního stavu, i po ruční změně (čistička zpět na auto…).",
           "shower_rise": "Body vlhkosti za 10 minut, které ukazují na sprchování: odvlhčovače místnosti (a ventilátory s rychlostí pro sprchu) běží posíleně. Prázdné: vypnuto.",
-          "confirm_tries": "Příkaz, který zařízení neukáže po 3 minutách, se odešle znovu, nejvýše tolikrát; pak oprava uvede zařízení. 0: nikdy."
+          "confirm_tries": "Příkaz, který zařízení neukáže po 3 minutách, se odešle znovu, nejvýše tolikrát; pak oprava uvede zařízení. 0: nikdy.",
+          "simulation_minutes": "Simulace se po této době sama vypne. 0: dokud ji nevypnete."
         },
         "sections": {
           "climate": {
@@ -455,7 +459,8 @@
           "heating": "Topení",
           "dehumidifiers": "Odvlhčovače",
           "lights": "Světla",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Oblast"
         },
         "description": "Senzory a zařízení místnosti. Nechte prázdné, co nemá.",
         "sections": {
@@ -737,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptivní osvětlení"
+      },
+      "simulation": {
+        "name": "Simulace"
       }
     },
     "button": {
@@ -938,7 +946,34 @@
     "day_cool": "Chladný den",
     "day_mild": "Mírný den",
     "day_hot": "Teplý den",
-    "day_very_hot": "Velmi teplý den"
+    "day_very_hot": "Velmi teplý den",
+    "reason_cooling": "Chladí: v místnosti je příliš teplo",
+    "reason_off_open": "Vypnuto: okno zůstává otevřené",
+    "reason_blowing": "Fouká: v místnosti je teplo",
+    "reason_night": "Tišeji na noc",
+    "reason_boost": "Naplno: okno je otevřené",
+    "reason_purify": "Čistí: vzduch je znečištěný",
+    "reason_shower": "Zesíleno po sprše",
+    "reason_drying": "Odvlhčuje: v místnosti je vlhko",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Ochrana před mrazem",
+    "reason_heat_frost_open": "Ochrana před mrazem: okno zůstává otevřené",
+    "reason_heat_away": "Nepřítomnost, {setpoint} °C",
+    "reason_heat_off": "Vypnuto: topení není třeba",
+    "reason_shade": "Zavřená proti slunci",
+    "reason_glare": "Spuštěná proti oslnění",
+    "reason_winter_open": "Otevřená pro zimní slunce",
+    "reason_winter_close": "Zavřená na noc nebo kvůli chladu",
+    "reason_lock": "Zablokovaná výstrahou počasí",
+    "reason_wind": "Zatažená kvůli větru",
+    "reason_central_on": "Zapnuto: místnost žádá teplo",
+    "reason_idle": "Nic na práci",
+    "reason_manual": "Změněno ručně: ponecháno do {time}",
+    "reason_paused": "Pozastaveno do {time}",
+    "reason_boosted": "Zesíleno do {time}",
+    "reason_rest": "Přestávka po nejdelším chodu, do {time}",
+    "reason_unresponsive": "Nereaguje na příkazy"
   },
   "exceptions": {
     "not_loaded": {

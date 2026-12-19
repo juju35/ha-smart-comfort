@@ -34,16 +34,35 @@ The sidebar item carries a badge with the number of active alerts, coloured by t
 
 ## Overview
 
-Your daily view, laid out like System Hub's Status tab.
+Your daily view, in two columns (one on a narrow screen).
 
-- **The score**: the home's comfort out of 100, then how many alerts are critical, to watch and for information, and how many rooms are fine (no alert, nothing short of one). Under it, the rooms short of an alert (a heated room below its setpoint, humidity out of range) and the points they cost.
-- **Switches** for the household mode (**Auto · Home**, **Away**, **Vacation**, **Guests**, see [Alerts](alerts.md)), the notifications, the device control and the adaptive lighting. The device control switch opens a menu to turn off one family only (air conditioners, fans, purifiers, dehumidifiers, heating, covers). With a [central heating switch](devices.md), a **Central heating** pill shows whether it's on, amber with the number of rooms calling for heat; click it to see the switch.
-- **Today**: the day's type and high from the forecast, the low, the change since yesterday, and the gestures of the day (*to do* or *automatic*); *Expensive hours* while your tariff is expensive (see [Alerts](alerts.md)).
-- **To handle first**: every alert, the critical ones first, then the one that takes the most points off the score (**+25 pts**: what you win back once it is over; an annex's alert is marked *not counted*), with **Snooze** (no notification for 4 hours), **Got it** (no more reminders for this problem) and, when a device of the room can work on it, a button to boost it for an hour (**Cool 1 h**, **Heat 1 h**, **Purify 1 h**, **Dry 1 h**; the time left while it runs, a click ends it). A household alert (**Home — Heat wave**) stands for its rooms on one line; an alert kept quiet by the flood guard says *quiet: flood guard*, a reminded one *reminder 2*.
-- **Rooms by type**: living spaces, bedrooms, bathrooms and annexes in columns, each with its score; a tile per room with its state, its readings and a *Boost* or *Paused* badge. Click a room to unfold its devices and lights: their state, what Smart Comfort aims for, and "manual until…" for one you changed by hand; **Room settings** opens it in the **Rooms** tab. The outdoor places come last.
+- **The score**: a ring with the home's comfort out of 100, how many points to watch, their counts (critical, to watch, info) and the rooms that are fine; a bar per room group (living spaces, bedrooms, bathrooms) with its score; and the rooms short of an alert (a heated room below its setpoint, humidity out of range) with the points they cost.
+- **To handle first**: every alert, the critical ones first, then the one that takes the most points off the score (**+25 pts**: what you win back once it is over; an annex's alert is marked *not counted*), with **Snooze** (no notification for 4 hours), **Got it** (no more reminders for this problem) and, when a device of the room can work on it, a button to boost it for an hour (**Cool 1 h**, **Heat 1 h**, **Purify 1 h**, **Dry 1 h**; the time left while it runs, a click ends it). The household mode (**Auto · Home**, **Away**, **Vacation**, **Guests**, see [Alerts](alerts.md)) is in its header. A household alert (**Home — Heat wave**) stands for its rooms on one line; an alert kept quiet by the flood guard says *quiet: flood guard*, a reminded one *reminder 2*.
+- **Rooms**: by group, with each group's score; **To watch** keeps only the rooms with an alert or short of one. A tile per room with its state, its readings and a *Boost* or *Paused* badge. Click a room to unfold its devices and lights, each with why it is in its state; **Room settings** opens it in the **Rooms** tab. The annexes and the outdoor places come last.
+- **My day** (right): the day's type and high from the forecast, the low, the change since yesterday, and the gestures of the day as a timeline (*to do* or *automatic*); *Expensive hours* while your tariff is expensive (see [Alerts](alerts.md)).
+- **Devices in action**: every device Smart Comfort is running, with its reason ("Cooling: the room is too warm"); under it the switches: notifications, device control (its menu turns off one family only), central heating (amber with the number of rooms calling for heat; a click shows the switch), adaptive lighting and simulation.
+- **Last notification** and **Suggestions**.
+
+With YAML or a configuration file, a **YAML · synced** badge in the top bar replaces the banner that was on every tab; a click reloads it. The YAML tab keeps the banner with its details.
 
 > [!EXAMPLE]
 > The score reads 55: the office is too cold (**+25 pts**) and the bedroom's windows should be closed (**+10 pts**). Click **Heat 1 h** on the office's line: the heating goes to comfort at once, and the office tile shows *Boost · 60 min*.
+
+### Suggestions
+
+After two weeks, Smart Comfort spots your habits and suggests a setting in a **Suggestions** card: an alert notified 5 times or more without you ever tapping *Got it* (its threshold moved by a step, or an advice alert like *Open the windows* turned off in that room), an air conditioner or a fan you changed by hand 5 times or more (started 1 °C later). **Apply** changes the setting; **Dismiss** hides it. Either way it stays away for 30 days.
+
+> [!EXAMPLE]
+> "Bedroom: “Too hot” was notified 6 times in two weeks and never acknowledged. Move its threshold to 28 °C?" — you find 27.5 °C fine at night: **Apply**.
+
+### Simulation
+
+Turn on `switch.smart_comfort_simulation` to try a new setup safely: Smart Comfort decides as usual but sends nothing to your devices. The Overview shows a banner until when, and the **Activity** tab lists what would have been done, marked *Simulated*. It turns itself off after 4 hours (**Simulation length**, in Settings → Device control); then the real state is applied.
+
+> [!EXAMPLE]
+> You've just added the covers' winter mode: turn the simulation on for the afternoon, then check in Activity that the shutters would have opened at 10:00 and closed at 17:15.
+
+Each device of an unfolded room tile says why it is in its state, in words: "Cooling: the room is too warm", "Changed by hand: left alone until 16:00", "Resting after its longest run, until 15:15".
 
 ## Activity
 
@@ -51,39 +70,51 @@ What Smart Comfort did, and why: "Cooling", "Window boost", "Off: a window stays
 
 ![The Activity tab](shot:panel-activity|700)
 
-This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, lights, notifications or changes by hand, and by room. Click a line to open its entity.
+This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, shutters, lights, notifications, changes by hand or simulated lines, and by room. Each day shows how many actions and notifications it had. On the right, **Today** counts the actions, the notifications, the changes by hand and the simulated lines, and **Most active today** lists the devices Smart Comfort moved the most. Click a line to open its entity.
 
 ## Rooms
 
-Where each room is set up. Each room folds into sections:
+Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right: its name, type and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
 
-| Section | What you set |
+| Sub-tab | What you set |
 |---|---|
 | **Sensors** | Temperature, humidity, CO₂, volatile organic compounds, formaldehyde, noise, air quality |
 | **Windows and doors** | The openings that hold back or trigger window alerts and boosts |
-| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers, covers |
+| **Devices** | Air conditioner, heaters, fans, purifiers, dehumidifiers |
+| **Shutters** | Shutters, blinds, curtains, awnings |
 | **Lighting** | Dimmable lights, quiet morning, naps |
 | **Alerts** | Alerts customised for this room only |
 
-Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
+**Devices** and **Shutters** open with what each one does now and why (*Cooling: the room is too warm*, *Closed for the sun*). Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
 
 ![A room](shot:panel-room|591)
 
 ## Outdoors
 
-Garden, terrace, balcony: their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
+At the top, **Outdoors now**: the temperature, humidity, dew point, air quality and noise, and the light, solar production and wind sensors your covers use. Under them, what it means: whether airing helps in some rooms now, and each of those sensors against its cover threshold (*sunny*, *not sunny*, *windy, awnings retracted*, *calm*).
+
+> [!EXAMPLE]
+> *Living room light: sunny (from 20,000)* and *Garden wind: calm (up to 40)*: the shutters close for the sun, the awning stays out.
+
+ Beside **Forecast and day type** (the next five days from the weather entity, each with its type: cold, cool, mild, hot, very hot), **Weather warnings** lists the warning entities your covers follow (*Weather lock*) and whether one is on.
+
+Then the places: garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
 
 Outdoor values decide the window advice: open when it's cooler outside, close when it's hotter, noisier or polluted.
 
 ## Alerts
 
-One line per alert with its state, threshold and severity. Open a line to change it; hysteresis, delay and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)). The **Annex defaults** group holds the same settings for cellars, garages and the like.
+At the top, the **alerts under way** and the **household mode**, one button per mode.
+
+**Kinds of alert** is a table: each alert with its threshold, its priority (its severity), its delay, its reminders (the critical ones until you acknowledge them) and whether it is on. **Living spaces** and **Annexes** switch between the defaults of the living spaces and those of the cellars, garages and the like. Open a line to change it; hysteresis and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)).
+
+Below, three cards sum up the **household alerts**, the **flood guard** (both set in Settings → Notifications) and **what each mode sends**: every severity at home and with guests, only the critical alerts when away or on vacation. The flood guard card lists each room it holds back now (*Bedroom: 6 alerts held back since 11:10*); unfold it to see the kinds of alert and when the summary goes out at the latest.
 
 See [Alerts and notifications](alerts.md) for what each setting does.
 
 ## Schedule
 
-All the time windows on one 24-hour line, with the time now:
+All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **energy** (with a `tariff` entity: today's expensive hours, read back from its history so a restart loses none, and hatched the likely rest of the day — yesterday's tariff changes a day later, told with today's Tempo colour: yesterday's peak hours on a blue day are expensive today if today is red; after the day's colour change (06:00 for Tempo), with **Tomorrow's tariff**), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
 
 | Window | Effect |
 |---|---|
@@ -93,12 +124,20 @@ All the time windows on one 24-hour line, with the time now:
 | **Window boost** | Fans and purifiers at full speed while a window is open |
 | **Displays off** | Indicator lights and screens of the devices off |
 
+**Week** shows the next days from the forecast instead: each one's type, high / low and household mode, and on tomorrow's column the **Tomorrow's tariff** state (red when it has expensive hours). Today shows the mode in force; the next days the mode you chose when it isn't **Auto** (it stays until you change it), **Vacation** where your `vacation` calendar has an event, else **Auto** (presence will decide).
+
+> [!EXAMPLE]
+> Your `vacation` entity is `calendar.holidays` with an event from Monday to Wednesday: those days read *Vacation*, the others *Auto*.
+
+> [!NOTE]
+> Hours read from the history need the recorder (on by default). A `vacation` boolean or binary sensor only tells about today: the days ahead read *Auto*.
+
 ![The Schedule tab](shot:panel-schedule|698)
 
 ## Settings
 
-Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
+A menu on the left (above on a narrow screen) jumps to each card. Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
 
 ## YAML
 
-Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue.
+Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue. Beside it, the **outline** lists the top-level keys (how many rooms, places…), tags those new in 4.0, and scrolls the YAML to the one you click.

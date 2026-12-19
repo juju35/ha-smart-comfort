@@ -71,6 +71,7 @@
           "forecast": "Prognos",
           "day_cutoffs": "Dagtyper",
           "tariff": "Elpris",
+          "tariff_tomorrow": "Morgondagens tariff",
           "tariff_expensive": "Dyra lägen",
           "tariff_reduce": "Dyra timmar: värme",
           "tariff_cool_offset": "Dyra timmar: kyla",
@@ -106,6 +107,7 @@
           "forecast": "Väderentitet vars prognos briefingen läser (som standard den första väderentiteten för utetemperaturen).",
           "day_cutoffs": "Prognostiserade högsta temperaturer (°C) under vilka en dag är kall, sval, mild, varm; mycket varm över den sista, t.ex. 7, 15, 24, 30.",
           "tariff": "En sensor eller ett val med det aktuella elpriset (topp / låg, Tempo…), eller en binär sensor som är på under de dyra timmarna.",
+          "tariff_tomorrow": "Valfritt: en sensor eller ett val med morgondagens tariff (en Tempo-färg…). Veckan i Schemat visar den, och efter dagsskiftet får de kommande dyra timmarna dess färg.",
           "tariff_expensive": "Dess lägen som betyder dyrt, t.ex. hp, rouge.",
           "tariff_reduce": "Under de dyra timmarna sänks elementens komfort- och eco-börvärden så mycket.",
           "tariff_cool_offset": "Under de dyra timmarna börjar luftkonditioneringen kyla så mycket senare.",
@@ -168,7 +170,8 @@
           "display_on": "Displayer på från",
           "shower_rise": "Dusch: ökad fuktighet",
           "shower_boost": "Boost efter dusch (min)",
-          "confirm_tries": "Omsändningar av kommando"
+          "confirm_tries": "Omsändningar av kommando",
+          "simulation_minutes": "Simuleringens längd (min)"
         },
         "data_description": {
           "start": "Fläktar och luftrenare går på full hastighet när en öppning öppnas, bara mellan dessa tider. Båda tomma: hela dagen.",
@@ -178,7 +181,8 @@
           "display": "Släcks under timmarna ”Displayer av” på fliken Schema och under rummets tupplurar, tänds igen efteråt.",
           "reset_at": "Vid denna tid går enheten tillbaka till sitt normala läge, även efter en manuell ändring (en luftrenare tillbaka på auto…).",
           "shower_rise": "Fuktighetspunkter inom 10 minuter som tyder på en dusch: rummets avfuktare (och fläktar med duschhastighet) boostas. Tomt: av.",
-          "confirm_tries": "Ett kommando som enheten inte visar efter 3 minuter skickas igen, högst så många gånger; sedan anger en reparation enheten. 0: aldrig."
+          "confirm_tries": "Ett kommando som enheten inte visar efter 3 minuter skickas igen, högst så många gånger; sedan anger en reparation enheten. 0: aldrig.",
+          "simulation_minutes": "Simuleringen stängs av av sig själv efter denna tid. 0: tills du stänger av den."
         },
         "sections": {
           "climate": {
@@ -455,7 +459,8 @@
           "heating": "Uppvärmning",
           "dehumidifiers": "Avfuktare",
           "lights": "Lampor",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Område"
         },
         "description": "Rummets sensorer och enheter. Lämna tomt det som rummet inte har.",
         "sections": {
@@ -737,6 +742,9 @@
       },
       "lighting": {
         "name": "Adaptiv belysning"
+      },
+      "simulation": {
+        "name": "Simulering"
       }
     },
     "button": {
@@ -938,7 +946,34 @@
     "day_cool": "Sval dag",
     "day_mild": "Mild dag",
     "day_hot": "Varm dag",
-    "day_very_hot": "Mycket varm dag"
+    "day_very_hot": "Mycket varm dag",
+    "reason_cooling": "Kyler: rummet är för varmt",
+    "reason_off_open": "Av: ett fönster står öppet",
+    "reason_blowing": "Fläktar: rummet är varmt",
+    "reason_night": "Tystare för natten",
+    "reason_boost": "Full fart: ett fönster är öppet",
+    "reason_purify": "Renar: luften är förorenad",
+    "reason_shower": "Förstärkt efter en dusch",
+    "reason_drying": "Avfuktar: rummet är fuktigt",
+    "reason_heat_comfort": "Komfort, {setpoint} °C",
+    "reason_heat_eco": "Eco, {setpoint} °C",
+    "reason_heat_frost": "Frostskydd",
+    "reason_heat_frost_open": "Frostskydd: ett fönster står öppet",
+    "reason_heat_away": "Borta, {setpoint} °C",
+    "reason_heat_off": "Av: ingen värme behövs",
+    "reason_shade": "Stängd mot solen",
+    "reason_glare": "Sänkt mot bländning",
+    "reason_winter_open": "Öppnad för vintersolen",
+    "reason_winter_close": "Stängd för natten eller kylan",
+    "reason_lock": "Låst av en vädervarning",
+    "reason_wind": "Indragen på grund av vind",
+    "reason_central_on": "På: ett rum behöver värme",
+    "reason_idle": "Inget att göra",
+    "reason_manual": "Ändrad för hand: lämnad i fred till {time}",
+    "reason_paused": "Pausad till {time}",
+    "reason_boosted": "Förstärkt till {time}",
+    "reason_rest": "Vila efter längsta drift, till {time}",
+    "reason_unresponsive": "Svarar inte på sina kommandon"
   },
   "exceptions": {
     "not_loaded": {

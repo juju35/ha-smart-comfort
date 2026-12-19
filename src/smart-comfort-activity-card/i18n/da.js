@@ -44,6 +44,7 @@ export default {
   reset: "Tilbage til normal (fast tidspunkt)",
   failed: "Kunne ikke sendes",
   unconfirmed: "Enheden svarer ikke",
+  simulated: "Simuleret",
   f_title: "Titel",
   f_show_title: "Vis titel",
   f_limit: "Poster",
