@@ -422,6 +422,8 @@ class Item:
     # A household alert: every episode it stands for (the worst first, `episode`) and their rooms' names.
     episodes: list[Episode] = field(default_factory=list)
     rooms: list[str] = field(default_factory=list)
+    # A household alert: why each of its episodes is in it (its own reason, by key), the item's being the strongest.
+    reasons: dict[str, str] = field(default_factory=dict)
 
     @property
     def household(self) -> bool:
@@ -643,10 +645,15 @@ class Engine:
                 "kinds": set(),
                 "severity": s.severity,
             }
+            # The restless kinds: the room's alerts on now, and those over within the window.
             flood["kinds"].update(e.kind for e in self.episodes.values() if e.room == ep.room and e.active)
+            oldest = (now - window).isoformat()
+            flood["kinds"].update(h["kind"] for h in self.history if h.get("room") == ep.room and h["end"] >= oldest)
+            flood["kinds"].add(ep.kind)
+        elif flood is not None and ep.kind not in flood["kinds"]:
+            return  # Another kind than the restless ones: not held back, notified as usual.
         if flood is not None:
             flood["count"] += 1
-            flood["kinds"].add(ep.kind)
             if _severity_rank(s.severity) > _severity_rank(flood["severity"]):
                 flood["severity"] = s.severity
 
@@ -657,6 +664,11 @@ class Engine:
 
     def flooding(self, room_id: str) -> bool:
         return room_id in self.floods
+
+    def held(self, ep: Episode) -> bool:
+        """Kept quiet by the flood guard: never notified, in a restless room, of one of the kinds that made it so."""
+        flood = self.floods.get(ep.room)
+        return flood is not None and ep.notified_at is None and ep.kind in flood["kinds"]
 
     def _flood_over(self, room_id: str, now: datetime) -> bool:
         """The room settled (its alert rate back under the limit), or the summary can't wait any longer."""
@@ -773,7 +785,7 @@ class Engine:
 
         due: dict[str, str] = {}
         for ep, room in visible:
-            if ep.notified_at is None and self.flooding(ep.room):
+            if self.held(ep):
                 continue  # Quiet until the room settles: told in its summary.
             if (reason := self._reason(ep, room.alerts[ep.kind], now)) is not None:
                 due[ep.key] = reason
@@ -794,7 +806,8 @@ class Engine:
         urgent = any(room.alerts[ep.kind].severity == SEVERITY_CRITICAL for ep, room in due_now)
         if not urgent and now - self.batch_started < timedelta(minutes=self.settings.digest_window):
             return None
-        return self._digest([(ep, room) for ep, room in visible if sendable(ep, room)], due)
+        # Not the ones the flood guard holds back either: they are told in the room's summary only.
+        return self._digest([(ep, room) for ep, room in visible if sendable(ep, room) and not self.held(ep)], due)
 
     def household(self, items: list[tuple[Episode, Room]]) -> dict[str, list[tuple[Episode, Room]]]:
         """The household alerts among these problems: by kind, the living spaces having it, worst first."""
@@ -821,12 +834,9 @@ class Engine:
             reasons = [due.get(ep.key, REASON_ONGOING) for ep, _ in hit]
             reason = next((r for r in (REASON_NEW, REASON_WORSE, REASON_REMINDER) if r in reasons), REASON_ONGOING)
             severity = max((room.alerts[ep.kind].severity for ep, room in hit), key=_severity_rank)
-            out.insert(
-                0,
-                Item(
-                    hit[0][0], hit[0][1].name, severity, reason, [ep for ep, _ in hit], [room.name for _, room in hit]
-                ),
-            )
+            own = {ep.key: due.get(ep.key, REASON_ONGOING) for ep, _ in hit}
+            names = [room.name for _, room in hit]
+            out.insert(0, Item(hit[0][0], hit[0][1].name, severity, reason, [ep for ep, _ in hit], names, own))
         changed = [i.severity for i in out if i.reason != REASON_ONGOING] or [i.severity for i in out]
         return Digest(out, max(changed, key=_severity_rank))
 
@@ -837,10 +847,19 @@ class Engine:
         self.cleared()
         for item in digest.items:
             for ep in item.all_episodes:
-                if ep.notified_at is not None and item.reason == REASON_REMINDER:
+                reason = item.reasons.get(ep.key, item.reason)
+                if ep.notified_at is not None and reason == REASON_REMINDER:
                     ep.reminders += 1
+                elif ep.notified_at is not None and reason == REASON_ONGOING and self._reminded(ep):
+                    continue  # Only in the digest: a critical alert's reminder schedule goes on from its last one.
                 ep.notified_at, ep.notified_value = now, ep.value
         self.last_keys = digest.keys
+
+    def _reminded(self, ep: Episode) -> bool:
+        """A critical alert reminded on its own schedule until acknowledged (critical_reminders)."""
+        room = self.settings.room(ep.room)
+        s = room.alerts.get(ep.kind) if room else None
+        return bool(self.settings.critical_reminders) and s is not None and s.severity == SEVERITY_CRITICAL
 
     def clear_failed(self, now: datetime) -> bool:
         """The clear got to no phone: tried again later, the delay doubled each time; False once given up."""

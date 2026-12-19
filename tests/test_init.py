@@ -1859,7 +1859,13 @@ async def test_simulation_sends_nothing_and_suggestions_apply(hass: HomeAssistan
     # A too hot alert notified again and again, never acknowledged: its threshold moved, from the panel.
     now = dt_util.utcnow()
     manager.engine.history = [
-        {"room": "sejour", "kind": "too_hot", "end": (now - timedelta(hours=h)).isoformat(), "notified": True}
+        {
+            "room": "sejour",
+            "kind": "too_hot",
+            "end": (now - timedelta(hours=h)).isoformat(),
+            "notified": True,
+            "acknowledged": False,
+        }
         for h in range(5)
     ]
     assert [g["id"] for g in manager.suggestions()] == ["alert_threshold:sejour:too_hot"]
@@ -1916,3 +1922,29 @@ async def test_schedule_looks_back_at_the_tariff_and_ahead_in_the_vacation_calen
     assert manager.expensive_ahead == [["07:00", "08:00"]]
     assert manager.vacation_days == {tomorrow}
     assert manager.day_mode(tomorrow, False) == "vacation"
+
+
+async def test_briefing_waits_for_the_quiet_hours_and_skips_away(hass: HomeAssistant, notify) -> None:
+    """Its time in the quiet hours: sent once they end. Away or on vacation: not sent."""
+    _states(hass)
+    options = {**OPTIONS, "briefing_time": "07:00", "quiet_start": "22:00", "quiet_end": "08:00"}
+    entry = await _setup(hass, options)
+    manager = entry.runtime_data
+    sent = []
+
+    async def send(now=None):
+        sent.append(now)
+        return True
+
+    manager.async_send_briefing = send
+    day = dt_util.now().replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(days=1)
+    at = lambda h, m=0: dt_util.as_utc(day.replace(hour=h, minute=m))  # noqa: E731
+    await manager._briefing_due(at(7, 5))
+    assert sent == [], "in the quiet hours"
+    await manager._briefing_due(at(8, 1))
+    assert len(sent) == 1, "once they end"
+    await manager._briefing_due(at(8, 30))
+    assert len(sent) == 1, "once a day"
+    manager.set_household_mode("vacation")
+    await manager._briefing_due(at(8, 1) + timedelta(days=1))
+    assert len(sent) == 1, "not on vacation"

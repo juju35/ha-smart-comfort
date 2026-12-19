@@ -14,7 +14,7 @@ subtitle: What Smart Comfort does with air conditioners, fans, purifiers, dehumi
 - **Your hand wins.** Change a device yourself and Smart Comfort leaves it alone for an hour (setting *Manual override*), then takes over again.
 - **Windows matter.** Cooling and drying stop when a window stays open; fans and purifiers get a boost instead.
 - **Nights are quiet.** From 22:00 to 07:00 (the *quiet night*), devices with night settings run quieter: a lower fan speed, a sleep preset, a silent mode.
-- **Checked, not assumed.** A command the device doesn't show after 3 minutes is sent again, up to 3 times (*Command re-sends*); a device that never responds is listed in a repair.
+- **Checked, not assumed.** A command the device doesn't show after 3 minutes is sent again, up to 3 times (*Command re-sends*); a device that never responds is listed in a repair. A device that can't report its state (an infrared remote, an assumed state): set *Command re-sends* to 0.
 - **Switch off what you want.** The *Device control* switch stops everything; its menu stops one family only. When you switch a family off, the devices Smart Comfort was running go back to rest — those you changed yourself are left as they are.
 
 > [!TIP]

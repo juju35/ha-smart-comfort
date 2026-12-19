@@ -77,7 +77,8 @@ def suggest(
             ended = datetime.fromisoformat(str(entry.get("end")))
         except (TypeError, ValueError):
             continue
-        if ended >= since and entry.get("notified") and not entry.get("acknowledged"):
+        # Notified and never acknowledged (from 4.0: before, whether they were is not known).
+        if ended >= since and entry.get("notified") and entry.get("acknowledged") is False:
             ignored[(str(entry.get("room")), str(entry.get("kind")))] += 1
     for (room_id, kind), count in ignored.items():
         room = settings.room(room_id)

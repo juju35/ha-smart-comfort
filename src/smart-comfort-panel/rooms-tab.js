@@ -157,7 +157,12 @@ export class SmartComfortPanelRooms {
     // Pause or boost the room's devices for an hour (smart_comfort.pause_control / boost), or take them back.
     if (s && Object.keys(s.devices || {}).length && room.name) {
       const held = (this._status?.holds || []).some((h) => h.room_name === room.name);
-      const call = (service) => this._hass.callService("smart_comfort", service, service === "resume_control" ? { rooms: [room.name] } : { rooms: [room.name], duration: 60 });
+      // By the room's id from the status (the saved room): a name being edited is not known to the actions yet.
+      const call = (service) =>
+        this._service(service, service === "resume_control" ? { rooms: [s.room_id] } : { rooms: [s.room_id], duration: 60 }).catch((err) => {
+          this._message = { type: "error", text: err?.message || String(err) };
+          this._renderToolbar();
+        });
       const acts = this._el("div", "filters room-acts");
       acts.append(
         held

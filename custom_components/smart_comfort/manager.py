@@ -86,6 +86,7 @@ from .moisture import absolute_humidity, dew_point, surface_temperature
 from .schema import OPTIONS
 from .suggestions import DISMISS_DAYS, apply, suggest
 from .suggestions import WINDOW_DAYS as SUGGEST_DAYS
+from .websocket import check_rooms
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -282,6 +283,8 @@ class SmartComfort:
         self._looked_ahead: datetime | None = None
         self.day: Day | None = None
         self.briefing_sent: str | None = None
+        # The end of the quiet hours the briefing waits for (its time fell in them), None otherwise.
+        self._briefing_after: datetime | None = None
         self.started_at: datetime | None = None
         self.last_notification: dict[str, Any] | None = None
         self.handled: set[str] = set()
@@ -751,15 +754,30 @@ class SmartComfort:
         return (-s.precool_margin if hot else 0.0), 0.0
 
     async def _briefing_due(self, now: datetime) -> None:
-        """Send the morning briefing once a day, from briefing_time (not later than BRIEFING_LATE after it)."""
+        """Send the morning briefing once a day, from briefing_time (not later than BRIEFING_LATE after it). None while
+        away or on vacation; during the quiet hours it waits for their end (within BRIEFING_LATE)."""
         start = self.settings.briefing_time
-        if start is None or not self.notifications_enabled or self._stopped:
+        if start is None or not self.notifications_enabled or self._stopped or self.away():
             return
         local = dt_util.as_local(now)
         today = local.date().isoformat()
         due = local.replace(hour=start.hour, minute=start.minute, second=0, microsecond=0)
+        s = self.settings
+        if (
+            s.quiet_start is not None
+            and s.quiet_end is not None
+            and in_window(local.time(), s.quiet_start, s.quiet_end)
+        ):
+            if self.briefing_sent != today and local >= due:
+                # Waits for the end of the quiet hours: from then on, its BRIEFING_LATE window.
+                end = local.replace(hour=s.quiet_end.hour, minute=s.quiet_end.minute, second=0, microsecond=0)
+                self._briefing_after = end if end > local else end + timedelta(days=1)
+            return
+        if self._briefing_after is not None and self._briefing_after.date() == local.date():
+            due = max(due, self._briefing_after)
         if self.briefing_sent == today or not due <= local < due + BRIEFING_LATE:
             return
+        self._briefing_after = None
         self.briefing_sent = today  # Not tried again today if it fails: a briefing is worth nothing at noon.
         await self.async_send_briefing(now)
 
@@ -1821,13 +1839,19 @@ class SmartComfort:
         found = next((s for s in self.suggestions(now) if s["id"] == suggestion_id), None)
         if found is None:
             return False
+        entry = self.hass.config_entries.async_entries(DOMAIN)
+        options = None
+        if accept and entry:
+            options = OPTIONS(apply(copy.deepcopy(dict(entry[0].options)), self.settings, found))
+            if (problem := check_rooms(options)) is not None:
+                _LOGGER.warning("Suggestion %s not applied: %s", suggestion_id, problem)
+                return False
         self.dismissed = {k: v for k, v in self.dismissed.items() if v > now}
         self.dismissed[suggestion_id] = now + timedelta(days=DISMISS_DAYS)
         self.save()
         self._update_listeners()
-        if accept and (entry := self.hass.config_entries.async_entries(DOMAIN)):
-            options = apply(copy.deepcopy(dict(entry[0].options)), self.settings, found)
-            self.hass.config_entries.async_update_entry(entry[0], options=OPTIONS(options))
+        if options is not None:
+            self.hass.config_entries.async_update_entry(entry[0], options=options)
         return True
 
     @callback

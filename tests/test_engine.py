@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from custom_components.smart_comfort.config import (
@@ -19,6 +20,7 @@ from custom_components.smart_comfort.engine import (
     Clear,
     Digest,
     Engine,
+    Episode,
     Gates,
     Item,
     RoomReading,
@@ -961,3 +963,72 @@ def test_guests_tighten_the_comfort_thresholds():
     e.guests = True
     run(e, 1, hot(26.4))
     assert e.episodes["sejour|too_hot"].active, "27 °C less the 1 °C guest margin"
+
+
+def _flooded():
+    """Chambre Léa made restless by its CO₂ (critical, flapping), Séjour calm."""
+    e = Engine(
+        settings(
+            flood_guard_count=2,
+            flood_guard_minutes=30,
+            alerts={"co2_high": {"severity": "critical", "delay": 0}, "too_hot": {"delay": 0}},
+        )
+    )
+    for minute in range(0, 14, 2):
+        run(e, minute, {"chambre_lea": RoomReading(temperature=21.0, co2=1500 if minute % 4 == 0 else 500)})
+    assert e.flooding("chambre_lea")
+    return e
+
+
+def test_flood_guard_holds_its_alerts_out_of_other_rooms_digests():
+    e = _flooded()
+    readings = {
+        "chambre_lea": RoomReading(temperature=21.0, co2=1500),
+        "sejour": RoomReading(temperature=28.0, has_openings=True, open=[]),
+    }
+    digests = [r for m in range(14, 30) if isinstance(r := run(e, m, readings)[1], Digest)]
+    assert digests, "Séjour's alert goes out"
+    assert all(i.room_name == "Séjour" for d in digests for i in d.items)
+    assert e.episodes["chambre_lea|co2_high"].notified_at is None, "told in the summary only"
+
+
+def test_flood_guard_lets_another_kind_through():
+    e = _flooded()
+    readings = {"chambre_lea": RoomReading(temperature=21.0, co2=500, humidity=85.0)}
+    e.settings.room("chambre_lea").alerts["humidity_high"] = replace(
+        e.settings.room("chambre_lea").alerts["humidity_high"], delay=0, severity="critical"
+    )
+    results = [run(e, m, readings)[1] for m in range(14, 20)]
+    sent = [i.episode.kind for r in results if isinstance(r, Digest) for i in r.items]
+    assert "humidity_high" in sent
+
+
+def test_a_digest_does_not_push_back_a_critical_reminder():
+    e = Engine(settings(alerts={"too_hot": {"severity": "critical", "delay": 0}, "co2_high": {"delay": 0}}))
+    run(e, 0, hot())
+    # Another alert at 5 min, sent at 10: the critical one is in that digest as ongoing.
+    readings = {**hot(), "chambre_lea": RoomReading(temperature=21.0, co2=1500)}
+    results = {m: run(e, m, readings)[1] for m in range(5, 17)}
+    assert isinstance(results[10], Digest) and all(i.reason != REASON_REMINDER for i in results[10].items)
+    reminded = [
+        m for m, r in results.items() if isinstance(r, Digest) and any(i.reason == REASON_REMINDER for i in r.items)
+    ]
+    assert reminded == [15], "still reminded 15 minutes after its notification"
+
+
+def test_household_alert_counts_reminders_of_its_reminded_rooms_only():
+    e = Engine(settings())
+    a = Episode("sejour", "too_hot", T0, 28.0, active=True)
+    b = Episode("chambre_lea", "too_hot", T0, 28.0, active=True)
+    a.notified_at = b.notified_at = T0
+    item = Item(
+        a,
+        "Séjour",
+        "warning",
+        REASON_REMINDER,
+        [a, b],
+        ["Séjour", "Chambre Léa"],
+        {a.key: REASON_REMINDER, b.key: REASON_ONGOING},
+    )
+    e.sent(Digest([item], "warning"), T0 + timedelta(minutes=30))
+    assert (a.reminders, b.reminders) == (1, 0)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.1 - 2026-12-19
+
+### Fixes
+- **Flood guard**: the alerts it keeps quiet no longer go out inside another room's notification, and only the kinds of alert that made the room restless are held (another kind, a critical one included, is notified as usual).
+- **Critical reminders**: a notification sent for another alert no longer pushes back a critical alert's next reminder; a household alert counts a reminder only for the rooms reminded.
+- **Morning briefing**: waits for the end of the quiet hours when its time falls in them; not sent away or on vacation.
+- **Suggestions**: alerts from before 4.0 (acknowledgement unknown) make none; an accepted suggestion is checked like a save from the panel.
+- **Panel**: a room's **Pause 1 h** / **Boost 1 h** act on the saved room, and an error shows in the panel.
+
 ## 4.0.0 - 2026-12-19
 
 ### Breaking changes

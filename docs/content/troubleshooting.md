@@ -50,7 +50,7 @@ Smart Comfort leaves a device alone for an hour after you change it by hand (*Ma
 
 ### A repair says devices are not responding
 
-Smart Comfort sent a command, the device never showed it, and sending it again (3 times by default, *Command re-sends* in Settings → Device control) didn't help: a cloud device asleep, a preset or a mode it doesn't accept, a lost connection. The Activity tab shows "No response from the device". Check the device in Home Assistant and try the same action from **Developer tools → Actions**. The repair goes away as soon as the device shows a command. Set *Command re-sends* to 0 to never send a command again.
+Smart Comfort sent a command, the device never showed it, and sending it again (3 times by default, *Command re-sends* in Settings → Device control) didn't help: a cloud device asleep, a preset or a mode it doesn't accept, a lost connection. The Activity tab shows "No response from the device". Check the device in Home Assistant and try the same action from **Developer tools → Actions**. The repair goes away as soon as the device shows a command. Set *Command re-sends* to 0 to never send a command again — the right setting for a device that can't report its state (driven by an infrared remote, or whose state is only assumed).
 
 ### Smart Comfort and an automation fight over a device
 

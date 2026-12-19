@@ -83,3 +83,9 @@ def test_apply_changes_the_options():
     assert salon["alerts"] == {"ventilate": {"enabled": False}}
     assert bureau["climate"] == {"entity_id": "climate.ac", "cool_above": 24.0}
     assert bureau["fans"] == [{"entity_id": "fan.f", "on_above": 24.0}]
+
+
+def test_episodes_from_before_4_0_make_no_suggestion():
+    settings = build_settings(OPTIONS)
+    old = [{k: v for k, v in h.items() if k != "acknowledged"} for h in _history("sejour", "too_hot", 7)]
+    assert suggest(settings, old, {}, {}, NOW) == []

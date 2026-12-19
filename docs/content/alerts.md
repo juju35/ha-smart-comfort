@@ -64,7 +64,7 @@ A critical alert is reminded until you tap **Got it**: 15 minutes after the noti
 
 ## Flood guard
 
-When an alert keeps coming back in one room (CO₂ around its threshold while someone comes and goes, a door that opens and closes), Smart Comfort stops notifying it after **5 alerts in 30 minutes**. The room's new alerts stay in the panel, marked *quiet: flood guard*, and **one summary** goes out once the room settles (at the latest 2 hours later): "Bedroom: 6 alerts in 40 min". Change the limit in **Settings → Notifications → Flood guard**, or set it to 0 to turn it off.
+When an alert keeps coming back in one room (CO₂ around its threshold while someone comes and goes, a door that opens and closes), Smart Comfort stops notifying it after **5 alerts in 30 minutes**. The room's new alerts stay in the panel, marked *quiet: flood guard*, and **one summary** goes out once the room settles (at the latest 2 hours later): "Bedroom: 6 alerts in 40 min". Only the kinds of alert that made the room restless stay quiet: another kind that starts meanwhile (a heating fault while the CO₂ comes and goes) is notified as usual. Change the limit in **Settings → Notifications → Flood guard**, or set it to 0 to turn it off.
 
 ## Household alerts
 
@@ -115,7 +115,7 @@ Set a time in **Settings → Morning briefing and tariff** (e.g. 07:00) and each
 - open the windows in the evening once it's 2 °C cooler outside than inside;
 - the expensive hours of your tariff, and how much lower the heating goes.
 
-**Briefing detail**: *Summary* (the day only), *Normal* (with the gestures) or *Detailed* (each room's temperature too). The forecast comes from a weather entity (**Forecast**; the first weather entity of the outdoor temperature by default), and the day types from **Day types** (`7, 15, 24, 30`: under 7 °C cold… 30 °C and more very hot). The **Today** card of the Overview shows the same, and `smart_comfort.send_briefing` sends it at any time.
+**Briefing detail**: *Summary* (the day only), *Normal* (with the gestures) or *Detailed* (each room's temperature too). The forecast comes from a weather entity (**Forecast**; the first weather entity of the outdoor temperature by default), and the day types from **Day types** (`7, 15, 24, 30`: under 7 °C cold… 30 °C and more very hot). The **Today** card of the Overview shows the same, and `smart_comfort.send_briefing` sends it at any time. When its time falls in the quiet hours, it goes out as they end (2 hours later at the latest); away or on vacation (household mode), none is sent.
 
 > [!EXAMPLE]
 > 07:00: *Very hot day · 31 °C* — "4 °C warmer than yesterday · low 18 °C · tomorrow 33 °C. 10:00 Air the rooms now, close them before 10:00. Pre-cooling: Living room. 19:00 Open the windows to cool the home for the night."
