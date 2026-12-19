@@ -89,6 +89,8 @@ COMMON = {
 
 # Material Design Icons paths used by the panel, the form fields and the sidebar (from @mdi/js 7.4.47).
 ICONS = {
+    "test-tube": "M7,2V4H8V18A4,4 0 0,0 12,22A4,4 0 0,0 16,18V4H17V2H7M11,16C10.4,16 10,15.6 10,15C10,14.4 10.4,14 11,14C11.6,14 12,14.4 12,15C12,15.6 11.6,16 11,16M13,12C12.4,12 12,11.6 12,11C12,10.4 12.4,10 13,10C13.6,10 14,10.4 14,11C14,11.6 13.6,12 13,12M14,7H10V4H14V7Z",
+    "test-tube-off": "M2,5.27L3.28,4L20,20.72L18.73,22L15.84,19.11C15.36,20.77 13.82,22 12,22A4,4 0 0,1 8,18V11.27L2,5.27M7,2H17V4H16V14.18L13.63,11.81C13.86,11.63 14,11.35 14,11C14,10.4 13.6,10 13,10C12.65,10 12.37,10.14 12.19,10.37L8,6.18V4H7V2M11,16C11.5,16 11.88,15.71 12,15.24L10.76,14C10.29,14.12 10,14.5 10,15C10,15.6 10.4,16 11,16M14,7V4H10V7H14Z",
     "alert-outline": "M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16",
     "arrow-up-bold-circle-outline": "M12,7L17,12H14V16H10V12H7L12,7M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20Z",
     "window-shutter": "M3 4H21V8H19V20H17V8H7V20H5V8H3V4M8 9H16V11H8V9M8 12H16V14H8V12M8 15H16V17H8V15M8 18H16V20H8V18Z",
@@ -1088,15 +1090,21 @@ def card_mock(status):
         slug = room["name"].lower().replace(" ", "_")
         attributes = {"room_name": room["name"], **{k: v for k, v in room.items() if k != "name"}}
         add(f"sensor.smart_comfort_{slug}", "room", (room["alerts"] or ["ok"])[0], attributes)
-    for key, on in (("notifications", True), ("control", True), ("lighting", False)):
+    if status.get("day"):
+        add("sensor.smart_comfort_day", "day", "hot", {})
+    for key, on in (("notifications", True), ("control", True), ("lighting", False), ("simulation", False)):
         add(f"switch.smart_comfort_{key}", key, "on" if on else "off", {})
     room_states = TRANSLATIONS["entity"]["sensor"]["room"]["state"]
+    day_states = TRANSLATIONS["entity"]["sensor"]["day"]["state"]
     return {
         "states": states,
         "entities": entities,
         "language": "en",
         "activity": ACTIVITY,
-        "localize": {f"component.{DOMAIN}.entity.sensor.room.state.{k}": v for k, v in room_states.items()},
+        "localize": {
+            **{f"component.{DOMAIN}.entity.sensor.room.state.{k}": v for k, v in room_states.items()},
+            **{f"component.{DOMAIN}.entity.sensor.day.state.{k}": v for k, v in day_states.items()},
+        },
     }
 
 

@@ -356,8 +356,14 @@ export class SmartComfortMiniCard extends HTMLElement {
       const outdoor = this._state(findEntities(this._hass).alerts)?.attributes?.outdoor_temperature;
       const status = alerts.length ? this._count(alerts.length) : this._t("all_good");
       row.append(statusPill(mood.level, status));
+      // Today's type from the forecast (the day sensor), after the outdoor temperature.
+      const day = this._state(findEntities(this._hass).day);
+      const dayText =
+        day && !["unknown", "unavailable"].includes(day.state)
+          ? this._hass.formatEntityState?.(day) || this._hass.localize?.(`component.${DOMAIN}.entity.sensor.day.state.${day.state}`) || day.state
+          : "";
       if (outdoor !== null && outdoor !== undefined) {
-        const sub = this._el("div", "hsub", this._t("outside", { value: this._temp(outdoor) }));
+        const sub = this._el("div", "hsub", [this._t("outside", { value: this._temp(outdoor) }), dayText].filter(Boolean).join(" · "));
         sub.title = sub.textContent;
         titles.append(sub);
       }
@@ -446,9 +452,14 @@ export class SmartComfortMiniCard extends HTMLElement {
       const badge = this._el("span", "abadge");
       badge.append(this._icon(KIND_ICONS[alert.kind] || "mdi:alert-circle-outline"));
       const main = this._el("div", "amain");
-      main.append(this._el("div", "awhat", `${alert.room_name} — ${this._kind(alert.kind)}`));
+      const what = this._el("div", "awhat", `${alert.room_name} — ${this._kind(alert.kind)}`);
+      // Its priority (severity), as the panel's.
+      if (alert.severity) what.append(this._el("span", `aprio ${alert.severity}`, this._t(`sev_${alert.severity}`)));
+      main.append(what);
       if (full) {
         const meta = [alert.since ? this._t("since", { time: this._time(alert.since) }) : null];
+        if (alert.reminders) meta.push(this._t("reminder_n", { n: alert.reminders }));
+        if (alert.flooded) meta.push(this._t("flooded"));
         if (alert.snoozed) meta.push(this._t("snoozed"));
         if (alert.handled) meta.push(this._t("handled"));
         if (alert.acknowledged) meta.push(this._t("acknowledged"));
@@ -493,6 +504,11 @@ export class SmartComfortMiniCard extends HTMLElement {
       }
       tile.append(line);
       const held = this._holds().filter((h) => h.room_name === roomName(state));
+      // Why: the first device at work and its reason, else the airing advice (a pause or boost has its own badge).
+      const busy = Object.values(a.devices || {}).find((d) => d?.reason && !["idle", "heat_off", "paused", "boosted"].includes(d.reason_code));
+      const advice = a.airing?.advice;
+      if (busy) tile.append(this._el("div", "rwhy", busy.reason));
+      else if (advice && advice !== "keep_closed") tile.append(this._el("div", "rwhy", this._t(`adv_${advice}`)));
       const boost = held.find((h) => h.kind === "boost");
       const hold = boost || held[0];
       if (hold) {

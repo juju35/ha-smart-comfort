@@ -646,7 +646,7 @@ The integration registers its cards itself (no resource to add): the **card**, t
 
 #### Card (`custom:smart-comfort-card`)
 
-Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.
+Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting / simulation switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.
 
 **Pause and boost**: an alert a device of its room can work on has a button — *Cool* (too hot: air conditioner, fans), *Heat* (too cold), *Purify* (polluted air, VOC, formaldehyde), *Dry* (humidity, condensation risk) — that boosts those devices for `hold_duration` (`smart_comfort.boost`); while they run it shows the time left, and a tap ends it. No button when the room has no such device or its family is switched off. The **On hold** section lists the pauses and boosts under way (a tap on × ends one), and the room tiles show them. The **Devices** button opens a menu: the device control switch, a duration, **Pause all** / **Boost all** (the card's rooms only, when `rooms` is set); it turns amber while something is on hold.
 
@@ -691,7 +691,7 @@ In a Sections view the card is a whole section wide.
 
 #### Mini card (`custom:smart-comfort-mini-card`)
 
-The alerts of the moment (with their pause and boost buttons), what is on hold, the outdoor temperature and the switches. The button at the top right switches to the full card and back (a click outside the card also brings it back).
+The alerts of the moment (with their priority and their pause and boost buttons), what is on hold, the outdoor temperature and the day's type, and the switches (simulation included). The full card adds each alert's reminders, and on each room tile why a device works or the airing advice. The button at the top right switches to the full card and back (a click outside the card also brings it back).
 
 | Light | Dark |
 |---|---|
