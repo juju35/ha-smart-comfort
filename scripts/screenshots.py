@@ -693,6 +693,22 @@ STATUS = {
             {"key": "night_cooling", "at": "21:00", "auto": False, "text": "21:00 Open the windows to cool the home"},
         ],
     },
+    # Outdoors: humidity, dew point and the next days from the weather entity; the covers' weather warning.
+    "outdoor_humidity": 48,
+    "outdoor_dew_point": 10.9,
+    "forecast": [
+        {"date": f"2026-10-{24 + i}T12:00:00+00:00", "high": high, "low": low, "type": kind}
+        for i, (high, low, kind) in enumerate(
+            [
+                (29.0, 17.0, "hot"),
+                (31.0, 18.0, "very_hot"),
+                (27.0, 16.0, "hot"),
+                (22.0, 13.0, "mild"),
+                (19.0, 11.0, "mild"),
+            ]
+        )
+    ],
+    "weather_warnings": [{"entity_id": "binary_sensor.weather_warning_wind", "on": False}],
     # A learned suggestion (an alert never acknowledged), applied or dismissed from the Overview.
     "suggestions": [
         {

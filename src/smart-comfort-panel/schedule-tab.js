@@ -12,13 +12,25 @@ export class SmartComfortPanelSchedule {
     const control = merged(this._config.defaults.control, this._draft.control || {});
     const lighting = merged(this._config.defaults.lighting, this._draft.lighting || {});
     const general = merged(this._config.defaults.general, this._draft);
+    // Today's night cooling (the briefing's gesture), until the end of the quiet night; the briefing at its time.
+    const cooling = (this._status?.day?.actions || []).find((a) => a.key === "night_cooling" && a.at);
+    const briefing = String(general.briefing_time || "").slice(0, 5);
+    const after = (hhmm, minutes) => {
+      const m = minutesOf(hhmm);
+      if (m === null) return null;
+      const t = (m + minutes) % 1440;
+      return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+    };
     return [
-      { key: "quiet", icon: "mdi:bell-sleep-outline", start: general.quiet_start, end: general.quiet_end },
-      { key: "night", icon: "mdi:weather-night", start: control.night_start, end: control.night_end },
-      { key: "morning", icon: "mdi:weather-sunset-up", start: control.night_end || "00:00", end: lighting.morning_end },
-      { key: "boost", icon: "mdi:window-open-variant", start: control.start, end: control.end },
+      { key: "quiet", group: "quiet", icon: "mdi:bell-sleep-outline", start: general.quiet_start, end: general.quiet_end },
+      { key: "night", group: "quiet", icon: "mdi:weather-night", start: control.night_start, end: control.night_end },
+      { key: "morning", group: "quiet", icon: "mdi:weather-sunset-up", start: control.night_end || "00:00", end: lighting.morning_end },
+      { key: "boost", group: "air", icon: "mdi:window-open-variant", start: control.start, end: control.end },
+      ...(cooling ? [{ key: "night_cooling", group: "air", icon: "mdi:weather-windy", start: cooling.at, end: control.night_end || "07:00", view: true }] : []),
+      ...(briefing ? [{ key: "briefing", group: "notify", icon: "mdi:message-text-clock-outline", start: briefing, end: after(briefing, 20), view: true }] : []),
       {
         key: "displays",
+        group: "notify",
         icon: "mdi:led-off",
         // Unset: the quiet night.
         start: control.display_off && control.display_on ? control.display_off : control.night_start,
@@ -48,7 +60,13 @@ export class SmartComfortPanelSchedule {
     line.append(this._el("span", ""), scale);
     const now = new Date();
     const nowLeft = `${((now.getHours() * 60 + now.getMinutes()) / 1440) * 100}%`;
+    let group = null;
     for (const row of rows) {
+      // The rows by group: quiet hours, air and shutters, notifications.
+      if (row.group !== group) {
+        group = row.group;
+        line.append(this._el("span", "tl-group", this._t(`sched_group_${group}`)));
+      }
       const label = this._el("span", "tl-label");
       const i = document.createElement("ha-icon");
       i.icon = row.icon;
@@ -97,7 +115,7 @@ export class SmartComfortPanelSchedule {
       );
       edit.append(box);
     };
-    const [quiet, night, morning, boost, displays] = rows;
+    const [quiet, night, morning, boost, displays] = ["quiet", "night", "morning", "boost", "displays"].map((key) => rows.find((r) => r.key === key));
     block(quiet, range, { start: quiet.start, end: quiet.end }, (v) => {
       for (const [key, value] of [["quiet_start", v.start], ["quiet_end", v.end]]) {
         if (isEmpty(value)) delete this._draft[key];

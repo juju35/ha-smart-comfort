@@ -7,12 +7,13 @@ from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.util import dt as dt_util
 
-from .briefing import DETAIL_SUMMARY, action_text, render_briefing
+from .briefing import DETAIL_SUMMARY, action_text, day_type, render_briefing
 from .config import Room
-from .const import BOOST_FAMILIES, KIND_HUMIDITY, KIND_TOO_COLD, SEVERITY_INFO
+from .const import BOOST_FAMILIES, KIND_HUMIDITY, KIND_TOO_COLD, LOCK_STATES, SEVERITY_INFO
 from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
 from .engine import Episode, RoomReading, is_handled
 from .lighting import phase
+from .moisture import dew_point
 from .reasons import reason, render_reason
 
 if TYPE_CHECKING:
@@ -222,6 +223,14 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         "household_alerts": household_info(manager, now),
         # Rooms whose alerts the flood guard keeps quiet: since when and how many alerts meanwhile.
         "floods": {room: {"since": f["since"].isoformat(), "count": f["count"]} for room, f in engine.floods.items()},
+        # Outdoors: humidity and dew point, the next days' forecast and type, the covers' weather warnings.
+        "outdoor_humidity": (humidity := manager.outdoor_humidity()),
+        "outdoor_dew_point": dew_point(manager.outdoor(), humidity),
+        "forecast": forecast_info(manager),
+        "weather_warnings": [
+            {"entity_id": e, "on": (st := manager.hass.states.get(e)) is not None and st.state.lower() in LOCK_STATES}
+            for e in dict.fromkeys(e for room in manager.settings.rooms for cover in room.covers for e in cover.lock)
+        ],
         # Simulation: on (nothing is sent), until when (None: until turned off).
         "simulation": manager.simulation,
         "simulation_until": manager.simulation_until.isoformat() if manager.simulation_until else None,
@@ -241,6 +250,25 @@ def day_info(manager: SmartComfort) -> dict[str, Any] | None:
     for action, raw in zip(info["actions"], day.actions, strict=True):
         action["text"] = action_text(manager.texts, raw)
     return info
+
+
+def forecast_info(manager: SmartComfort, days: int = 5) -> list[dict[str, Any]]:
+    """The next days of the weather entity's daily forecast: their date, high, low and day type (briefing.day_type)."""
+    out = []
+    for item in (manager.forecast.get("daily") or [])[:days]:
+        high = item.get("temperature")
+        if not isinstance(high, (int, float)):
+            continue
+        low = item.get("templow")
+        out.append(
+            {
+                "date": item.get("datetime"),
+                "high": high,
+                "low": low if isinstance(low, (int, float)) else None,
+                "type": day_type(float(high), manager.settings.day_cutoffs),
+            }
+        )
+    return out
 
 
 def household_info(manager: SmartComfort, now: datetime) -> list[dict[str, Any]]:

@@ -90,7 +90,9 @@ Only what the room has is shown; the **+** buttons add the rest. Each device sho
 
 ## Outdoors
 
-Garden, terrace, balcony: their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
+At the top, **Outdoors now**: the temperature, humidity, dew point, air quality and noise. Beside **Forecast and day type** (the next five days from the weather entity, each with its type: cold, cool, mild, hot, very hot), **Weather warnings** lists the warning entities your covers follow (*Weather lock*) and whether one is on.
+
+Then the places: garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
 
 Outdoor values decide the window advice: open when it's cooler outside, close when it's hotter, noisier or polluted.
 
@@ -106,7 +108,7 @@ See [Alerts and notifications](alerts.md) for what each setting does.
 
 ## Schedule
 
-All the time windows on one 24-hour line, with the time now:
+All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
 
 | Window | Effect |
 |---|---|
@@ -120,8 +122,8 @@ All the time windows on one 24-hour line, with the time now:
 
 ## Settings
 
-Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
+A menu on the left (above on a narrow screen) jumps to each card. Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
 
 ## YAML
 
-Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue.
+Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue. Beside it, the **outline** lists the top-level keys (how many rooms, places…), tags those new in 4.0, and scrolls the YAML to the one you click.
