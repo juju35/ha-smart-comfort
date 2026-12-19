@@ -237,6 +237,8 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         "expensive_spans": manager.expensive_spans,
         # The likely rest of today's expensive hours: yesterday's, after now (from the tariff's history).
         "expensive_ahead": manager.expensive_ahead,
+        # Tomorrow's tariff (tariff_tomorrow): its state and whether it has expensive hours.
+        "tariff_tomorrow": manager.tomorrow_info(),
         # The covers' light, wind and solar production sensors now, with the threshold each is compared with.
         "outdoor_sensors": outdoor_sensors(manager),
         # Outdoors: humidity and dew point, the next days' forecast and type, the covers' weather warnings.

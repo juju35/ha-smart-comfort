@@ -4,11 +4,18 @@ calendar and passes what they return."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 from typing import Any
 
 from homeassistant.util import dt as dt_util
+
+from .config import slugify
+
+# A tariff state's period (peak / off-peak) and day colour (Tempo), read from the words of its slug, in French or
+# English: "HP Rouge" is hp_rouge, "Heures creuses" heures_creuses, "off-peak" off_peak.
+COLOURS = (("bleu", "blue"), ("blanc", "white"), ("rouge", "red"))
 
 
 def _hhmm(when: datetime, start: datetime) -> str:
@@ -74,3 +81,93 @@ def _when(value: Any) -> datetime | None:
         return dt_util.start_of_local_day(parsed_day) if parsed_day else None
     parsed = dt_util.parse_datetime(value)
     return dt_util.as_utc(parsed) if parsed else None
+
+
+def period(value: str | None) -> str | None:
+    """hp (peak), hc (off-peak) or None from a tariff state."""
+    words = slugify(value or "").split("_")
+    if (
+        "hc" in words
+        or "creuses" in words
+        or "creuse" in words
+        or "offpeak" in words
+        or ("off" in words and "peak" in words)
+    ):
+        return "hc"
+    if "hp" in words or "pleines" in words or "pleine" in words or "peak" in words:
+        return "hp"
+    return None
+
+
+def colour(value: str | None) -> int | None:
+    """The Tempo colour of a tariff state: 0 blue, 1 white, 2 red, None."""
+    words = slugify(value or "").split("_")
+    for i, names in enumerate(COLOURS):
+        if any(n in words for n in names):
+            return i
+    return None
+
+
+def restate(value: str, target_period: str | None, target_colour: int | None) -> str:
+    """A tariff state written as `value` is, with another period and colour: "hp_rouge" at off-peak on a blue day
+    is "hc_bleu". The words keep their language (bleu or blue)."""
+    words = slugify(value).split("_")
+    if target_period is not None and period(value) not in (None, target_period):
+        swap = {
+            "hp": "hc",
+            "hc": "hp",
+            "pleines": "creuses",
+            "creuses": "pleines",
+            "pleine": "creuse",
+            "creuse": "pleine",
+        }
+        if "peak" in words and target_period == "hc" and "off" not in words:
+            words.insert(words.index("peak"), "off")
+        elif "off" in words and target_period == "hp":
+            words.remove("off")
+        words = [swap.get(w, w) for w in words]
+    if target_colour is not None and (current := colour(value)) is not None:
+        french = COLOURS[current][0] in words
+        new = COLOURS[target_colour][0 if french else 1]
+        words = [new if w in COLOURS[current] else w for w in words]
+    return "_".join(words)
+
+
+def predict(
+    yesterday: list[tuple[datetime, str]],
+    start: datetime,
+    now: datetime,
+    current: str | None,
+    tomorrow: str | None,
+    expensive: Callable[[str], bool],
+) -> list[tuple[datetime, bool]]:
+    """Today's tariff changes as yesterday's a day later (`start`: yesterday midnight), told expensive or not with
+    today's colour: yesterday's peak hours on a blue day are expensive today if today is red. Where yesterday's colour
+    changed (a Tempo day starts at 06:00) and today's change is still to come, the colour after it is tomorrow's,
+    when known. A state with no period (or a current state with none) is taken as yesterday's."""
+    change_at = None
+    for (_, before), (when, after) in pairwise(yesterday):
+        if colour(before) is not None and colour(after) is not None and colour(before) != colour(after):
+            change_at = when + timedelta(days=1)
+            break
+    now_colour, next_colour = colour(current), colour(tomorrow)
+    out = []
+    for when, raw in yesterday:
+        moved = max(when, start) + timedelta(days=1)
+        later = change_at is not None and now < change_at <= moved
+        target = next_colour if later else now_colour
+        if current is not None and period(current) and period(raw) and target is not None:
+            out.append((moved, expensive(restate(current, period(raw), target))))
+        else:
+            out.append((moved, expensive(raw)))
+    return out
+
+
+def tomorrow_expensive(current: str | None, tomorrow: str | None, expensive: Callable[[str], bool]) -> bool | None:
+    """Whether tomorrow has expensive hours: its peak hours, written as the current state is, with its colour; the
+    tomorrow state itself when the current one has no period. None when tomorrow is unknown."""
+    if not tomorrow or tomorrow in ("unknown", "unavailable"):
+        return None
+    if current and period(current) and colour(tomorrow) is not None and colour(current) is not None:
+        return expensive(restate(current, "hp", colour(tomorrow)))
+    return expensive(tomorrow) or expensive(f"hp_{slugify(tomorrow)}") or expensive(f"{slugify(tomorrow)}_hp")

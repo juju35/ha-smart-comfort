@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Найближчі дні за прогнозом: тип, макс. / мін. і режим дому (відпустка з календаря; Авто: вирішує присутність).",
   sched_tariff_ahead: "Імовірно, як учора",
   sched_mode_auto: "Авто",
+  sched_tariff_expensive: "Завтра дорогі години",
+  sched_tariff_cheap: "Завтра без дорогих годин",
   sched_group_energy: "Енергія",
   sched_tariff: "Дорогі години",
   al_flood_room: "{room}: {count} сповіщень затримано з {time}",

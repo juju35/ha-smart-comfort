@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Naredni dani iz prognoze: tip, maks. / min. i režim domaćinstva (odmor iz kalendara; Auto: odlučuje prisustvo).",
   sched_tariff_ahead: "Verovatno, kao juče",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Sutra skupi sati",
+  sched_tariff_cheap: "Sutra bez skupih sati",
   sched_group_energy: "Energija",
   sched_tariff: "Skupi sati",
   al_flood_room: "{room}: {count} upozorenja zadržano od {time}",

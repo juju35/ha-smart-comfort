@@ -342,6 +342,8 @@ export default {
   sched_week_help: "De komende dagen uit de verwachting: type, max / min en huismodus (vakantie uit de agenda; Auto: aanwezigheid beslist).",
   sched_tariff_ahead: "Waarschijnlijk, zoals gisteren",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Morgen dure uren",
+  sched_tariff_cheap: "Morgen geen dure uren",
   sched_group_energy: "Energie",
   sched_tariff: "Dure uren",
   al_flood_room: "{room}: {count} meldingen tegengehouden sinds {time}",

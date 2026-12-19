@@ -285,6 +285,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `forecast` | the first `weather` of `outdoor_temperature` | Weather entity whose daily (and hourly) forecast the briefing reads |
 | `day_cutoffs` | `[7, 15, 24, 30]` | Forecast highs under which a day is cold, cool, mild, hot; very hot above |
 | `tariff` | none | Current electricity tariff: a sensor or select (its state), or a binary sensor (on: expensive) |
+| `tariff_tomorrow` | none | Tomorrow's tariff (a Tempo colour sensor…): shown on the Schedule's week, and used for the expensive hours after the day changes |
 | `tariff_expensive` | `[hp, heures_pleines, peak, on_peak, rouge, red, rouge_hp, hp_rouge]` | The tariff's states that are expensive |
 | `tariff_reduce` / `tariff_cool_offset` | 1.5 / 1 °C | Expensive hours: heaters' comfort and eco lower, air conditioners start later |
 | `precool_margin` | 1 °C | A hot day: air conditioners start cooling this much sooner (not during expensive hours) |

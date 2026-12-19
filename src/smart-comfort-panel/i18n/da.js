@@ -342,6 +342,8 @@ export default {
   sched_week_help: "De næste dage fra prognosen: type, maks. / min. og husstandstilstand (ferie fra kalenderen; Auto: tilstedeværelse afgør).",
   sched_tariff_ahead: "Sandsynligt, som i går",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Dyre timer i morgen",
+  sched_tariff_cheap: "Ingen dyre timer i morgen",
   sched_group_energy: "Energi",
   sched_tariff: "Dyre timer",
   al_flood_room: "{room}: {count} advarsler holdt tilbage siden {time}",

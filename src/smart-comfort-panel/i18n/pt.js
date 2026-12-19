@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Os próximos dias da previsão: tipo, máx. / mín. e modo da casa (férias segundo o calendário; Auto: decide a presença).",
   sched_tariff_ahead: "Provável, como ontem",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Horas caras amanhã",
+  sched_tariff_cheap: "Sem horas caras amanhã",
   sched_group_energy: "Energia",
   sched_tariff: "Horas caras",
   al_flood_room: "{room}: {count} alertas retidos desde as {time}",

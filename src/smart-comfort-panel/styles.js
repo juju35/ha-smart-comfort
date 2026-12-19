@@ -240,6 +240,8 @@ export const STYLE = `
   .tl-group { grid-column: 1 / -1; margin-top: 6px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--secondary-text-color); }
   .tl-bar.night_cooling .tl-seg { background: color-mix(in srgb, #2f80ed 55%, transparent); }
   .tl-bar.briefing .tl-seg { background: color-mix(in srgb, #f5a623 70%, transparent); min-width: 6px; }
+  .sched-tariff { margin-top: 4px; padding: 0 8px; border-radius: 8px; font-size: 12px; line-height: 18px; background: color-mix(in srgb, var(--secondary-text-color) 12%, transparent); }
+  .sched-tariff.expensive { color: #c62828; background: color-mix(in srgb, #e5484d 16%, transparent); font-weight: 500; }
   .sched-week { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin-top: 8px; }
   .sched-mode { font-weight: 500; color: var(--primary-color) !important; } .sched-mode.auto { font-weight: 400; color: var(--secondary-text-color) !important; }
   .room-acts { margin: 0 16px 12px; } .room-now { margin-bottom: 12px; }

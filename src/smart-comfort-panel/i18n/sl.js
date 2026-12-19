@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Naslednji dnevi iz napovedi: vrsta, najv. / najn. in način doma (dopust iz koledarja; Samodejno: odloča prisotnost).",
   sched_tariff_ahead: "Verjetno, kot včeraj",
   sched_mode_auto: "Samodejno",
+  sched_tariff_expensive: "Jutri drage ure",
+  sched_tariff_cheap: "Jutri brez dragih ur",
   sched_group_energy: "Energija",
   sched_tariff: "Drage ure",
   al_flood_room: "{room}: {count} opozoril zadržanih od {time}",

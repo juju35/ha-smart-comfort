@@ -79,7 +79,7 @@ from .control import HOLD_BOOST, Command, Controller, DeviceState, RoomContext
 from .displays import DisplayController, DisplayState
 from .engine import Clear, Digest, Engine, Gates, RoomReading, Summary
 from .health import referenced
-from .history import ahead, spans, vacation_days
+from .history import ahead, predict, spans, tomorrow_expensive, vacation_days
 from .lighting import LightController, LightState
 from .message import format_text, render, render_summary
 from .moisture import absolute_humidity, dew_point, surface_temperature
@@ -570,6 +570,27 @@ class SmartComfort:
             return False
         return self._expensive_state(state.state)
 
+    def _tariff_state(self) -> str | None:
+        state = self.hass.states.get(self.settings.tariff) if self.settings.tariff else None
+        return state.state if state is not None and state.state not in ("unknown", "unavailable") else None
+
+    def tariff_tomorrow(self) -> str | None:
+        """Tomorrow's tariff state (tariff_tomorrow: a Tempo colour…), None unknown."""
+        entity = self.settings.tariff_tomorrow
+        state = self.hass.states.get(entity) if entity else None
+        return state.state if state is not None and state.state not in ("unknown", "unavailable") else None
+
+    def tomorrow_info(self) -> dict[str, Any] | None:
+        """Tomorrow's tariff for the Schedule's week: its state and whether it has expensive hours."""
+        value = self.tariff_tomorrow()
+        if value is None:
+            return None
+        return {
+            "entity_id": self.settings.tariff_tomorrow,
+            "state": value,
+            "expensive": tomorrow_expensive(self._tariff_state(), value, self._expensive_state),
+        }
+
     def _expensive_state(self, value: str) -> bool:
         entity = self.settings.tariff or ""
         if entity.split(".")[0] in ("binary_sensor", "input_boolean"):
@@ -603,14 +624,18 @@ class SmartComfort:
         except Exception as err:  # noqa: BLE001 - the recorder busy or the entity excluded: keep what was tracked
             _LOGGER.debug("No history for %s: %s", entity, err)
             return
-        changes = [
-            (st.last_changed, self._expensive_state(st.state))
-            for st in found.get(entity, [])
-            if st.state not in ("unknown", "unavailable")
+        raw = [
+            (st.last_changed, st.state) for st in found.get(entity, []) if st.state not in ("unknown", "unavailable")
         ]
+        changes = [(when, self._expensive_state(value)) for when, value in raw]
         self.expensive_spans = spans(changes, today, now)
         self._expensive_day = dt_util.as_local(now).date().isoformat()
-        self.expensive_ahead = ahead(spans(changes, yesterday, today), dt_util.as_local(now).strftime("%H:%M"))
+        # The rest of today: yesterday's changes a day later, with today's colour (and tomorrow's after the change).
+        before = [(when, value) for when, value in raw if when < today]
+        moved = predict(before, yesterday, now, self._tariff_state(), self.tariff_tomorrow(), self._expensive_state)
+        self.expensive_ahead = ahead(
+            spans(moved, today, today + timedelta(days=1)), dt_util.as_local(now).strftime("%H:%M")
+        )
 
     async def _vacation_calendar(self, now: datetime) -> None:
         entity = self.settings.vacation

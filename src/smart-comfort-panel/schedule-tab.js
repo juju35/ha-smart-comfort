@@ -144,6 +144,15 @@ export class SmartComfortPanelSchedule {
       // Today the mode in force; ahead the one chosen, vacation from the calendar, else presence decides (Auto).
       const mode = d.mode || (i === 0 ? s.mode : null);
       col.append(this._el("small", `sched-mode${mode ? "" : " auto"}`, mode ? this._t(`mode_${mode}`) : this._t("sched_mode_auto")));
+      // Tomorrow's tariff (a Tempo colour…), tinted when it has expensive hours.
+      const tariff = s.tariff_tomorrow;
+      if (i === 1 && tariff?.state) {
+        const st = this._hass?.states?.[tariff.entity_id];
+        const label = (st && this._hass.formatEntityState?.(st)) || tariff.state;
+        const pill = this._el("span", `sched-tariff${tariff.expensive ? " expensive" : ""}`, label);
+        pill.title = this._t(tariff.expensive ? "sched_tariff_expensive" : "sched_tariff_cheap");
+        col.append(pill);
+      }
       wrap.append(col);
     }
     return wrap;

@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Najbližšie dni z predpovede: typ, max. / min. a režim domácnosti (dovolenka z kalendára; Auto: rozhoduje prítomnosť).",
   sched_tariff_ahead: "Pravdepodobne, ako včera",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Zajtra drahé hodiny",
+  sched_tariff_cheap: "Zajtra bez drahých hodín",
   sched_group_energy: "Energia",
   sched_tariff: "Drahé hodiny",
   al_flood_room: "{room}: {count} upozornení zadržaných od {time}",

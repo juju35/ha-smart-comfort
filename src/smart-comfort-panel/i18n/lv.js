@@ -342,6 +342,8 @@ export default {
   sched_week_help: "Nākamās dienas pēc prognozes: veids, maks. / min. un mājas režīms (atvaļinājums no kalendāra; Auto: izlemj klātbūtne).",
   sched_tariff_ahead: "Iespējams, kā vakar",
   sched_mode_auto: "Auto",
+  sched_tariff_expensive: "Rīt dārgās stundas",
+  sched_tariff_cheap: "Rīt bez dārgajām stundām",
   sched_group_energy: "Enerģija",
   sched_tariff: "Dārgās stundas",
   al_flood_room: "{room}: {count} brīdinājumi aizturēti kopš {time}",
