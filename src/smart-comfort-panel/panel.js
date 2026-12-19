@@ -269,7 +269,11 @@ export class SmartComfortPanel extends HTMLElement {
           return;
         }
         if (this._tab === "overview") this._renderTab();
-        else this._renderHead();
+        else {
+          this._renderHead();
+          // The schedule's line shows today's night cooling, briefing and expensive hours: redrawn with each status.
+          if (this._tab === "schedule") this._renderSchedulePreview();
+        }
       },
       { type: `${DOMAIN}/subscribe` }
     );

@@ -377,6 +377,7 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_FORECAST): vol.Any(None, cv.entity_domain("weather")),
         vol.Optional(k.CONF_DAY_CUTOFFS): vol.Any(None, cv.string, [NUMBER]),
         vol.Optional(k.CONF_TARIFF): vol.Any(None, cv.entity_id),
+        vol.Optional(k.CONF_TARIFF_TOMORROW): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_TARIFF_EXPENSIVE): vol.Any(None, cv.string, [cv.string]),
         vol.Optional(k.CONF_TARIFF_REDUCE): vol.All(NUMBER, vol.Range(min=0, max=10)),
         vol.Optional(k.CONF_TARIFF_COOL): vol.All(NUMBER, vol.Range(min=0, max=10)),

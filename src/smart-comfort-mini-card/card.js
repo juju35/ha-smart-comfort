@@ -225,14 +225,14 @@ export class SmartComfortMiniCard extends HTMLElement {
   /** What the card depends on: the language, the zoom, the states of the entities it shows. */
   _signature() {
     const found = findEntities(this._hass);
-    const ids = [found.alerts, ...found.rooms, ...Object.values(found.switches), ...Object.values(found.families)];
+    const ids = [found.alerts, found.day, ...found.rooms, ...Object.values(found.switches), ...Object.values(found.families)];
     const states = ids.map((id) => {
       const s = this._state(id);
       return s ? [s.state, s.last_updated, s.attributes] : null;
     });
     // The minute too while something is on hold: its time left shows.
     const minute = this._holds().length ? Math.floor(Date.now() / 60000) : 0;
-    return JSON.stringify([this._hass?.language, this._zoomed, this._menu, ids, states, this._night(), minute]);
+    return JSON.stringify([this._hass?.language, this._hass?.user?.is_admin, this._zoomed, this._menu, ids, states, this._night(), minute]);
   }
 
   /** Whether the header has the illustration (`illustration: false`: the classic header). */
@@ -303,6 +303,8 @@ export class SmartComfortMiniCard extends HTMLElement {
       if (holds.length) children.push(this._section("holds_title", this._holdList(holds), "mdi:timer-sand"));
       const rooms = this._rooms();
       if (rooms.length) children.push(this._section("rooms", this._roomGrid(rooms), "mdi:home-outline"));
+      const suggestion = this._suggestion();
+      if (suggestion) children.push(this._section("sg_title", suggestion, "mdi:lightbulb-on-outline"));
     } else {
       const shown = Math.max(0, this._config.alerts ?? 3);
       if (alerts.length && shown) children.push(this._alertList(alerts, shown, false));
@@ -519,6 +521,31 @@ export class SmartComfortMiniCard extends HTMLElement {
       grid.append(tile);
     }
     return grid;
+  }
+
+  /** The first learned suggestion (of the configured rooms), with Apply / Dismiss for an administrator. */
+  _suggestion() {
+    const list = this._state(findEntities(this._hass).alerts)?.attributes?.suggestions;
+    const only = this._config?.rooms;
+    const g = (Array.isArray(list) ? list : []).find((x) => !only?.length || only.includes(x.room_name));
+    if (!g) return null;
+    const box = this._el("div", "suggestion");
+    const device = this._state(g.entity_id)?.attributes?.friendly_name || g.entity_id || "";
+    const values = { room: g.room_name, alert: g.kind ? this._kind(g.kind) : "", count: g.count, value: g.value != null ? this._number(g.value, 1) : "", device };
+    box.append(this._el("div", "sg-text", this._t(`sg_${g.type}`, values)));
+    if (this._hass?.user?.is_admin) {
+      const row = this._el("div", "sg-acts");
+      for (const [key, accept] of [["sg_accept", true], ["sg_dismiss", false]]) {
+        const b = this._el("button", `act${accept ? " on" : ""}`, this._t(key));
+        b.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          this._hass.callWS({ type: `${DOMAIN}/suggestion`, suggestion: g.id, accept });
+        });
+        row.append(b);
+      }
+      box.append(row);
+    }
+    return box;
   }
 
   /** The switches of the integration: tinted when on, a tap turns them on or off. */

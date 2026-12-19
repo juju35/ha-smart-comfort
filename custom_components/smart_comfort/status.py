@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.util import dt as dt_util
 
 from .briefing import DETAIL_SUMMARY, action_text, day_type, render_briefing
 from .config import Room
-from .const import BOOST_FAMILIES, KIND_HUMIDITY, KIND_TOO_COLD, LOCK_STATES, SEVERITY_INFO
+from .const import BOOST_FAMILIES, FLOOD_SUMMARY_AFTER, KIND_HUMIDITY, KIND_TOO_COLD, LOCK_STATES, SEVERITY_INFO
 from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
 from .engine import Episode, RoomReading, is_handled
 from .lighting import phase
@@ -222,7 +222,25 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         # Household alerts (too hot / too cold in enough living spaces): the kind and its rooms, worst first.
         "household_alerts": household_info(manager, now),
         # Rooms whose alerts the flood guard keeps quiet: since when and how many alerts meanwhile.
-        "floods": {room: {"since": f["since"].isoformat(), "count": f["count"]} for room, f in engine.floods.items()},
+        # Each with its kinds, its worst severity and the latest time its summary goes out.
+        "floods": {
+            room: {
+                "since": f["since"].isoformat(),
+                "count": f["count"],
+                "kinds": sorted(f["kinds"]),
+                "severity": f["severity"],
+                "until": (f["since"] + timedelta(minutes=FLOOD_SUMMARY_AFTER)).isoformat(),
+            }
+            for room, f in engine.floods.items()
+        },
+        # Today's expensive hours so far (the Schedule's energy row).
+        "expensive_spans": manager.expensive_spans,
+        # The likely rest of today's expensive hours: yesterday's, after now (from the tariff's history).
+        "expensive_ahead": manager.expensive_ahead,
+        # Tomorrow's tariff (tariff_tomorrow): its state and whether it has expensive hours.
+        "tariff_tomorrow": manager.tomorrow_info(),
+        # The covers' light, wind and solar production sensors now, with the threshold each is compared with.
+        "outdoor_sensors": outdoor_sensors(manager),
         # Outdoors: humidity and dew point, the next days' forecast and type, the covers' weather warnings.
         "outdoor_humidity": (humidity := manager.outdoor_humidity()),
         "outdoor_dew_point": dew_point(manager.outdoor(), humidity),
@@ -239,6 +257,26 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
     }
 
 
+def outdoor_sensors(manager: SmartComfort) -> dict[str, list[dict[str, Any]]]:
+    """The covers' sunshine (illuminance, solar production) and wind sensors, once each: value now and threshold."""
+    out: dict[str, dict[str, dict[str, Any]]] = {"illuminance": {}, "solar": {}, "wind": {}}
+    for room in manager.settings.rooms:
+        for cover in room.covers:
+            for key, entity, threshold in (
+                ("illuminance", cover.illuminance, cover.min_illuminance),
+                ("solar", cover.solar, cover.min_solar),
+                ("wind", cover.wind, cover.max_wind),
+            ):
+                if entity and entity not in out[key]:
+                    state = manager.hass.states.get(entity)
+                    try:
+                        value: float | None = float(state.state) if state is not None else None
+                    except ValueError:
+                        value = None
+                    out[key][entity] = {"entity_id": entity, "value": value, "threshold": threshold}
+    return {key: list(found.values()) for key, found in out.items()}
+
+
 def day_info(manager: SmartComfort) -> dict[str, Any] | None:
     """Today's plan, with its texts in Home Assistant's language (the panel shows them as they are)."""
     day = manager.day
@@ -253,19 +291,24 @@ def day_info(manager: SmartComfort) -> dict[str, Any] | None:
 
 
 def forecast_info(manager: SmartComfort, days: int = 5) -> list[dict[str, Any]]:
-    """The next days of the weather entity's daily forecast: their date, high, low and day type (briefing.day_type)."""
+    """The next days of the weather entity's daily forecast: their date, high, low, day type (briefing.day_type) and
+    household mode (manager.day_mode: None where presence will decide)."""
     out = []
+    today = dt_util.now().date()
     for item in (manager.forecast.get("daily") or [])[:days]:
         high = item.get("temperature")
         if not isinstance(high, (int, float)):
             continue
         low = item.get("templow")
+        when = dt_util.parse_datetime(str(item.get("datetime") or ""))
+        day = dt_util.as_local(when).date() if when else None
         out.append(
             {
                 "date": item.get("datetime"),
                 "high": high,
                 "low": low if isinstance(low, (int, float)) else None,
                 "type": day_type(float(high), manager.settings.day_cutoffs),
+                "mode": manager.day_mode(day.isoformat(), day <= today) if day else None,
             }
         )
     return out
