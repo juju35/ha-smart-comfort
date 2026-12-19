@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from tests.test_covers import COVER, NOON, T0, closed, ctx, opened, run, settings
-
 from custom_components.smart_comfort.control import Controller
+from tests.test_covers import COVER, T0, closed, ctx, opened, run, settings
 
 LATER = T0 + timedelta(minutes=11)
 
