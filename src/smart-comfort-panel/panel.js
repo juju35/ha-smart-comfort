@@ -405,6 +405,14 @@ export class SmartComfortPanel extends HTMLElement {
       if (menu) hmenu.append(menu);
       slot?.prepend(hmenu);
       const acts = this._el("div", "hacts");
+      // YAML or a configuration file: a badge instead of a banner on every tab; a click reloads it.
+      if (this._config?.file || this._config?.yaml) {
+        const badge = this._el("button", "ybadge", this._reloadingYaml ? "…" : this._t("yaml_badge"));
+        badge.type = "button";
+        badge.title = this._config.file ? this._t("yaml_file", { file: this._config.file.name }) : this._t("yaml");
+        badge.addEventListener("click", () => this._reloadYaml());
+        acts.append(badge);
+      }
       if (this._status) {
         const notify = this._iconButton("mdi:bell-ring-outline", this._t("notify_now"), () => this._service("notify_now"));
         acts.append(notify);
@@ -542,7 +550,8 @@ export class SmartComfortPanel extends HTMLElement {
     content.append(top);
     if (this._conflict) content.append(this._conflictCard());
     // Settings shows the file in its Source card.
-    const banner = this._config.file ? !["overview", "settings"].includes(this._tab) : this._config.yaml && this._tab !== "overview";
+    // The YAML banner on the YAML tab only (the top bar's badge stands for it elsewhere), and while a reload says so.
+    const banner = (this._config.file || this._config.yaml) && (this._tab === "yaml_tab" || this._yamlNote);
     if (banner) content.append(this._yamlBanner());
     render();
     const body = this._el("div", "shbody");

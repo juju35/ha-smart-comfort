@@ -607,10 +607,26 @@ STATUS = {
             "Living Room",
             ["too_hot", "polluted_air"],
             {
-                "climate.living_room_ac": {"target": "cool"},
-                "fan.living_room_fan": {"target": "on"},
-                "fan.living_room_purifier": {"target": "purify"},
-                "cover.living_room_shutter": {"target": "shade"},
+                "climate.living_room_ac": {
+                    "target": "cool",
+                    "reason": "Cooling: the room is too warm",
+                    "reason_code": "cooling",
+                },
+                "fan.living_room_fan": {
+                    "target": "on",
+                    "reason": "Blowing: the room is warm",
+                    "reason_code": "blowing",
+                },
+                "fan.living_room_purifier": {
+                    "target": "purify",
+                    "reason": "Purifying: the air is polluted",
+                    "reason_code": "purify",
+                },
+                "cover.living_room_shutter": {
+                    "target": "shade",
+                    "reason": "Closed for the sun",
+                    "reason_code": "shade",
+                },
             },
             {"light.living_room": {"target": "100 % · 4000 K"}, "light.sofa": {"target": "100 %"}},
             temperature=27.8,
@@ -622,7 +638,7 @@ STATUS = {
         room_status(
             "Bedroom",
             ["bad_air_outside"],
-            {"fan.bedroom_purifier": {"target": "boost"}},
+            {"fan.bedroom_purifier": {"target": "boost", "reason": "Paused until 12:55", "reason_code": "paused"}},
             {"light.bedroom": {"target": "40 % · 3000 K"}, "light.bedroom_night_light": {"target": None}},
             temperature=21.3,
             noise=64,
@@ -652,7 +668,43 @@ STATUS = {
     "central_heating": {"entity_id": "switch.central_valve", "on": False, "manual": False},
     "lighting_enabled": True,
     "lighting_phase": "day",
-    "last_notification": None,
+    "last_notification": {
+        "title": "🌡️ Living Room",
+        "message": "27.8 °C, above 27.0 °C",
+        "at": "2026-10-24T11:40:00+00:00",
+    },
+    # Today's plan from the forecast (the briefing), shown as a timeline in the Overview.
+    "day": {
+        "type": "hot",
+        "title": "Hot day · 29.0 °C",
+        "high": 29.0,
+        "low": 17.0,
+        "change": 3.0,
+        "tomorrow_high": 30.0,
+        "actions": [
+            {
+                "key": "air_morning",
+                "at": "10:00",
+                "auto": False,
+                "text": "10:00 Air the rooms now, close them before 10:00",
+            },
+            {"key": "shade", "at": None, "auto": True, "text": "The shutters follow the sun"},
+            {"key": "precool", "at": None, "auto": True, "text": "Pre-cooling: Living Room"},
+            {"key": "night_cooling", "at": "21:00", "auto": False, "text": "21:00 Open the windows to cool the home"},
+        ],
+    },
+    # A learned suggestion (an alert never acknowledged), applied or dismissed from the Overview.
+    "suggestions": [
+        {
+            "id": "alert_threshold:bedroom:too_hot",
+            "type": "alert_threshold",
+            "room": "bedroom",
+            "room_name": "Bedroom",
+            "kind": "too_hot",
+            "count": 6,
+            "value": 28.0,
+        }
+    ],
     # Paused by smart_comfort.pause_control: the mini card's "On hold" line and the room tile's badge.
     "holds": [
         {
@@ -670,6 +722,8 @@ STATUS = {
 # Nothing set up yet: no room, nothing measured, the last notification of an earlier setup.
 START_STATUS = {
     **STATUS,
+    "day": None,
+    "suggestions": [],
     "alerts": [],
     "outdoor_temperature": None,
     "outdoor_noise": None,
