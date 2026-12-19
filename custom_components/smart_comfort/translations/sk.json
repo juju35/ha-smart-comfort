@@ -457,7 +457,8 @@
           "heating": "Kúrenie",
           "dehumidifiers": "Odvlhčovače",
           "lights": "Svetlá",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Oblasť"
         },
         "description": "Senzory a zariadenia miestnosti. Nechajte prázdne, čo nemá.",
         "sections": {

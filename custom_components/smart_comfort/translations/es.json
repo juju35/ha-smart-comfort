@@ -457,7 +457,8 @@
           "heating": "Calefacción",
           "dehumidifiers": "Deshumidificadores",
           "lights": "Luces",
-          "type": "Tipo"
+          "type": "Tipo",
+          "area": "Área"
         },
         "description": "Sensores y aparatos de la estancia. Deje vacío lo que no tenga.",
         "sections": {

@@ -271,6 +271,9 @@ class SmartComfort:
         # (local date -> °C), the day's plan and the date the briefing went out last.
         self.forecast: dict[str, Any] = {}
         self.daily_highs: dict[str, float] = {}
+        # Today's expensive hours seen so far (local "HH:MM" start, end; end None while still expensive).
+        self.expensive_spans: list[list[str | None]] = []
+        self._expensive_day: str | None = None
         self.day: Day | None = None
         self.briefing_sent: str | None = None
         self.started_at: datetime | None = None
@@ -561,6 +564,21 @@ class SmartComfort:
         if entity.split(".")[0] in ("binary_sensor", "input_boolean"):
             return state.state == "on"
         return slugify(state.state) in self.settings.tariff_expensive
+
+    def _track_expensive(self, now: datetime) -> None:
+        """Today's expensive hours (the Schedule's energy row): a span opens when the tariff turns expensive, closes
+        when it is cheap again. A new day starts afresh, still expensive from midnight."""
+        local = dt_util.as_local(now)
+        today, hhmm = local.date().isoformat(), local.strftime("%H:%M")
+        expensive = self.expensive()
+        if today != self._expensive_day:
+            self._expensive_day = today
+            self.expensive_spans = [["00:00", None]] if expensive and self.expensive_spans else []
+        open_span = self.expensive_spans[-1] if self.expensive_spans and self.expensive_spans[-1][1] is None else None
+        if expensive and open_span is None:
+            self.expensive_spans.append([hhmm, None])
+        elif not expensive and open_span is not None:
+            open_span[1] = hhmm
 
     def _track_high(self, now: datetime) -> None:
         """Today's highest outdoor temperature so far; the last DAILY_HIGHS days are kept."""
@@ -1169,6 +1187,7 @@ class SmartComfort:
                     readings[room.id].heat_setpoint = max(setpoints, default=None)
             self.engine.guests = self.mode() == MODE_GUESTS
             self._track_high(now)
+            self._track_expensive(now)
             self.day = self.plan_day(now)
             cool_offset, heat_offset = self.offsets()
             self._track_airing(now, readings)

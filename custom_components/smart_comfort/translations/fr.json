@@ -457,7 +457,8 @@
           "heating": "Chauffage",
           "dehumidifiers": "Déshumidificateurs",
           "lights": "Lumières",
-          "type": "Type"
+          "type": "Type",
+          "area": "Zone"
         },
         "description": "Capteurs et appareils de la pièce. Laissez vide ce qu'elle n'a pas.",
         "sections": {

@@ -25,6 +25,8 @@ export class SmartComfortPanelSchedule {
       { key: "quiet", group: "quiet", icon: "mdi:bell-sleep-outline", start: general.quiet_start, end: general.quiet_end },
       { key: "night", group: "quiet", icon: "mdi:weather-night", start: control.night_start, end: control.night_end },
       { key: "morning", group: "quiet", icon: "mdi:weather-sunset-up", start: control.night_end || "00:00", end: lighting.morning_end },
+      // Energy: today's expensive hours so far (the tariff entity), the heaters lower and the air conditioners later.
+      ...(general.tariff ? [{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: this._status?.expensive_spans || [], view: true }] : []),
       { key: "boost", group: "air", icon: "mdi:window-open-variant", start: control.start, end: control.end },
       ...(cooling ? [{ key: "night_cooling", group: "air", icon: "mdi:weather-windy", start: cooling.at, end: control.night_end || "07:00", view: true }] : []),
       ...(briefing ? [{ key: "briefing", group: "notify", icon: "mdi:message-text-clock-outline", start: briefing, end: after(briefing, 20), view: true }] : []),
@@ -43,7 +45,21 @@ export class SmartComfortPanelSchedule {
   _renderSchedule(content) {
     const rows = this._scheduleRows();
     const day = this._card(this._t("sched_title"), "mdi:clock-outline");
-    day.append(this._el("div", "help", this._t("sched_help")), this._timeline(rows));
+    // Today (the 24-hour line) or the week (the forecast's next days, their type and the household mode).
+    const week = this._schedView === "week";
+    const seg = this._el("div", "seg");
+    for (const view of ["today", "week"]) {
+      const b = this._el("button", `pill${(view === "week") === week ? " on" : ""}`, this._t(`sched_${view}`));
+      b.setAttribute("aria-pressed", String((view === "week") === week));
+      b.addEventListener("click", () => {
+        this._schedView = view;
+        this._renderTab();
+      });
+      seg.append(b);
+    }
+    day.children[0]?.append(this._el("span", "grow"), seg);
+    if (week) day.append(this._el("div", "help", this._t("sched_week_help")), this._scheduleWeek());
+    else day.append(this._el("div", "help", this._t("sched_help")), this._timeline(rows));
     content.append(day);
     this._renderScheduleForms(content, rows);
   }
@@ -74,7 +90,16 @@ export class SmartComfortPanelSchedule {
       const bar = this._el("div", `tl-bar ${row.key}`);
       const from = minutesOf(row.start);
       const to = minutesOf(row.end);
-      if (from === null || to === null || from === to) {
+      if (row.spans) {
+        // Spans seen today, the last one still open until now.
+        const nowMin = now.getHours() * 60 + now.getMinutes();
+        for (const [a, b] of row.spans) {
+          const s0 = minutesOf(a);
+          const e0 = b ? minutesOf(b) : nowMin;
+          if (s0 !== null && e0 !== null && e0 > s0) bar.append(this._segment(s0, e0));
+        }
+        if (!bar.children.length) bar.classList.add("unset");
+      } else if (from === null || to === null || from === to) {
         // Unset (or equal bounds): never, except the window boost which then runs all day.
         if (row.key === "boost" && (from === null || from === to)) bar.append(this._segment(0, 1440));
         else bar.classList.add("unset");
@@ -89,6 +114,27 @@ export class SmartComfortPanelSchedule {
       line.append(label, bar);
     }
     return line;
+  }
+
+  /** The week: one column per forecast day, its type and high / low; the household mode in force today. */
+  _scheduleWeek() {
+    const s = this._status || {};
+    const wrap = this._el("div", "sched-week");
+    const days = s.forecast || [];
+    if (!days.length) {
+      wrap.append(this._el("div", "empty", this._t("od_no_forecast")));
+      return wrap;
+    }
+    const lang = this._hass?.locale?.language || this._hass?.language;
+    for (const [i, d] of days.entries()) {
+      const col = this._el("div", `od-day ${["hot", "very_hot"].includes(d.type) ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good"}`);
+      col.append(this._el("b", "", d.date ? new Date(d.date).toLocaleDateString(lang, { weekday: "short" }) : ""));
+      col.append(this._el("span", "od-type", d.type ? this._t(`od_${d.type}`) : "–"));
+      col.append(this._el("small", "", [d.high, d.low].filter((v) => v != null).map((v) => `${this._format(v, 0)}°`).join(" / ")));
+      if (i === 0 && s.mode) col.append(this._el("small", "sched-mode", this._t(`mode_${s.mode}`)));
+      wrap.append(col);
+    }
+    return wrap;
   }
 
   _renderScheduleForms(content, rows) {

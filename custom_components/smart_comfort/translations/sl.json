@@ -457,7 +457,8 @@
           "heating": "Ogrevanje",
           "dehumidifiers": "Razvlaževalniki",
           "lights": "Luči",
-          "type": "Vrsta"
+          "type": "Vrsta",
+          "area": "Območje"
         },
         "description": "Tipala in naprave prostora. Pustite prazno, česar nima.",
         "sections": {

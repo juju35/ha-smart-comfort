@@ -457,7 +457,8 @@
           "heating": "Verwarming",
           "dehumidifiers": "Ontvochtigers",
           "lights": "Lampen",
-          "type": "Type"
+          "type": "Type",
+          "area": "Ruimte"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
         "sections": {

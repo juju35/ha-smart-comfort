@@ -457,7 +457,8 @@
           "heating": "Heizung",
           "dehumidifiers": "Luftentfeuchter",
           "lights": "Lichter",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Bereich"
         },
         "description": "Sensoren und Geräte des Raums. Leer lassen, was er nicht hat.",
         "sections": {

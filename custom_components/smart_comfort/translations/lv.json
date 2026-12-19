@@ -457,7 +457,8 @@
           "heating": "Apkure",
           "dehumidifiers": "Mitruma savācēji",
           "lights": "Gaismas",
-          "type": "Tips"
+          "type": "Tips",
+          "area": "Zona"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
         "sections": {

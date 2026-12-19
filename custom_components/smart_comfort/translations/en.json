@@ -457,7 +457,8 @@
           "heating": "Heating",
           "dehumidifiers": "Dehumidifiers",
           "lights": "Lights",
-          "type": "Type"
+          "type": "Type",
+          "area": "Area"
         },
         "description": "Sensors and devices of the room. Leave empty what it doesn't have.",
         "sections": {

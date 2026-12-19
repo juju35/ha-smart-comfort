@@ -54,7 +54,7 @@ A device changed by hand is left alone for an hour, and a problem a device is al
 - **Setup in one click**: **Discover** finds the rooms and their sensors and devices
 - **Why, in words**: each device says why it is in its state ("Cooling: the room is too warm", "Changed by hand: left alone until 16:00")
 - **Simulation mode**: try a configuration safely — everything is decided, nothing is sent, the Activity tab shows what would have been done
-- **Learned suggestions**: an alert you always ignore, a device you keep changing by hand — the Overview suggests the setting that fits, applied in one click
+- **Learned suggestions**: an alert you always ignore, a device you keep changing by hand — the Overview suggests the setting that fits, applied in one click (the mini card shows it too)
 - **Airing advice** per room: open, keep open, close or keep closed, from CO₂, humidity and the indoor and outdoor temperatures, with how fast an open window airs the room
 - **Repairs**: an entity of the configuration that no longer exists (removed in one click), a sensor that has gone quiet (its frozen value left out), a device that doesn't respond
 - **A sidebar panel**, **three dashboard cards**, and YAML that stays in sync with the panel
@@ -110,7 +110,7 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
 | **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
-| **Schedule** | Quiet hours, quiet night, quiet morning and window boost on one 24-hour line |
+| **Schedule** | Quiet hours, quiet night, quiet morning, expensive hours and window boost on one 24-hour line; the week from the forecast |
 | **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
 | **YAML** | The configuration as YAML, with a **Copy** button |
 
@@ -732,7 +732,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 
 | Entity | Description |
 |---|---|
-| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes`, `holds` (pauses and boosts under way) and outdoor values as attributes |
+| `sensor.smart_comfort_active_alerts` | Number of current problems; `alerts`, `snoozes`, `holds` (pauses and boosts under way), `suggestions` (the learned suggestions) and outdoor values as attributes |
 | `sensor.smart_comfort_<room>_comfort` | `ok` or the main problem of the room; readings, openings, alerts, device targets (with `paused_until` / `boost_until`, and `reason`: why the device is in its state, in words, with its `reason_code`), `families` and `stale_sensors` as attributes |
 | `sensor.smart_comfort_<room>_comfort_score` | Comfort now, 0 to 100 %: −10 per *info* problem, −25 per *warning*, −50 per *critical*, a little less when a heated room is below its setpoint or the humidity is outside 40–60 %. Its statistics give the comfort of the day or the week |
 | `sensor.smart_comfort_<room>_alert_since` | When the room's oldest current alert started (none without one), kept across restarts |

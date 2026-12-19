@@ -639,3 +639,21 @@ test("4.0: priority, reminders, the day type, why a room's device works and the 
   assert.deepEqual(text(card, "rwhy"), ["Covers first, then cooling to 24 °C", "Close the windows"]);
   card.disconnectedCallback();
 });
+
+test("full card: the first suggestion, Apply / Dismiss for an administrator only", () => {
+  const { card, fake } = make({ illustration: false });
+  const sensor = fake.hass.states["sensor.smart_comfort_active_alerts"];
+  sensor.attributes = {
+    ...sensor.attributes,
+    suggestions: [{ id: "alert_threshold:living:too_hot", type: "alert_threshold", room_name: "Living room", kind: "too_hot", count: 5, value: 27 }],
+  };
+  const ws = [];
+  card.hass = { ...fake.hass, user: { is_admin: false }, callWS: (m) => ws.push(m) };
+  byClass(card, "zoom")[0].fire("click");
+  assert.match(text(card, "sg-text")[0], /^Living room: “Too hot” was notified 5 times/);
+  assert.equal(byClass(card, "sg-acts").length, 0);
+  card.hass = { ...fake.hass, user: { is_admin: true }, callWS: (m) => ws.push(m) };
+  byClass(card, "sg-acts")[0].children[1].fire("click");
+  assert.deepEqual(ws, [{ type: "smart_comfort/suggestion", suggestion: "alert_threshold:living:too_hot", accept: false }]);
+  card.disconnectedCallback();
+});

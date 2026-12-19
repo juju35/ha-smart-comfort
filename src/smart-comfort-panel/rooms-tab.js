@@ -98,6 +98,19 @@ export class SmartComfortPanelRooms {
     content.append(grid);
   }
 
+  /** What the room's devices (or its covers) do now and why (the panel's status), above their settings. */
+  _roomNow(body, s, covers = false) {
+    const rows = Object.entries(s?.devices || {}).filter(([id, d]) => d?.reason && id.startsWith("cover.") === covers);
+    if (!rows.length) return;
+    const list = this._el("div", "active-list room-now");
+    for (const [entityId, d] of rows) {
+      const line = this._el("div", "active-row");
+      line.append(this._el("b", "", this._hass.states?.[entityId]?.attributes?.friendly_name || entityId), this._el("span", "why", d.reason));
+      list.append(line);
+    }
+    body.append(list);
+  }
+
   /** A room's sheet: its name, type and actions, its readings (and the airing advice), then one sub-tab at a time. */
   _roomSheet(room, index, rooms, s) {
     const sheet = this._el("div", "room-sheet");
@@ -141,6 +154,19 @@ export class SmartComfortPanelRooms {
     );
     header.append(tools);
     card.append(header);
+    // Pause or boost the room's devices for an hour (smart_comfort.pause_control / boost), or take them back.
+    if (s && Object.keys(s.devices || {}).length && room.name) {
+      const held = (this._status?.holds || []).some((h) => h.room_name === room.name);
+      const call = (service) => this._hass.callService("smart_comfort", service, service === "resume_control" ? { rooms: [room.name] } : { rooms: [room.name], duration: 60 });
+      const acts = this._el("div", "filters room-acts");
+      acts.append(
+        held
+          ? this._button(this._t("rm_resume"), () => call("resume_control"))
+          : this._button(this._t("rm_pause"), () => call("pause_control")),
+        this._button(this._t("rm_boost"), () => call("boost"), "primary")
+      );
+      card.append(acts);
+    }
     const typeOptions = this._options("room_type", this._config.room_types || ["living_space", "bedroom", "bathroom", "annex"]);
     card.append(
       this._form(
@@ -151,12 +177,15 @@ export class SmartComfortPanelRooms {
             schema: [
               { name: "name", required: true, selector: text },
               { name: "type", selector: { select: { mode: "dropdown", options: typeOptions } } },
+              { name: "area", selector: { area: {} } },
             ],
           },
         ],
-        { name: room.name, type: room.type || "living_space" },
+        { name: room.name, type: room.type || "living_space", area: room.area || "" },
         (value) => {
           room.name = value.name;
+          if (value.area) room.area = value.area;
+          else delete room.area;
           title.lastChild.textContent = room.name || "—";
           this._setRoomType(room, value.type);
         },
@@ -218,8 +247,14 @@ export class SmartComfortPanelRooms {
           () => this._t("openings_help")
         )
       );
-    else if (current === "devices") this._roomDevices(body, room, index, false);
-    else if (current === "covers") this._roomDevices(body, room, index, true);
+    else if (current === "devices") {
+      this._roomNow(body, s, false);
+      this._roomDevices(body, room, index, false);
+    }
+    else if (current === "covers") {
+      this._roomNow(body, s, true);
+      this._roomDevices(body, room, index, true);
+    }
     else if (current === "lighting") this._roomLighting(body, room, index);
     else this._roomAlerts(body, room, index);
     sheet.append(body);

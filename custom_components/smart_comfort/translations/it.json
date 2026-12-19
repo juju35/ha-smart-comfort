@@ -457,7 +457,8 @@
           "heating": "Riscaldamento",
           "dehumidifiers": "Deumidificatori",
           "lights": "Luci",
-          "type": "Tipo"
+          "type": "Tipo",
+          "area": "Area"
         },
         "description": "Sensori e dispositivi della stanza. Lascia vuoto ciò che non ha.",
         "sections": {

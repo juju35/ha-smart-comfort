@@ -457,7 +457,8 @@
           "heating": "Uppvärmning",
           "dehumidifiers": "Avfuktare",
           "lights": "Lampor",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Område"
         },
         "description": "Rummets sensorer och enheter. Lämna tomt det som rummet inte har.",
         "sections": {

@@ -457,7 +457,8 @@
           "heating": "Ogrzewanie",
           "dehumidifiers": "Osuszacze",
           "lights": "Światła",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Obszar"
         },
         "description": "Czujniki i urządzenia pomieszczenia. Pozostaw puste to, czego nie ma.",
         "sections": {

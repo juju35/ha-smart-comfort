@@ -122,6 +122,18 @@ export class SmartComfortPanelAlerts {
     const flood = this._card(this._t("al_flood"), "mdi:waves");
     const count = Number(general.flood_guard_count) || 0;
     flood.append(this._el("div", "help", count ? this._t("al_flood_on", { n: count, m: general.flood_guard_minutes }) : this._t("al_flood_off")));
+    // The rooms held back now: unfold one to see its kinds of alert and when its summary goes out at the latest.
+    const roomName = (id) => (this._status?.rooms || []).find((r) => r.room_id === id)?.name || id;
+    for (const [room, f] of Object.entries(this._status?.floods || {})) {
+      const item = document.createElement("details");
+      item.className = "flood-item";
+      const summary = document.createElement("summary");
+      summary.textContent = this._t("al_flood_room", { room: roomName(room), count: f.count, time: this._time(f.since) });
+      item.append(summary);
+      const kinds = (f.kinds || []).map((k) => this._kindName(k)).join(", ");
+      item.append(this._el("div", "alert-meta", this._t("al_flood_detail", { kinds, time: this._time(f.until) })));
+      flood.append(item);
+    }
     for (const c of [household, flood]) {
       const link = this._el("button", "link", this._t("al_change"));
       link.addEventListener("click", () => this._goTab("settings"));

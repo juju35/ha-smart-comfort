@@ -457,7 +457,8 @@
           "heating": "Topení",
           "dehumidifiers": "Odvlhčovače",
           "lights": "Světla",
-          "type": "Typ"
+          "type": "Typ",
+          "area": "Oblast"
         },
         "description": "Senzory a zařízení místnosti. Nechte prázdné, co nemá.",
         "sections": {

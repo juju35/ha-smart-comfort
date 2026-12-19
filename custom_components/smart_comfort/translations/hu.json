@@ -457,7 +457,8 @@
           "heating": "Fűtés",
           "dehumidifiers": "Páramentesítők",
           "lights": "Lámpák",
-          "type": "Típus"
+          "type": "Típus",
+          "area": "Terület"
         },
         "description": "A helyiség érzékelői és eszközei. Hagyja üresen, ami nincs benne.",
         "sections": {

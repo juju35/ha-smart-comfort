@@ -457,7 +457,8 @@
           "heating": "Încălzire",
           "dehumidifiers": "Dezumidificatoare",
           "lights": "Lumini",
-          "type": "Tip"
+          "type": "Tip",
+          "area": "Zonă"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
         "sections": {

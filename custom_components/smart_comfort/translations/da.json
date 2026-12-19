@@ -457,7 +457,8 @@
           "heating": "Opvarmning",
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
-          "type": "Type"
+          "type": "Type",
+          "area": "Område"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {

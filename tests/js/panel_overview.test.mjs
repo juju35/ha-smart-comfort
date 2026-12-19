@@ -18,6 +18,7 @@ class El {
     this.className = "";
     this._text = "";
     this.classList = { add: (c) => (this.className = `${this.className} ${c}`.trim()) };
+    this.style = {};
   }
   append(...nodes) {
     for (const n of nodes) this.children.push(typeof n === "string" ? new Text(n) : n);
@@ -259,4 +260,43 @@ test("devices in action: each device at work with its reason, the switches under
   const again = new El("div");
   p._renderOverview(again);
   assert.deepEqual(again.all((e) => e.className === "rname").map((e) => e.textContent), ["Living"]);
+});
+
+test("outdoors: sunshine, solar and wind against the covers' thresholds, and whether airing helps", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en", states: { "sensor.lux": { attributes: { friendly_name: "Light" } } } };
+  const content = new El("div");
+  p._outdoorNow(content, {
+    outdoor_temperature: 31.2,
+    rooms: [{ airing: { advice: "keep_closed" } }, { airing: { advice: "close" } }],
+    outdoor_sensors: {
+      illuminance: [{ entity_id: "sensor.lux", value: 32000, threshold: 20000 }],
+      solar: [],
+      wind: [{ entity_id: "sensor.wind", value: 12, threshold: 40 }],
+    },
+  });
+  const lines = content.all((e) => e.className.startsWith("od-line")).map((e) => e.textContent);
+  assert.deepEqual(lines, ["Airing doesn't help now", "Light: sunny (from 20,000)", "sensor.wind: calm (up to 40)"]);
+  assert.ok(content.all((e) => e.className === "act-kpi").some((k) => k.textContent === "12 km/hwind"));
+});
+
+test("schedule: the week from the forecast with today's mode, the expensive hours as spans", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  p._status = { mode: "guests", forecast: [{ date: "2026-12-21", high: 31, low: 18, type: "hot" }, { date: "2026-12-22", high: 22, type: "mild" }] };
+  const week = p._scheduleWeek();
+  assert.equal(week.children.length, 2);
+  assert.match(week.children[0].textContent, /Hot31° \/ 18°Guests/);
+  const line = p._timeline([{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: [["06:00", "08:00"], ["17:00", "20:00"]] }]);
+  const bar = line.all((e) => e.className === "tl-bar tariff")[0];
+  assert.equal(bar.all((e) => e.className === "tl-seg").length, 2);
+  assert.ok(line.all((e) => e.className === "tl-group")[0].textContent === "Energy");
+});
+
+test("room sheet: what each device does now and why", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en", states: { "climate.ac": { attributes: { friendly_name: "AC" } } } };
+  const body = new El("div");
+  p._roomNow(body, { devices: { "climate.ac": { reason: "Cooling: the room is too warm" }, "fan.x": {}, "cover.y": { reason: "Closed for the sun" } } });
+  assert.deepEqual(body.all((e) => e.className === "active-row").map((e) => e.textContent), ["ACCooling: the room is too warm"]);
 });
