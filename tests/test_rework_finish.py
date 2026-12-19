@@ -41,7 +41,12 @@ def test_outdoor_sensors_once_each_with_their_threshold():
                     "name": "Living Room",
                     "temperature": "sensor.lr_t",
                     "covers": [
-                        {"entity_id": "cover.a", "illuminance": "sensor.lux", "min_illuminance": 15000, "wind": "sensor.wind"},
+                        {
+                            "entity_id": "cover.a",
+                            "illuminance": "sensor.lux",
+                            "min_illuminance": 15000,
+                            "wind": "sensor.wind",
+                        },
                         {"entity_id": "cover.b", "illuminance": "sensor.lux", "solar": "sensor.pv"},
                     ],
                 }
