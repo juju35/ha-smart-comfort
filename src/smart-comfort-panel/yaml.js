@@ -42,6 +42,7 @@ const YAML_NEW_KEYS = new Set([
   "forecast",
   "day_cutoffs",
   "tariff",
+  "tariff_tomorrow",
   "tariff_expensive",
   "tariff_reduce",
   "tariff_cool_offset",

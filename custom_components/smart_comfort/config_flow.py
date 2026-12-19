@@ -244,6 +244,7 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
                 k.CONF_DAY_CUTOFFS, default=_list_text(o.get(k.CONF_DAY_CUTOFFS), k.DEFAULT_DAY_CUTOFFS)
             ): TEXT,
             _opt(k.CONF_TARIFF, o.get(k.CONF_TARIFF)): _entity(["sensor", "select", "input_select", "binary_sensor"]),
+            _opt(k.CONF_TARIFF_TOMORROW, o.get(k.CONF_TARIFF_TOMORROW)): _entity(["sensor", "select", "input_select"]),
             vol.Required(
                 k.CONF_TARIFF_EXPENSIVE, default=_list_text(o.get(k.CONF_TARIFF_EXPENSIVE), k.DEFAULT_TARIFF_EXPENSIVE)
             ): TEXT,

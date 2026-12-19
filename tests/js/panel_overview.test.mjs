@@ -283,13 +283,16 @@ test("outdoors: sunshine, solar and wind against the covers' thresholds, and whe
 test("schedule: the week from the forecast with today's mode, the expensive hours as spans", () => {
   const p = Object.create(SmartComfortPanel.prototype);
   p._hass = { language: "en" };
-  p._status = { mode: "guests", forecast: [{ date: "2026-12-21", high: 31, low: 18, type: "hot" }, { date: "2026-12-22", high: 22, type: "mild" }] };
+  p._status = { mode: "guests", forecast: [{ date: "2026-12-21", high: 31, low: 18, type: "hot" }, { date: "2026-12-22", high: 22, type: "mild" }], expensive_ahead: [], tariff_tomorrow: { entity_id: "sensor.tomorrow", state: "Rouge", expensive: true } };
   const week = p._scheduleWeek();
   assert.equal(week.children.length, 2);
   assert.match(week.children[0].textContent, /Hot31° \/ 18°Guests/);
-  const line = p._timeline([{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: [["06:00", "08:00"], ["17:00", "20:00"]] }]);
+  assert.match(week.children[1].textContent, /AutoRouge$/, "ahead, unknown: presence decides; tomorrow's tariff");
+  assert.equal(week.children[1].all((e) => e.className === "sched-tariff expensive").length, 1);
+  const line = p._timeline([{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: [["06:00", "08:00"], ["17:00", "20:00"]], ahead: [["21:00", "24:00"]] }]);
   const bar = line.all((e) => e.className === "tl-bar tariff")[0];
   assert.equal(bar.all((e) => e.className === "tl-seg").length, 2);
+  assert.equal(bar.all((e) => e.className === "tl-seg ahead").length, 1, "the likely rest of today");
   assert.ok(line.all((e) => e.className === "tl-group")[0].textContent === "Energy");
 });
 

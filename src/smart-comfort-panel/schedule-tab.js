@@ -26,7 +26,7 @@ export class SmartComfortPanelSchedule {
       { key: "night", group: "quiet", icon: "mdi:weather-night", start: control.night_start, end: control.night_end },
       { key: "morning", group: "quiet", icon: "mdi:weather-sunset-up", start: control.night_end || "00:00", end: lighting.morning_end },
       // Energy: today's expensive hours so far (the tariff entity), the heaters lower and the air conditioners later.
-      ...(general.tariff ? [{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: this._status?.expensive_spans || [], view: true }] : []),
+      ...(general.tariff ? [{ key: "tariff", group: "energy", icon: "mdi:cash-clock", spans: this._status?.expensive_spans || [], ahead: this._status?.expensive_ahead || [], view: true }] : []),
       { key: "boost", group: "air", icon: "mdi:window-open-variant", start: control.start, end: control.end },
       ...(cooling ? [{ key: "night_cooling", group: "air", icon: "mdi:weather-windy", start: cooling.at, end: control.night_end || "07:00", view: true }] : []),
       ...(briefing ? [{ key: "briefing", group: "notify", icon: "mdi:message-text-clock-outline", start: briefing, end: after(briefing, 20), view: true }] : []),
@@ -98,6 +98,16 @@ export class SmartComfortPanelSchedule {
           const e0 = b ? minutesOf(b) : nowMin;
           if (s0 !== null && e0 !== null && e0 > s0) bar.append(this._segment(s0, e0));
         }
+        // The likely rest of today: yesterday's expensive hours after now, lighter.
+        for (const [a, b] of row.ahead || []) {
+          const s0 = minutesOf(a);
+          const e0 = b === "24:00" ? 1440 : minutesOf(b);
+          if (s0 === null || e0 === null || e0 <= s0) continue;
+          const seg = this._segment(s0, e0);
+          seg.className = "tl-seg ahead";
+          seg.title = this._t("sched_tariff_ahead");
+          bar.append(seg);
+        }
         if (!bar.children.length) bar.classList.add("unset");
       } else if (from === null || to === null || from === to) {
         // Unset (or equal bounds): never, except the window boost which then runs all day.
@@ -116,7 +126,7 @@ export class SmartComfortPanelSchedule {
     return line;
   }
 
-  /** The week: one column per forecast day, its type and high / low; the household mode in force today. */
+  /** The week: one column per forecast day, its type, high / low and household mode. */
   _scheduleWeek() {
     const s = this._status || {};
     const wrap = this._el("div", "sched-week");
@@ -131,7 +141,18 @@ export class SmartComfortPanelSchedule {
       col.append(this._el("b", "", d.date ? new Date(d.date).toLocaleDateString(lang, { weekday: "short" }) : ""));
       col.append(this._el("span", "od-type", d.type ? this._t(`od_${d.type}`) : "–"));
       col.append(this._el("small", "", [d.high, d.low].filter((v) => v != null).map((v) => `${this._format(v, 0)}°`).join(" / ")));
-      if (i === 0 && s.mode) col.append(this._el("small", "sched-mode", this._t(`mode_${s.mode}`)));
+      // Today the mode in force; ahead the one chosen, vacation from the calendar, else presence decides (Auto).
+      const mode = d.mode || (i === 0 ? s.mode : null);
+      col.append(this._el("small", `sched-mode${mode ? "" : " auto"}`, mode ? this._t(`mode_${mode}`) : this._t("sched_mode_auto")));
+      // Tomorrow's tariff (a Tempo colour…), tinted when it has expensive hours.
+      const tariff = s.tariff_tomorrow;
+      if (i === 1 && tariff?.state) {
+        const st = this._hass?.states?.[tariff.entity_id];
+        const label = (st && this._hass.formatEntityState?.(st)) || tariff.state;
+        const pill = this._el("span", `sched-tariff${tariff.expensive ? " expensive" : ""}`, label);
+        pill.title = this._t(tariff.expensive ? "sched_tariff_expensive" : "sched_tariff_cheap");
+        col.append(pill);
+      }
       wrap.append(col);
     }
     return wrap;

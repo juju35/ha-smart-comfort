@@ -62,6 +62,7 @@ export class SmartComfortPanelSettings {
         { name: "day_cutoffs", selector: text },
         { name: "precool_margin", selector: num("°C", { min: 0, max: 5, step: 0.5 }) },
         { name: "tariff", selector: entity(["sensor", "select", "input_select", "binary_sensor"]) },
+        { name: "tariff_tomorrow", selector: entity(["sensor", "select", "input_select"]) },
         { name: "tariff_expensive", selector: text },
         { name: "tariff_reduce", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
         { name: "tariff_cool_offset", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
