@@ -306,6 +306,7 @@ export const STYLE = `
   .ykey { display: flex; align-items: baseline; gap: 2px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--primary-text-color);
     font: inherit; text-align: left; cursor: pointer; }
   .ykey code { font: 13px var(--code-font-family, monospace); }
+  .ykey.sub { padding: 4px 8px 4px 22px; font-size: 13px; color: var(--secondary-text-color); }
   .ykey .ycount { font-size: 12px; color: var(--secondary-text-color); }
   .ykey:hover, .ykey.on { background: color-mix(in srgb, var(--sc-accent) 12%, transparent); }
   .ykey:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: -2px; }

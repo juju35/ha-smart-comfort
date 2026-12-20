@@ -140,7 +140,7 @@ Your whole configuration as one YAML document, edited in place:
 
 - **The band at the top** says where you are: **As saved**, **To check** once you edit, then **Valid** or **Not valid** after a check, and how many lines you changed. **Discard** drops your edits, **Check** reads the document without saving it, **Apply** (on once a check finds changes) asks you to confirm, then applies them.
 - **The bar** says where the document comes from: **YAML** for `smart_comfort.yaml` (the whole file as written, comments included; applying keeps a `.bak` copy), **UI** when Home Assistant keeps the settings (every option as one document). **Copy**, **Export** (downloads it as `smart_comfort.yaml`) and **Import** (puts a file in the editor and checks it, nothing applied yet).
-- **Beside the editor**, the **Plan** lists the top-level keys (with how many items a list holds): a click jumps to its line. **Before applying** shows what the last check found: each change, path by path (`old → new`), or each error with its path.
+- **Beside the editor**, the **Plan** lists the top-level keys (with how many items a list holds) and, under `rooms` and `outdoors`, each room and place by its name: a click jumps to its line. **Before applying** shows what the last check found: each change, path by path (`old → new`), or each error with its path.
 
 With `smart_comfort:` in `configuration.yaml`, the document is read only: copy it, or use **Reload the YAML** after editing the file (see [YAML](yaml.md)).
 

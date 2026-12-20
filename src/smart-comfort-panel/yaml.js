@@ -39,7 +39,7 @@ export function scYamlPlan(text) {
   lines.forEach((line, i) => {
     const m = /^([A-Za-z_][\w-]*):(.*)$/.exec(line);
     if (!m) return;
-    const item = { key: m[1], line: i, count: null };
+    const item = { key: m[1], line: i, count: null, items: [] };
     const inline = m[2].replace(/\s+#.*$/, "").trim();
     if (inline.startsWith("[") && inline.endsWith("]")) item.count = inline.slice(1, -1).trim() ? inline.slice(1, -1).split(",").length : 0;
     else if (!inline) {
@@ -49,7 +49,15 @@ export function scYamlPlan(text) {
       const first = /^(\s*)- /.exec(lines[j] || "");
       if (first && first[1].length < 3) {
         item.count = 0;
-        for (; j < lines.length && !/^[A-Za-z_][\w-]*:/.test(lines[j]); j++) if (lines[j].startsWith(`${first[1]}- `)) item.count += 1;
+        item.items = [];
+        for (; j < lines.length && !/^[A-Za-z_][\w-]*:/.test(lines[j]); j++) {
+          if (lines[j].startsWith(`${first[1]}- `)) item.count += 1;
+          // The named items (rooms, outdoor places): each under its key, a click goes to it.
+          // Only the item's own name, not one nested deeper in it.
+          const own = lines[j].startsWith(`${first[1]}- name:`) || lines[j].startsWith(`${first[1]}  name:`);
+          const named = own && /name:\s*["']?(.+?)["']?\s*(#.*)?$/.exec(lines[j]);
+          if (named && item.count) item.items.push({ name: named[1], line: j });
+        }
       }
     }
     plan.push(item);
@@ -241,6 +249,13 @@ export class SmartComfortPanelYaml {
         if (p.count != null) key.append(this._el("span", "ycount", ` · ${p.count}`));
         key.addEventListener("click", () => this._yamlJump(area, p.line, p.key, keys));
         keys.append(key);
+        for (const sub of p.items) {
+          const id = `${p.key}/${sub.line}`;
+          const b = this._el("button", `ykey sub${this._yamlAt === id ? " on" : ""}`, sub.name);
+          b.dataset.key = id;
+          b.addEventListener("click", () => this._yamlJump(area, sub.line, id, keys));
+          keys.append(b);
+        }
       }
       card.append(keys);
       side.append(card);

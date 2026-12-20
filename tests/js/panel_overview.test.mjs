@@ -372,7 +372,7 @@ test("yaml tab: the band, the plan and the check, as System Hub", () => {
   // The plan: the top-level keys, a list with its count.
   assert.deepEqual(
     content.all((e) => e.tagName === "BUTTON" && e.className.startsWith("ykey")).map((e) => e.textContent),
-    ["digest_window", "rooms · 2"]
+    ["digest_window", "rooms · 2", "Living room", "Office"]
   );
   assert.match(content.textContent, /Check the document to see what it changes/);
   // Edited: to check, one line changed.
@@ -423,20 +423,20 @@ test("yaml tab: without the file, every option as one document, editable", () =>
 
 test("yaml plan and lines changed", () => {
   assert.deepEqual(JSON.parse(JSON.stringify(ctx.scYamlPlan("a: 1\nb: [x, y]\nc:\n  - 1\n  - 2\n  - 3\nd:\n  e: 1\n"))), [
-    { key: "a", line: 0, count: null },
-    { key: "b", line: 1, count: 2 },
-    { key: "c", line: 2, count: 3 },
-    { key: "d", line: 6, count: null },
+    { key: "a", line: 0, count: null, items: [] },
+    { key: "b", line: 1, count: 2, items: [] },
+    { key: "c", line: 2, count: 3, items: [] },
+    { key: "d", line: 6, count: null, items: [] },
   ]);
   assert.equal(ctx.scYamlLines("a\nb\nc", "a\nB\nc\nd"), 2);
 });
 
 test("yaml plan under smart_comfort: alone", () => {
   assert.deepEqual(
-    JSON.parse(JSON.stringify(ctx.scYamlPlan("smart_comfort:\n  rooms:\n    - name: A\n  digest_window: 5\n"))),
+    JSON.parse(JSON.stringify(ctx.scYamlPlan("smart_comfort:\n  rooms:\n    - name: A\n      covers:\n        - name: Shutter\n      co2: sensor.a\n    - temperature: sensor.b\n      name: \"B\"\n  digest_window: 5\n"))),
     [
-      { key: "rooms", line: 1, count: 1 },
-      { key: "digest_window", line: 3, count: null },
+      { key: "rooms", line: 1, count: 2, items: [{ name: "A", line: 2 }, { name: "B", line: 7 }] },
+      { key: "digest_window", line: 8, count: null, items: [] },
     ]
   );
 });
