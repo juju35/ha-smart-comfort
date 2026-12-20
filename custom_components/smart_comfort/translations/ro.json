@@ -199,14 +199,35 @@
               "wait_covers": "Așteaptă rulourile (min)",
               "max_runtime": "Funcționare maximă (min)",
               "rest_time": "Pauză (min)",
-              "serves": "Deservește și"
+              "serves": "Deservește și",
+              "mode": "Mod",
+              "ac_cool": "Rece",
+              "ac_heat": "Cald",
+              "ac_both": "Ambele",
+              "ac_eco": "Eco",
+              "ac_off": "Oprit",
+              "eco_setpoint": "Consemn eco (răcire)",
+              "heat_comfort": "Consemn de încălzire",
+              "heat_eco": "Consemn eco (încălzire)",
+              "schedule": "Orar",
+              "schedule_off": "În afara orarului",
+              "away": "Nimeni acasă",
+              "presence": "Senzor de prezență",
+              "vacant_after": "Cameră goală de (min)",
+              "max_outdoor": "Fără încălzire de la (afară)"
             },
             "data_description": {
               "min_outdoor": "Fără răcire cât timp afară e mai răcoare decât atât: deschideți ferestrele. Gol: mereu.",
               "wait_covers": "Înainte de a porni din cauza căldurii, așteaptă atât după ce rulourile camerei s-au închis din cauza soarelui. 0: nu aștepta.",
               "max_runtime": "După ce a funcționat atât de mult fără pauză la comanda Smart Comfort, se oprește pentru pauză. 0: fără limită.",
               "rest_time": "Cât timp rămâne oprit după funcționarea maximă.",
-              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie."
+              "serves": "Alte camere deservite de acest dispozitiv (unitate cu tubulatură, purificator comun): funcționează pentru cea care are cea mai mare nevoie.",
+              "mode": "Doar răcire, doar încălzire (un aparat reversibil) sau ambele: încălzire în sezonul de încălzire, răcire în restul anului.",
+              "schedule": "Un ajutor de orar (sau orice entitate on/off): pornit = confort. Datele unui interval pot fixa o temperatură și un mod (`cool` sau `heat`). Gol: confort mereu.",
+              "eco_setpoint": "Consemnul de răcire în eco (în afara orarului, nimeni acasă, cameră goală): pragurile de pornire și oprire se mută odată cu el.",
+              "away": "Cât timp nu e nimeni acasă. Gol: ca de obicei.",
+              "vacant_after": "Eco după ce senzorul de prezență nu a văzut pe nimeni atât timp. 0: niciodată.",
+              "max_outdoor": "Fără încălzire cât timp afară este cel puțin atât de cald. Gol: niciodată."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Purifică: aerul e poluat",
     "reason_shower": "Accelerat după un duș",
     "reason_drying": "Dezumidifică: camera e umedă",
+    "reason_cool_comfort": "Răcire: confort, {setpoint} °C",
+    "reason_cool_eco": "Răcire: eco, {setpoint} °C",
     "reason_heat_comfort": "Confort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Protecție la îngheț",

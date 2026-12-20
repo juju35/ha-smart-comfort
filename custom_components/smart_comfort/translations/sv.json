@@ -199,14 +199,35 @@
               "wait_covers": "Vänta på rullgardinerna (min)",
               "max_runtime": "Längsta drift (min)",
               "rest_time": "Vila (min)",
-              "serves": "Betjänar även"
+              "serves": "Betjänar även",
+              "mode": "Läge",
+              "ac_cool": "Kyla",
+              "ac_heat": "Värme",
+              "ac_both": "Båda",
+              "ac_eco": "Eco",
+              "ac_off": "Av",
+              "eco_setpoint": "Eco-börvärde (kyla)",
+              "heat_comfort": "Värmebörvärde",
+              "heat_eco": "Eco-börvärde (värme)",
+              "schedule": "Schema",
+              "schedule_off": "Utanför schemat",
+              "away": "Ingen hemma",
+              "presence": "Närvarosensor",
+              "vacant_after": "Rummet tomt i (min)",
+              "max_outdoor": "Ingen värme från (ute)"
             },
             "data_description": {
               "min_outdoor": "Ingen kylning så länge det är svalare ute: öppna hellre fönstren. Tomt: alltid.",
               "wait_covers": "Innan start mot värmen, vänta så länge efter att rummets rullgardiner stängts för solen. 0: vänta inte.",
               "max_runtime": "Efter att ha gått så länge i sträck på Smart Comforts kommando stängs den av för vila. 0: ingen gräns.",
               "rest_time": "Hur länge den förblir avstängd efter sin längsta drift.",
-              "serves": "Andra rum som enheten betjänar (ett kanalsystem, en delad luftrenare): den går för det rum som behöver den mest."
+              "serves": "Andra rum som enheten betjänar (ett kanalsystem, en delad luftrenare): den går för det rum som behöver den mest.",
+              "mode": "Bara kyla, bara värme (en reversibel enhet) eller båda: värme under eldningssäsongen, kyla resten av året.",
+              "schedule": "En schemahjälpare (eller en på/av-entitet): på = komfort. Ett tidsfönsters data kan ange en temperatur och ett läge (`cool` eller `heat`). Tomt: komfort hela tiden.",
+              "eco_setpoint": "Kylbörvärdet vid eco (utanför schemat, ingen hemma, tomt rum): start- och stopptrösklarna flyttas med.",
+              "away": "Medan ingen är hemma. Tomt: som vanligt.",
+              "vacant_after": "Eco när närvarosensorn inte har sett någon så länge. 0: aldrig.",
+              "max_outdoor": "Ingen värme så länge det är minst så varmt ute. Tomt: aldrig."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Renar: luften är förorenad",
     "reason_shower": "Förstärkt efter en dusch",
     "reason_drying": "Avfuktar: rummet är fuktigt",
+    "reason_cool_comfort": "Kyler: komfort, {setpoint} °C",
+    "reason_cool_eco": "Kyler: eco, {setpoint} °C",
     "reason_heat_comfort": "Komfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Frostskydd",

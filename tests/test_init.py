@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import copy
 import os
 from datetime import UTC, timedelta
 from unittest.mock import patch
@@ -2033,3 +2034,23 @@ async def test_yaml_tab_without_the_file(hass: HomeAssistant, tmp_path, hass_ws_
     assert res["result"] == "ok" and entry.options == {"digest_window": 4, "quiet_start": "22:00:00"}
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "digest_window: 1\n", "hash": got["hash"]})
     assert (await client.receive_json())["result"]["result"] == "conflict"
+
+
+async def test_ac_program_reads_the_slot_data_of_its_schedule(hass: HomeAssistant) -> None:
+    """The schedule helper's block data (temperature, mode) set the air conditioner's setpoint while it is on (#190)."""
+    _states(hass, sejour=27.0)
+    calls = {s: async_mock_service(hass, "climate", s) for s in ("set_hvac_mode", "set_temperature", "turn_off")}
+    hass.states.async_set("climate.ac", "off", {"hvac_modes": ["off", "cool", "heat"]})
+    hass.states.async_set("schedule.ac", "on", {"temperature": 25, "mode": "cool"})
+    options = copy.deepcopy(OPTIONS)
+    options["rooms"][0]["climate"] = {"entity_id": "climate.ac", "schedule": "schedule.ac", "closed_for": 0}
+    entry = await _setup(hass, options)
+    await _evaluate(hass, entry)
+    assert [c.data["temperature"] for c in calls["set_temperature"]] == [25]
+    assert entry.runtime_data.controller.targets["climate.ac"] == "cool:comfort:25"
+    # Outside its slots: no data, eco: it keeps cooling, at the eco setpoint.
+    hass.states.async_set("climate.ac", "cool", {"hvac_modes": ["off", "cool", "heat"], "temperature": 25})
+    hass.states.async_set("schedule.ac", "off", {})
+    await _evaluate(hass, entry)
+    assert [c.data["temperature"] for c in calls["set_temperature"]] == [25, 27]
+    assert not calls["turn_off"]

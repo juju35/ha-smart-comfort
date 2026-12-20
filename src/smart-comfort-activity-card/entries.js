@@ -22,10 +22,11 @@ export const HEAT_ICON = "mdi:radiator";
 // The central heating switch (a valve, a boiler relay, a circulator), whatever its domain.
 export const CENTRAL_ICON = "mdi:valve";
 export const DRY_TARGETS = new Set(["dry", "dry_night", "off_night", "shower"]);
-/** A device target as a text key and its setpoint: "heat:eco:17" -> ["heat_eco", "17"]; "cool" -> ["cool", null]. */
+/** A device target as a text key and its setpoint: "heat:eco:17" -> ["heat_eco", "17"], "cool:eco:27" ->
+ *  ["cool_eco", "27"]; "cool" -> ["cool", null]. */
 export const targetParts = (target) => {
   const [prefix, mode, setpoint] = String(target || "").split(":");
-  return prefix === "heat" && mode ? [`heat_${mode}`, setpoint || null] : [String(target || ""), null];
+  return (prefix === "heat" || prefix === "cool") && mode ? [`${prefix}_${mode}`, setpoint || null] : [String(target || ""), null];
 };
 // Filter groups of the Activity tab (a failed command goes with what it was sent to: see groupOf),
 // and the kinds of the card option.

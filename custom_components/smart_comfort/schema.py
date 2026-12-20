@@ -68,7 +68,23 @@ ALERT = vol.Schema(
 )
 ALERTS = vol.Schema({vol.Optional(kind): ALERT for kind in k.KINDS})
 
+
+def _ac_level(value):
+    """eco or off; YAML reads an unquoted off as false."""
+    return vol.In(k.AC_LOW_LEVELS)(k.AC_LEVEL_OFF if value is False else value)
+
+
 CLIMATE = {
+    vol.Optional(k.CONF_MODE): vol.In(k.AC_MODES),
+    vol.Optional(k.CONF_SCHEDULE): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_SCHEDULE_OFF): _ac_level,
+    vol.Optional(k.CONF_ECO_SETPOINT): vol.All(NUMBER, vol.Range(min=0, max=35)),
+    vol.Optional(k.CONF_HEAT_COMFORT): vol.All(NUMBER, vol.Range(min=0, max=35)),
+    vol.Optional(k.CONF_HEAT_ECO): vol.All(NUMBER, vol.Range(min=0, max=35)),
+    vol.Optional(k.CONF_AWAY): vol.Any(None, _ac_level),
+    vol.Optional(k.CONF_PRESENCE): vol.Any(None, cv.entity_id),
+    vol.Optional(k.CONF_VACANT_AFTER): MINUTES,
+    vol.Optional(k.CONF_MAX_OUTDOOR): vol.Any(None, NUMBER),
     vol.Optional(k.CONF_COOL_ABOVE): NUMBER,
     vol.Optional(k.CONF_OFF_BELOW): NUMBER,
     vol.Optional(k.CONF_SETPOINT): NUMBER,

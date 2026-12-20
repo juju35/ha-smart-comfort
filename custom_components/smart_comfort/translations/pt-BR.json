@@ -199,14 +199,35 @@
               "wait_covers": "Esperar as persianas (min)",
               "max_runtime": "Funcionamento máximo (min)",
               "rest_time": "Pausa (min)",
-              "serves": "Também atende"
+              "serves": "Também atende",
+              "mode": "Modo",
+              "ac_cool": "Frio",
+              "ac_heat": "Calor",
+              "ac_both": "Ambos",
+              "ac_eco": "Eco",
+              "ac_off": "Desligado",
+              "eco_setpoint": "Temperatura eco (frio)",
+              "heat_comfort": "Temperatura de aquecimento",
+              "heat_eco": "Temperatura eco (calor)",
+              "schedule": "Horário",
+              "schedule_off": "Fora do horário",
+              "away": "Ninguém em casa",
+              "presence": "Sensor de presença",
+              "vacant_after": "Cômodo vazio há (min)",
+              "max_outdoor": "Sem aquecimento a partir de (exterior)"
             },
             "data_description": {
               "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre.",
               "wait_covers": "Antes de ligar por causa do calor, esperar este tempo depois que as persianas do cômodo fecharem por causa do sol. 0: não esperar.",
               "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, ele desliga para a pausa. 0: sem limite.",
               "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
-              "serves": "Outros cômodos que este dispositivo atende (um duto, um purificador compartilhado): ele funciona para o que mais precisa."
+              "serves": "Outros cômodos que este dispositivo atende (um duto, um purificador compartilhado): ele funciona para o que mais precisa.",
+              "mode": "Só frio, só calor (um aparelho reversível) ou ambos: calor na época de aquecimento, frio no resto do ano.",
+              "schedule": "Um assistente de horário (ou qualquer entidade on/off): ligado = conforto. Os dados de um intervalo podem definir uma temperatura e um modo (`cool` ou `heat`). Vazio: conforto sempre.",
+              "eco_setpoint": "A temperatura de frio em eco (fora do horário, ninguém em casa, cômodo vazio): os limiares de partida e parada acompanham ela.",
+              "away": "Enquanto não está ninguém em casa. Vazio: como de costume.",
+              "vacant_after": "Eco quando o sensor de presença não vê ninguém há este tempo. 0: nunca.",
+              "max_outdoor": "Sem aquecimento enquanto estiver pelo menos este calor do lado de fora. Vazio: nunca."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Purificando: o ar está poluído",
     "reason_shower": "Reforçado após um banho",
     "reason_drying": "Desumidificando: o cômodo está úmido",
+    "reason_cool_comfort": "Resfriando: conforto, {setpoint} °C",
+    "reason_cool_eco": "Resfriando: eco, {setpoint} °C",
     "reason_heat_comfort": "Conforto, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Anticongelamento",

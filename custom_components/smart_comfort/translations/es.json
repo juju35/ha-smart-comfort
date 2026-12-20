@@ -199,14 +199,35 @@
               "wait_covers": "Esperar a las persianas (min)",
               "max_runtime": "Funcionamiento máximo (min)",
               "rest_time": "Descanso (min)",
-              "serves": "También da servicio a"
+              "serves": "También da servicio a",
+              "mode": "Modo",
+              "ac_cool": "Frío",
+              "ac_heat": "Calor",
+              "ac_both": "Ambos",
+              "ac_eco": "Eco",
+              "ac_off": "Apagado",
+              "eco_setpoint": "Consigna eco (frío)",
+              "heat_comfort": "Consigna de calefacción",
+              "heat_eco": "Consigna eco (calor)",
+              "schedule": "Horario",
+              "schedule_off": "Fuera del horario",
+              "away": "Nadie en casa",
+              "presence": "Sensor de presencia",
+              "vacant_after": "Habitación vacía desde (min)",
+              "max_outdoor": "Sin calefacción desde (exterior)"
             },
             "data_description": {
               "min_outdoor": "Sin refrigeración mientras fuera haga más fresco que esto: abra las ventanas. Vacío: siempre.",
               "wait_covers": "Antes de arrancar por el calor, esperar este tiempo tras cerrarse las persianas de la estancia por el sol. 0: no esperar.",
               "max_runtime": "Tras funcionar este tiempo seguido por orden de Smart Comfort, se apaga para descansar. 0: sin límite.",
               "rest_time": "Cuánto tiempo queda apagado tras su funcionamiento máximo.",
-              "serves": "Otras estancias a las que da servicio este dispositivo (un equipo por conductos, un purificador compartido): funciona para la que más lo necesita."
+              "serves": "Otras estancias a las que da servicio este dispositivo (un equipo por conductos, un purificador compartido): funciona para la que más lo necesita.",
+              "mode": "Solo frío, solo calor (un equipo reversible) o ambos: calor en la temporada de calefacción, frío el resto del año.",
+              "schedule": "Un ayudante de horario (o cualquier entidad on/off): encendido = confort. Los datos de una franja pueden fijar una temperatura y un modo (`cool` o `heat`). Vacío: confort siempre.",
+              "eco_setpoint": "La consigna de frío en eco (fuera del horario, nadie en casa, habitación vacía): los umbrales de arranque y parada se mueven con ella.",
+              "away": "Mientras no hay nadie en casa. Vacío: como siempre.",
+              "vacant_after": "Eco cuando el sensor de presencia no ha visto a nadie durante este tiempo. 0: nunca.",
+              "max_outdoor": "Sin calefacción mientras fuera haga al menos este calor. Vacío: nunca."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Purificando: el aire está contaminado",
     "reason_shower": "Reforzado tras una ducha",
     "reason_drying": "Deshumidificando: la estancia está húmeda",
+    "reason_cool_comfort": "Enfriando: confort, {setpoint} °C",
+    "reason_cool_eco": "Enfriando: eco, {setpoint} °C",
     "reason_heat_comfort": "Confort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Antiheladas",

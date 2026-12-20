@@ -29,6 +29,12 @@ from .config import (
     slugify,
 )
 from .const import (
+    AC_LEVEL_COMFORT,
+    AC_LEVEL_ECO,
+    AC_LEVEL_OFF,
+    AC_MODE_BOTH,
+    AC_MODE_COOL,
+    AC_MODE_HEAT,
     COMMAND_RETRY,
     COMMAND_RETRY_MAX,
     CONFIRM_AFTER,
@@ -159,6 +165,61 @@ def heating(target: str | None) -> bool:
     return mode is not None and mode not in ("off", MODE_FROST_OPEN)
 
 
+# An air conditioner on a program (#190) cooling at another setpoint than its own, or at eco:
+# "cool:<level>[_night]:<setpoint>" (plain comfort at its setpoint stays "cool" / "cool_night"); heating (a reversible
+# one): the heaters' "heat:<level>:<setpoint>".
+COOL_PREFIX = "cool:"
+# A reversible air conditioner in a room with heaters only heats as a backup: from this far below its setpoint, until
+# it reaches it.
+AC_BACKUP_MARGIN = 1.0
+# The anticipation of an air conditioner heating for the next slot of its schedule: at most this long ahead (min).
+AC_PREHEAT_MAX = 120
+
+
+def cooling(target: str | None) -> bool:
+    """An air conditioner target that cools: cool, cool_night, or a program's cool:<level>:<setpoint>."""
+    return target in COOLING or str(target or "").startswith(COOL_PREFIX)
+
+
+# The room's openings for a heating device: unknown or just opened (wait for off_on_open), or open that long.
+WINDOW_WAIT = "wait"
+WINDOW_OPEN = "open"
+
+
+def _window(ctx: RoomContext, now: datetime, off_on_open: int) -> str | None:
+    """WINDOW_WAIT while the openings are unknown or one was opened less than off_on_open minutes ago, WINDOW_OPEN
+    once it stays open that long, None when they're closed."""
+    if ctx.has_openings and ctx.any_open is None:
+        return WINDOW_WAIT
+    if not ctx.any_open:
+        return None
+    open_for = now - ctx.open_since if ctx.open_since else None
+    return WINDOW_OPEN if open_for is not None and open_for >= timedelta(minutes=off_on_open) else WINDOW_WAIT
+
+
+def _running(target: str | None) -> bool:
+    """A target that keeps a device running (its longest run counts): cooling, blowing, drying."""
+    return target in RUNNING or cooling(target)
+
+
+def cool_target(level: str, setpoint: float, night: bool, own: float) -> str:
+    """The cooling target of an air conditioner: plain cool / cool_night at comfort and its own setpoint."""
+    if level == AC_LEVEL_COMFORT and setpoint == own:
+        return TARGET_COOL_NIGHT if night else TARGET_COOL
+    return f"{COOL_PREFIX}{level}{'_night' if night else ''}:{setpoint:g}"
+
+
+def target_setpoint(target: str | None) -> float | None:
+    """The setpoint a cooling or heating target carries (None: the device's own, or none)."""
+    parts = str(target or "").removesuffix(HEAT_IDLE).split(":")
+    if len(parts) != 3 or parts[0] not in ("cool", "heat"):
+        return None
+    try:
+        return float(parts[2])
+    except ValueError:
+        return None
+
+
 def switched_on(target: str | None) -> bool:
     """A heater on a smart plug whose target turns its switch on: a mode with a setpoint, not idle at it."""
     mode, setpoint = heat_mode(target)
@@ -285,6 +346,8 @@ class RoomContext:
     # Winter for the covers in auto (the heating season, or a cold day), and a hot day forecast (preventive closing).
     winter: bool = False
     hot_day: bool = False
+    # The additional data of the air conditioner's schedule slot now on (temperature, mode).
+    slot: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -424,6 +487,8 @@ class Controller:
         # that never showed one after confirm_tries tries.
         self.on_since: dict[str, datetime] = {}
         self.resting: dict[str, datetime] = {}
+        # Since when each air conditioner's presence sensor sees nobody (its program's vacant_after).
+        self.vacant_since: dict[str, datetime] = {}
         self.pending: dict[str, tuple[datetime, int]] = {}
         self.unresponsive: set[str] = set()
         self._index: dict[str, Device] = {d.entity_id: d for r in settings.rooms for d in r.controlled()}
@@ -616,9 +681,10 @@ class Controller:
                 return None  # Off (warm outdoors, the AC cooling) stays off: never turned on by a family turned off.
             return self._heater_decision(dev, MODE_COMFORT, dev.comfort)
         if isinstance(dev, ClimateDevice):
-            if driven not in COOLING:
+            if not (cooling(driven) or heating(driven)):
                 return None
-            return self._climate(dev, replace(calm, temperature=dev.off_below), now)
+            # Cooling or heating on Smart Comfort's command: turned off.
+            return self._climate_off(dev, heating(driven))
         if isinstance(dev, FanDevice):
             if driven not in (TARGET_ON, TARGET_ON_NIGHT, TARGET_BOOST, TARGET_SHOWER):
                 return None
@@ -771,7 +837,7 @@ class Controller:
             target, state = self.targets.get(entity_id), states.get(entity_id)
             if state is None or not state.available:
                 continue
-            if target in COOLING and state.hvac_mode == "cool":
+            if cooling(target) and state.hvac_mode == "cool":
                 return True
             if target in BLOWING and state.on and any(f.entity_id == entity_id for f in room.fans):
                 return True
@@ -799,6 +865,10 @@ class Controller:
                 and heating(self.targets.get(dev.entity_id))
             ):
                 keys.add(f"{room.id}|{KIND_TOO_COLD}")
+        if room.climate is not None and heating(self.targets.get(room.climate.entity_id)):
+            state = states.get(room.climate.entity_id)
+            if state is not None and state.available and state.hvac_mode == "heat":
+                keys.add(f"{room.id}|{KIND_TOO_COLD}")  # A reversible air conditioner heating it.
         return keys
 
     def served(self, room: Room, states: dict[str, DeviceState]) -> set[str]:
@@ -811,7 +881,7 @@ class Controller:
             if not serves or state is None or not state.available:
                 continue
             target = self.targets.get(dev.entity_id)
-            if (isinstance(dev, ClimateDevice) and target in COOLING and state.hvac_mode == "cool") or (
+            if (isinstance(dev, ClimateDevice) and cooling(target) and state.hvac_mode == "cool") or (
                 isinstance(dev, FanDevice) and target in BLOWING and state.on
             ):
                 out |= set(serves)
@@ -977,9 +1047,10 @@ class Controller:
     def track_cooling(self, room: Room, ctx: RoomContext, now: datetime) -> None:
         """Learn the room's cooling rate while its air conditioner cools on Smart Comfort's command, openings closed."""
         dev, temp = room.climate, ctx.temperature
-        cooling = dev is not None and self.targets.get(dev.entity_id) in COOLING
+        target = self.targets.get(dev.entity_id) if dev is not None else None
         aired = ctx.has_openings and ctx.any_open is not False
-        if not cooling or temp is None or aired or temp <= dev.setpoint + WARM_MARGIN:
+        setpoint = (target_setpoint(target) or dev.setpoint) if dev is not None else 0.0
+        if not cooling(target) or temp is None or aired or temp <= setpoint + WARM_MARGIN:
             self.cool_mark.pop(room.id, None)
             return
         mark = self.cool_mark.setdefault(room.id, (now, temp))
@@ -997,8 +1068,8 @@ class Controller:
         setpoint or cools towards the air conditioner's. None otherwise."""
         if temperature is None:
             return None
-        if room.climate is not None and self.targets.get(room.climate.entity_id) in COOLING:
-            target = room.climate.setpoint
+        if room.climate is not None and cooling(climate_target := self.targets.get(room.climate.entity_id)):
+            target = target_setpoint(climate_target) or room.climate.setpoint
             if temperature > target:
                 rate = self.cool_rates.get(room.id, HEAT_RATE_DEFAULT)
                 return {
@@ -1066,11 +1137,13 @@ class Controller:
             ctx.covers_shading_at = self.covers_shading_at(room)
         warming = self.warming(room, ctx, states) if on.get("heating", True) else Warming(ctx.heating)
         if room.climate and on.get("climate", True):
-            decision = self._climate(room.climate, serving(room.climate), now, night, warming)
+            decision = self._climate(room.climate, serving(room.climate), now, night, warming, room)
             cmds += self._device(now, room.climate.entity_id, states, decision)
         ctx.cooling = (
-            bool(room.climate) and on.get("climate", True) and self.targets.get(room.climate.entity_id) in COOLING
+            bool(room.climate) and on.get("climate", True) and cooling(self.targets.get(room.climate.entity_id))
         )
+        if room.climate and on.get("climate", True) and heating(self.targets.get(room.climate.entity_id)):
+            warming = Warming(True, warming.setpoint)  # A reversible air conditioner heating: no fan cools the room.
         for fan in room.fans if on.get("fans", True) else ():
             # No window boost at night for a device that has night settings: it would be loud.
             boost = boost_hours and not (night and fan.quiet)
@@ -1151,7 +1224,7 @@ class Controller:
             if now < until:
                 return self._rest_now(dev)
             del self.resting[entity_id]
-        if self.targets.get(entity_id) in RUNNING and state.on and decision[0] in RUNNING:
+        if _running(self.targets.get(entity_id)) and state.on and _running(decision[0]):
             since = self.on_since.setdefault(entity_id, now)
             if now - since >= timedelta(minutes=limit):
                 del self.on_since[entity_id]
@@ -1204,53 +1277,86 @@ class Controller:
             c.target, c.device = target, entity_id
         return cmds
 
-    # Air conditioner: cool / off.
+    # Air conditioner: cool / heat (a reversible one) / off, on its program (#190).
 
     def _climate(
-        self, dev: ClimateDevice, ctx: RoomContext, now: datetime, night: bool = False, warming: Warming = NO_WARMING
+        self,
+        dev: ClimateDevice,
+        ctx: RoomContext,
+        now: datetime,
+        night: bool = False,
+        warming: Warming = NO_WARMING,
+        room: Room | None = None,
     ) -> Any:
+        level, way, slot_setpoint = self._climate_program(dev, ctx, now, room)
+        if way == AC_MODE_HEAT:
+            return self._climate_heat(dev, ctx, now, level, slot_setpoint, bool(room and room.heating))
         temp, current = ctx.temperature, self.targets.get(dev.entity_id)
         target = current
         open_for = now - ctx.open_since if ctx.open_since else None
         closed_for = now - ctx.closed_since if ctx.closed_since else None
         if ctx.has_openings and ctx.any_open is None:
             return None
+        # Its setpoint: comfort's (or the slot's), eco's; the thresholds move with it.
+        setpoint = (
+            slot_setpoint if slot_setpoint is not None and level == AC_LEVEL_COMFORT else dev.cool_setpoint(level)
+        )
+        shift = setpoint - dev.setpoint
         if ctx.any_open and open_for is not None and open_for >= timedelta(minutes=dev.off_on_open):
             target = TARGET_OFF_OPEN
+        elif level == AC_LEVEL_OFF:
+            target = TARGET_OFF  # Outside its schedule, or nobody home: off.
         elif temp is None:
             return None
-        elif temp >= dev.cool_above + ctx.cool_offset and (
+        elif temp >= dev.cool_above + shift + ctx.cool_offset and (
             not ctx.has_openings or (closed_for is not None and closed_for >= timedelta(minutes=dev.closed_for))
         ):
             target = TARGET_COOL
-        elif temp <= dev.off_below:
+        elif temp <= dev.off_below + shift:
             target = TARGET_OFF
         elif ctx.any_open:
             return None  # Opening just opened: wait for off_on_open.
-        heated = ctx.heating or warming.against(dev.off_below)
-        if target in COOLING and (heated or self._cool_outdoors(dev, ctx, current in COOLING)):
+        elif cooling(current) and current != cool_target(
+            level, setpoint, night and bool(dev.night_fan_mode), dev.setpoint
+        ):
+            target = TARGET_COOL  # Cooling already, its level or setpoint changed (comfort to eco…): follows it.
+        was_cooling = cooling(current)
+        heated = ctx.heating or warming.against(dev.off_below + shift)
+        if cooling(target) and (heated or self._cool_outdoors(dev, ctx, was_cooling)):
             # Cool enough outdoors (autumn, winter…), or the room's heaters heat: no cooling. Smart Comfort's own
             # cooling stops, a device cooled by hand is left alone.
-            if current not in COOLING:
+            if not was_cooling:
                 return None
             target = TARGET_OFF
-        if target in COOLING and current not in COOLING and self._waits_for_covers(dev.wait_covers, ctx, now):
+        if cooling(target) and not was_cooling and self._waits_for_covers(dev.wait_covers, ctx, now):
             return None  # The covers closing for the sun may be enough: cooling waits for them.
-        if target in COOLING:
-            # Cooling, with the night fan mode in the night hours.
-            target = TARGET_COOL_NIGHT if night and dev.night_fan_mode else TARGET_COOL
-        fan_mode = dev.night_fan_mode if target == TARGET_COOL_NIGHT else dev.fan_mode
+        quiet = night and bool(dev.night_fan_mode)
+        if cooling(target):
+            # Cooling, with the night fan mode in the night hours, at its level's setpoint.
+            target = cool_target(level, setpoint, quiet, dev.setpoint)
+        elif target is None:
+            return None
+        elif heating(target):
+            target = TARGET_OFF  # Heating before (the season, its slot's mode): cooling isn't needed, it stops.
+        fan_mode = dev.night_fan_mode if quiet else dev.fan_mode
+        # Its program changes the setpoint (eco, a slot's), or did: the setpoint is checked, else only the mode.
+        retune = bool(shift) or str(current or "").startswith(COOL_PREFIX)
+        if target in (TARGET_OFF, TARGET_OFF_OPEN) and heating(current):
+            return self._climate_off(dev, True, target)  # Its heating (a program gone to cool or off) stops.
 
         def commands(state: DeviceState) -> list[Command]:
             if target in (TARGET_OFF, TARGET_OFF_OPEN):
                 return [Command(dev.entity_id, "climate", "turn_off")]
             if state.hvac_mode == "cool":
-                # Already cooling (day <-> night): only the fan mode changes.
-                return [Command(dev.entity_id, "climate", "set_fan_mode", {"fan_mode": fan_mode})] if fan_mode else []
+                # Already cooling (day <-> night, comfort <-> eco): the fan mode and the setpoint change.
+                cmds = [Command(dev.entity_id, "climate", "set_fan_mode", {"fan_mode": fan_mode})] if fan_mode else []
+                if retune and (state.setpoint is None or abs(state.setpoint - setpoint) >= SETPOINT_TOLERANCE):
+                    cmds.append(Command(dev.entity_id, "climate", "set_temperature", {"temperature": setpoint}))
+                return cmds
             cmds = [
                 # Two actions: some integrations (generic_thermostat…) ignore hvac_mode in set_temperature.
                 Command(dev.entity_id, "climate", "set_hvac_mode", {"hvac_mode": "cool"}),
-                Command(dev.entity_id, "climate", "set_temperature", {"temperature": dev.setpoint}),
+                Command(dev.entity_id, "climate", "set_temperature", {"temperature": setpoint}),
             ]
             if fan_mode:
                 cmds.append(Command(dev.entity_id, "climate", "set_fan_mode", {"fan_mode": fan_mode}))
@@ -1259,11 +1365,128 @@ class Controller:
         def satisfied(state: DeviceState) -> bool:
             if target == TARGET_OFF_OPEN:
                 return state.hvac_mode == "off"  # Any mode, heating included, while an opening stays open.
+            if heating(current) and state.hvac_mode == "heat":
+                return False  # Its own heating, the program now cooling: switched over.
             if state.hvac_mode not in (None, "off", "cool"):
                 return True  # Heating, drying…: left alone by the temperature control.
-            if target not in COOLING:
+            if not cooling(target):
                 return state.hvac_mode != "cool"
+            if retune and state.setpoint is not None and abs(state.setpoint - setpoint) >= SETPOINT_TOLERANCE:
+                return False  # At another level's setpoint: set it.
             return state.hvac_mode == "cool" and (not fan_mode or state.fan_mode is None or state.fan_mode == fan_mode)
+
+        return target, commands, satisfied
+
+    def _climate_program(
+        self, dev: ClimateDevice, ctx: RoomContext, now: datetime, room: Room | None = None
+    ) -> tuple[str, str, float | None]:
+        """The air conditioner's level (comfort, eco, off), way (cool or heat) and the setpoint of its schedule's slot
+        now on (None: its own). No program set: comfort, cooling, as it always did."""
+        between = dev.schedule is not None and ctx.states.get(dev.schedule) == "off"
+        slot = ctx.slot if dev.schedule and not between else {}
+        level = dev.schedule_off if between else AC_LEVEL_COMFORT
+        if slot.get("mode") in (AC_MODE_COOL, AC_MODE_HEAT):
+            way = slot["mode"]
+        elif dev.mode == AC_MODE_BOTH:
+            way = AC_MODE_HEAT if ctx.winter else AC_MODE_COOL
+        else:
+            way = AC_MODE_HEAT if dev.mode == AC_MODE_HEAT else AC_MODE_COOL
+        preheating = (
+            between
+            and level == AC_LEVEL_ECO
+            and way == AC_MODE_HEAT
+            and room is not None
+            and ctx.temperature is not None
+            and (next_on := ctx.next_on.get(dev.schedule or "")) is not None
+            and next_on - now <= self.lead(room, dev.heat_comfort - ctx.temperature, AC_PREHEAT_MAX)
+        )
+        if preheating:
+            level = AC_LEVEL_COMFORT  # Warming up for the next comfort slot, from the room's learnt rate.
+        if ctx.away and dev.away in (AC_LEVEL_ECO, AC_LEVEL_OFF) and level != AC_LEVEL_OFF:
+            level = dev.away  # Nobody home.
+        if level == AC_LEVEL_COMFORT and not preheating and self._vacant(dev, ctx, now):
+            level = AC_LEVEL_ECO  # Nobody in the room for a while.
+        temperature = slot.get("temperature")
+        return level, way, float(temperature) if isinstance(temperature, (int, float)) else None
+
+    def _vacant(self, dev: ClimateDevice, ctx: RoomContext, now: datetime) -> bool:
+        """The air conditioner's presence sensor has seen nobody for its vacant_after minutes."""
+        if not dev.presence or not dev.vacant_after:
+            return False
+        state = ctx.states.get(dev.presence)
+        if state is None:
+            return False  # Unknown: as if someone were there.
+        if slugify(state) in PRESENT_STATES:
+            self.vacant_since.pop(dev.presence, None)
+            return False
+        since = self.vacant_since.setdefault(dev.presence, now)
+        return now - since >= timedelta(minutes=dev.vacant_after)
+
+    def _climate_heat(
+        self,
+        dev: ClimateDevice,
+        ctx: RoomContext,
+        now: datetime,
+        level: str,
+        slot_setpoint: float | None,
+        heaters: bool = False,
+    ) -> Any:
+        """A reversible air conditioner heating at its level's setpoint; in a room with heaters, only as a backup
+        (from AC_BACKUP_MARGIN below it until it reaches it). Off: outside its schedule (off), a window open, warm
+        outdoors. A device cooled by hand is left alone."""
+        temp, current = ctx.temperature, self.targets.get(dev.entity_id)
+        if (window := _window(ctx, now, dev.off_on_open)) == WINDOW_WAIT:
+            return None
+        if window == WINDOW_OPEN:
+            return self._climate_off(dev, heating(current), TARGET_OFF_OPEN)
+        if cooling(current):
+            return self._climate_off(dev, False)  # Its cooling (a program now heating) stops.
+        warm = (
+            dev.max_outdoor is not None
+            and ctx.outdoor is not None
+            and (ctx.outdoor >= dev.max_outdoor - (SEASON_HYSTERESIS if not heating(current) else 0))
+        )
+        if level == AC_LEVEL_OFF or warm:
+            return self._climate_off(dev, True) if heating(current) or level == AC_LEVEL_OFF else None
+        base = slot_setpoint if slot_setpoint is not None and level == AC_LEVEL_COMFORT else dev.heat_setpoint(level)
+        setpoint = round((base + ctx.heat_offset) * 2) / 2
+        if heaters:
+            if temp is None:
+                return None
+            on = temp < setpoint if heating(current) else temp <= setpoint - AC_BACKUP_MARGIN
+            if not on:
+                return self._climate_off(dev, True) if heating(current) else None
+        target = heat_target(level, setpoint)
+
+        def commands(state: DeviceState) -> list[Command]:
+            cmds = (
+                []
+                if state.hvac_mode == "heat"
+                else [Command(dev.entity_id, "climate", "set_hvac_mode", {"hvac_mode": "heat"})]
+            )
+            return [*cmds, Command(dev.entity_id, "climate", "set_temperature", {"temperature": setpoint})]
+
+        def satisfied(state: DeviceState) -> bool:
+            return (
+                state.hvac_mode == "heat"
+                and state.setpoint is not None
+                and abs(state.setpoint - setpoint) < SETPOINT_TOLERANCE
+            )
+
+        return target, commands, satisfied
+
+    @staticmethod
+    def _climate_off(dev: ClimateDevice, heated: bool, target: str = TARGET_OFF) -> Any:
+        """The air conditioner turned off: a heating of Smart Comfort's stops; else, as for its cooling, a device
+        heating or drying by hand is left alone (an open window turns any mode off)."""
+
+        def commands(_state: DeviceState) -> list[Command]:
+            return [Command(dev.entity_id, "climate", "turn_off")]
+
+        def satisfied(state: DeviceState) -> bool:
+            if heated or target == TARGET_OFF_OPEN:
+                return state.hvac_mode in (None, "off")
+            return state.hvac_mode != "cool"
 
         return target, commands, satisfied
 
@@ -1589,12 +1812,9 @@ class Controller:
         """The heater's mode and setpoint (None: off); None to leave it as it is for now."""
         current = self.targets.get(dev.entity_id)
         temp = ctx.temperature
-        if ctx.has_openings and ctx.any_open is None:
+        if (window := _window(ctx, now, dev.off_on_open)) == WINDOW_WAIT:
             return None
-        open_for = now - ctx.open_since if ctx.open_since else None
-        if ctx.any_open:
-            if open_for is None or open_for < timedelta(minutes=dev.off_on_open):
-                return None  # Opening just opened: wait for off_on_open.
+        if window == WINDOW_OPEN:
             return MODE_FROST_OPEN, dev.frost
         if self._warm_outdoors(dev, ctx, current) or ctx.cooling:
             return "off", None

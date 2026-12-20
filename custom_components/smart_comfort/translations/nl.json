@@ -199,14 +199,35 @@
               "wait_covers": "Wachten op de rolluiken (min)",
               "max_runtime": "Langste looptijd (min)",
               "rest_time": "Pauze (min)",
-              "serves": "Bedient ook"
+              "serves": "Bedient ook",
+              "mode": "Modus",
+              "ac_cool": "Koelen",
+              "ac_heat": "Verwarmen",
+              "ac_both": "Beide",
+              "ac_eco": "Eco",
+              "ac_off": "Uit",
+              "eco_setpoint": "Eco-instelpunt (koelen)",
+              "heat_comfort": "Verwarmingsinstelpunt",
+              "heat_eco": "Eco-instelpunt (verwarmen)",
+              "schedule": "Schema",
+              "schedule_off": "Buiten het schema",
+              "away": "Niemand thuis",
+              "presence": "Aanwezigheidssensor",
+              "vacant_after": "Kamer leeg sinds (min)",
+              "max_outdoor": "Niet verwarmen vanaf (buiten)"
             },
             "data_description": {
               "min_outdoor": "Niet koelen zolang het buiten koeler is dan dit: open liever de ramen. Leeg: altijd.",
               "wait_covers": "Voor het starten tegen de warmte zo lang wachten nadat de rolluiken van de kamer voor de zon sloten. 0: niet wachten.",
               "max_runtime": "Na zo lang achter elkaar draaien op opdracht van Smart Comfort gaat het uit voor zijn pauze. 0: geen grens.",
               "rest_time": "Hoe lang het uit blijft na zijn langste looptijd.",
-              "serves": "Andere ruimtes die dit apparaat bedient (een kanaalunit, een gedeelde luchtreiniger): het draait voor de ruimte die het het meest nodig heeft."
+              "serves": "Andere ruimtes die dit apparaat bedient (een kanaalunit, een gedeelde luchtreiniger): het draait voor de ruimte die het het meest nodig heeft.",
+              "mode": "Alleen koelen, alleen verwarmen (een omkeerbaar toestel) of beide: verwarmen in het stookseizoen, koelen de rest van het jaar.",
+              "schedule": "Een schemahulp (of een aan/uit-entiteit): aan = comfort. De gegevens van een tijdvak kunnen een temperatuur en een modus (`cool` of `heat`) instellen. Leeg: altijd comfort.",
+              "eco_setpoint": "Het koelinstelpunt bij eco (buiten het schema, niemand thuis, lege kamer): de start- en stopdrempels schuiven mee.",
+              "away": "Zolang niemand thuis is. Leeg: zoals altijd.",
+              "vacant_after": "Eco zodra de aanwezigheidssensor zo lang niemand heeft gezien. 0: nooit.",
+              "max_outdoor": "Niet verwarmen zolang het buiten minstens zo warm is. Leeg: nooit."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Zuivert: de lucht is vervuild",
     "reason_shower": "Versterkt na een douche",
     "reason_drying": "Ontvochtigt: de ruimte is vochtig",
+    "reason_cool_comfort": "Koelt: comfort, {setpoint} °C",
+    "reason_cool_eco": "Koelt: eco, {setpoint} °C",
     "reason_heat_comfort": "Comfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Vorstbeveiliging",

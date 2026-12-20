@@ -58,7 +58,9 @@ export function comfortMood(alerts, roomStates) {
     if (open.some((a) => COLD_KINDS.has(a.kind))) return { scene: "cold", level };
     return { scene: "warn", level };
   }
-  const cooling = roomStates.some((s) => Object.values(s?.attributes?.devices || {}).some((d) => COOLING_TARGETS.has(d?.target)));
+  // An air conditioner on a program cools as "cool:<level>:<setpoint>" (#190).
+  const cools = (d) => COOLING_TARGETS.has(d?.target) || String(d?.target || "").startsWith("cool:");
+  const cooling = roomStates.some((s) => Object.values(s?.attributes?.devices || {}).some(cools));
   if (cooling || alerts.some((a) => a.handled && a.kind === "too_hot")) return { scene: "cool", level: "cool" };
   return { scene: "ok", level: alerts.length ? "quiet" : "ok" };
 }

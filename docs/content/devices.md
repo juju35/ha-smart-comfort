@@ -32,7 +32,7 @@ Each section below follows the same plan: what the device does, an example, and 
 - It waits for the windows to have been closed for 2 minutes, and turns off when one stays open.
 - No cooling while it's cooler than 18 °C outside — no air conditioning in November because a sunny living room got warm. Open the window instead.
 - If the room's shutters are closing for the sun, it waits up to 15 minutes: they may be enough.
-- Set to another mode by you (heating, drying), it's left alone — but still turned off when a window stays open.
+- Set to another mode by you (heating, drying), it's left alone — but still turned off when a window stays open. To have Smart Comfort heat with it, give it a [program](#a-program-time-slots-presence-cooling-or-heating).
 
 | Setting | Default | What it changes |
 |---|---|---|
@@ -48,6 +48,24 @@ Each section below follows the same plan: what the device does, an example, and 
 
 > [!EXAMPLE]
 > A 31 °C day is forecast. At 13:00 the living room is at 22.6 °C: with pre-cooling, the air conditioner starts (22 °C instead of 23 °C). At 18:00 peak hours begin: it waits until 24 °C before starting again.
+
+### A program: time slots, presence, cooling or heating
+
+**Comfort when you're there, eco the rest of the time — in summer and, for a reversible unit, in winter too.** Open the **Program** block of the air conditioner (or of **Settings → Device control → Air conditioners** for every one). Without a program, nothing changes: it cools as above, all the time.
+
+- **Mode**: *Cool*, *Heat* (a reversible unit), or *Both*: it heats in the heating season and cools the rest of the year.
+- **Schedule**: a `schedule` helper of Home Assistant, as for the heating: on = comfort. **Outside the schedule**: *Eco* or *Off*.
+- **Eco**: a higher cooling setpoint (**Eco setpoint (cooling)**, 27 °C), and *Cool from* / *Off below* move up with it (23 / 21 → 28 / 26 °C); a lower heating setpoint (**Eco setpoint (heating)**, 18 °C instead of 21 °C).
+- **Nobody home**: *Eco* or *Off* while nobody is home (empty: as usual).
+- **Presence sensor** of the room: eco once it has seen nobody for **Room empty for** (30 minutes); comfort again as soon as someone is back.
+- **A slot's own setpoint**: in the helper's settings, give a time block additional data, `temperature: 25` (and `mode: heat` or `mode: cool` if you want): Smart Comfort uses it while that slot is on.
+- **Heating** stops while it's at least 16 °C outside (**No heating from (outdoors)**), and when a window stays open. It starts early enough for the next comfort slot, from how fast the room warms up (2 hours at most). In a room with radiators, the air conditioner only helps: from 1 °C below its setpoint until it reaches it.
+
+> [!EXAMPLE]
+> Living room, mode *Both*, schedule on from 17:00 to 23:00, *Eco* outside it, *Off* when nobody is home. July, 15:00, nobody home: off. 17:00 everybody's back, 26 °C: it cools to 22 °C. 23:00: eco, it only cools again above 28 °C. In January, the same schedule heats to 21 °C in the evening and keeps 18 °C at night.
+
+> [!TIP]
+> Different temperatures at different times (24 °C in the evening, 26 °C in the afternoon)? One helper is enough: give each time block its own `temperature`.
 
 ## Fans
 

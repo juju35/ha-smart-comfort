@@ -199,14 +199,35 @@
               "wait_covers": "Počkať na rolety (min)",
               "max_runtime": "Najdlhší chod (min)",
               "rest_time": "Prestávka (min)",
-              "serves": "Obsluhuje aj"
+              "serves": "Obsluhuje aj",
+              "mode": "Režim",
+              "ac_cool": "Chladenie",
+              "ac_heat": "Kúrenie",
+              "ac_both": "Oboje",
+              "ac_eco": "Eko",
+              "ac_off": "Vyp.",
+              "eco_setpoint": "Eko teplota (chladenie)",
+              "heat_comfort": "Teplota kúrenia",
+              "heat_eco": "Eko teplota (kúrenie)",
+              "schedule": "Rozvrh",
+              "schedule_off": "Mimo rozvrhu",
+              "away": "Nikto doma",
+              "presence": "Senzor prítomnosti",
+              "vacant_after": "Izba prázdna (min)",
+              "max_outdoor": "Bez kúrenia od (vonku)"
             },
             "data_description": {
               "min_outdoor": "Bez chladenia, kým je vonku chladnejšie: radšej otvorte okná. Prázdne: vždy.",
               "wait_covers": "Pred spustením kvôli horúčave počkať takto dlho po zatiahnutí roliet miestnosti kvôli slnku. 0: nečakať.",
               "max_runtime": "Po takto dlhom nepretržitom chode na príkaz Smart Comfort sa vypne na prestávku. 0: bez obmedzenia.",
               "rest_time": "Ako dlho zostane vypnuté po najdlhšom chode.",
-              "serves": "Ďalšie miestnosti, ktoré toto zariadenie obsluhuje (potrubná jednotka, spoločná čistička): beží pre tú, ktorá to najviac potrebuje."
+              "serves": "Ďalšie miestnosti, ktoré toto zariadenie obsluhuje (potrubná jednotka, spoločná čistička): beží pre tú, ktorá to najviac potrebuje.",
+              "mode": "Iba chladenie, iba kúrenie (reverzibilná jednotka) alebo oboje: kúrenie vo vykurovacej sezóne, chladenie zvyšok roka.",
+              "schedule": "Pomocník rozvrhu (alebo ľubovoľná entita zap./vyp.): zapnutý = komfort. Údaje časového úseku môžu nastaviť teplotu a režim (`cool` alebo `heat`). Prázdne: stále komfort.",
+              "eco_setpoint": "Teplota chladenia v režime eko (mimo rozvrhu, nikto doma, prázdna izba): prahy spustenia a zastavenia sa posúvajú s ňou.",
+              "away": "Kým nikto nie je doma. Prázdne: ako obvykle.",
+              "vacant_after": "Eko, keď senzor prítomnosti nikoho nevidel takto dlho. 0: nikdy.",
+              "max_outdoor": "Bez kúrenia, kým je vonku aspoň takto teplo. Prázdne: nikdy."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Čistí: vzduch je znečistený",
     "reason_shower": "Zosilnené po sprche",
     "reason_drying": "Odvlhčuje: v miestnosti je vlhko",
+    "reason_cool_comfort": "Chladí: komfort, {setpoint} °C",
+    "reason_cool_eco": "Chladí: eko, {setpoint} °C",
     "reason_heat_comfort": "Komfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Ochrana pred mrazom",

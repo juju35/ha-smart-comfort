@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.5.0 - 2026-12-20
+
+### Features
+- **Air conditioners — program** ([#190](https://github.com/juju35/ha-smart-comfort/issues/190)): by time slots and by presence, cooling or heating. `mode` (`cool`, `heat` for a reversible unit, or `both`: heat in the heating season, cool the rest of the year); `schedule` (a `schedule` helper: on = comfort) and `schedule_off` (`eco` or `off`); `eco_setpoint` (27 °C: the cooling thresholds move with it), `heat_comfort` / `heat_eco` (21 / 18 °C); `away` (`eco` or `off` while nobody is home); `presence` and `vacant_after` (eco once the room has been empty 30 minutes); `max_outdoor` (no heating from 16 °C outdoors). A schedule slot's data (`temperature`, `mode`) is used while it is on. Heating starts early for the next comfort slot (learnt warm-up rate), follows the expensive hours, and only backs the room's heaters up (from 1 °C below its setpoint). Without a program, nothing changes. In the panel: a **Program** block on the air conditioner and in **Settings → Device control → Air conditioners**; the device shows *Cooling: eco · 27 °C*, *Heating: comfort · 21 °C*.
+
 ## 4.4.0 - 2026-12-20
 
 ### Features

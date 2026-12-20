@@ -430,6 +430,21 @@ Cools above a temperature once the windows have been closed a while, off below a
 | `min_outdoor` | 18 °C | No cooling while it is cooler than this outside. Empty: no limit |
 | `wait_covers` | 15 min | Wait this long for the covers closed for the sun before cooling. 0: don't wait |
 
+**Program** ([#190](https://github.com/juju35/ha-smart-comfort/issues/190)): by time slots and by presence, cooling or heating (a reversible unit). Without one, it cools as above all the time. In the panel: the **Program** block of the device (and of **Settings → Device control → Air conditioners** for every one).
+
+| Option | Default | Description |
+|---|---|---|
+| `mode` | `cool` | `cool`, `heat` (a reversible unit) or `both`: heat in the heating season, cool the rest of the year |
+| `schedule` | none | A `schedule` helper (or any on/off entity): on = comfort. Empty: comfort all the time. A slot's data (`temperature`, `mode`: `cool` or `heat`) is used while it is on |
+| `schedule_off` | `eco` | Outside the schedule's slots: `eco` or `off` |
+| `eco_setpoint` | 27 °C | Cooling setpoint at eco; `cool_above` and `off_below` move with it (23 / 21 → 28 / 26 °C) |
+| `heat_comfort` / `heat_eco` | 21 / 18 °C | Heating setpoints at comfort and eco (lowered in the expensive hours, like the heaters) |
+| `away` | none | While nobody is home: `eco` or `off`. Empty: as usual |
+| `presence` / `vacant_after` | none / 30 min | A presence sensor of the room: eco once it has seen nobody this long |
+| `max_outdoor` | 16 °C | No heating while it is at least this warm outdoors. Empty: never |
+
+In a room with heaters, a reversible air conditioner only heats as a backup: from 1 °C below its setpoint until it reaches it. Heating for the next comfort slot starts early, from the room's learnt warm-up rate (2 hours at most). Quote `off` in YAML (`schedule_off: "off"`), or leave it bare: both are read as off.
+
 </details>
 
 <details>

@@ -146,7 +146,22 @@ def _opt(key: str, value: Any) -> vol.Optional:
 
 
 # Device settings the options flow doesn't show (air conditioners, fans): left as they are when it saves.
-PANEL_ONLY_FIELDS = (k.CONF_WAIT_COVERS, k.CONF_MAX_RUNTIME, k.CONF_REST_TIME)
+PANEL_ONLY_FIELDS = (
+    k.CONF_WAIT_COVERS,
+    k.CONF_MAX_RUNTIME,
+    k.CONF_REST_TIME,
+    # The air conditioners' program (#190).
+    k.CONF_MODE,
+    k.CONF_SCHEDULE,
+    k.CONF_SCHEDULE_OFF,
+    k.CONF_ECO_SETPOINT,
+    k.CONF_HEAT_COMFORT,
+    k.CONF_HEAT_ECO,
+    k.CONF_AWAY,
+    k.CONF_PRESENCE,
+    k.CONF_VACANT_AFTER,
+    k.CONF_MAX_OUTDOOR,
+)
 # Control settings the options flow doesn't show: left as they are when it saves.
 PANEL_ONLY = frozenset(
     {

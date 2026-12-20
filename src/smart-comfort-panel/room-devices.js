@@ -59,7 +59,7 @@ export class SmartComfortPanelRoomDevices {
           if (!value.entity_id) delete room.climate;
           else room.climate = this._store(value);
         },
-        (value) => this._climateSchema(value.entity_id)
+        (value) => this._climateSchema(value.entity_id, { ...defaults, ...value })
       );
       line.append(
         form,
@@ -317,12 +317,43 @@ export class SmartComfortPanelRoomDevices {
     return [{ name: "entity_id", selector: typeof picker === "string" ? entity(picker) : picker }, ...(entityId ? [...essentials, this._advanced(more)] : [])];
   }
 
-  _climateSchema(entityId) {
+  /** Cool, heat or both, and eco or off outside the schedule (or while nobody is home), as buttons (#190). */
+  _acChoice(values) {
+    return { select: { mode: "list", options: values.map((value) => ({ value, label: this._label("control", `ac_${value}`, "climate") })) } };
+  }
+
+  /** The air conditioner's thresholds and setpoints, then its program (#190): `value` with its defaults, for the
+   *  fields shown only when they apply (heat setpoints for heat or both, outside the schedule with a schedule). */
+  _climateProgram(value = {}) {
+    const heats = ["heat", "both"].includes(value.mode);
+    const sp = num("°C", { step: 0.5 });
+    // The program in its own block, folded: an air conditioner without one looks as it always did.
+    const program = {
+      type: "expandable",
+      name: "",
+      flatten: true,
+      title: this._t("ac_program"),
+      icon: "mdi:calendar-clock",
+      schema: [
+        { name: "mode", selector: this._acChoice(["cool", "heat", "both"]) },
+        { name: "schedule", selector: pick("schedule") },
+        ...(value.schedule ? [{ name: "schedule_off", selector: this._acChoice(["eco", "off"]) }] : []),
+        { name: "eco_setpoint", selector: sp },
+        ...(heats ? [pair([{ name: "heat_comfort", selector: sp }, { name: "heat_eco", selector: sp }])] : []),
+        { name: "away", selector: { select: { mode: "dropdown", options: ["eco", "off"].map((v) => ({ value: v, label: this._label("control", `ac_${v}`, "climate") })) } } },
+        pair([{ name: "presence", selector: pick("occupancy") }, { name: "vacant_after", selector: minutes() }]),
+        ...(heats ? [{ name: "max_outdoor", selector: num("°C") }] : []),
+      ],
+    };
+    return [pair([{ name: "cool_above", selector: num("°C") }, { name: "off_below", selector: num("°C") }]), { name: "setpoint", selector: sp }, program];
+  }
+
+  _climateSchema(entityId, value = {}) {
     const fanModes = this._attr(entityId, "fan_modes");
     return this._deviceSchema(
       "climate",
       entityId,
-      [pair([{ name: "cool_above", selector: num("°C") }, { name: "off_below", selector: num("°C") }]), { name: "setpoint", selector: num("°C", { step: 0.5 }) }],
+      this._climateProgram(value),
       [
         { name: "fan_mode", selector: this._choice(fanModes) },
         { name: "night_fan_mode", selector: this._choice(fanModes) },

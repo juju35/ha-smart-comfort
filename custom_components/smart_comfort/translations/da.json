@@ -199,14 +199,35 @@
               "wait_covers": "Vent på skodderne (min)",
               "max_runtime": "Længste drift (min)",
               "rest_time": "Pause (min)",
-              "serves": "Betjener også"
+              "serves": "Betjener også",
+              "mode": "Tilstand",
+              "ac_cool": "Køl",
+              "ac_heat": "Varme",
+              "ac_both": "Begge",
+              "ac_eco": "Eco",
+              "ac_off": "Slukket",
+              "eco_setpoint": "Eco-setpunkt (køl)",
+              "heat_comfort": "Varmesetpunkt",
+              "heat_eco": "Eco-setpunkt (varme)",
+              "schedule": "Tidsplan",
+              "schedule_off": "Uden for tidsplanen",
+              "away": "Ingen hjemme",
+              "presence": "Tilstedeværelsessensor",
+              "vacant_after": "Rummet tomt i (min)",
+              "max_outdoor": "Ingen varme fra (ude)"
             },
             "data_description": {
               "min_outdoor": "Ingen køling, så længe det er køligere udenfor: åbn hellere vinduerne. Tom: altid.",
               "wait_covers": "Før start mod varmen ventes så længe efter, at rummets skodder lukkede for solen. 0: vent ikke.",
               "max_runtime": "Efter at have kørt så længe i træk på Smart Comforts kommando slukker den for at holde pause. 0: ingen grænse.",
               "rest_time": "Hvor længe den forbliver slukket efter sin længste drift.",
-              "serves": "Andre rum, som denne enhed betjener (et kanalanlæg, en fælles luftrenser): den kører for det rum, der har mest brug for den."
+              "serves": "Andre rum, som denne enhed betjener (et kanalanlæg, en fælles luftrenser): den kører for det rum, der har mest brug for den.",
+              "mode": "Kun køl, kun varme (en reversibel enhed) eller begge: varme i fyringssæsonen, køl resten af året.",
+              "schedule": "En tidsplan-hjælper (eller en tænd/sluk-entitet): tændt = komfort. Et tidsrums data kan sætte en temperatur og en tilstand (`cool` eller `heat`). Tom: komfort hele tiden.",
+              "eco_setpoint": "Kølesetpunktet ved eco (uden for tidsplanen, ingen hjemme, tomt rum): start- og stoptærsklerne flytter med.",
+              "away": "Mens ingen er hjemme. Tom: som normalt.",
+              "vacant_after": "Eco når tilstedeværelsessensoren ikke har set nogen så længe. 0: aldrig.",
+              "max_outdoor": "Ingen varme, så længe det er mindst så varmt udenfor. Tom: aldrig."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Renser: luften er forurenet",
     "reason_shower": "Forstærket efter et bad",
     "reason_drying": "Affugter: rummet er fugtigt",
+    "reason_cool_comfort": "Køler: komfort, {setpoint} °C",
+    "reason_cool_eco": "Køler: eco, {setpoint} °C",
     "reason_heat_comfort": "Komfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Frostbeskyttelse",

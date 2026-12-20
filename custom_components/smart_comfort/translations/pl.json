@@ -199,14 +199,35 @@
               "wait_covers": "Czekaj na rolety (min)",
               "max_runtime": "Najdłuższa praca (min)",
               "rest_time": "Przerwa (min)",
-              "serves": "Obsługuje też"
+              "serves": "Obsługuje też",
+              "mode": "Tryb",
+              "ac_cool": "Chłodzenie",
+              "ac_heat": "Grzanie",
+              "ac_both": "Oba",
+              "ac_eco": "Eko",
+              "ac_off": "Wył.",
+              "eco_setpoint": "Nastawa eko (chłodzenie)",
+              "heat_comfort": "Nastawa grzania",
+              "heat_eco": "Nastawa eko (grzanie)",
+              "schedule": "Harmonogram",
+              "schedule_off": "Poza harmonogramem",
+              "away": "Nikogo w domu",
+              "presence": "Czujnik obecności",
+              "vacant_after": "Pokój pusty od (min)",
+              "max_outdoor": "Bez grzania od (na zewnątrz)"
             },
             "data_description": {
               "min_outdoor": "Bez chłodzenia, dopóki na zewnątrz jest chłodniej: otwórz raczej okna. Puste: zawsze.",
               "wait_covers": "Przed włączeniem z powodu upału odczekaj tyle po zamknięciu rolet pokoju przed słońcem. 0: nie czekaj.",
               "max_runtime": "Po pracy tak długo bez przerwy na polecenie Smart Comfort wyłącza się na przerwę. 0: bez limitu.",
               "rest_time": "Jak długo pozostaje wyłączone po najdłuższej pracy.",
-              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje."
+              "serves": "Inne pomieszczenia obsługiwane przez to urządzenie (jednostka kanałowa, wspólny oczyszczacz): pracuje dla tego, które najbardziej tego potrzebuje.",
+              "mode": "Tylko chłodzenie, tylko grzanie (urządzenie odwracalne) lub oba: grzanie w sezonie grzewczym, chłodzenie przez resztę roku.",
+              "schedule": "Pomocnik harmonogramu (lub dowolna encja wł./wył.): włączony = komfort. Dane przedziału mogą ustawić temperaturę i tryb (`cool` lub `heat`). Puste: zawsze komfort.",
+              "eco_setpoint": "Nastawa chłodzenia w trybie eko (poza harmonogramem, nikogo w domu, pusty pokój): progi startu i zatrzymania przesuwają się razem z nią.",
+              "away": "Gdy nikogo nie ma w domu. Puste: jak zwykle.",
+              "vacant_after": "Eko, gdy czujnik obecności nikogo nie widzi od tego czasu. 0: nigdy.",
+              "max_outdoor": "Bez grzania, dopóki na zewnątrz jest co najmniej tak ciepło. Puste: nigdy."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Oczyszcza: powietrze jest zanieczyszczone",
     "reason_shower": "Wzmocnione po prysznicu",
     "reason_drying": "Osusza: w pomieszczeniu jest wilgotno",
+    "reason_cool_comfort": "Chłodzenie: komfort, {setpoint} °C",
+    "reason_cool_eco": "Chłodzenie: eko, {setpoint} °C",
     "reason_heat_comfort": "Komfort, {setpoint} °C",
     "reason_heat_eco": "Eko, {setpoint} °C",
     "reason_heat_frost": "Ochrona przed mrozem",

@@ -199,14 +199,35 @@
               "wait_covers": "Sačekaj roletne (min)",
               "max_runtime": "Najduži rad (min)",
               "rest_time": "Odmor (min)",
-              "serves": "Opslužuje i"
+              "serves": "Opslužuje i",
+              "mode": "Režim",
+              "ac_cool": "Hlađenje",
+              "ac_heat": "Grejanje",
+              "ac_both": "Oba",
+              "ac_eco": "Eko",
+              "ac_off": "Isključeno",
+              "eco_setpoint": "Eko zadata (hlađenje)",
+              "heat_comfort": "Zadata za grejanje",
+              "heat_eco": "Eko zadata (grejanje)",
+              "schedule": "Raspored",
+              "schedule_off": "Van rasporeda",
+              "away": "Niko nije kod kuće",
+              "presence": "Senzor prisustva",
+              "vacant_after": "Soba prazna (min)",
+              "max_outdoor": "Bez grejanja od (napolju)"
             },
             "data_description": {
               "min_outdoor": "Bez hlađenja dok je napolju hladnije od ovoga: otvorite prozore. Prazno: uvek.",
               "wait_covers": "Pre pokretanja zbog vrućine, sačekaj toliko pošto se roletne prostorije spuste zbog sunca. 0: ne čekaj.",
               "max_runtime": "Nakon što radi ovako dugo zaredom po komandi Smart Comfort, gasi se radi odmora. 0: bez ograničenja.",
               "rest_time": "Koliko dugo ostaje ugašen nakon najdužeg rada.",
-              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji."
+              "serves": "Druge prostorije koje ovaj uređaj opslužuje (kanalni uređaj, zajednički prečistač): radi za onu kojoj je najpotrebniji.",
+              "mode": "Samo hlađenje, samo grejanje (reverzibilni uređaj) ili oba: grejanje u grejnoj sezoni, hlađenje ostatak godine.",
+              "schedule": "Pomoćnik rasporeda (ili bilo koji on/off entitet): uključen = udobnost. Podaci termina mogu zadati temperaturu i režim (`cool` ili `heat`). Prazno: uvek udobnost.",
+              "eco_setpoint": "Zadata hlađenja u eko režimu (van rasporeda, niko kod kuće, prazna soba): pragovi početka i zaustavljanja se pomeraju s njom.",
+              "away": "Dok niko nije kod kuće. Prazno: kao obično.",
+              "vacant_after": "Eko kada senzor prisustva toliko dugo nikoga ne vidi. 0: nikad.",
+              "max_outdoor": "Bez grejanja dok je napolju bar ovoliko toplo. Prazno: nikad."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Prečišćava: vazduh je zagađen",
     "reason_shower": "Pojačano posle tuširanja",
     "reason_drying": "Suši: prostorija je vlažna",
+    "reason_cool_comfort": "Hlađenje: udobnost, {setpoint} °C",
+    "reason_cool_eco": "Hlađenje: eko, {setpoint} °C",
     "reason_heat_comfort": "Udobno, {setpoint} °C",
     "reason_heat_eco": "Štednja, {setpoint} °C",
     "reason_heat_frost": "Zaštita od mraza",

@@ -34,6 +34,8 @@ _BY_TARGET = {
     "central_on": "central_on",
 }
 _HEAT_MODES = {"comfort", "eco", "frost", "frost_open", "away", "off"}
+# An air conditioner's program (#190): "cool:<level>[_night]:<setpoint>".
+_COOL_LEVELS = {"comfort", "eco"}
 
 FALLBACK = {
     "reason_cooling": "Cooling: the room is too warm",
@@ -44,6 +46,8 @@ FALLBACK = {
     "reason_purify": "Purifying: the air is polluted",
     "reason_shower": "Boosted after a shower",
     "reason_drying": "Drying: the room is damp",
+    "reason_cool_comfort": "Cooling: comfort, {setpoint} °C",
+    "reason_cool_eco": "Cooling: eco, {setpoint} °C",
     "reason_heat_comfort": "Comfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Frost protection",
@@ -88,6 +92,12 @@ def reason(
         mode = parts[1] if len(parts) > 1 and parts[1] in _HEAT_MODES else "off"
         setpoint = parts[2] if len(parts) > 2 else None
         return f"heat_{mode}", {"setpoint": setpoint}
+    if target.startswith("cool:"):
+        parts = target.split(":")
+        level = parts[1].removesuffix("_night") if len(parts) > 1 else ""
+        if level in _COOL_LEVELS:
+            return f"cool_{level}", {"setpoint": parts[2] if len(parts) > 2 else None}
+        return "cooling", {}
     return _BY_TARGET.get(target, "idle"), {}
 
 

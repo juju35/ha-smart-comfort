@@ -70,6 +70,22 @@ rooms:
         night_preset: Sleep         # this device only
 ```
 
+## An air conditioner on a program
+
+```yaml
+rooms:
+  - name: Living room
+    climate:
+      entity_id: climate.living_room_ac
+      mode: both                       # heats in the heating season, cools the rest of the year
+      schedule: schedule.living_room   # on: comfort
+      schedule_off: eco                # or "off"
+      away: "off"                      # nobody home
+      presence: binary_sensor.living_room_presence
+```
+
+Quote `"off"`: bare, YAML reads it as false (Smart Comfort reads that as off too). The options are in [Devices](devices.md#a-program-time-slots-presence-cooling-or-heating).
+
 ## Seasonal targets
 
 Off by default. Turned on, too cold and too hot follow the season and each room's `type` (`living_space`, `bedroom`, `bathroom`, `annex`); change only the values you want:

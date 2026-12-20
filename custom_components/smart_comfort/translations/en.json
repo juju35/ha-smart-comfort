@@ -199,14 +199,35 @@
               "wait_covers": "Wait for the covers (min)",
               "max_runtime": "Longest run (min)",
               "rest_time": "Rest (min)",
-              "serves": "Also serves"
+              "serves": "Also serves",
+              "mode": "Mode",
+              "ac_cool": "Cool",
+              "ac_heat": "Heat",
+              "ac_both": "Both",
+              "ac_eco": "Eco",
+              "ac_off": "Off",
+              "eco_setpoint": "Eco setpoint (cooling)",
+              "heat_comfort": "Heating setpoint",
+              "heat_eco": "Eco setpoint (heating)",
+              "schedule": "Schedule",
+              "schedule_off": "Outside the schedule",
+              "away": "Nobody home",
+              "presence": "Presence sensor",
+              "vacant_after": "Room empty for (min)",
+              "max_outdoor": "No heating from (outdoors)"
             },
             "data_description": {
               "min_outdoor": "No cooling while it is cooler than this outdoors: open the windows instead. Empty: always.",
               "wait_covers": "Before starting for the heat, wait this long after the room's covers closed for the sun. 0: don't wait.",
               "max_runtime": "After running this long in a row on Smart Comfort's command, it goes off for its rest. 0: no limit.",
               "rest_time": "How long it stays off after its longest run.",
-              "serves": "Other rooms this device serves (a ducted unit, a shared purifier): it runs for the one that needs it most."
+              "serves": "Other rooms this device serves (a ducted unit, a shared purifier): it runs for the one that needs it most.",
+              "mode": "Cool only, heat only (a reversible unit), or both: heat in the heating season, cool the rest of the year.",
+              "schedule": "A schedule helper (or any on/off entity): on = comfort. A slot's data can set a temperature and a mode (`cool` or `heat`). Empty: comfort all the time.",
+              "eco_setpoint": "The cooling setpoint at eco (outside the schedule, nobody home, an empty room): the start and stop thresholds move with it.",
+              "away": "While nobody is home. Empty: as usual.",
+              "vacant_after": "Eco once the presence sensor has seen nobody for this long. 0: never.",
+              "max_outdoor": "No heating while it is at least this warm outdoors. Empty: never."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Purifying: the air is polluted",
     "reason_shower": "Boosted after a shower",
     "reason_drying": "Drying: the room is damp",
+    "reason_cool_comfort": "Cooling: comfort, {setpoint} °C",
+    "reason_cool_eco": "Cooling: eco, {setpoint} °C",
     "reason_heat_comfort": "Comfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Frost protection",

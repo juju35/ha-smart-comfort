@@ -199,14 +199,35 @@
               "wait_covers": "Várjon a redőnyökre (min)",
               "max_runtime": "Leghosszabb működés (min)",
               "rest_time": "Pihenő (min)",
-              "serves": "Ezeket is szolgálja"
+              "serves": "Ezeket is szolgálja",
+              "mode": "Mód",
+              "ac_cool": "Hűtés",
+              "ac_heat": "Fűtés",
+              "ac_both": "Mindkettő",
+              "ac_eco": "Eco",
+              "ac_off": "Ki",
+              "eco_setpoint": "Eco alapjel (hűtés)",
+              "heat_comfort": "Fűtési alapjel",
+              "heat_eco": "Eco alapjel (fűtés)",
+              "schedule": "Ütemezés",
+              "schedule_off": "Ütemezésen kívül",
+              "away": "Senki sincs otthon",
+              "presence": "Jelenlétérzékelő",
+              "vacant_after": "Üres a szoba (perc)",
+              "max_outdoor": "Nincs fűtés ettől (kint)"
             },
             "data_description": {
               "min_outdoor": "Nincs hűtés, amíg kint hűvösebb ennél: inkább nyissa ki az ablakot. Üres: mindig.",
               "wait_covers": "Mielőtt a hőség miatt elindulna, ennyit vár, miután a szoba redőnyei leereszkedtek a nap miatt. 0: nem vár.",
               "max_runtime": "Ha ennyi ideig egyfolytában működött a Smart Comfort parancsára, pihenőre kikapcsol. 0: nincs korlát.",
               "rest_time": "Mennyi ideig marad kikapcsolva a leghosszabb működése után.",
-              "serves": "További helyiségek, amelyeket ez az eszköz szolgál (légcsatornás egység, közös légtisztító): annak működik, amelyiknek a legnagyobb szüksége van rá."
+              "serves": "További helyiségek, amelyeket ez az eszköz szolgál (légcsatornás egység, közös légtisztító): annak működik, amelyiknek a legnagyobb szüksége van rá.",
+              "mode": "Csak hűtés, csak fűtés (reverzibilis készülék) vagy mindkettő: fűtés a fűtési szezonban, hűtés az év többi részében.",
+              "schedule": "Ütemezés-segéd (vagy bármely be/ki entitás): bekapcsolva = komfort. Egy idősáv adatai megadhatnak hőmérsékletet és módot (`cool` vagy `heat`). Üres: mindig komfort.",
+              "eco_setpoint": "A hűtési alapjel eco módban (ütemezésen kívül, senki sincs otthon, üres szoba): az indítási és leállítási küszöbök vele együtt mozognak.",
+              "away": "Amíg senki sincs otthon. Üres: a szokásos.",
+              "vacant_after": "Eco, ha a jelenlétérzékelő ennyi ideje nem látott senkit. 0: soha.",
+              "max_outdoor": "Nincs fűtés, amíg kint legalább ilyen meleg van. Üres: soha."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Tisztít: a levegő szennyezett",
     "reason_shower": "Erősítve zuhanyzás után",
     "reason_drying": "Párátlanít: a helyiség nyirkos",
+    "reason_cool_comfort": "Hűt: komfort, {setpoint} °C",
+    "reason_cool_eco": "Hűt: eco, {setpoint} °C",
     "reason_heat_comfort": "Komfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Fagyvédelem",

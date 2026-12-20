@@ -199,14 +199,35 @@
               "wait_covers": "Esperar pelos estores (min)",
               "max_runtime": "Funcionamento máximo (min)",
               "rest_time": "Pausa (min)",
-              "serves": "Também serve"
+              "serves": "Também serve",
+              "mode": "Modo",
+              "ac_cool": "Frio",
+              "ac_heat": "Calor",
+              "ac_both": "Ambos",
+              "ac_eco": "Eco",
+              "ac_off": "Desligado",
+              "eco_setpoint": "Temperatura eco (frio)",
+              "heat_comfort": "Temperatura de aquecimento",
+              "heat_eco": "Temperatura eco (calor)",
+              "schedule": "Horário",
+              "schedule_off": "Fora do horário",
+              "away": "Ninguém em casa",
+              "presence": "Sensor de presença",
+              "vacant_after": "Divisão vazia há (min)",
+              "max_outdoor": "Sem aquecimento a partir de (exterior)"
             },
             "data_description": {
               "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre.",
               "wait_covers": "Antes de arrancar por causa do calor, esperar este tempo depois de os estores da divisão fecharem por causa do sol. 0: não esperar.",
               "max_runtime": "Depois de funcionar este tempo seguido por ordem do Smart Comfort, desliga-se para a sua pausa. 0: sem limite.",
               "rest_time": "Quanto tempo fica desligado após o funcionamento máximo.",
-              "serves": "Outras divisões que este dispositivo serve (unidade de condutas, purificador partilhado): funciona para a que mais precisa."
+              "serves": "Outras divisões que este dispositivo serve (unidade de condutas, purificador partilhado): funciona para a que mais precisa.",
+              "mode": "Só frio, só calor (um aparelho reversível) ou ambos: calor na época de aquecimento, frio no resto do ano.",
+              "schedule": "Um assistente de horário (ou qualquer entidade on/off): ligado = conforto. Os dados de um período podem definir uma temperatura e um modo (`cool` ou `heat`). Vazio: conforto sempre.",
+              "eco_setpoint": "A temperatura de frio em eco (fora do horário, ninguém em casa, divisão vazia): os limiares de arranque e paragem acompanham-na.",
+              "away": "Enquanto não está ninguém em casa. Vazio: como de costume.",
+              "vacant_after": "Eco quando o sensor de presença não vê ninguém há este tempo. 0: nunca.",
+              "max_outdoor": "Sem aquecimento enquanto estiver pelo menos este calor lá fora. Vazio: nunca."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "A purificar: o ar está poluído",
     "reason_shower": "Reforçado após um duche",
     "reason_drying": "A desumidificar: a divisão está húmida",
+    "reason_cool_comfort": "A arrefecer: conforto, {setpoint} °C",
+    "reason_cool_eco": "A arrefecer: eco, {setpoint} °C",
     "reason_heat_comfort": "Conforto, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Anticongelamento",

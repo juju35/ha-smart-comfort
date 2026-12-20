@@ -199,14 +199,35 @@
               "wait_covers": "Attendre les volets (min)",
               "max_runtime": "Marche maximale (min)",
               "rest_time": "Pause (min)",
-              "serves": "Dessert aussi"
+              "serves": "Dessert aussi",
+              "mode": "Mode",
+              "ac_cool": "Froid",
+              "ac_heat": "Chaud",
+              "ac_both": "Les deux",
+              "ac_eco": "Éco",
+              "ac_off": "Éteint",
+              "eco_setpoint": "Consigne éco (froid)",
+              "heat_comfort": "Consigne de chauffage",
+              "heat_eco": "Consigne éco (chaud)",
+              "schedule": "Planning",
+              "schedule_off": "Hors planning",
+              "away": "Personne à la maison",
+              "presence": "Capteur de présence",
+              "vacant_after": "Pièce vide depuis (min)",
+              "max_outdoor": "Pas de chauffage dès (dehors)"
             },
             "data_description": {
               "min_outdoor": "Pas de climatisation tant qu'il fait plus frais que cela dehors : ouvrez plutôt les fenêtres. Vide : toujours.",
               "wait_covers": "Avant de démarrer pour la chaleur, attendre ce temps après la fermeture des volets de la pièce pour le soleil. 0 : ne pas attendre.",
               "max_runtime": "Après avoir tourné aussi longtemps d'affilée sur ordre de Smart Comfort, il s'arrête pour sa pause. 0 : sans limite.",
               "rest_time": "Combien de temps il reste arrêté après sa marche maximale.",
-              "serves": "Autres pièces que cet appareil dessert (gainable, purificateur partagé) : il tourne pour celle qui en a le plus besoin."
+              "serves": "Autres pièces que cet appareil dessert (gainable, purificateur partagé) : il tourne pour celle qui en a le plus besoin.",
+              "mode": "Froid seul, chaud seul (appareil réversible), ou les deux : chaud pendant la saison de chauffe, froid le reste de l'année.",
+              "schedule": "Un helper planning (ou toute entité on/off) : allumé = confort. Les données d'un créneau peuvent fixer une température et un mode (`cool` ou `heat`). Vide : confort tout le temps.",
+              "eco_setpoint": "La consigne de froid en éco (hors planning, personne à la maison, pièce vide) : les seuils de démarrage et d'arrêt suivent.",
+              "away": "Quand personne n'est à la maison. Vide : comme d'habitude.",
+              "vacant_after": "Éco dès que le capteur de présence n'a vu personne depuis ce temps. 0 : jamais.",
+              "max_outdoor": "Pas de chauffage tant qu'il fait au moins aussi chaud dehors. Vide : jamais."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Purifie : l'air est pollué",
     "reason_shower": "Accéléré après une douche",
     "reason_drying": "Déshumidifie : la pièce est humide",
+    "reason_cool_comfort": "Refroidit : confort, {setpoint} °C",
+    "reason_cool_eco": "Refroidit : éco, {setpoint} °C",
     "reason_heat_comfort": "Confort, {setpoint} °C",
     "reason_heat_eco": "Éco, {setpoint} °C",
     "reason_heat_frost": "Hors-gel",

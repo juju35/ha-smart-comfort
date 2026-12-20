@@ -17,6 +17,9 @@ from typing import Any
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    AC_LEVEL_ECO,
+    AC_LEVEL_OFF,
+    AC_MODE_COOL,
     CONF_AIR_QUALITY,
     CONF_AIRING_WAIT,
     CONF_ALERTS,
@@ -60,6 +63,7 @@ from .const import (
     CONF_DISPLAY_ON,
     CONF_ECO,
     CONF_ECO_PRESET,
+    CONF_ECO_SETPOINT,
     CONF_ENABLED,
     CONF_END,
     CONF_ENTITY_ID,
@@ -79,6 +83,8 @@ from .const import (
     CONF_GLARE,
     CONF_GUEST_MARGIN,
     CONF_HCHO,
+    CONF_HEAT_COMFORT,
+    CONF_HEAT_ECO,
     CONF_HEATING,
     CONF_HEATING_FROM,
     CONF_HEATING_TO,
@@ -210,6 +216,7 @@ from .const import (
     CONF_TVOC,
     CONF_TYPE,
     CONF_URL,
+    CONF_VACANT_AFTER,
     CONF_VACATION,
     CONF_WAIT_COVERS,
     CONF_WARMTH,
@@ -375,6 +382,31 @@ class ClimateDevice:
     serves: tuple[str, ...] = ()
     max_runtime: int = 0
     rest_time: int = 15
+    # Its program (#190): cool, heat or both; comfort in the schedule's slots (no schedule: all the time), schedule_off
+    # (eco or off) outside them, away (None: as usual, eco or off) while nobody is home, eco once `presence` has seen
+    # nobody for vacant_after minutes. Eco cooling: setpoint and thresholds raised to eco_setpoint.
+    mode: str = AC_MODE_COOL
+    schedule: str | None = None
+    schedule_off: str = AC_LEVEL_ECO
+    eco_setpoint: float = 27.0
+    heat_comfort: float = 21.0
+    heat_eco: float = 18.0
+    away: str | None = None
+    presence: str | None = None
+    vacant_after: int = 30
+    # No heating while it is at least this warm outdoors (None: never).
+    max_outdoor: float | None = 16.0
+
+    @property
+    def entities(self) -> tuple[str, ...]:
+        """The entities its program reads (schedule, presence sensor)."""
+        return tuple(e for e in (self.schedule, self.presence) if e)
+
+    def heat_setpoint(self, level: str) -> float:
+        return self.heat_eco if level == AC_LEVEL_ECO else self.heat_comfort
+
+    def cool_setpoint(self, level: str) -> float:
+        return self.eco_setpoint if level == AC_LEVEL_ECO else self.setpoint
 
 
 @dataclass(frozen=True)
@@ -817,6 +849,8 @@ class Room:
             if e
         ]
         heating = [e for h in self.heating for e in h.entities]
+        if self.climate is not None:
+            heating += [e for e in self.climate.entities if e not in heating]
         covers = [e for c in self.covers for e in (*c.entities, *c.openings)]
         return (
             sensors
@@ -1002,6 +1036,16 @@ def _room(
             reset_at=parse_time(c[CONF_RESET_AT]),
             min_outdoor=_float(c.get(CONF_MIN_OUTDOOR)),
             wait_covers=_wait(c[CONF_WAIT_COVERS]),
+            mode=c.get(CONF_MODE) or AC_MODE_COOL,
+            schedule=c.get(CONF_SCHEDULE) or None,
+            schedule_off=AC_LEVEL_OFF if c.get(CONF_SCHEDULE_OFF) in (AC_LEVEL_OFF, False) else AC_LEVEL_ECO,
+            eco_setpoint=float(c[CONF_ECO_SETPOINT]),
+            heat_comfort=float(c[CONF_HEAT_COMFORT]),
+            heat_eco=float(c[CONF_HEAT_ECO]),
+            away=AC_LEVEL_OFF if c.get(CONF_AWAY) is False else c.get(CONF_AWAY) or None,
+            presence=c.get(CONF_PRESENCE) or None,
+            vacant_after=int(c[CONF_VACANT_AFTER] or 0),
+            max_outdoor=_float(c.get(CONF_MAX_OUTDOOR)),
             **_shared(c, own, safety=True),
         )
     fans = []

@@ -238,6 +238,22 @@ CONF_SCHEDULE: Final = "schedule"
 # while its boolean is on).
 CONF_SCHEDULE_OFF: Final = "schedule_off"
 SCHEDULE_OFF_MODES: Final = ("eco", "frost")
+# Air conditioners on a program (#190): cool, heat (a reversible unit) or both (heat in the heating season, cool the
+# rest of the year); comfort in the schedule's slots, eco (or off) outside them, while nobody is home (away) or once
+# the room's presence sensor has seen nobody for vacant_after minutes. Eco: the cooling setpoint and thresholds raised
+# to eco_setpoint, the heating setpoint lowered to heat_eco.
+CONF_ECO_SETPOINT: Final = "eco_setpoint"
+CONF_HEAT_COMFORT: Final = "heat_comfort"
+CONF_HEAT_ECO: Final = "heat_eco"
+CONF_VACANT_AFTER: Final = "vacant_after"
+AC_MODE_COOL: Final = "cool"
+AC_MODE_HEAT: Final = "heat"
+AC_MODE_BOTH: Final = "both"
+AC_MODES: Final = (AC_MODE_COOL, AC_MODE_HEAT, AC_MODE_BOTH)
+AC_LEVEL_COMFORT: Final = "comfort"
+AC_LEVEL_ECO: Final = "eco"
+AC_LEVEL_OFF: Final = "off"
+AC_LOW_LEVELS: Final = (AC_LEVEL_ECO, AC_LEVEL_OFF)
 # Start comfort early, from the room's learnt warm-up rate, at most preheat_max minutes before the schedule.
 CONF_PREHEAT: Final = "preheat"
 CONF_PREHEAT_MAX: Final = "preheat_max"
@@ -673,6 +689,18 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_REST_TIME: 15,
         CONF_DISPLAY: None,
         CONF_RESET_AT: None,
+        # Its program (#190): cool only unless set, no schedule (comfort all the time), nothing changed while away.
+        CONF_MODE: AC_MODE_COOL,
+        CONF_SCHEDULE: None,
+        CONF_SCHEDULE_OFF: AC_LEVEL_ECO,
+        CONF_ECO_SETPOINT: 27.0,
+        CONF_HEAT_COMFORT: 21.0,
+        CONF_HEAT_ECO: 18.0,
+        CONF_AWAY: None,
+        CONF_PRESENCE: None,
+        CONF_VACANT_AFTER: 30,
+        # No heating while it is at least this warm outdoors (heat and both): None, never.
+        CONF_MAX_OUTDOOR: 16.0,
     },
     CONF_FANS: {
         CONF_ON_ABOVE: 23.0,

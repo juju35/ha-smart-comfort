@@ -224,7 +224,7 @@ export function scbMood(alerts, rooms) {
     if (open.some((a) => a.kind === "too_cold" || a.kind === "window_open_cold")) return { scene: "cold", level };
     return { scene: "warn", level };
   }
-  const cooling = rooms.some((r) => Object.values(r.devices || {}).some((d) => ["cool", "cool_night", "on", "on_night"].includes(d?.target)));
+  const cooling = rooms.some((r) => Object.values(r.devices || {}).some((d) => ["cool", "cool_night", "on", "on_night"].includes(d?.target) || String(d?.target || "").startsWith("cool:")));
   return { scene: cooling ? "cool" : "ok", level: "ok" };
 }
 

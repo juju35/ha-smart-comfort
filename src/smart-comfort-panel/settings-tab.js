@@ -153,6 +153,21 @@ export class SmartComfortPanelSettings {
           { name: "off_below", selector: num("°C") },
           { name: "setpoint", selector: num("°C", { step: 0.5 }) },
         ]),
+        // Their program (#190), for every air conditioner; the schedule and the presence sensor are set per device.
+        group("ac_program", "mdi:calendar-clock", [
+          { name: "mode", selector: this._acChoice(["cool", "heat", "both"]) },
+          grid([
+            { name: "eco_setpoint", selector: num("°C", { step: 0.5 }) },
+            { name: "heat_comfort", selector: num("°C", { step: 0.5 }) },
+            { name: "heat_eco", selector: num("°C", { step: 0.5 }) },
+          ]),
+          { name: "schedule_off", selector: this._acChoice(["eco", "off"]) },
+          { name: "away", selector: { select: { mode: "dropdown", options: ["eco", "off"].map((v) => ({ value: v, label: this._label("control", `ac_${v}`, "climate") })) } } },
+          grid([
+            { name: "vacant_after", selector: minutes() },
+            { name: "max_outdoor", selector: num("°C") },
+          ]),
+        ]),
         grid([
           { name: "closed_for", selector: minutes() },
           { name: "off_on_open", selector: minutes() },

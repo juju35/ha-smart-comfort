@@ -199,14 +199,35 @@
               "wait_covers": "Aspetta le tapparelle (min)",
               "max_runtime": "Funzionamento massimo (min)",
               "rest_time": "Pausa (min)",
-              "serves": "Serve anche"
+              "serves": "Serve anche",
+              "mode": "Modalità",
+              "ac_cool": "Freddo",
+              "ac_heat": "Caldo",
+              "ac_both": "Entrambi",
+              "ac_eco": "Eco",
+              "ac_off": "Spento",
+              "eco_setpoint": "Setpoint eco (freddo)",
+              "heat_comfort": "Setpoint di riscaldamento",
+              "heat_eco": "Setpoint eco (caldo)",
+              "schedule": "Orario",
+              "schedule_off": "Fuori orario",
+              "away": "Nessuno in casa",
+              "presence": "Sensore di presenza",
+              "vacant_after": "Stanza vuota da (min)",
+              "max_outdoor": "Niente riscaldamento da (esterno)"
             },
             "data_description": {
               "min_outdoor": "Nessun raffrescamento finché fuori fa più fresco di così: aprire le finestre. Vuoto: sempre.",
               "wait_covers": "Prima di avviarsi per il caldo, aspetta questo tempo dopo la chiusura delle tapparelle della stanza per il sole. 0: non aspettare.",
               "max_runtime": "Dopo aver funzionato così a lungo di seguito su comando di Smart Comfort, si spegne per la sua pausa. 0: nessun limite.",
               "rest_time": "Quanto resta spento dopo il funzionamento massimo.",
-              "serves": "Altre stanze servite da questo dispositivo (canalizzato, purificatore condiviso): funziona per quella che ne ha più bisogno."
+              "serves": "Altre stanze servite da questo dispositivo (canalizzato, purificatore condiviso): funziona per quella che ne ha più bisogno.",
+              "mode": "Solo freddo, solo caldo (un apparecchio reversibile) o entrambi: caldo nella stagione di riscaldamento, freddo il resto dell'anno.",
+              "schedule": "Un helper orario (o qualsiasi entità on/off): acceso = comfort. I dati di una fascia possono fissare una temperatura e una modalità (`cool` o `heat`). Vuoto: sempre comfort.",
+              "eco_setpoint": "Il setpoint di raffreddamento in eco (fuori orario, nessuno in casa, stanza vuota): le soglie di avvio e arresto si spostano con esso.",
+              "away": "Quando nessuno è in casa. Vuoto: come al solito.",
+              "vacant_after": "Eco quando il sensore di presenza non vede nessuno da questo tempo. 0: mai.",
+              "max_outdoor": "Niente riscaldamento finché fuori fa almeno così caldo. Vuoto: mai."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Purifica: l'aria è inquinata",
     "reason_shower": "Potenziato dopo una doccia",
     "reason_drying": "Deumidifica: la stanza è umida",
+    "reason_cool_comfort": "Raffreddamento: comfort, {setpoint} °C",
+    "reason_cool_eco": "Raffreddamento: eco, {setpoint} °C",
     "reason_heat_comfort": "Comfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Antigelo",

@@ -199,14 +199,35 @@
               "wait_covers": "Gaidīt žalūzijas (min)",
               "max_runtime": "Ilgākā darbība (min)",
               "rest_time": "Atpūta (min)",
-              "serves": "Apkalpo arī"
+              "serves": "Apkalpo arī",
+              "mode": "Režīms",
+              "ac_cool": "Dzesēšana",
+              "ac_heat": "Apsilde",
+              "ac_both": "Abi",
+              "ac_eco": "Eko",
+              "ac_off": "Izslēgts",
+              "eco_setpoint": "Eko iestatījums (dzesēšana)",
+              "heat_comfort": "Apsildes iestatījums",
+              "heat_eco": "Eko iestatījums (apsilde)",
+              "schedule": "Grafiks",
+              "schedule_off": "Ārpus grafika",
+              "away": "Neviena nav mājās",
+              "presence": "Klātbūtnes sensors",
+              "vacant_after": "Telpa tukša (min)",
+              "max_outdoor": "Bez apsildes no (ārā)"
             },
             "data_description": {
               "min_outdoor": "Bez dzesēšanas, kamēr ārā ir vēsāks: labāk atveriet logus. Tukšs: vienmēr.",
               "wait_covers": "Pirms ieslēgšanās karstuma dēļ gaidīt tik ilgi pēc tam, kad telpas žalūzijas aizvērās saules dēļ. 0: negaidīt.",
               "max_runtime": "Pēc tik ilgas nepārtrauktas darbības pēc Smart Comfort komandas tā izslēdzas atpūtai. 0: bez ierobežojuma.",
               "rest_time": "Cik ilgi tā paliek izslēgta pēc ilgākās darbības.",
-              "serves": "Citas telpas, ko šī ierīce apkalpo (kanālu iekārta, kopīgs attīrītājs): tā darbojas tai, kurai tas visvairāk vajadzīgs."
+              "serves": "Citas telpas, ko šī ierīce apkalpo (kanālu iekārta, kopīgs attīrītājs): tā darbojas tai, kurai tas visvairāk vajadzīgs.",
+              "mode": "Tikai dzesēšana, tikai apsilde (reversīva iekārta) vai abi: apsilde apkures sezonā, dzesēšana pārējā gada laikā.",
+              "schedule": "Grafika palīgs (vai jebkura ieslēgšanas/izslēgšanas vienība): ieslēgts = komforts. Laika posma dati var iestatīt temperatūru un režīmu (`cool` vai `heat`). Tukšs: vienmēr komforts.",
+              "eco_setpoint": "Dzesēšanas iestatījums eko režīmā (ārpus grafika, neviena nav mājās, tukša telpa): ieslēgšanas un izslēgšanas sliekšņi pārvietojas līdzi.",
+              "away": "Kamēr neviena nav mājās. Tukšs: kā parasti.",
+              "vacant_after": "Eko, tiklīdz klātbūtnes sensors tik ilgi nevienu nav redzējis. 0: nekad.",
+              "max_outdoor": "Bez apsildes, kamēr ārā ir vismaz tik silts. Tukšs: nekad."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Attīra: gaiss ir piesārņots",
     "reason_shower": "Pastiprināts pēc dušas",
     "reason_drying": "Žāvē: telpa ir mitra",
+    "reason_cool_comfort": "Dzesē: komforts, {setpoint} °C",
+    "reason_cool_eco": "Dzesē: eko, {setpoint} °C",
     "reason_heat_comfort": "Komforts, {setpoint} °C",
     "reason_heat_eco": "Eko, {setpoint} °C",
     "reason_heat_frost": "Aizsardzība pret salu",

@@ -199,14 +199,35 @@
               "wait_covers": "Auf die Rollläden warten (min)",
               "max_runtime": "Längste Laufzeit (min)",
               "rest_time": "Pause (min)",
-              "serves": "Versorgt auch"
+              "serves": "Versorgt auch",
+              "mode": "Modus",
+              "ac_cool": "Kühlen",
+              "ac_heat": "Heizen",
+              "ac_both": "Beides",
+              "ac_eco": "Eco",
+              "ac_off": "Aus",
+              "eco_setpoint": "Eco-Sollwert (Kühlen)",
+              "heat_comfort": "Heiz-Sollwert",
+              "heat_eco": "Eco-Sollwert (Heizen)",
+              "schedule": "Zeitplan",
+              "schedule_off": "Außerhalb des Zeitplans",
+              "away": "Niemand zu Hause",
+              "presence": "Anwesenheitssensor",
+              "vacant_after": "Raum leer seit (min)",
+              "max_outdoor": "Kein Heizen ab (außen)"
             },
             "data_description": {
               "min_outdoor": "Keine Kühlung, solange es draußen kühler ist: lieber die Fenster öffnen. Leer: immer.",
               "wait_covers": "Vor dem Start gegen die Hitze so lange warten, nachdem die Rollläden des Raums wegen der Sonne geschlossen wurden. 0: nicht warten.",
               "max_runtime": "Nachdem es so lange am Stück auf Befehl von Smart Comfort gelaufen ist, geht es in seine Pause. 0: keine Grenze.",
               "rest_time": "Wie lange es nach seiner längsten Laufzeit aus bleibt.",
-              "serves": "Weitere Räume, die dieses Gerät versorgt (Kanalgerät, gemeinsamer Luftreiniger): es läuft für den, der es am meisten braucht."
+              "serves": "Weitere Räume, die dieses Gerät versorgt (Kanalgerät, gemeinsamer Luftreiniger): es läuft für den, der es am meisten braucht.",
+              "mode": "Nur kühlen, nur heizen (ein reversibles Gerät) oder beides: heizen in der Heizperiode, kühlen im Rest des Jahres.",
+              "schedule": "Ein Zeitplan-Helfer (oder eine Ein/Aus-Entität): an = Komfort. Die Daten eines Zeitfensters können eine Temperatur und einen Modus (`cool` oder `heat`) setzen. Leer: immer Komfort.",
+              "eco_setpoint": "Der Kühl-Sollwert bei Eco (außerhalb des Zeitplans, niemand zu Hause, leerer Raum): die Start- und Stoppschwellen verschieben sich mit.",
+              "away": "Solange niemand zu Hause ist. Leer: wie sonst.",
+              "vacant_after": "Eco, sobald der Anwesenheitssensor so lange niemanden gesehen hat. 0: nie.",
+              "max_outdoor": "Kein Heizen, solange es draußen mindestens so warm ist. Leer: nie."
             }
           },
           "fans": {
@@ -955,6 +976,8 @@
     "reason_purify": "Reinigt: die Luft ist belastet",
     "reason_shower": "Verstärkt nach dem Duschen",
     "reason_drying": "Entfeuchtet: der Raum ist feucht",
+    "reason_cool_comfort": "Kühlt: Komfort, {setpoint} °C",
+    "reason_cool_eco": "Kühlt: Eco, {setpoint} °C",
     "reason_heat_comfort": "Komfort, {setpoint} °C",
     "reason_heat_eco": "Eco, {setpoint} °C",
     "reason_heat_frost": "Frostschutz",
