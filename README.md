@@ -111,8 +111,8 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
 | **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
 | **Schedule** | Quiet hours, quiet night, quiet morning, expensive hours and window boost on one 24-hour line; the week from the forecast |
-| **YAML** | The configuration as YAML, with a **Copy** button |
-| **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
+| **YAML** | The whole `smart_comfort.yaml`, edited and saved right there (checked first, `.bak` kept); without the file, the configuration as YAML to copy |
+| **Settings** | One setting per row: the configuration source, notifications, briefing and tariff, device defaults, adaptive lighting, dashboards |
 
 Nothing is applied before **Save** (or dropped with **Discard**). Each tab has its own address, e.g. `/smart-comfort/rooms`. **Hide the top bar** (`hide_header`) hides the panel's banner, the tabs staying.
 
@@ -187,7 +187,7 @@ Names are recognised in English, French, German, Spanish, Italian, Dutch, Portug
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-file.png" alt="The configuration source card: smart_comfort.yaml, included files, editing and monitoring switches" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-file-dark.png" alt="The configuration source card, dark mode" width="698"> |
 
-| The YAML tab with `smart_comfort.yaml` | Dark mode |
+| The YAML tab with `smart_comfort.yaml`, edited in place | Dark mode |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml-file.png" alt="The YAML tab showing the content of smart_comfort.yaml" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml-file-dark.png" alt="The YAML tab with smart_comfort.yaml, dark mode" width="698"> |
 

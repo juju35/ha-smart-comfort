@@ -29,78 +29,143 @@ export async function scCopyText(text, root) {
   }
 }
 
-// Top-level options new in 4.0, tagged in the outline.
-const YAML_NEW_KEYS = new Set([
-  "critical_reminders",
-  "flood_guard_count",
-  "flood_guard_minutes",
-  "household_min_rooms",
-  "vacation",
-  "guest_margin",
-  "briefing_time",
-  "briefing_detail",
-  "forecast",
-  "day_cutoffs",
-  "tariff",
-  "tariff_tomorrow",
-  "tariff_expensive",
-  "tariff_reduce",
-  "tariff_cool_offset",
-  "precool_margin",
-]);
-
 export class SmartComfortPanelYaml {
 
   // YAML: the configuration of the integration, as it goes under `smart_comfort:` in configuration.yaml.
 
   _renderYaml(content) {
-    const card = this._card(this._t("yaml_tab"), "mdi:code-braces");
-    // Kept in smart_comfort.yaml: the file as it is (or will be once saved), without the `smart_comfort:` key.
+    // As in House Rules: a bar (where it comes from, what saving does, Copy), then the text. With smart_comfort.yaml,
+    // the whole file as written, edited here (checked before it's written, .bak kept, applied at once); without it,
+    // the configuration as it goes under smart_comfort: in configuration.yaml, to copy.
     const file = this._config.file;
-    const text = file ? `${toYaml(this._draft || {}, "")}\n` : `smart_comfort:\n${toYaml(this._draft || {}, "  ")}\n`;
-    let help = file ? this._t("yaml_help_file", { file: file.name }) : this._t(this._dirty ? "yaml_help_unsaved" : "yaml_help");
-    if (file && this._dirty) help += ` · ${this._t("unsaved")}`;
-    card.append(this._el("div", "help", help));
-    const pre = this._el("pre", "yaml", text);
+    // Read again once the file changed (edited elsewhere, or saved from the panel), unless being edited here.
+    const seen = this._yamlText;
+    if (seen && seen.text === seen.original && !seen.conflict && seen.seen !== file?.mtime) this._yamlText = null;
+    const y = this._yamlText;
+    if (file && !y) {
+      this._loadYamlText();
+      content.append(this._el("div", "empty", "…"));
+      return;
+    }
+    const text = file ? y.text : `smart_comfort:\n${toYaml(this._draft || {}, "  ")}\n`;
+    const dirty = !!file && y.text !== y.original;
+    const stack = this._el("div", "ystack");
+    const bar = this._el("div", "srcbar ybar");
+    let help;
+    if (file) help = this._t("yaml_file_help", { path: y.path || `/config/${file.name}` });
+    else help = this._t(this._config.yaml ? "yaml" : this._dirty ? "yaml_help_unsaved" : "yaml_help");
+    // Without the file: kept by Home Assistant, or by configuration.yaml (smart_comfort:), reloaded from there.
+    const source = file ? "YAML" : this._config.yaml ? "configuration.yaml" : this._t("yaml_ui");
+    bar.append(this._el("span", `spill${file ? "" : " grey"}`, source), this._el("div", "grow shelp", help));
+    const area = document.createElement("textarea");
     const copy = this._button(this._t("yaml_copy"), async () => {
       try {
-        await scCopyText(text, this.shadowRoot);
+        await scCopyText(area.value, this.shadowRoot);
         copy.textContent = this._t("yaml_copied");
       } catch (_err) {
-        // Neither the Clipboard API nor the fallback could copy: the YAML is selected, to copy by hand.
-        const range = document.createRange();
-        range.selectNodeContents(pre);
-        const selection = this.shadowRoot.getSelection?.() || window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
+        area.select(); // Neither the Clipboard API nor the fallback could copy: selected, to copy by hand.
       }
     });
-    card.append(copy, pre);
-    // The outline: each top-level key (and how many items a list holds), the keys new in 4.0 tagged; a click scrolls
-    // the YAML to it.
-    const outline = this._card(this._t("yaml_outline"), "mdi:file-tree-outline");
-    const lines = text.split("\n");
-    const indent = file ? "" : "  ";
-    for (const [key, value] of Object.entries(this._draft || {})) {
-      const row = this._el("button", "yaml-key");
-      row.type = "button";
-      row.append(this._el("code", "", key));
-      if (Array.isArray(value)) row.append(this._el("span", "muted", ` · ${value.length}`));
-      if (YAML_NEW_KEYS.has(key)) row.append(this._el("span", "rhold boost", this._t("yaml_new")));
-      row.addEventListener("click", () => {
-        const at = lines.findIndex((l) => l.startsWith(`${indent}${key}:`));
-        if (at >= 0) pre.scrollTop = (at / lines.length) * pre.scrollHeight;
-      });
-      outline.append(row);
+    bar.append(copy);
+    if (!file && this._config.yaml) {
+      const reload = this._button(this._t("yaml_reload"), () => this._reloadYaml());
+      reload.disabled = !!this._reloadingYaml;
+      bar.append(reload);
     }
-    const grid = this._el("div", "actb");
-    grid.append(card, outline);
-    content.append(grid);
+    if (!file) bar.append(this._button(this._t("src_create", { file: "smart_comfort.yaml" }), () => this._createFile(), "primary"));
+    stack.append(bar);
+    if (file && y.includes) stack.append(this._el("div", "ynote", this._t("yaml_includes")));
+    // The panel's own unsaved changes would be written over by the file: saved or dropped first.
+    const blocked = !!file && this._dirty;
+    if (blocked) stack.append(this._el("div", "ynote", this._t("yaml_panel_unsaved")));
+    if (y?.conflict) {
+      const note = this._el("div", "ynote bad", this._t("yaml_conflict"));
+      const acts = this._el("div", "filters");
+      acts.append(
+        this._button(this._t("yaml_take"), () => {
+          this._yamlText = { ...y, text: y.conflict.text, original: y.conflict.text, hash: y.conflict.hash, conflict: null, error: null };
+          this._renderTab();
+        }),
+        this._button(this._t("yaml_overwrite"), () => this._saveYamlText(y.conflict.hash), "primary")
+      );
+      note.append(acts);
+      stack.append(note);
+    }
+    if (y?.error) stack.append(this._el("div", "ynote bad", y.error));
+    area.className = "yfile";
+    area.spellcheck = false;
+    area.value = text;
+    area.readOnly = !file || blocked || !!y?.failed;
+    area.setAttribute("aria-label", "YAML");
+    area.rows = Math.min(40, Math.max(12, text.split("\n").length + 1));
+    area.addEventListener("input", () => {
+      const was = y.text !== y.original;
+      y.text = area.value;
+      if (was !== (y.text !== y.original)) this._renderYamlBar(stack, y);
+    });
+    stack.append(area);
+    if (file) this._renderYamlBar(stack, y, dirty);
+    content.append(stack);
+  }
+
+  /** The save bar of the YAML tab, while the text differs from the file: Revert, Save. */
+  _renderYamlBar(stack, y, dirty = y.text !== y.original) {
+    stack._ysave?.remove();
+    stack._ysave = null;
+    if (!dirty) return;
+    const bar = (stack._ysave = this._el("div", "ysave"));
+    bar.append(
+      this._el("span", "grow shelp", this._t("unsaved")),
+      this._button(this._t("discard"), () => {
+        y.text = y.original;
+        y.error = null;
+        this._renderTab();
+      }),
+      this._button(this._t("save"), () => this._saveYamlText(y.hash), "primary")
+    );
+    stack.append(bar);
+  }
+
+  async _loadYamlText() {
+    if (this._loadingYaml) return;
+    this._loadingYaml = true;
+    const seen = this._config?.file?.mtime;
+    try {
+      const res = await this._hass.callWS({ type: `${DOMAIN}/yaml/get` });
+      // The file gone meanwhile: shown failed (not asked again in a loop), until the panel reloads.
+      this._yamlText = res.mode === "yaml" ? { ...res, original: res.text, seen } : { text: "", original: "", seen, failed: true, error: "smart_comfort.yaml?" };
+    } catch (err) {
+      this._yamlText = { text: "", original: "", seen, failed: true, error: err?.message || String(err) };
+    }
+    this._loadingYaml = false;
+    if (this._tab === "yaml_tab") this._renderTab();
+  }
+
+  /** Writes the whole file; a conflict (changed meanwhile) or an invalid file is shown, nothing written. */
+  async _saveYamlText(hash) {
+    const y = this._yamlText;
+    try {
+      const res = await this._hass.callWS({ type: `${DOMAIN}/yaml/save`, text: y.text, hash });
+      if (res.result === "conflict") {
+        y.conflict = { text: res.text, hash: res.hash };
+      } else if (res.result === "invalid") {
+        y.error = this._t("yaml_invalid", { error: res.error });
+        y.conflict = null;
+      } else {
+        this._yamlText = null;
+        this._message = { type: "info", text: this._t("saved") };
+        await this._reload();
+        return;
+      }
+    } catch (err) {
+      y.error = err?.message || String(err);
+    }
+    this._renderTab();
   }
 
   /** Settings: smart_comfort.yaml, kept in sync both ways (or how to start it). */
   _sourceCard() {
-    const card = this._card(this._t("src_title"), "mdi:file-sync-outline");
+    const card = this._hcard(this._t("src_title"), "mdi:file-code-outline");
     card.classList.add("source");
     const file = this._config.file;
     const name = file?.name || "smart_comfort.yaml";
@@ -113,13 +178,16 @@ export class SmartComfortPanelYaml {
       card.append(row);
       return card;
     }
-    const head = this._el("div", "sfile");
-    head.append(this._el("span", "pill info", "YAML"), this._el("code", "", `/config/${name}`));
+    const head = this._el("div", "srcbar");
+    head.append(this._el("span", "spill", "YAML"), this._el("code", "grow", `/config/${name}`));
     const time = file.mtime ? new Date(file.mtime * 1000).toLocaleTimeString(this._hass.language, { hour: "2-digit", minute: "2-digit" }) : "—";
     const rooms = (this._config.options.rooms || []).length;
     const status = file.invalid ? this._t("src_status_invalid", { time, error: file.invalid }) : this._t("src_status", { time, rooms });
     head.append(this._el("span", `sstatus${file.invalid ? " bad" : ""}`, status));
-    const reload = this._button(this._t("src_reload"), () => this._reloadYaml());
+    const reload = this._button(this._t("src_reload"), () => this._reloadYaml(), "small");
+    const icon = document.createElement("ha-icon");
+    icon.icon = "mdi:refresh";
+    reload.prepend(icon);
     reload.disabled = !!this._reloadingYaml;
     head.append(reload);
     card.append(head);

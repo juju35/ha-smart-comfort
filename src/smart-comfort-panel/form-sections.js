@@ -11,8 +11,114 @@ export class SmartComfortPanelSections {
     return this._labels?.[`component.${DOMAIN}.options.step.${step}.sections.${section}.name`] || section;
   }
 
-  /** A form of top-level options: only what differs from the defaults is stored. */
-  _topForm(schema) {
+  /** A card as in House Rules' settings: a tinted round icon and a bold title. */
+  _hcard(title, icon) {
+    const card = this._el("div", "card hcard");
+    const head = this._el("div", "hhead");
+    const badge = this._el("span", "hicon");
+    const i = document.createElement("ha-icon");
+    i.icon = icon;
+    badge.append(i);
+    head.append(badge, this._el("div", "httl", title));
+    card.append(head);
+    return card;
+  }
+
+  /** One setting on a row: its label and help on the left, its control on the right. */
+  _settingRow(label, help, control) {
+    const row = this._el("div", "srow");
+    const text = this._el("div", "stext");
+    text.append(this._el("div", "sname", label));
+    if (help) text.append(this._el("div", "shelp", help));
+    const ctl = this._el("div", "sctl");
+    ctl.append(control);
+    row.append(text, ctl);
+    return row;
+  }
+
+  /** A schema as rows, as in House Rules' settings: each field a row with its selector, the fields of a grid one row
+   *  each; an expandable a folded group of rows, its values under its name unless `flatten` (as in ha-form). */
+  _rows(schema, data, onChange, label, helper) {
+    const box = this._el("div", "srows");
+    let state = JSON.parse(JSON.stringify(data || {}));
+    const read = (path, name) => path.reduce((o, key) => o?.[key], state)?.[name];
+    const write = (path, name, value) => {
+      state = JSON.parse(JSON.stringify(state));
+      let o = state;
+      for (const key of path) o = o[key] = { ...(o[key] || {}) };
+      if (value === undefined) delete o[name];
+      else o[name] = value;
+      onChange(state);
+      this._changed();
+    };
+    this._openGroups ||= new Set();
+    const rowsOf = (fields, path, parent) => {
+      for (const f of fields) {
+        if (f.type === "grid") {
+          rowsOf(f.schema, path, parent);
+        } else if (f.type === "expandable") {
+          const title = label(f);
+          const group = document.createElement("details");
+          group.className = "sgroup";
+          group.open = this._openGroups.has(title);
+          group.addEventListener("toggle", () => (group.open ? this._openGroups.add(title) : this._openGroups.delete(title)));
+          const summary = document.createElement("summary");
+          if (f.icon) {
+            const i = document.createElement("ha-icon");
+            i.icon = f.icon;
+            summary.append(i);
+          }
+          summary.append(this._el("span", "", title));
+          const inner = this._el("div", "sgroup-body");
+          rowsOf(f.schema, f.flatten || !f.name ? path : [...path, f.name], inner);
+          group.append(summary, inner);
+          parent.append(group);
+        } else {
+          const selector = document.createElement("ha-selector");
+          selector.hass = this._hass;
+          selector.selector = f.selector;
+          selector.value = read(path, f.name);
+          selector.required = false;
+          selector.addEventListener("value-changed", (ev) => {
+            ev.stopPropagation();
+            selector.value = ev.detail.value;
+            write(path, f.name, ev.detail.value);
+          });
+          this._forms.push(selector);
+          parent.append(this._settingRow(label(f), helper?.(f), selector));
+        }
+      }
+    };
+    rowsOf(schema, [], box);
+    return box;
+  }
+
+  /** A section of the options (control, lighting) as rows: redrawn when its schema depends on a value that changed
+   *  (the lighting's warmth). */
+  _sectionForm(section, schemaFor, label, helper) {
+    const holder = this._el("div", "srows-holder");
+    const draw = (data) => {
+      const schema = schemaFor(data);
+      const keys = schemaKeys(schema).join();
+      holder.replaceChildren(
+        this._rows(
+          schema,
+          data,
+          (value) => {
+            this._setSection(section, value);
+            if (schemaKeys(schemaFor(value)).join() !== keys) draw(value);
+          },
+          label,
+          helper
+        )
+      );
+    };
+    draw(merged(this._config.defaults[section], this._draft[section] || {}));
+    return holder;
+  }
+
+  /** A form of top-level options: only what differs from the defaults is stored. `rows`: as rows (_rows). */
+  _topForm(schema, rows = false) {
     const defaults = this._config.defaults.general;
     const keys = schemaKeys(schema);
     const own = Object.fromEntries(keys.filter((k) => k in this._draft).map((k) => [k, this._draft[k]]));
@@ -21,7 +127,8 @@ export class SmartComfortPanelSections {
     for (const f of this._flatFields(schema)) {
       if (f.selector?.entity?.multiple && typeof data[f.name] === "string") data[f.name] = [data[f.name]];
     }
-    return this._form(
+    return (rows ? this._rows : this._form).call(
+      this,
       schema,
       data,
       (value) => {
@@ -42,20 +149,7 @@ export class SmartComfortPanelSections {
     else delete this._draft[section];
   }
 
-  _sectionForm(section, schemaFor, label, helper) {
-    const data = merged(this._config.defaults[section], this._draft[section] || {});
-    const form = this._form(
-      schemaFor(data),
-      data,
-      (value) => {
-        this._setSection(section, value);
-        form.schema = schemaFor(value);
-      },
-      label,
-      helper
-    );
-    return form;
-  }
+
 
   /** A row that opens and closes its content (sections of a room, alert kinds). */
   _section(parent, key, icon, title, summary, build) {

@@ -304,3 +304,54 @@ test("room sheet: what each device does now and why", () => {
   p._roomNow(body, { devices: { "climate.ac": { reason: "Cooling: the room is too warm" }, "fan.x": {}, "cover.y": { reason: "Closed for the sun" } } });
   assert.deepEqual(body.all((e) => e.className === "active-row").map((e) => e.textContent), ["ACCooling: the room is too warm"]);
 });
+
+test("settings rows: a row per field, grids unfolded, a section's values under its name", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  p._forms = [];
+  p._changed = () => {};
+  let out;
+  const schema = [
+    { name: "enabled", selector: { boolean: {} } },
+    { type: "grid", name: "", schema: [{ name: "a", selector: { number: {} } }, { name: "b", selector: { number: {} } }] },
+    { type: "expandable", name: "climate", title: "Air conditioners", schema: [{ name: "cool_above", selector: { number: {} } }] },
+    { type: "expandable", name: "", flatten: true, title: "Advanced", schema: [{ name: "url", selector: { text: {} } }] },
+  ];
+  const box = p._rows(schema, { enabled: true, climate: { cool_above: 26 } }, (v) => (out = v), (f) => f.title || f.name, () => "help");
+  const rows = box.all((e) => e.className === "srow");
+  assert.deepEqual(rows.map((r) => r.children[0].children[0].textContent), ["enabled", "a", "b", "cool_above", "url"]);
+  assert.equal(box.all((e) => e.className === "sgroup").length, 2);
+  const selectors = box.all((e) => e.tagName === "HA-SELECTOR");
+  assert.equal(selectors[3].value, 26);
+  selectors[3].listeners["value-changed"]({ stopPropagation() {}, detail: { value: 27 } });
+  assert.deepEqual(JSON.parse(JSON.stringify(out)), { enabled: true, climate: { cool_above: 27 } });
+  selectors[4].listeners["value-changed"]({ stopPropagation() {}, detail: { value: "/x" } });
+  assert.equal(out.url, "/x", "flattened: at the top level");
+  assert.equal(p._forms.length, 5, "their hass kept up to date");
+});
+
+test("yaml tab: the whole file editable, a save bar once changed", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  p._config = { file: { name: "smart_comfort.yaml", mtime: 1 }, options: {} };
+  p._draft = {};
+  p._yamlText = { text: "digest_window: 5\n", original: "digest_window: 5\n", hash: "h", path: "/config/smart_comfort.yaml", seen: 1 };
+  p.shadowRoot = {};
+  const content = new El("div");
+  p._renderYaml(content);
+  const area = content.all((e) => e.tagName === "TEXTAREA")[0];
+  assert.equal(area.value, "digest_window: 5\n");
+  assert.equal(area.readOnly, false);
+  assert.match(content.all((e) => e.className === "grow shelp")[0].textContent, /The whole \/config\/smart_comfort\.yaml/);
+  assert.equal(content.all((e) => e.className === "ysave").length, 0);
+  // The stack's save bar: added once the text differs from the file.
+  const stack = content.children[0];
+  area.value = "digest_window: 8\n";
+  area.listeners.input();
+  assert.equal(stack.all((e) => e.className === "ysave").length, 1);
+  // Unsaved panel changes: read only, they would be lost.
+  p._draft = { digest_window: 9 };
+  const again = new El("div");
+  p._renderYaml(again);
+  assert.equal(again.all((e) => e.tagName === "TEXTAREA")[0].readOnly, true);
+});

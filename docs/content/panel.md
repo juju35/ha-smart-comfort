@@ -43,7 +43,7 @@ Your daily view, in two columns (one on a narrow screen).
 - **Devices in action**: every device Smart Comfort is running, with its reason ("Cooling: the room is too warm"); under it the switches: notifications, device control (its menu turns off one family only), central heating (amber with the number of rooms calling for heat; a click shows the switch), adaptive lighting and simulation.
 - **Last notification** and **Suggestions**.
 
-With YAML or a configuration file, a **YAML · synced** badge in the top bar replaces the banner that was on every tab; a click reloads it. The YAML tab keeps the banner with its details.
+With YAML or a configuration file, a **YAML · synced** badge in the top bar replaces the banner that was on every tab; a click reloads it. The YAML tab says where the configuration is kept in its bar.
 
 > [!EXAMPLE]
 > The score reads 70 for four living spaces: the office is too cold (**+18 pts**) and the bedroom's windows should be closed (**+2 pts**). Click **Heat 1 h** on the office's line: the heating goes to comfort at once, and the office tile shows *Boost · 60 min*.
@@ -136,8 +136,11 @@ All the time windows on one 24-hour line, with the time now, grouped: **quiet** 
 
 ## YAML
 
-Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue. Beside it, the **outline** lists the top-level keys (how many rooms, places…), tags those new in 4.0, and scrolls the YAML to the one you click.
+A bar says where the configuration is kept, with a **Copy** button, then the YAML itself. With `smart_comfort.yaml`, it's the whole file as written (comments included), and you edit it right there: **Save** checks it, keeps a `.bak` copy and applies it at once; **Discard** drops your edits (see [YAML](yaml.md)). Without the file, it's what goes under `smart_comfort:` in `configuration.yaml` (only what differs from the defaults), to copy or to share in an issue, with **Create smart_comfort.yaml**.
 
 ## Settings
 
-A menu on the left (above on a narrow screen) jumps to each card. Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
+One card per subject, each setting on a row: what it does on the left, its value on the right. The **configuration source** (the `smart_comfort.yaml` file, its path, when it changed and **Reload**, see [YAML](yaml.md)), notifications (where, presence, grouping, reminders), the morning briefing and tariff, the default behaviour of each device family (one folded group per family, and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting and the dashboards.
+
+> [!EXAMPLE]
+> To be told sooner of alerts that come in a burst, find **Digest window** in **Notifications** and lower it to 2: one grouped notification after 2 minutes instead of 5.

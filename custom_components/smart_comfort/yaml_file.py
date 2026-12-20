@@ -12,6 +12,7 @@ An empty file is filled with the options in use. An invalid file is left alone (
 
 from __future__ import annotations
 
+import hashlib
 import io
 import itertools
 import logging
@@ -125,6 +126,34 @@ class ConfigFile:
             return Read("invalid", error=str(err), included=included)
         return Read("ok", options=dict(options), included=included)
 
+    def _text(self) -> tuple[str, str]:
+        """The file as written and its hash (to tell a change made meanwhile)."""
+        text = self.path.read_text(encoding="utf-8")
+        return text, text_hash(text)
+
+    def _check_text(self, text: str) -> str | None:
+        """What is wrong with `text` as the file (read as it would be, with its includes and secrets), None if valid."""
+        check = self.path.with_name(f".{self.path.name}.check")
+        try:
+            write_utf8_file_atomic(str(check), text)
+            raw = load_yaml(check, Secrets(Path(self.hass.config.config_dir))) if text.strip() else None
+            if isinstance(raw, dict) and list(raw) == [k.DOMAIN]:
+                raw = raw[k.DOMAIN]
+            options = OPTIONS(raw or {})
+            if problem := check_rooms(options):
+                return problem
+        except HomeAssistantError as err:
+            return str(err).replace(str(check), self.path.name)
+        except vol.Invalid as err:
+            return str(err)
+        finally:
+            check.unlink(missing_ok=True)
+        return None
+
+    def _save_text(self, text: str) -> None:
+        shutil.copy2(self.path, self.path.with_name(f"{self.path.name}.bak"))
+        write_utf8_file_atomic(str(self.path), text)
+
     def _write(self, old: dict[str, Any] | None, new: dict[str, Any]) -> float | None:
         Writer().write(self.path, old or {}, new)
         self.included = _included(self.path)
@@ -178,6 +207,26 @@ class ConfigFile:
             return False
         self.synced = dict(options)
         return True
+
+    async def async_text(self) -> dict[str, Any] | None:
+        """The whole file for the panel's YAML tab: its text and hash; None without a file."""
+        if not self.active:
+            return None
+        text, digest = await self.hass.async_add_executor_job(self._text)
+        return {"text": text, "hash": digest, "includes": bool(self.included)}
+
+    async def async_save_text(self, text: str, digest: str) -> dict[str, Any]:
+        """Write the whole file from the panel: refused if it changed since read (`conflict`, with what it is now) or
+        if invalid (`invalid`, with why). The previous version kept as .bak; applied right after by the caller."""
+        if not self.active:
+            return {"result": "missing"}
+        current, now = await self.hass.async_add_executor_job(self._text)
+        if now != digest:
+            return {"result": "conflict", "text": current, "hash": now}
+        if (problem := await self.hass.async_add_executor_job(self._check_text, text)) is not None:
+            return {"result": "invalid", "error": problem}
+        await self.hass.async_add_executor_job(self._save_text, text)
+        return {"result": "ok", "hash": text_hash(text)}
 
     def info(self) -> dict[str, Any] | None:
         """For the panel."""
@@ -327,6 +376,10 @@ class Writer:
                 path, n = folder / f"{slugify(str(key))}_{n}.yaml", n + 1
             self.texts[path] = ""
             self.docs[path] = plain([item] if merge else item)
+
+
+def text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def guess_indents(text: str) -> tuple[int, int, int]:

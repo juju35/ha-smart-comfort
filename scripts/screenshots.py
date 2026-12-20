@@ -89,6 +89,8 @@ COMMON = {
 
 # Material Design Icons paths used by the panel, the form fields and the sidebar (from @mdi/js 7.4.47).
 ICONS = {
+    "file-code-outline": "M14 2H6C4.89 2 4 2.9 4 4V20C4 21.11 4.89 22 6 22H18C19.11 22 20 21.11 20 20V8L14 2M18 20H6V4H13V9H18V20M9.54 15.65L11.63 17.74L10.35 19L7 15.65L10.35 12.3L11.63 13.56L9.54 15.65M17 15.65L13.65 19L12.38 17.74L14.47 15.65L12.38 13.56L13.65 12.3L17 15.65Z",
+    "refresh": "M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z",
     "cash-clock": "M17.5 16.82L19.94 18.23L19.19 19.53L16 17.69V14H17.5V16.82M24 17C24 20.87 20.87 24 17 24S10 20.87 10 17C10 16.66 10.03 16.33 10.08 16H2V4H20V10.68C22.36 11.81 24 14.21 24 17M10.68 14C10.86 13.64 11.05 13.3 11.28 12.97C11.19 13 11.1 13 11 13C9.34 13 8 11.66 8 10S9.34 7 11 7 14 8.34 14 10C14 10.25 13.96 10.5 13.9 10.73C14.84 10.27 15.89 10 17 10C17.34 10 17.67 10.03 18 10.08V8C16.9 8 16 7.11 16 6H6C6 7.11 5.11 8 4 8V12C5.11 12 6 12.9 6 14H10.68M22 17C22 14.24 19.76 12 17 12S12 14.24 12 17 14.24 22 17 22 22 19.76 22 17Z",
     "white-balance-sunny": "M3.55 19.09L4.96 20.5L6.76 18.71L5.34 17.29M12 6C8.69 6 6 8.69 6 12S8.69 18 12 18 18 15.31 18 12C18 8.68 15.31 6 12 6M20 13H23V11H20M17.24 18.71L19.04 20.5L20.45 19.09L18.66 17.29M20.45 5L19.04 3.6L17.24 5.39L18.66 6.81M13 1H11V4H13M6.76 5.39L4.96 3.6L3.55 5L5.34 6.81L6.76 5.39M1 13H4V11H1M13 20H11V23H13",
     "solar-power-variant": "M3.33 16H11V13H4L3.33 16M13 16H20.67L20 13H13V16M21.11 18H13V22H22L21.11 18M2 22H11V18H2.89L2 22M11 8H13V11H11V8M15.76 7.21L17.18 5.79L19.3 7.91L17.89 9.33L15.76 7.21M4.71 7.91L6.83 5.79L8.24 7.21L6.12 9.33L4.71 7.91M3 2H6V4H3V2M18 2H21V4H18V2M12 7C14.76 7 17 4.76 17 2H7C7 4.76 9.24 7 12 7Z",
@@ -378,6 +380,21 @@ customElements.define("ha-form", class extends HTMLElement {
     const area = areaId ? this._hass.areas?.[areaId]?.name : "";
     const second = area ? `<span class="small">${esc(area)}</span>` : "";
     return `<div class="field"><span class="icon">${svg(icon)}</span><div class="text"><span class="name">${esc(name)}</span>${second}</div><span class="end">${svg("close", 20)}${svg("menu-down")}</span></div>`;
+  }
+});
+
+// One selector without its label (the settings rows): drawn as ha-form draws the field, a boolean as its switch alone.
+customElements.define("ha-selector", class extends customElements.get("ha-form") {
+  set selector(v) { this._sel = v; this._queue(); }
+  set value(v) { this._value = v; this._queue(); }
+  set required(_v) {}
+  _render() {
+    if (!this._sel) return;
+    this._label = () => "";
+    const html = this._sel.boolean
+      ? `<div style="display:flex;justify-content:flex-end"><span class="switch${this._value ? " on" : ""}"></span></div>`
+      : this._field({ name: "v", selector: this._sel }, { v: this._value });
+    this.shadowRoot.innerHTML = `<style>${FORM_STYLE}</style>${html}`;
   }
 });
 """
@@ -934,6 +951,7 @@ def mock(options, status):
         "status": status,
         "discover": {"options": DISCOVERED, "report": REPORT},
         "activity": ACTIVITY,
+        "yaml_text": YAML_TEXT,
         "translations": {
             "options": flatten(TRANSLATIONS["options"], f"component.{DOMAIN}.options"),
             "selector": flatten(TRANSLATIONS["selector"], f"component.{DOMAIN}.selector"),
@@ -957,6 +975,8 @@ MOUNT = """async ([data, tab, dark]) => {
             if (msg.type === "frontend/get_translations") return { resources: data.translations[msg.category] };
             if (msg.type === "smart_comfort/config") return structuredClone(data.config);
             if (msg.type === "smart_comfort/discover") return structuredClone(data.discover);
+            if (msg.type === "smart_comfort/yaml/get")
+                return data.config.file ? { mode: "yaml", path: "/config/smart_comfort.yaml", text: data.yaml_text, hash: "0", includes: true } : { mode: "storage" };
             throw new Error(`unexpected ${msg.type}`);
         },
         connection: {
@@ -1001,6 +1021,22 @@ SCROLL = """([selector, text]) => {
 }"""
 
 # Each state of the README: the saved options or none, the tab, the clicks after loading, the page height.
+# smart_comfort.yaml as written by hand (the YAML tab shows the whole file).
+YAML_TEXT = """# Smart Comfort — edited here, in the panel, or both.
+quiet_start: "22:30:00"
+quiet_end: "07:00:00"
+digest_window: 5
+briefing_time: "07:00:00"
+tariff: sensor.electricity_tariff
+control:
+  climate:
+    cool_above: 26  # a bit warmer than the default
+rooms: !include_dir_merge_list comfort_rooms
+outdoors:
+  - name: Terrace
+    temperature: sensor.terrace_temperature
+"""
+
 FILE = {
     "name": "smart_comfort.yaml",
     "mtime": 1795131840,

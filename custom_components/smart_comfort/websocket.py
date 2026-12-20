@@ -71,6 +71,8 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_activity)
     websocket_api.async_register_command(hass, ws_header)
     websocket_api.async_register_command(hass, ws_suggestion)
+    websocket_api.async_register_command(hass, ws_yaml_get)
+    websocket_api.async_register_command(hass, ws_yaml_save)
 
 
 @websocket_api.require_admin
@@ -267,3 +269,40 @@ async def ws_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveCon
         return
     done = await entry.runtime_data.async_suggestion(msg["suggestion"], msg["accept"])
     connection.send_result(msg["id"], {"done": done})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): f"{k.DOMAIN}/yaml/get"})
+@websocket_api.async_response
+async def ws_yaml_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """The whole smart_comfort.yaml for the YAML tab (`mode` yaml), or `mode` storage without the file."""
+    file = hass.data.get(k.DOMAIN, {}).get("file")
+    found = await file.async_text() if file is not None else None
+    if found is None:
+        connection.send_result(msg["id"], {"mode": "storage"})
+        return
+    connection.send_result(msg["id"], {"mode": "yaml", "path": f"/config/{file.path.name}", **found})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): f"{k.DOMAIN}/yaml/save", vol.Required("text"): str, vol.Required("hash"): str}
+)
+@websocket_api.async_response
+async def ws_yaml_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Write the whole file from the YAML tab, then apply it at once (as the file watch would). `result`: ok (with
+    the new `hash`), conflict (the file changed since read: its `text` and `hash` now) or invalid (with `error`)."""
+    from . import _async_sync_file  # noqa: PLC0415 - the integration imports this module
+
+    file = hass.data.get(k.DOMAIN, {}).get("file")
+    if file is None:
+        connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
+        return
+    done = await file.async_save_text(msg["text"], msg["hash"])
+    if done["result"] == "missing":
+        connection.send_error(msg["id"], "not_found", f"{file.path.name} doesn't exist")
+        return
+    # conflict (with the file as it is now) and invalid (with why) are results: the panel shows them by the text.
+    if done["result"] == "ok":
+        await _async_sync_file(hass, file, force=True)
+    connection.send_result(msg["id"], done)

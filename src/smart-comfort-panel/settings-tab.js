@@ -11,16 +11,17 @@ export class SmartComfortPanelSettings {
   // Settings: notifications, device control, adaptive lighting.
 
   _renderSettings(target) {
-    // The cards in a column, with a menu of their sections beside it (above it on a narrow screen).
+    // The cards one under the other, each setting on a row (as in House Rules' settings).
     const content = this._el("div", "setb-col");
     content.append(this._sourceCard());
     const notify = Object.keys(this._hass.services.notify || {})
       .filter((n) => !["send_message", "persistent_notification"].includes(n))
       .map((n) => `notify.${n}`);
     const current = this._draft.notify || [];
-    const notifications = this._card(this._t("notifications"), "mdi:bell-cog-outline");
+    const notifications = this._hcard(this._t("notifications"), "mdi:bell-cog-outline");
     notifications.append(
-      this._topForm([
+      this._topForm(
+        [
         {
           name: "notify",
           selector: {
@@ -45,14 +46,17 @@ export class SmartComfortPanelSettings {
           { name: "url", selector: text },
           { name: "tag", selector: text },
         ]),
-      ])
+        ],
+        true
+      )
     );
     content.append(notifications);
 
     // The morning briefing (its time, detail and forecast) and the electricity tariff (expensive hours, pre-cooling).
-    const briefing = this._card(this._t("briefing"), "mdi:weather-partly-cloudy");
+    const briefing = this._hcard(this._t("briefing"), "mdi:weather-partly-cloudy");
     briefing.append(
-      this._topForm([
+      this._topForm(
+        [
         { name: "briefing_time", selector: time },
         {
           name: "briefing_detail",
@@ -66,12 +70,16 @@ export class SmartComfortPanelSettings {
         { name: "tariff_expensive", selector: text },
         { name: "tariff_reduce", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
         { name: "tariff_cool_offset", selector: num("°C", { min: 0, max: 10, step: 0.5 }) },
-      ])
+        ],
+        true
+      )
     );
-    briefing.append(this._button(this._t("send_briefing"), () => this._service("send_briefing")));
+    const send = this._el("div", "srow-acts");
+    send.append(this._button(this._t("send_briefing"), () => this._service("send_briefing")));
+    briefing.append(send);
     content.append(briefing);
 
-    const control = this._card(this._t("control"), "mdi:air-conditioner");
+    const control = this._hcard(this._t("control"), "mdi:air-conditioner");
     control.append(
       this._sectionForm(
         "control",
@@ -82,8 +90,8 @@ export class SmartComfortPanelSettings {
     );
     content.append(control);
 
-    const lighting = this._card(this._t("lighting"), "mdi:lightbulb-auto-outline");
-    lighting.append(this._el("div", "help", this._t("lighting_help")));
+    const lighting = this._hcard(this._t("lighting"), "mdi:lightbulb-auto-outline");
+    lighting.append(this._el("p", "shelp", this._t("lighting_help")));
     lighting.append(
       this._sectionForm(
         "lighting",
@@ -102,31 +110,22 @@ export class SmartComfortPanelSettings {
     content.append(lighting);
 
     // The dashboards' top bar, hidden by smart-comfort-header.js (loaded on every page) for everyone or the non-admins
-    const dashboards = this._card(this._t("dashboards"), "mdi:view-dashboard-outline");
+    const dashboards = this._hcard(this._t("dashboards"), "mdi:view-dashboard-outline");
     dashboards.append(
-      this._topForm([
+      this._topForm(
+        [
         {
           name: "hide_header",
           selector: {
             select: { mode: "dropdown", options: this._options("hide_header", this._config.hide_header_modes || ["off", "everyone", "non_admins"]) },
           },
         },
-      ])
+        ],
+        true
+      )
     );
     content.append(dashboards);
-    const nav = this._el("nav", "setb-nav");
-    nav.setAttribute("aria-label", this._t("settings"));
-    for (const card of content.children) {
-      const title = card.querySelector?.(".card-header")?.textContent || "";
-      if (!title) continue;
-      const b = this._el("button", "setb-link", title);
-      b.type = "button";
-      b.addEventListener("click", () => card.scrollIntoView?.({ behavior: "smooth", block: "start" }));
-      nav.append(b);
-    }
-    const grid = this._el("div", "setb");
-    grid.append(nav, content);
-    target.append(grid);
+    target.append(content);
   }
 
   // Device control.

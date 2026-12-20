@@ -1948,3 +1948,43 @@ async def test_briefing_waits_for_the_quiet_hours_and_skips_away(hass: HomeAssis
     manager.set_household_mode("vacation")
     await manager._briefing_due(at(8, 1) + timedelta(days=1))
     assert len(sent) == 1, "not on vacation"
+
+
+async def test_yaml_tab_reads_and_saves_the_whole_file(hass: HomeAssistant, tmp_path, hass_ws_client) -> None:
+    """The YAML tab: the file as written; saved whole (checked first, .bak kept, applied at once); a change made
+    meanwhile is a conflict; an invalid file is refused, never written."""
+    original = "# My comfort\ndigest_window: 5\n"
+    path = await _file_setup(hass, tmp_path, original)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/get"})
+    got = (await client.receive_json())["result"]
+    assert got["mode"] == "yaml" and got["text"] == original and got["path"] == "/config/smart_comfort.yaml"
+    # Invalid: refused, the file left as it is.
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "digest_window: [\n", "hash": got["hash"]})
+    res = (await client.receive_json())["result"]
+    assert res["result"] == "invalid" and "smart_comfort.yaml" in res["error"] and path.read_text() == original
+    await client.send_json_auto_id(
+        {"type": f"{DOMAIN}/yaml/save", "text": "digest_window: nine\n", "hash": got["hash"]}
+    )
+    assert (await client.receive_json())["result"]["result"] == "invalid"
+    assert not (tmp_path / ".smart_comfort.yaml.check").exists()
+    # Saved: written whole, the previous one in .bak, applied at once.
+    text = "# My comfort\ndigest_window: 8  # longer\n"
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": text, "hash": got["hash"]})
+    res = (await client.receive_json())["result"]
+    await hass.async_block_till_done()
+    assert res["result"] == "ok" and path.read_text() == text
+    assert (tmp_path / "smart_comfort.yaml.bak").read_text() == original
+    assert entry.options == {"digest_window": 8}
+    # Changed meanwhile (the old hash): a conflict, with the file as it is now.
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "digest_window: 2\n", "hash": got["hash"]})
+    res = (await client.receive_json())["result"]
+    assert res["result"] == "conflict" and res["text"] == text and path.read_text() == text
+
+
+async def test_yaml_tab_without_the_file(hass: HomeAssistant, tmp_path, hass_ws_client) -> None:
+    await _file_setup(hass, tmp_path, None, {DOMAIN: {"digest_window": 9}})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/get"})
+    assert (await client.receive_json())["result"] == {"mode": "storage"}

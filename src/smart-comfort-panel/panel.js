@@ -561,13 +561,14 @@ export class SmartComfortPanel extends HTMLElement {
     this._renderHead();
     // The tab's header card: a compact header (the picture is the panel's top bar), then the blocks that open the tab
     // (summary tiles, help, discover); the overview has no header of its own, the top bar is its header.
+    // Settings and YAML have none (as in House Rules): their cards and their file bar open them.
     const top = this._el("div", "card shtop");
-    if (this._tab !== "overview") top.append(scbBanner(this, this._tab, { compact: true }));
+    if (!["overview", "settings", "yaml_tab"].includes(this._tab)) top.append(scbBanner(this, this._tab, { compact: true }));
     content.append(top);
     if (this._conflict) content.append(this._conflictCard());
     // Settings shows the file in its Source card.
     // The YAML banner on the YAML tab only (the top bar's badge stands for it elsewhere), and while a reload says so.
-    const banner = (this._config.file || this._config.yaml) && (this._tab === "yaml_tab" || this._yamlNote);
+    const banner = (this._config.file || this._config.yaml) && this._yamlNote;
     if (banner) content.append(this._yamlBanner());
     render();
     const body = this._el("div", "shbody");
