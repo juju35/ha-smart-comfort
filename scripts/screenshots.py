@@ -1117,7 +1117,7 @@ SHOTS = [
         "options": SAVED,
         "status": STATUS,
         "tab": "settings",
-        "scroll": (".card-header", "Adaptive lighting"),
+        "scroll": (".httl", "Adaptive lighting"),
         "height": 900,
     },
 ]
