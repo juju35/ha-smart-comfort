@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.2.1 - 2026-12-20
+
+### Fixes
+- **Panel**: the **Settings** tab comes last, after **YAML**.
+
 ## 4.2.0 - 2026-12-19
 
 ### Features

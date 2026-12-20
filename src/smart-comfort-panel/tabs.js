@@ -1,5 +1,5 @@
 // ── Tabs ──
-export const TABS = ["overview", "activity", "rooms", "outdoors", "alerts", "schedule", "settings", "yaml_tab"];
+export const TABS = ["overview", "activity", "rooms", "outdoors", "alerts", "schedule", "yaml_tab", "settings"];
 // Activity tab: its filters (a failed command goes with what it was sent to), the icons of its lines, the lines kept.
 // Covers and the simulated lines are filters of their own: a cover's lines leave the devices', a simulated line stays in
 // its group too.

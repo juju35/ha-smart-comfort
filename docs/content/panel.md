@@ -134,10 +134,10 @@ All the time windows on one 24-hour line, with the time now, grouped: **quiet** 
 
 ![The Schedule tab](shot:panel-schedule|698)
 
-## Settings
-
-A menu on the left (above on a narrow screen) jumps to each card. Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).
-
 ## YAML
 
 Your configuration as YAML, only what differs from the defaults, with a **Copy** button. Handy to keep a copy or to share your setup in an issue. Beside it, the **outline** lists the top-level keys (how many rooms, places…), tags those new in 4.0, and scrolls the YAML to the one you click.
+
+## Settings
+
+A menu on the left (above on a narrow screen) jumps to each card. Notifications (where, presence, grouping, reminders), the default behaviour of each device family (and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting, and the **configuration source** (the `smart_comfort.yaml` file, see [YAML](yaml.md)).

@@ -111,8 +111,8 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
 | **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
 | **Schedule** | Quiet hours, quiet night, quiet morning, expensive hours and window boost on one 24-hour line; the week from the forecast |
-| **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
 | **YAML** | The configuration as YAML, with a **Copy** button |
+| **Settings** | Notifications, device defaults, adaptive lighting, and the YAML file |
 
 Nothing is applied before **Save** (or dropped with **Discard**). Each tab has its own address, e.g. `/smart-comfort/rooms`. **Hide the top bar** (`hide_header`) hides the panel's banner, the tabs staying.
 
