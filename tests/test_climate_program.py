@@ -166,7 +166,7 @@ def test_heat_off_when_a_window_stays_open():
 
 def test_both_heats_in_winter_cools_in_summer():
     c, room = setup(mode="both")
-    assert calls(c.evaluate(T0, NOON, room, ctx(18.0, outdoor=6.0, winter=True), OFF))[0] == (
+    assert calls(c.evaluate(T0, NOON, room, ctx(18.0, outdoor=6.0, heating_season=True), OFF))[0] == (
         AC,
         "climate.set_hvac_mode",
         {"hvac_mode": "heat"},
@@ -204,3 +204,33 @@ def test_reasons_of_the_program_targets():
     assert reason("cool:comfort_night:25") == ("cool_comfort", {"setpoint": "25"})
     assert reason("cool") == ("cooling", {})
     assert render_reason({}, *reason("cool:eco:27")) == "Cooling: eco, 27 °C"
+
+
+def test_both_follows_the_heating_season_not_the_weather():
+    c, room = setup(mode="both")
+    # A cold day in summer (winter for the covers): still the cooling season, no heating.
+    assert c.evaluate(T0, NOON, room, ctx(18.0, outdoor=10.0, winter=True), OFF) == []
+
+
+def test_shared_unit_heats_for_the_coldest_room():
+    from custom_components.smart_comfort.control import neediest
+
+    c, room = setup(mode="heat", schedule=SCHEDULE)
+    own = ctx(21.5, outdoor=4.0, states={SCHEDULE: "on"})
+    shared = neediest(own, [ctx(18.0, outdoor=4.0)])
+    assert shared.temperature == 21.5 and shared.coldest == 18.0
+    # Heating as a backup to radiators would stop at 21 °C for the warm room: the cold one keeps it on.
+    c, room = setup(heating=["climate.radiator"], mode="heat")
+    assert calls(c.evaluate(T0, NOON, room, ctx(21.5, outdoor=4.0), OFF)) == []
+    heats = c._climate_heat(
+        room.climate, neediest(ctx(21.5, outdoor=4.0), [ctx(19.5, outdoor=4.0)]), T0, "comfort", None, True
+    )
+    assert heats[0] == "heat:comfort:21"
+
+
+def test_its_heating_is_learnt_like_the_heaters():
+    c, room = setup(mode="heat")
+    c.targets[AC] = "heat:comfort:21"
+    heating = {AC: DeviceState(on=True, hvac_mode="heat", setpoint=21.0)}
+    assert c.heater_setpoints(room, heating) == [21.0]
+    assert c.heater_setpoints(room, OFF) == []

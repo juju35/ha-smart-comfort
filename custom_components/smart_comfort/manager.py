@@ -33,7 +33,7 @@ from homeassistant.util.unit_conversion import TemperatureConverter
 from .activity import CLEARED, FAILED, MANUAL, NOTIFIED, RESET, Activity
 from .airing import Advice, advise, efficiency
 from .briefing import HOT_DAYS, Day, plan, render_briefing
-from .config import Device, HeatingDevice, Room, Settings, concentration, in_window, slugify
+from .config import Device, HeatingDevice, Room, Settings, concentration, in_window, season_of, slugify
 from .const import (
     AC_MODE_COOL,
     AC_MODE_HEAT,
@@ -1333,7 +1333,7 @@ class SmartComfort:
             for room in self.settings.rooms:
                 readings[room.id], contexts[room.id] = self.reading(room, now)
                 states_by_room[room.id] = self.device_states(room)
-                if room.heating and self.control_enabled and self.families.get("heating", True):
+                if (room.heating or room.climate) and self.control_enabled and self.families.get("heating", True):
                     setpoints = self.controller.heater_setpoints(room, states_by_room[room.id])
                     readings[room.id].heat_setpoint = max(setpoints, default=None)
             self.engine.guests = self.mode() == MODE_GUESTS
@@ -1348,6 +1348,7 @@ class SmartComfort:
             away = self.away()
             stove = self.stove_heating()
             winter, hot_day = self.winter(), self.day is not None and self.day.kind in HOT_DAYS
+            heating_season = season_of(dt_util.as_local(now).date(), *self.settings.heating_dates) == SEASON_HEATING
             if not (self.control_enabled and self.families.get("heating", True)):
                 self.controller.faults.clear()  # Its heaters left alone: no longer Smart Comfort's to judge.
             # Every room's context first: a device serving several rooms is driven by the one that needs it most.
@@ -1367,6 +1368,7 @@ class SmartComfort:
                 ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
                 ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
                 ctx.winter, ctx.hot_day = winter, hot_day
+                ctx.heating_season = heating_season
             for room in self.settings.rooms:
                 if lighting and room.lights:
                     commands += self.lights.evaluate(

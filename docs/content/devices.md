@@ -59,7 +59,7 @@ Each section below follows the same plan: what the device does, an example, and 
 - **Nobody home**: *Eco* or *Off* while nobody is home (empty: as usual).
 - **Presence sensor** of the room: eco once it has seen nobody for **Room empty for** (30 minutes); comfort again as soon as someone is back.
 - **A slot's own setpoint**: in the helper's settings, give a time block additional data, `temperature: 25` (and `mode: heat` or `mode: cool` if you want): Smart Comfort uses it while that slot is on.
-- **Heating** stops while it's at least 16 °C outside (**No heating from (outdoors)**), and when a window stays open. It starts early enough for the next comfort slot, from how fast the room warms up (2 hours at most). In a room with radiators, the air conditioner only helps: from 1 °C below its setpoint until it reaches it.
+- **Heating** stops while it's at least 16 °C outside (**No heating from (outdoors)**), and when a window stays open. It starts early enough for the next comfort slot, from how fast the room warms up (2 hours at most). In a room with radiators, the air conditioner only helps: from 1 °C below its setpoint until it reaches it. *Both* follows the heating season's dates (15 October to 15 April by default, set in the **Alerts** tab under **Seasonal targets (ADEME)**), not the weather of the day. A unit serving several rooms heats for the coldest one (and cools for the warmest).
 
 > [!EXAMPLE]
 > Living room, mode *Both*, schedule on from 17:00 to 23:00, *Eco* outside it, *Off* when nobody is home. July, 15:00, nobody home: off. 17:00 everybody's back, 26 °C: it cools to 22 °C. 23:00: eco, it only cools again above 28 °C. In January, the same schedule heats to 21 °C in the evening and keeps 18 °C at night.

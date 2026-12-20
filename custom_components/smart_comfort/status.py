@@ -66,7 +66,7 @@ def comfort_gap(
         reading, states = manager.current(room)
     alerting = {ep.kind for ep in manager.engine.episodes.values() if ep.active and ep.room == room.id}
     penalty = 0
-    setpoints = manager.controller.heater_setpoints(room, states) if room.heating else []
+    setpoints = manager.controller.heater_setpoints(room, states) if room.heating or room.climate else []
     if setpoints and reading.temperature is not None and KIND_TOO_COLD not in alerting:
         gap = max(setpoints) - reading.temperature - SETPOINT_SLACK
         if gap > 0:

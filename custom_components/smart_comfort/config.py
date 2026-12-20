@@ -920,6 +920,8 @@ class Settings:
     # season's bounds (month-day), so that the entry reloads when the season changes. None when off.
     season: str | None = None
     heating_season: tuple[str, str] | None = None
+    # The heating season's dates (month-day), seasonal targets on or not: air conditioners in both heat then (#190).
+    heating_dates: tuple[str, str] = ("10-15", "04-15")
     clear_when_resolved: bool = True
     critical_volume: float = DEFAULT_CRITICAL_VOLUME
     url: str | None = None
@@ -1413,6 +1415,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         presence=_ids(options.get(CONF_PRESENCE)),
         season=season,
         heating_season=heating_season,
+        heating_dates=(str(seasonal[CONF_HEATING_FROM]), str(seasonal[CONF_HEATING_TO])),
         clear_when_resolved=bool(options.get(CONF_CLEAR_WHEN_RESOLVED, True)),
         critical_volume=float(options.get(CONF_CRITICAL_VOLUME, DEFAULT_CRITICAL_VOLUME)),
         url=options.get(CONF_URL) or None,

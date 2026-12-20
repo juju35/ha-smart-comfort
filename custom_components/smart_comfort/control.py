@@ -346,8 +346,12 @@ class RoomContext:
     # Winter for the covers in auto (the heating season, or a cold day), and a hot day forecast (preventive closing).
     winter: bool = False
     hot_day: bool = False
-    # The additional data of the air conditioner's schedule slot now on (temperature, mode).
+    # The additional data of the air conditioner's schedule slot now on (temperature, mode); the heating season of
+    # the calendar (heating_from to heating_to), for an air conditioner in both.
     slot: Mapping[str, Any] = field(default_factory=dict)
+    heating_season: bool = False
+    # A device serving several rooms: the coldest of their temperatures (it heats for that one).
+    coldest: float | None = None
 
 
 @dataclass
@@ -390,6 +394,7 @@ def neediest(ctx: RoomContext, others: Iterable[RoomContext]) -> RoomContext:
     return replace(
         ctx,
         temperature=max(temperatures, default=None),
+        coldest=min(temperatures, default=None),
         humidity=max(humidities, default=None),
         polluted=any(c.polluted for c in every),
         damp=any(c.damp for c in every),
@@ -905,6 +910,12 @@ class Controller:
                 out.append(state.setpoint)
             elif setpoint is not None and not dev.preset(MODE_FROST if mode == MODE_FROST_OPEN else str(mode)):
                 out.append(setpoint)
+        # A reversible air conditioner heating on Smart Comfort's command (#190): its rate is learnt, its fault told.
+        if room.climate is not None and heating(target := self.targets.get(room.climate.entity_id)):
+            state = states.get(room.climate.entity_id)
+            setpoint = target_setpoint(target) if state is None or state.setpoint is None else state.setpoint
+            if state is not None and state.available and state.hvac_mode == "heat" and setpoint is not None:
+                out.append(setpoint)
         return out
 
     def heats(self, room: Room) -> bool:
@@ -1388,7 +1399,7 @@ class Controller:
         if slot.get("mode") in (AC_MODE_COOL, AC_MODE_HEAT):
             way = slot["mode"]
         elif dev.mode == AC_MODE_BOTH:
-            way = AC_MODE_HEAT if ctx.winter else AC_MODE_COOL
+            way = AC_MODE_HEAT if ctx.heating_season else AC_MODE_COOL
         else:
             way = AC_MODE_HEAT if dev.mode == AC_MODE_HEAT else AC_MODE_COOL
         preheating = (
@@ -1396,9 +1407,9 @@ class Controller:
             and level == AC_LEVEL_ECO
             and way == AC_MODE_HEAT
             and room is not None
-            and ctx.temperature is not None
+            and (cold := ctx.coldest if ctx.coldest is not None else ctx.temperature) is not None
             and (next_on := ctx.next_on.get(dev.schedule or "")) is not None
-            and next_on - now <= self.lead(room, dev.heat_comfort - ctx.temperature, AC_PREHEAT_MAX)
+            and next_on - now <= self.lead(room, dev.heat_comfort - cold, AC_PREHEAT_MAX)
         )
         if preheating:
             level = AC_LEVEL_COMFORT  # Warming up for the next comfort slot, from the room's learnt rate.
@@ -1434,7 +1445,9 @@ class Controller:
         """A reversible air conditioner heating at its level's setpoint; in a room with heaters, only as a backup
         (from AC_BACKUP_MARGIN below it until it reaches it). Off: outside its schedule (off), a window open, warm
         outdoors. A device cooled by hand is left alone."""
-        temp, current = ctx.temperature, self.targets.get(dev.entity_id)
+        # Serving several rooms, it heats for the coldest (it cools for the warmest).
+        temp = ctx.coldest if ctx.coldest is not None else ctx.temperature
+        current = self.targets.get(dev.entity_id)
         if (window := _window(ctx, now, dev.off_on_open)) == WINDOW_WAIT:
             return None
         if window == WINDOW_OPEN:

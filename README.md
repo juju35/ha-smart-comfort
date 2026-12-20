@@ -443,7 +443,7 @@ Cools above a temperature once the windows have been closed a while, off below a
 | `presence` / `vacant_after` | none / 30 min | A presence sensor of the room: eco once it has seen nobody this long |
 | `max_outdoor` | 16 °C | No heating while it is at least this warm outdoors. Empty: never |
 
-In a room with heaters, a reversible air conditioner only heats as a backup: from 1 °C below its setpoint until it reaches it. Heating for the next comfort slot starts early, from the room's learnt warm-up rate (2 hours at most). Quote `off` in YAML (`schedule_off: "off"`), or leave it bare: both are read as off.
+In a room with heaters, a reversible air conditioner only heats as a backup: from 1 °C below its setpoint until it reaches it. `both` follows the heating season's dates (`seasonal.heating_from` / `heating_to`, used even with the seasonal targets off). A unit that `serves` several rooms heats for the coldest. Its warm-up rate is learnt and a heating that doesn't warm the room is reported, as for the heaters. Heating for the next comfort slot starts early, from the room's learnt warm-up rate (2 hours at most). Quote `off` in YAML (`schedule_off: "off"`), or leave it bare: both are read as off.
 
 </details>
 
