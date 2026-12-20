@@ -29,33 +29,139 @@ export async function scCopyText(text, root) {
   }
 }
 
+// The plan of a YAML document: its top-level keys, their line, and how many items a list under one holds.
+export function scYamlPlan(text) {
+  let lines = String(text || "").split("\n");
+  // Under smart_comfort: alone (as it goes in configuration.yaml): the plan of what it holds.
+  const tops = lines.filter((l) => /^[A-Za-z_][\w-]*:/.test(l));
+  if (tops.length === 1 && /^smart_comfort:\s*$/.test(tops[0])) lines = lines.map((l) => (l.startsWith("  ") ? l.slice(2) : ` ${l}`));
+  const plan = [];
+  lines.forEach((line, i) => {
+    const m = /^([A-Za-z_][\w-]*):(.*)$/.exec(line);
+    if (!m) return;
+    const item = { key: m[1], line: i, count: null };
+    const inline = m[2].replace(/\s+#.*$/, "").trim();
+    if (inline.startsWith("[") && inline.endsWith("]")) item.count = inline.slice(1, -1).trim() ? inline.slice(1, -1).split(",").length : 0;
+    else if (!inline) {
+      // A list under the key: its items at the indentation of the first one.
+      let j = i + 1;
+      while (j < lines.length && /^\s*(#.*)?$/.test(lines[j])) j += 1;
+      const first = /^(\s*)- /.exec(lines[j] || "");
+      if (first && first[1].length < 3) {
+        item.count = 0;
+        for (; j < lines.length && !/^[A-Za-z_][\w-]*:/.test(lines[j]); j++) if (lines[j].startsWith(`${first[1]}- `)) item.count += 1;
+      }
+    }
+    plan.push(item);
+  });
+  return plan;
+}
+
+// How many lines differ between two texts, line by line.
+export function scYamlLines(a, b) {
+  const x = String(a).split("\n");
+  const y = String(b).split("\n");
+  let n = 0;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) n += 1;
+  return n;
+}
+
+// Export: the text downloaded as a file.
+function scDownload(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/yaml;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export class SmartComfortPanelYaml {
 
   // YAML: the configuration of the integration, as it goes under `smart_comfort:` in configuration.yaml.
 
   _renderYaml(content) {
-    // As in House Rules: a bar (where it comes from, what saving does, Copy), then the text. With smart_comfort.yaml,
-    // the whole file as written, edited here (checked before it's written, .bak kept, applied at once); without it,
-    // the configuration as it goes under smart_comfort: in configuration.yaml, to copy.
+    // As System Hub: a band (valid or not, the lines changed, Discard, Check, Apply asked first), a bar (where the
+    // document comes from, Copy, Export, Import), then the editor with, beside it, its plan and what the last check
+    // found. With smart_comfort.yaml, the whole file as written (checked, .bak kept, applied at once); without it,
+    // every option as one document, kept in Home Assistant; with smart_comfort: in configuration.yaml, read only.
     const file = this._config.file;
-    // Read again once the file changed (edited elsewhere, or saved from the panel), unless being edited here.
+    const fromConfig = !file && !!this._config.yaml;
+    const stamp = file ? file.mtime : JSON.stringify(this._config.options);
+    // Read again once the document changed (the file edited elsewhere, the settings saved), unless edited here.
     const seen = this._yamlText;
-    if (seen && seen.text === seen.original && !seen.conflict && seen.seen !== file?.mtime) this._yamlText = null;
-    const y = this._yamlText;
-    if (file && !y) {
-      this._loadYamlText();
+    if (seen && seen.text === seen.original && !seen.conflict && seen.seen !== stamp) this._yamlText = null;
+    if (!fromConfig && !this._yamlText) {
+      this._loadYamlText(stamp);
       content.append(this._el("div", "empty", "…"));
       return;
     }
-    const text = file ? y.text : `smart_comfort:\n${toYaml(this._draft || {}, "  ")}\n`;
-    const dirty = !!file && y.text !== y.original;
+    const y = fromConfig
+      ? { text: `smart_comfort:\n${toYaml(this._draft || {}, "  ")}\n`, original: null, readOnly: true }
+      : this._yamlText;
+    if (fromConfig) y.original = y.text;
+    const blocked = !fromConfig && this._dirty;
+    const readOnly = fromConfig || blocked || !!y.failed;
+    const edited = y.text !== y.original;
+    // The last check holds for the text it read: edited since, it is to do again.
+    const check = y.check && y.check.text === y.text ? y.check : null;
     const stack = this._el("div", "ystack");
+
+    // The band: the state, the lines changed; Discard, Check, Apply (asked first).
+    const lines = edited ? scYamlLines(y.original, y.text) : 0;
+    const state = !check
+      ? ["mdi:help-circle-outline", this._t(edited ? "yaml_to_check" : "yaml_saved"), edited ? "" : "good"]
+      : check.valid
+        ? ["mdi:check-circle-outline", this._t("yaml_valid"), "good"]
+        : ["mdi:alert-circle-outline", this._t("yaml_not_valid"), "bad"];
+    const tiles = this._el("div", "kpis ytiles");
+    tiles.append(
+      this._yamlTile(state[0], state[1], this._t(check ? "yaml_checked" : "yaml_not_checked"), state[2]),
+      this._yamlTile("mdi:file-document-edit-outline", String(lines), this._t("yaml_lines_changed"), lines ? "warn" : "")
+    );
+    stack.append(tiles);
+    if (!readOnly) {
+      const acts = this._el("div", "yacts");
+      const discard = this._button(this._t("discard"), () => {
+        y.text = y.original;
+        y.check = null;
+        y.ask = false;
+        y.error = null;
+        this._renderTab();
+      });
+      discard.disabled = !edited;
+      const checkBtn = this._button(this._t("yaml_check"), () => this._checkYamlText());
+      checkBtn.disabled = !!y.busy;
+      const apply = this._button(this._t("yaml_apply"), () => {
+        y.ask = true;
+        this._renderTab();
+      }, "primary");
+      apply.disabled = !(check?.valid && check.changes.length) || !!y.busy;
+      acts.append(this._el("span", "grow"), discard, checkBtn, apply);
+      stack.append(acts);
+      if (y.ask && check?.valid) {
+        const ask = this._el("div", "ynote yconfirm");
+        ask.setAttribute("role", "alertdialog");
+        ask.append(
+          this._el("span", "grow", this._t("yaml_confirm", { n: check.changes.length })),
+          this._button(this._t("yaml_apply"), () => this._saveYamlText(y.hash), "primary"),
+          this._button(this._t("yaml_cancel"), () => {
+            y.ask = false;
+            this._renderTab();
+          })
+        );
+        stack.append(ask);
+      }
+    }
+
+    // The bar: where it comes from, Copy, Export, Import.
     const bar = this._el("div", "srcbar ybar");
-    let help;
-    if (file) help = this._t("yaml_file_help", { path: y.path || `/config/${file.name}` });
-    else help = this._t(this._config.yaml ? "yaml" : this._dirty ? "yaml_help_unsaved" : "yaml_help");
-    // Without the file: kept by Home Assistant, or by configuration.yaml (smart_comfort:), reloaded from there.
-    const source = file ? "YAML" : this._config.yaml ? "configuration.yaml" : this._t("yaml_ui");
+    const help = file
+      ? this._t("yaml_file_help", { path: y.path || `/config/${file.name}` })
+      : this._t(fromConfig ? "yaml" : "yaml_storage_help");
+    const source = file ? "YAML" : fromConfig ? "configuration.yaml" : this._t("yaml_ui");
     bar.append(this._el("span", `spill${file ? "" : " grey"}`, source), this._el("div", "grow shelp", help));
     const area = document.createElement("textarea");
     const copy = this._button(this._t("yaml_copy"), async () => {
@@ -66,24 +172,27 @@ export class SmartComfortPanelYaml {
         area.select(); // Neither the Clipboard API nor the fallback could copy: selected, to copy by hand.
       }
     });
-    bar.append(copy);
-    if (!file && this._config.yaml) {
+    const exportBtn = this._button(this._t("yaml_export"), () => scDownload(area.value, file?.name || "smart_comfort.yaml"));
+    bar.append(copy, exportBtn);
+    if (!readOnly) bar.append(this._button(this._t("yaml_import"), () => this._importYaml()));
+    if (fromConfig) {
       const reload = this._button(this._t("yaml_reload"), () => this._reloadYaml());
       reload.disabled = !!this._reloadingYaml;
       bar.append(reload);
     }
     if (!file) bar.append(this._button(this._t("src_create", { file: "smart_comfort.yaml" }), () => this._createFile(), "primary"));
     stack.append(bar);
+
+    // Notes.
     if (file && y.includes) stack.append(this._el("div", "ynote", this._t("yaml_includes")));
-    // The panel's own unsaved changes would be written over by the file: saved or dropped first.
-    const blocked = !!file && this._dirty;
+    // The panel's own unsaved changes would be written over: saved or dropped first.
     if (blocked) stack.append(this._el("div", "ynote", this._t("yaml_panel_unsaved")));
-    if (y?.conflict) {
-      const note = this._el("div", "ynote bad", this._t("yaml_conflict"));
+    if (y.conflict) {
+      const note = this._el("div", "ynote bad", this._t(file ? "yaml_conflict" : "yaml_conflict_storage"));
       const acts = this._el("div", "filters");
       acts.append(
-        this._button(this._t("yaml_take"), () => {
-          this._yamlText = { ...y, text: y.conflict.text, original: y.conflict.text, hash: y.conflict.hash, conflict: null, error: null };
+        this._button(this._t(file ? "yaml_take" : "yaml_take_storage"), () => {
+          this._yamlText = { ...y, text: y.conflict.text, original: y.conflict.text, hash: y.conflict.hash, conflict: null, error: null, check: null, ask: false };
           this._renderTab();
         }),
         this._button(this._t("yaml_overwrite"), () => this._saveYamlText(y.conflict.hash), "primary")
@@ -91,59 +200,161 @@ export class SmartComfortPanelYaml {
       note.append(acts);
       stack.append(note);
     }
-    if (y?.error) stack.append(this._el("div", "ynote bad", y.error));
+    if (y.error) stack.append(this._el("div", "ynote bad", y.error));
+
+    // The editor, and beside it the plan and what the last check found.
+    const grid = this._el("div", "ygrid");
     area.className = "yfile";
     area.spellcheck = false;
-    area.value = text;
-    area.readOnly = !file || blocked || !!y?.failed;
+    area.setAttribute("autocapitalize", "off");
+    area.setAttribute("autocomplete", "off");
+    area.value = y.text;
+    area.readOnly = readOnly;
     area.setAttribute("aria-label", "YAML");
-    area.rows = Math.min(40, Math.max(12, text.split("\n").length + 1));
+    area.rows = Math.min(40, Math.max(16, y.text.split("\n").length + 1));
     area.addEventListener("input", () => {
       const was = y.text !== y.original;
       y.text = area.value;
-      if (was !== (y.text !== y.original)) this._renderYamlBar(stack, y);
+      // Edited (or back as saved): the band and the check are redrawn; otherwise the caret stays where it is.
+      if (was !== (y.text !== y.original) || y.check) {
+        y.ask = false;
+        this._renderTab();
+        const again = this.shadowRoot?.querySelector?.("textarea.yfile");
+        if (again && again !== area) {
+          again.focus({ preventScroll: true });
+          again.setSelectionRange(area.selectionStart, area.selectionEnd);
+          again.scrollTop = area.scrollTop;
+        }
+      }
     });
-    stack.append(area);
-    if (file) this._renderYamlBar(stack, y, dirty);
+    const side = this._el("div", "yside");
+    const plan = scYamlPlan(y.text);
+    if (plan.length) {
+      const card = this._hcard(this._t("yaml_plan"), "mdi:file-tree-outline");
+      card.className += " yplan";
+      const keys = this._el("nav", "ykeys");
+      keys.setAttribute("aria-label", this._t("yaml_plan"));
+      for (const p of plan) {
+        const key = this._el("button", `ykey${this._yamlAt === p.key ? " on" : ""}`);
+        key.dataset.key = p.key;
+        key.append(this._el("code", "", p.key));
+        if (p.count != null) key.append(this._el("span", "ycount", ` · ${p.count}`));
+        key.addEventListener("click", () => this._yamlJump(area, p.line, p.key, keys));
+        keys.append(key);
+      }
+      card.append(keys);
+      side.append(card);
+    }
+    side.append(this._yamlBefore(check));
+    grid.append(area, side);
+    stack.append(grid);
     content.append(stack);
   }
 
-  /** The save bar of the YAML tab, while the text differs from the file: Revert, Save. */
-  _renderYamlBar(stack, y, dirty = y.text !== y.original) {
-    stack._ysave?.remove();
-    stack._ysave = null;
-    if (!dirty) return;
-    const bar = (stack._ysave = this._el("div", "ysave"));
-    bar.append(
-      this._el("span", "grow shelp", this._t("unsaved")),
-      this._button(this._t("discard"), () => {
-        y.text = y.original;
-        y.error = null;
-        this._renderTab();
-      }),
-      this._button(this._t("save"), () => this._saveYamlText(y.hash), "primary")
-    );
-    stack.append(bar);
+  _yamlTile(icon, value, label, tone) {
+    const tile = this._el("div", `kpi${tone ? ` ${tone}` : ""}`);
+    const badge = this._el("span", "kbadge");
+    badge.append(this._iconOf(icon));
+    const txt = this._el("div", "ktxt");
+    txt.append(this._el("b", "", value), this._el("span", "", label));
+    tile.append(badge, txt);
+    return tile;
   }
 
-  async _loadYamlText() {
+  /** Before applying: what the last check found, path by path (or that it is to do). */
+  _yamlBefore(check) {
+    const card = this._hcard(this._t("yaml_before"), "mdi:clipboard-check-outline");
+    if (check) card.children[0].append(this._el("span", "spill grey ycnt", String(check.valid ? check.changes.length : check.errors.length)));
+    const row = (icon, title, meta, tone = "") => {
+      const r = this._el("div", `prow yrow${tone ? ` ${tone}` : ""}`);
+      const badge = this._el("span", "kbadge");
+      badge.append(this._iconOf(icon));
+      const body = this._el("div", "alert-body");
+      if (title) body.append(this._el("code", "alert-title", title));
+      body.append(this._el("div", "alert-meta", meta));
+      r.append(badge, body);
+      return r;
+    };
+    const value = (v) => (v === null || v === undefined ? "—" : typeof v === "string" ? v : JSON.stringify(v));
+    if (!check) card.append(row("mdi:information-outline", "", this._t("yaml_check_first")));
+    else if (!check.valid) {
+      for (const e of check.errors) {
+        const what = ["syntax", "not_a_map"].includes(e.code) ? this._t(`yaml_err_${e.code}`, { detail: e.detail }) : e.detail || e.code;
+        card.append(row("mdi:alert-circle-outline", e.path || this._t("yaml_document"), what, "bad"));
+      }
+    } else if (!check.changes.length) card.append(row("mdi:check-circle-outline", "", this._t("yaml_no_change"), "good"));
+    else for (const c of check.changes) card.append(row("mdi:pencil-outline", c.path, `${value(c.old)} → ${value(c.new)}`, "warn"));
+    return card;
+  }
+
+  /** The editor on a key of the plan: its line at the top, the caret at its start. */
+  _yamlJump(area, line, key, keys) {
+    const at = area.value.split("\n").slice(0, line).reduce((n, l) => n + l.length + 1, 0);
+    const height = parseFloat(getComputedStyle(area).lineHeight) || 20;
+    area.focus({ preventScroll: true });
+    area.setSelectionRange(at, at);
+    area.scrollTop = line * height;
+    this._yamlAt = key;
+    for (const b of keys.children) b.classList.toggle("on", b.dataset.key === key);
+  }
+
+  /** Import: a file read into the editor (nothing applied), then checked. */
+  async _importYaml() {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".yaml,.yml,text/yaml,text/plain";
+    input.style.display = "none";
+    document.body.appendChild(input);
+    const picked = await new Promise((resolve) => {
+      input.onchange = () => {
+        resolve(input.files?.[0] || null);
+        input.remove();
+      };
+      input.click();
+    });
+    if (!picked || !this._yamlText) return;
+    this._yamlText.text = await picked.text();
+    this._yamlText.ask = false;
+    await this._checkYamlText();
+  }
+
+  async _loadYamlText(stamp) {
     if (this._loadingYaml) return;
     this._loadingYaml = true;
-    const seen = this._config?.file?.mtime;
     try {
       const res = await this._hass.callWS({ type: `${DOMAIN}/yaml/get` });
-      // The file gone meanwhile: shown failed (not asked again in a loop), until the panel reloads.
-      this._yamlText = res.mode === "yaml" ? { ...res, original: res.text, seen } : { text: "", original: "", seen, failed: true, error: "smart_comfort.yaml?" };
+      this._yamlText = { ...res, original: res.text, seen: stamp };
     } catch (err) {
-      this._yamlText = { text: "", original: "", seen, failed: true, error: err?.message || String(err) };
+      // Not read: shown failed (not asked again in a loop), until the document changes.
+      this._yamlText = { text: "", original: "", seen: stamp, failed: true, error: err?.message || String(err) };
     }
     this._loadingYaml = false;
     if (this._tab === "yaml_tab") this._renderTab();
   }
 
-  /** Writes the whole file; a conflict (changed meanwhile) or an invalid file is shown, nothing written. */
+  /** Check: the document read as it would be applied, nothing saved: what is wrong, or what it changes. */
+  async _checkYamlText() {
+    const y = this._yamlText;
+    if (!y) return;
+    const text = y.text;
+    y.busy = true;
+    this._renderTab();
+    try {
+      const res = await this._hass.callWS({ type: `${DOMAIN}/yaml/check`, text });
+      y.check = { ...res, text };
+      y.error = null;
+    } catch (err) {
+      y.error = err?.message || String(err);
+    }
+    y.busy = false;
+    this._renderTab();
+  }
+
+  /** Applies the document; a conflict (changed meanwhile) or an invalid document is shown, nothing written. */
   async _saveYamlText(hash) {
     const y = this._yamlText;
+    const n = y.check?.changes?.length || 0;
+    y.ask = false;
     try {
       const res = await this._hass.callWS({ type: `${DOMAIN}/yaml/save`, text: y.text, hash });
       if (res.result === "conflict") {
@@ -153,7 +364,7 @@ export class SmartComfortPanelYaml {
         y.conflict = null;
       } else {
         this._yamlText = null;
-        this._message = { type: "info", text: this._t("saved") };
+        this._message = { type: "info", text: this._t("yaml_applied", { n }) };
         await this._reload();
         return;
       }

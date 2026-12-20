@@ -136,7 +136,16 @@ All the time windows on one 24-hour line, with the time now, grouped: **quiet** 
 
 ## YAML
 
-A bar says where the configuration is kept, with a **Copy** button, then the YAML itself. With `smart_comfort.yaml`, it's the whole file as written (comments included), and you edit it right there: **Save** checks it, keeps a `.bak` copy and applies it at once; **Discard** drops your edits (see [YAML](yaml.md)). Without the file, it's what goes under `smart_comfort:` in `configuration.yaml` (only what differs from the defaults), to copy or to share in an issue, with **Create smart_comfort.yaml**.
+Your whole configuration as one YAML document, edited in place:
+
+- **The band at the top** says where you are: **As saved**, **To check** once you edit, then **Valid** or **Not valid** after a check, and how many lines you changed. **Discard** drops your edits, **Check** reads the document without saving it, **Apply** (on once a check finds changes) asks you to confirm, then applies them.
+- **The bar** says where the document comes from: **YAML** for `smart_comfort.yaml` (the whole file as written, comments included; applying keeps a `.bak` copy), **UI** when Home Assistant keeps the settings (every option as one document). **Copy**, **Export** (downloads it as `smart_comfort.yaml`) and **Import** (puts a file in the editor and checks it, nothing applied yet).
+- **Beside the editor**, the **Plan** lists the top-level keys (with how many items a list holds): a click jumps to its line. **Before applying** shows what the last check found: each change, path by path (`old → new`), or each error with its path.
+
+With `smart_comfort:` in `configuration.yaml`, the document is read only: copy it, or use **Reload the YAML** after editing the file (see [YAML](yaml.md)).
+
+> [!EXAMPLE]
+> Change `digest_window: 5` to `10`, click **Check**: **Before applying** shows `digest_window 5 → 10`. Click **Apply**, then confirm: Smart Comfort reloads with it.
 
 ## Settings
 

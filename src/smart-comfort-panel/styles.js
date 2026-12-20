@@ -292,9 +292,29 @@ export const STYLE = `
   .yfile { box-sizing: border-box; width: 100%; padding: 12px; border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12)); border-radius: 10px; resize: vertical;
     font: 13px/1.5 var(--code-font-family, monospace); color: var(--primary-text-color); background: var(--card-background-color, #fff); tab-size: 2; }
   .yfile:focus { outline: 2px solid color-mix(in srgb, var(--sc-accent) 50%, transparent); }
-  .ysave { position: sticky; bottom: 12px; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 12px;
-    background: var(--card-background-color, #fff); box-shadow: 0 4px 16px rgba(0, 0, 0, .15); }
-  .ysave .grow { flex: 1; }
+  .ytiles { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .kpi.good .ktxt b { color: color-mix(in srgb, var(--c) 70%, var(--primary-text-color)); }
+  .yacts, .yconfirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .yacts .grow, .yconfirm .grow { flex: 1 1 200px; }
+  .ygrid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
+  .ygrid .yfile { min-height: calc(100vh - 320px); }
+  .yside { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .yside .hcard { margin: 0; }
+  .yside .hhead .ycnt { margin-left: auto; }
+  .yside .hhead .ycnt::before { display: none; }
+  .ykeys { display: flex; flex-direction: column; gap: 2px; }
+  .ykey { display: flex; align-items: baseline; gap: 2px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--primary-text-color);
+    font: inherit; text-align: left; cursor: pointer; }
+  .ykey code { font: 13px var(--code-font-family, monospace); }
+  .ykey .ycount { font-size: 12px; color: var(--secondary-text-color); }
+  .ykey:hover, .ykey.on { background: color-mix(in srgb, var(--sc-accent) 12%, transparent); }
+  .ykey:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: -2px; }
+  .yrow { margin-top: 0; padding: 10px 0; background: none; border: 0; border-radius: 0; border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, .2)); }
+  .yrow:last-child { border-bottom: 0; }
+  .yrow .alert-title { display: block; font: 13px var(--code-font-family, monospace); overflow-wrap: anywhere; }
+  .yrow .alert-meta { overflow-wrap: anywhere; }
+  .yrow .kbadge { width: 32px; height: 32px; --mdc-icon-size: 18px; }
+  @media (max-width: 760px) { .ygrid { grid-template-columns: minmax(0, 1fr); } .yside { position: static; } .yplan { display: none; } }
   /* Rooms tab: the rooms on the left, the room's sheet and its sub-tabs on the right. */
   .roomb { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
   @media (max-width: 900px) { .roomb { grid-template-columns: minmax(0, 1fr); } }

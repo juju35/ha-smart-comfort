@@ -15,6 +15,7 @@ from __future__ import annotations
 import hashlib
 import io
 import itertools
+import json
 import logging
 import os
 import re
@@ -131,27 +132,45 @@ class ConfigFile:
         text = self.path.read_text(encoding="utf-8")
         return text, text_hash(text)
 
-    def _check_text(self, text: str) -> str | None:
-        """What is wrong with `text` as the file (read as it would be, with its includes and secrets), None if valid."""
+    def _parse(self, text: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+        """`text` read as the file would be (its includes and secrets), then checked: the options, or what is wrong
+        with it, path by path ({path, code, detail}; code syntax, not_a_map, invalid, empty)."""
         if not text.strip():
             # Read empty, the file would be filled again with the settings in use: say so instead.
-            return f"{self.path.name} can't be empty: delete it to keep the configuration in Home Assistant only"
+            detail = f"{self.path.name} can't be empty: delete it to keep the configuration in Home Assistant only"
+            return None, [{"path": None, "code": "empty", "detail": detail}]
         check = self.path.with_name(f".{self.path.name}.check")
         try:
             write_utf8_file_atomic(str(check), text)
-            raw = load_yaml(check, Secrets(Path(self.hass.config.config_dir))) if text.strip() else None
-            if isinstance(raw, dict) and list(raw) == [k.DOMAIN]:
-                raw = raw[k.DOMAIN]
-            options = OPTIONS(raw or {})
-            if problem := check_rooms(options):
-                return problem
+            raw = load_yaml(check, Secrets(Path(self.hass.config.config_dir)))
         except HomeAssistantError as err:
-            return str(err).replace(str(check), self.path.name)
-        except vol.Invalid as err:
-            return str(err)
+            message = str(err).replace(str(check), self.path.name)
+            # The line of a syntax error, for "Not valid YAML (line N)"; otherwise what Home Assistant says.
+            if line := re.search(r"line (\d+)", message):
+                return None, [{"path": None, "code": "syntax", "detail": line[1]}]
+            return None, [{"path": None, "code": "invalid", "detail": message}]
         finally:
             check.unlink(missing_ok=True)
-        return None
+        if isinstance(raw, dict) and list(raw) == [k.DOMAIN]:
+            raw = raw[k.DOMAIN]
+        if not isinstance(raw, dict):
+            return None, [{"path": None, "code": "not_a_map", "detail": ""}]
+        try:
+            options = dict(OPTIONS(raw))
+        except vol.MultipleInvalid as err:
+            return None, [_error(e) for e in err.errors]
+        except vol.Invalid as err:
+            return None, [_error(err)]
+        if problem := check_rooms(options):
+            return None, [{"path": "rooms", "code": "invalid", "detail": problem}]
+        return options, []
+
+    def _check_text(self, text: str) -> str | None:
+        """What is wrong with `text` as the file, in one line; None if valid."""
+        _, errors = self._parse(text)
+        if not errors:
+            return None
+        return error_text(errors[0])
 
     def _save_text(self, text: str, digest: str) -> tuple[str, str] | None:
         """Written if the file is still the one read (`digest`), in one go; else the file now and its hash."""
@@ -215,6 +234,9 @@ class ConfigFile:
             return False
         self.synced = dict(options)
         return True
+
+    async def async_parse(self, text: str) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
+        return await self.hass.async_add_executor_job(self._parse, text)
 
     async def async_text(self) -> dict[str, Any] | None:
         """The whole file for the panel's YAML tab: its text and hash; None without a file."""
@@ -386,6 +408,62 @@ class Writer:
                 path, n = folder / f"{slugify(str(key))}_{n}.yaml", n + 1
             self.texts[path] = ""
             self.docs[path] = plain([item] if merge else item)
+
+
+def _error(err: vol.Invalid) -> dict[str, Any]:
+    path = ".".join(str(p) for p in err.path)
+    return {"path": path or None, "code": "invalid", "detail": err.msg}
+
+
+def _builtin(value: Any) -> Any:
+    """Plain lists, maps and scalars (for JSON and pyyaml)."""
+    return json.loads(json.dumps(value, default=str))
+
+
+def error_text(error: dict[str, Any]) -> str:
+    """One error of a document in one line."""
+    if error["code"] == "syntax":
+        return f"not valid YAML (line {error['detail']})"
+    if error["code"] == "not_a_map":
+        return "the document must be a map of options"
+    return f"{error['path']}: {error['detail']}" if error["path"] else error["detail"]
+
+
+def options_yaml(options: dict[str, Any]) -> str:
+    """The options as one YAML document (the YAML tab without smart_comfort.yaml)."""
+    return pyyaml.safe_dump(_builtin(dict(options)), sort_keys=False, allow_unicode=True, default_flow_style=False)
+
+
+def changes(old: Any, new: Any, path: str = "") -> list[dict[str, Any]]:
+    """What a document changes, path by path ({path, old, new}): maps key by key, the rooms and places by name."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        out = []
+        for key in [*old, *(k for k in new if k not in old)]:
+            out += changes(old.get(key, MISSING), new.get(key, MISSING), f"{path}.{key}" if path else str(key))
+        return out
+    named = (
+        isinstance(old, list)
+        and isinstance(new, list)
+        and all(isinstance(x, dict) and x.get("name") for x in [*old, *new])
+        and len({x["name"] for x in old}) == len(old)
+        and len({x["name"] for x in new}) == len(new)
+    )
+    if named:
+        before = {x["name"]: x for x in old}
+        after = {x["name"]: x for x in new}
+        out = []
+        for name in [*before, *(n for n in after if n not in before)]:
+            out += changes(before.get(name, MISSING), after.get(name, MISSING), f"{path}[{name}]")
+        return out
+    if old == new:
+        return []
+    return [
+        {
+            "path": path,
+            "old": None if old is MISSING else _builtin(old),
+            "new": None if new is MISSING else _builtin(new),
+        }
+    ]
 
 
 def text_hash(text: str) -> str:

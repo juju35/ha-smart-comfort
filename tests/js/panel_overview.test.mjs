@@ -55,7 +55,8 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-const { SmartComfortPanel } = vm.runInContext(`${source}\n;({ SmartComfortPanel })`, context);
+const ctx = vm.runInContext(`${source}\n;({ SmartComfortPanel, scYamlPlan, scYamlLines })`, context);
+const { SmartComfortPanel } = ctx;
 
 const alert = (room, room_name, kind, handled = false) => ({ room, room_name, kind, value: 27, since: "2026-10-24T11:38:00+00:00", handled });
 const room = (room_id, name, alerts) => ({ room_id, name, alerts, devices: {}, lights: {} });
@@ -340,28 +341,102 @@ test("settings rows: a row per field, grids unfolded, a section's values under i
   assert.equal(same.all((e) => e.className === "sgroup")[1].open, true);
 });
 
-test("yaml tab: the whole file editable, a save bar once changed", () => {
+test("yaml tab: the band, the plan and the check, as System Hub", () => {
   const p = Object.create(SmartComfortPanel.prototype);
   p._hass = { language: "en" };
   p._config = { file: { name: "smart_comfort.yaml", mtime: 1 }, options: {} };
   p._draft = {};
-  p._yamlText = { text: "digest_window: 5\n", original: "digest_window: 5\n", hash: "h", path: "/config/smart_comfort.yaml", seen: 1 };
+  const text = "digest_window: 5\nrooms:\n  - name: Living room\n  - name: Office\n";
+  p._yamlText = { text, original: text, hash: "h", path: "/config/smart_comfort.yaml", seen: 1 };
+  let renders = 0;
+  p._renderTab = () => (renders += 1);
+  p.shadowRoot = {};
+  const draw = () => {
+    const content = new El("div");
+    p._renderYaml(content);
+    return content;
+  };
+  const buttons = (c) => Object.fromEntries(c.all((e) => e.tagName === "BUTTON").map((b) => [b.textContent, b]));
+  let content = draw();
+  const area = content.all((e) => e.tagName === "TEXTAREA")[0];
+  assert.equal(area.value, text);
+  assert.equal(area.readOnly, false);
+  assert.match(content.all((e) => e.className === "grow shelp")[0].textContent, /The whole \/config\/smart_comfort\.yaml/);
+  // The band: as saved, 0 lines; Discard off, Apply off until a valid check finds changes.
+  const kpis = content.all((e) => e.className.startsWith("kpi ") || e.className === "kpi").map((e) => e.textContent);
+  assert.deepEqual(kpis, ["As savednot checked yet", "0lines changed, not applied"]);
+  let b = buttons(content);
+  assert.equal(b.Discard.disabled, true);
+  assert.equal(b.Apply.disabled, true);
+  assert.ok(b.Copy && b.Export && b.Import && b.Check);
+  // The plan: the top-level keys, a list with its count.
+  assert.deepEqual(
+    content.all((e) => e.tagName === "BUTTON" && e.className.startsWith("ykey")).map((e) => e.textContent),
+    ["digest_window", "rooms · 2"]
+  );
+  assert.match(content.textContent, /Check the document to see what it changes/);
+  // Edited: to check, one line changed.
+  area.value = text.replace("5", "8");
+  area.listeners.input();
+  assert.equal(renders, 1);
+  content = draw();
+  assert.match(content.textContent, /To checknot checked yet/);
+  assert.match(content.textContent, /1lines changed/);
+  // Checked: the changes beside the editor, Apply on; asked first.
+  p._yamlText.check = { valid: true, errors: [], changes: [{ path: "digest_window", old: 5, new: 8 }], text: p._yamlText.text };
+  content = draw();
+  assert.match(content.textContent, /Validchecked/);
+  assert.match(content.textContent, /digest_window5 → 8/);
+  b = buttons(content);
+  assert.equal(b.Apply.disabled, false);
+  b.Apply.listeners.click();
+  content = draw();
+  assert.match(content.textContent, /Apply 1 changes\?/);
+  // Not valid: the errors path by path, Apply off.
+  p._yamlText.check = { valid: false, errors: [{ path: null, code: "syntax", detail: "3" }], changes: [], text: p._yamlText.text };
+  p._yamlText.ask = false;
+  content = draw();
+  assert.match(content.textContent, /Not valid/);
+  assert.match(content.textContent, /The documentNot valid YAML \(line 3\)/);
+  assert.equal(buttons(content).Apply.disabled, true);
+  // Unsaved panel changes: read only, they would be lost.
+  p._draft = { digest_window: 9 };
+  p._config.options = {};
+  const again = draw();
+  assert.equal(again.all((e) => e.tagName === "TEXTAREA")[0].readOnly, true);
+  assert.equal(buttons(again).Check, undefined);
+});
+
+test("yaml tab: without the file, every option as one document, editable", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  p._config = { file: null, options: { digest_window: 5 } };
+  p._draft = { digest_window: 5 };
+  p._yamlText = { mode: "storage", text: "digest_window: 5\n", original: "digest_window: 5\n", hash: "h", seen: JSON.stringify({ digest_window: 5 }) };
   p.shadowRoot = {};
   const content = new El("div");
   p._renderYaml(content);
-  const area = content.all((e) => e.tagName === "TEXTAREA")[0];
-  assert.equal(area.value, "digest_window: 5\n");
-  assert.equal(area.readOnly, false);
-  assert.match(content.all((e) => e.className === "grow shelp")[0].textContent, /The whole \/config\/smart_comfort\.yaml/);
-  assert.equal(content.all((e) => e.className === "ysave").length, 0);
-  // The stack's save bar: added once the text differs from the file.
-  const stack = content.children[0];
-  area.value = "digest_window: 8\n";
-  area.listeners.input();
-  assert.equal(stack.all((e) => e.className === "ysave").length, 1);
-  // Unsaved panel changes: read only, they would be lost.
-  p._draft = { digest_window: 9 };
-  const again = new El("div");
-  p._renderYaml(again);
-  assert.equal(again.all((e) => e.tagName === "TEXTAREA")[0].readOnly, true);
+  assert.equal(content.all((e) => e.tagName === "TEXTAREA")[0].readOnly, false);
+  assert.match(content.textContent, /Every option of Smart Comfort as one YAML document/);
+  assert.match(content.textContent, /Create smart_comfort\.yaml/);
+});
+
+test("yaml plan and lines changed", () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(ctx.scYamlPlan("a: 1\nb: [x, y]\nc:\n  - 1\n  - 2\n  - 3\nd:\n  e: 1\n"))), [
+    { key: "a", line: 0, count: null },
+    { key: "b", line: 1, count: 2 },
+    { key: "c", line: 2, count: 3 },
+    { key: "d", line: 6, count: null },
+  ]);
+  assert.equal(ctx.scYamlLines("a\nb\nc", "a\nB\nc\nd"), 2);
+});
+
+test("yaml plan under smart_comfort: alone", () => {
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(ctx.scYamlPlan("smart_comfort:\n  rooms:\n    - name: A\n  digest_window: 5\n"))),
+    [
+      { key: "rooms", line: 1, count: 1 },
+      { key: "digest_window", line: 3, count: null },
+    ]
+  );
 });

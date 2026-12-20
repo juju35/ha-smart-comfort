@@ -1963,7 +1963,12 @@ async def test_yaml_tab_reads_and_saves_the_whole_file(hass: HomeAssistant, tmp_
     # Invalid: refused, the file left as it is.
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "digest_window: [\n", "hash": got["hash"]})
     res = (await client.receive_json())["result"]
-    assert res["result"] == "invalid" and "smart_comfort.yaml" in res["error"] and path.read_text() == original
+    assert res["result"] == "invalid" and "line 2" in res["error"] and path.read_text() == original
+    # Checked, nothing written: what it changes, comments and all left to the file.
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "# Mine\ndigest_window: 7\n"})
+    res = (await client.receive_json())["result"]
+    assert res == {"valid": True, "errors": [], "changes": [{"path": "digest_window", "old": 5, "new": 7}]}
+    assert path.read_text() == original
     await client.send_json_auto_id(
         {"type": f"{DOMAIN}/yaml/save", "text": "digest_window: nine\n", "hash": got["hash"]}
     )
@@ -1993,7 +1998,35 @@ async def test_yaml_tab_reads_and_saves_the_whole_file(hass: HomeAssistant, tmp_
 
 
 async def test_yaml_tab_without_the_file(hass: HomeAssistant, tmp_path, hass_ws_client) -> None:
+    """Without smart_comfort.yaml: every option as one YAML document, checked (what it changes, or what is wrong
+    path by path), then applied to the options."""
     await _file_setup(hass, tmp_path, None, {DOMAIN: {"digest_window": 9}})
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
     client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/get"})
-    assert (await client.receive_json())["result"] == {"mode": "storage"}
+    got = (await client.receive_json())["result"]
+    assert got["mode"] == "storage" and got["text"] == "digest_window: 9\n"
+    # Checked: what it changes, nothing saved.
+    text = "digest_window: 4\nquiet_start: '22:00:00'\n"
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": text})
+    res = (await client.receive_json())["result"]
+    assert res["valid"] and res["changes"] == [
+        {"path": "digest_window", "old": 9, "new": 4},
+        {"path": "quiet_start", "old": None, "new": "22:00:00"},
+    ]
+    assert entry.options == {"digest_window": 9}
+    # Wrong: path by path.
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "digest_window: soon\n"})
+    res = (await client.receive_json())["result"]
+    assert not res["valid"] and res["errors"][0]["path"] == "digest_window"
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "- a\n"})
+    assert (await client.receive_json())["result"]["errors"][0]["code"] == "not_a_map"
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "a: [\n"})
+    assert (await client.receive_json())["result"]["errors"][0]["code"] == "syntax"
+    # Applied: the options saved; an old hash is a conflict.
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": text, "hash": got["hash"]})
+    res = (await client.receive_json())["result"]
+    await hass.async_block_till_done()
+    assert res["result"] == "ok" and entry.options == {"digest_window": 4, "quiet_start": "22:00:00"}
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "digest_window: 1\n", "hash": got["hash"]})
+    assert (await client.receive_json())["result"]["result"] == "conflict"

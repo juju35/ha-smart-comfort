@@ -111,7 +111,7 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
 | **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
 | **Schedule** | Quiet hours, quiet night, quiet morning, expensive hours and window boost on one 24-hour line; the week from the forecast |
-| **YAML** | The whole `smart_comfort.yaml`, edited and saved right there (checked first, `.bak` kept); without the file, the configuration as YAML to copy |
+| **YAML** | The whole configuration as one YAML document (the whole `smart_comfort.yaml`, or every option kept by Home Assistant): check it, see what it changes path by path, apply it; a plan of its keys, Copy, Export, Import |
 | **Settings** | One setting per row: the configuration source, notifications, briefing and tariff, device defaults, adaptive lighting, dashboards |
 
 Nothing is applied before **Save** (or dropped with **Discard**). Each tab has its own address, e.g. `/smart-comfort/rooms`. **Hide the top bar** (`hide_header`) hides the panel's banner, the tabs staying.
@@ -179,7 +179,7 @@ Names are recognised in English, French, German, Spanish, Italian, Dutch, Portug
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-naps.png" alt="Quiet morning and nap slots of a bedroom" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-naps-dark.png" alt="Quiet morning and nap slots of a bedroom, dark mode" width="700"> |
 
-| The YAML tab: the configuration as YAML | Dark mode |
+| The YAML tab: the configuration as YAML, read only from `configuration.yaml` | Dark mode |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml.png" alt="The YAML tab" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml-dark.png" alt="The YAML tab, dark mode" width="698"> |
 
@@ -187,7 +187,7 @@ Names are recognised in English, French, German, Spanish, Italian, Dutch, Portug
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-file.png" alt="The configuration source card: smart_comfort.yaml, included files, editing and monitoring switches" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-file-dark.png" alt="The configuration source card, dark mode" width="698"> |
 
-| The YAML tab with `smart_comfort.yaml`, edited in place | Dark mode |
+| The YAML tab with `smart_comfort.yaml`, checked: the plan and what applying changes | Dark mode |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml-file.png" alt="The YAML tab showing the content of smart_comfort.yaml" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-yaml-file-dark.png" alt="The YAML tab with smart_comfort.yaml, dark mode" width="698"> |
 

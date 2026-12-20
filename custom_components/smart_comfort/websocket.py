@@ -72,6 +72,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_header)
     websocket_api.async_register_command(hass, ws_suggestion)
     websocket_api.async_register_command(hass, ws_yaml_get)
+    websocket_api.async_register_command(hass, ws_yaml_check)
     websocket_api.async_register_command(hass, ws_yaml_save)
 
 
@@ -120,6 +121,10 @@ def _file(hass: HomeAssistant) -> dict[str, Any] | None:
     if (file := hass.data.get(k.DOMAIN, {}).get("file")) is None:
         return None
     return file.info()
+
+
+# The longest YAML document the YAML tab sends (the whole smart_comfort.yaml).
+MAX_YAML = 1_000_000
 
 
 def check_rooms(options: dict[str, Any]) -> str | None:
@@ -279,33 +284,75 @@ async def ws_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @websocket_api.websocket_command({vol.Required("type"): f"{k.DOMAIN}/yaml/get"})
 @websocket_api.async_response
 async def ws_yaml_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """The whole smart_comfort.yaml for the YAML tab (`mode` yaml), or `mode` storage without the file."""
-    file = hass.data.get(k.DOMAIN, {}).get("file")
-    found = await file.async_text() if file is not None else None
-    if found is None:
-        connection.send_result(msg["id"], {"mode": "storage"})
+    """The YAML tab's document: the whole smart_comfort.yaml as written (`mode` yaml), or without it every option as
+    one YAML document (`mode` storage); its hash, to tell a change made meanwhile."""
+    from .yaml_file import options_yaml, text_hash  # noqa: PLC0415 - yaml_file imports this module
+
+    file, entry = hass.data.get(k.DOMAIN, {}).get("file"), _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
         return
-    connection.send_result(msg["id"], {"mode": "yaml", "path": f"/config/{file.path.name}", **found})
+    found = await file.async_text() if file is not None else None
+    if found is not None:
+        connection.send_result(msg["id"], {"mode": "yaml", "path": f"/config/{file.path.name}", **found})
+        return
+    text = options_yaml(dict(entry.options))
+    connection.send_result(msg["id"], {"mode": "storage", "text": text, "hash": text_hash(text), "includes": False})
 
 
 @websocket_api.require_admin
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{k.DOMAIN}/yaml/save", vol.Required("text"): str, vol.Required("hash"): str}
+    {vol.Required("type"): f"{k.DOMAIN}/yaml/check", vol.Required("text"): vol.All(str, vol.Length(max=MAX_YAML))}
+)
+@websocket_api.async_response
+async def ws_yaml_check(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Reads the document without saving it: what is wrong, path by path, or what it changes."""
+    from .yaml_file import changes  # noqa: PLC0415 - yaml_file imports this module
+
+    file, entry = hass.data.get(k.DOMAIN, {}).get("file"), _entry(hass)
+    if entry is None or file is None:
+        connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
+        return
+    options, errors = await file.async_parse(msg["text"])
+    if errors:
+        connection.send_result(msg["id"], {"valid": False, "errors": errors, "changes": []})
+        return
+    connection.send_result(msg["id"], {"valid": True, "errors": [], "changes": changes(dict(entry.options), options)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{k.DOMAIN}/yaml/save",
+        vol.Required("text"): vol.All(str, vol.Length(max=MAX_YAML)),
+        vol.Required("hash"): str,
+    }
 )
 @websocket_api.async_response
 async def ws_yaml_save(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
-    """Write the whole file from the YAML tab, then apply it at once (as the file watch would). `result`: ok (with
-    the new `hash`), conflict (the file changed since read: its `text` and `hash` now) or invalid (with `error`)."""
+    """Applies the document: with smart_comfort.yaml, the file written whole and applied at once; without it, the
+    options saved. `result`: ok (with the new `hash`), conflict (changed since read: the `text` and `hash` now) or
+    invalid (with `error`)."""
     from . import _async_sync_file  # noqa: PLC0415 - the integration imports this module
+    from .yaml_file import error_text, options_yaml, text_hash  # noqa: PLC0415
 
-    file = hass.data.get(k.DOMAIN, {}).get("file")
-    if file is None:
+    file, entry = hass.data.get(k.DOMAIN, {}).get("file"), _entry(hass)
+    if file is None or entry is None:
         connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
         return
-    done = await file.async_save_text(msg["text"], msg["hash"])
-    if done["result"] == "missing":
-        connection.send_error(msg["id"], "not_found", f"{file.path.name} doesn't exist")
+    if not file.active:
+        current = options_yaml(dict(entry.options))
+        if text_hash(current) != msg["hash"]:
+            connection.send_result(msg["id"], {"result": "conflict", "text": current, "hash": text_hash(current)})
+            return
+        options, errors = await file.async_parse(msg["text"])
+        if errors:
+            connection.send_result(msg["id"], {"result": "invalid", "error": error_text(errors[0])})
+            return
+        hass.config_entries.async_update_entry(entry, options=options)
+        connection.send_result(msg["id"], {"result": "ok", "hash": text_hash(options_yaml(options))})
         return
+    done = await file.async_save_text(msg["text"], msg["hash"])
     # conflict (with the file as it is now) and invalid (with why) are results: the panel shows them by the text.
     if done["result"] == "ok":
         await _async_sync_file(hass, file, force=True)

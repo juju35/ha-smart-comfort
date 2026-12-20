@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.4.0 - 2026-12-20
+
+### Features
+- **Panel — YAML**: the tab laid out like System Hub's. A band with the state (**As saved**, **To check**, **Valid**, **Not valid**) and the lines changed, **Discard**, **Check** and **Apply** (confirmed first); **Copy**, **Export** and **Import**; beside the editor, the **Plan** of the top-level keys (a click jumps to the line) and **Before applying** (each change path by path, or each error with its path). Without `smart_comfort.yaml`, every option is one editable document too. New websocket command `smart_comfort/yaml/check`.
+
 ## 4.3.0 - 2026-12-20
 
 ### Features

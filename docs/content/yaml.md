@@ -21,17 +21,17 @@ Nothing goes in `configuration.yaml`.
 | You change… | What happens |
 |---|---|
 | the file | applied within seconds, no restart |
-| the file, in the **YAML** tab | the whole file as written, edited right there: **Save** checks it first (an invalid file is refused, nothing written), keeps `smart_comfort.yaml.bak` and applies it at once |
+| the file, in the **YAML** tab | the whole file as written, edited right there: **Check** shows what it changes (or what is wrong, path by path), **Apply** writes it, keeps `smart_comfort.yaml.bak` and applies it at once |
 | the panel | only the changed lines are rewritten in the file; comments and layout are kept, the previous version is saved as `smart_comfort.yaml.bak` |
 | both at once | the panel shows both versions and lets you choose |
 
 `!include`, `!include_dir_merge_list`, `!include_dir_list` and `!secret` work: a room is rewritten in the file it comes from. The YAML tab edits `smart_comfort.yaml` itself; the files it includes are edited in their own file.
 
 > [!EXAMPLE]
-> In the **YAML** tab, change `digest_window: 5` to `digest_window: 10` and click **Save**: the grouped notifications now wait 10 minutes. Typed `digest_window: ten` instead, the save is refused with the reason, and the file stays as it was.
+> In the **YAML** tab, change `digest_window: 5` to `digest_window: 10`, click **Check**, then **Apply**: the grouped notifications now wait 10 minutes. Typed `digest_window: ten` instead, the check says what is wrong at `digest_window`, and nothing can be applied.
 
 > [!NOTE]
-> The file changed elsewhere since you opened the tab (by hand, or by a save from another tab of the panel)? **Save** says so: **Load the file** takes its new version, **Overwrite** keeps yours. Save or discard the panel's own changes first: the tab is read only meanwhile.
+> The file changed elsewhere since you opened the tab (by hand, or by a save from another tab of the panel)? **Apply** says so: **Load the file** takes its new version, **Overwrite** keeps yours. Save or discard the panel's own changes first: the tab is read only meanwhile.
 
 ## A minimal file
 
