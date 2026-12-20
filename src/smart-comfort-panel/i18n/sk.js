@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Použiť",
   yaml_cancel: "Zrušiť",
   yaml_no_change: "Nič sa nemení.",
+  yaml_no_change_file: "Žiadna možnosť sa nemení: Použiť zapíše súbor tak, ako je (komentáre, rozloženie).",
   yaml_check_first: "Skontrolujte dokument, aby ste videli, čo mení, skôr než ho použijete.",
   yaml_before: "Pred použitím",
   yaml_export: "Exportovať",

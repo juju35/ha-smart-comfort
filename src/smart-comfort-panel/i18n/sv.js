@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Tillämpa",
   yaml_cancel: "Avbryt",
   yaml_no_change: "Inget ändras.",
+  yaml_no_change_file: "Inga alternativ ändras: Tillämpa skriver filen som den är (kommentarer, layout).",
   yaml_check_first: "Kontrollera dokumentet för att se vad det ändrar innan du tillämpar det.",
   yaml_before: "Före tillämpning",
   yaml_export: "Exportera",

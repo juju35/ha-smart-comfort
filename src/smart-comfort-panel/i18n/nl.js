@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Toepassen",
   yaml_cancel: "Annuleren",
   yaml_no_change: "Er verandert niets.",
+  yaml_no_change_file: "Er verandert geen optie: Toepassen schrijft het bestand zoals het is (opmerkingen, opmaak).",
   yaml_check_first: "Controleer het document om te zien wat het wijzigt voordat u het toepast.",
   yaml_before: "Voor het toepassen",
   yaml_export: "Exporteren",

@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Übernehmen",
   yaml_cancel: "Abbrechen",
   yaml_no_change: "Nichts ändert sich.",
+  yaml_no_change_file: "Keine Option ändert sich: Anwenden schreibt die Datei so, wie sie ist (Kommentare, Layout).",
   yaml_check_first: "Prüfen Sie das Dokument, um vor dem Übernehmen zu sehen, was es ändert.",
   yaml_before: "Vor dem Übernehmen",
   yaml_export: "Exportieren",

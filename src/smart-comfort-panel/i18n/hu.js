@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Alkalmaz",
   yaml_cancel: "Mégse",
   yaml_no_change: "Semmi sem változik.",
+  yaml_no_change_file: "Egyik beállítás sem változik: az Alkalmaz úgy írja ki a fájlt, ahogy van (megjegyzések, elrendezés).",
   yaml_check_first: "Ellenőrizze a dokumentumot, hogy lássa, mit módosít, mielőtt alkalmazza.",
   yaml_before: "Alkalmazás előtt",
   yaml_export: "Exportálás",

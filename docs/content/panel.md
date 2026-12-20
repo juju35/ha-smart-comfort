@@ -142,6 +142,11 @@ Your whole configuration as one YAML document, edited in place:
 - **The bar** says where the document comes from: **YAML** for `smart_comfort.yaml` (the whole file as written, comments included; applying keeps a `.bak` copy), **UI** when Home Assistant keeps the settings (every option as one document). **Copy**, **Export** (downloads it as `smart_comfort.yaml`) and **Import** (puts a file in the editor and checks it, nothing applied yet).
 - **Beside the editor**, the **Plan** lists the top-level keys (with how many items a list holds) and, under `rooms` and `outdoors`, each room and place by its name: a click jumps to its line. **Before applying** shows what the last check found: each change, path by path (`old → new`), or each error with its path.
 
+With the file, a valid edit that changes no option (a comment, the layout) can still be applied: it is written as is.
+
+> [!NOTE]
+> Without the file, `!secret` and `!include` are read when you apply: their values are what gets saved, not the tags. Keep them in `smart_comfort.yaml` instead (**Create smart_comfort.yaml**).
+
 With `smart_comfort:` in `configuration.yaml`, the document is read only: copy it, or use **Reload the YAML** after editing the file (see [YAML](yaml.md)).
 
 > [!EXAMPLE]

@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Lietot",
   yaml_cancel: "Atcelt",
   yaml_no_change: "Nekas nemainās.",
+  yaml_no_change_file: "Neviena opcija nemainās: Lietot ieraksta failu tādu, kāds tas ir (komentāri, izkārtojums).",
   yaml_check_first: "Pārbaudiet dokumentu, lai redzētu, ko tas maina, pirms to lietojat.",
   yaml_before: "Pirms lietošanas",
   yaml_export: "Eksportēt",

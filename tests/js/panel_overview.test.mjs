@@ -392,6 +392,22 @@ test("yaml tab: the band, the plan and the check, as System Hub", () => {
   b.Apply.listeners.click();
   content = draw();
   assert.match(content.textContent, /Apply 1 changes\?/);
+  // A comment only, with the file: nothing changes in the options, still written.
+  p._yamlText.check = { valid: true, errors: [], changes: [], text: p._yamlText.text };
+  p._yamlText.ask = false;
+  content = draw();
+  assert.equal(buttons(content).Apply.disabled, false);
+  assert.match(content.textContent, /No option changes: Apply writes the file as it is/);
+  // Typing again: the check is dropped once, then no redraw per key.
+  const typed = content.all((e) => e.tagName === "TEXTAREA")[0];
+  const before = renders;
+  typed.value = `${p._yamlText.text}# a\n`;
+  typed.listeners.input();
+  assert.equal(p._yamlText.check, null);
+  assert.equal(renders, before + 1);
+  typed.value = `${typed.value}# b\n`;
+  typed.listeners.input();
+  assert.equal(renders, before + 1);
   // Not valid: the errors path by path, Apply off.
   p._yamlText.check = { valid: false, errors: [{ path: null, code: "syntax", detail: "3" }], changes: [], text: p._yamlText.text };
   p._yamlText.ask = false;
@@ -419,6 +435,17 @@ test("yaml tab: without the file, every option as one document, editable", () =>
   assert.equal(content.all((e) => e.tagName === "TEXTAREA")[0].readOnly, false);
   assert.match(content.textContent, /Every option of Smart Comfort as one YAML document/);
   assert.match(content.textContent, /Create smart_comfort\.yaml/);
+  // Storage: valid but nothing changes, Apply stays off.
+  p._yamlText.check = { valid: true, errors: [], changes: [], text: p._yamlText.text };
+  const checked = new El("div");
+  p._renderYaml(checked);
+  assert.equal(checked.all((e) => e.tagName === "BUTTON" && e.textContent === "Apply")[0].disabled, true);
+  // From configuration.yaml: read only, no Before applying card.
+  p._config.yaml = true;
+  const ro = new El("div");
+  p._renderYaml(ro);
+  assert.equal(ro.all((e) => e.tagName === "TEXTAREA")[0].readOnly, true);
+  assert.doesNotMatch(ro.textContent, /Before applying/);
 });
 
 test("yaml plan and lines changed", () => {

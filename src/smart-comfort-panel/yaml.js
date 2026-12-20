@@ -146,7 +146,8 @@ export class SmartComfortPanelYaml {
         y.ask = true;
         this._renderTab();
       }, "primary");
-      apply.disabled = !(check?.valid && check.changes.length) || !!y.busy;
+      // With the file, a valid edit is written even when no option changes (a comment, the layout).
+      apply.disabled = !(check?.valid && (check.changes.length || (file && edited))) || !!y.busy;
       acts.append(this._el("span", "grow"), discard, checkBtn, apply);
       stack.append(acts);
       if (y.ask && check?.valid) {
@@ -223,8 +224,10 @@ export class SmartComfortPanelYaml {
     area.addEventListener("input", () => {
       const was = y.text !== y.original;
       y.text = area.value;
-      // Edited (or back as saved): the band and the check are redrawn; otherwise the caret stays where it is.
-      if (was !== (y.text !== y.original) || y.check) {
+      // Edited (or back as saved), or a check now stale: redrawn once; otherwise the caret stays where it is.
+      const stale = !!y.check;
+      y.check = null;
+      if (was !== (y.text !== y.original) || stale || y.ask) {
         y.ask = false;
         this._renderTab();
         const again = this.shadowRoot?.querySelector?.("textarea.yfile");
@@ -260,7 +263,7 @@ export class SmartComfortPanelYaml {
       card.append(keys);
       side.append(card);
     }
-    side.append(this._yamlBefore(check));
+    if (!readOnly) side.append(this._yamlBefore(check, !!file && edited));
     grid.append(area, side);
     stack.append(grid);
     content.append(stack);
@@ -277,7 +280,7 @@ export class SmartComfortPanelYaml {
   }
 
   /** Before applying: what the last check found, path by path (or that it is to do). */
-  _yamlBefore(check) {
+  _yamlBefore(check, written) {
     const card = this._hcard(this._t("yaml_before"), "mdi:clipboard-check-outline");
     if (check) card.children[0].append(this._el("span", "spill grey ycnt", String(check.valid ? check.changes.length : check.errors.length)));
     const row = (icon, title, meta, tone = "") => {
@@ -297,7 +300,7 @@ export class SmartComfortPanelYaml {
         const what = ["syntax", "not_a_map"].includes(e.code) ? this._t(`yaml_err_${e.code}`, { detail: e.detail }) : e.detail || e.code;
         card.append(row("mdi:alert-circle-outline", e.path || this._t("yaml_document"), what, "bad"));
       }
-    } else if (!check.changes.length) card.append(row("mdi:check-circle-outline", "", this._t("yaml_no_change"), "good"));
+    } else if (!check.changes.length) card.append(row("mdi:check-circle-outline", "", this._t(written ? "yaml_no_change_file" : "yaml_no_change"), "good"));
     else for (const c of check.changes) card.append(row("mdi:pencil-outline", c.path, `${value(c.old)} → ${value(c.new)}`, "warn"));
     return card;
   }

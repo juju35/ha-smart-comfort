@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Uveljavi",
   yaml_cancel: "Prekliči",
   yaml_no_change: "Nič se ne spremeni.",
+  yaml_no_change_file: "Nobena možnost se ne spremeni: Uporabi zapiše datoteko, kakršna je (komentarji, postavitev).",
   yaml_check_first: "Preverite dokument, da vidite, kaj spremeni, preden ga uveljavite.",
   yaml_before: "Pred uveljavitvijo",
   yaml_export: "Izvozi",

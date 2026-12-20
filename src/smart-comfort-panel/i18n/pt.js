@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Aplicar",
   yaml_cancel: "Cancelar",
   yaml_no_change: "Nada muda.",
+  yaml_no_change_file: "Nenhuma opção muda: Aplicar escreve o ficheiro tal como está (comentários, formatação).",
   yaml_check_first: "Verifique o documento para ver o que altera antes de o aplicar.",
   yaml_before: "Antes de aplicar",
   yaml_export: "Exportar",

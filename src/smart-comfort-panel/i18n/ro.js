@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Aplică",
   yaml_cancel: "Anulează",
   yaml_no_change: "Nu se schimbă nimic.",
+  yaml_no_change_file: "Nicio opțiune nu se schimbă: Aplică scrie fișierul așa cum este (comentarii, aranjare).",
   yaml_check_first: "Verificați documentul ca să vedeți ce schimbă înainte de a-l aplica.",
   yaml_before: "Înainte de aplicare",
   yaml_export: "Exportă",

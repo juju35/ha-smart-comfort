@@ -158,9 +158,9 @@ class ConfigFile:
         try:
             options = dict(OPTIONS(raw))
         except vol.MultipleInvalid as err:
-            return None, [_error(e) for e in err.errors]
+            return None, [_error(e, raw) for e in err.errors]
         except vol.Invalid as err:
-            return None, [_error(err)]
+            return None, [_error(err, raw)]
         if problem := check_rooms(options):
             return None, [{"path": "rooms", "code": "invalid", "detail": problem}]
         return options, []
@@ -410,8 +410,18 @@ class Writer:
             self.docs[path] = plain([item] if merge else item)
 
 
-def _error(err: vol.Invalid) -> dict[str, Any]:
-    path = ".".join(str(p) for p in err.path)
+def _error(err: vol.Invalid, raw: Any) -> dict[str, Any]:
+    """An error with its path written as the changes are: a room or place by its name (rooms[Office].co2)."""
+    path, node = "", raw
+    for part in err.path:
+        if isinstance(part, int) and isinstance(node, list):
+            item = node[part] if part < len(node) else None
+            name = item.get("name") if isinstance(item, dict) else None
+            path += f"[{name}]" if isinstance(name, str) and name else f"[{part + 1}]"
+            node = item
+        else:
+            path += f".{part}" if path else str(part)
+            node = node.get(part) if isinstance(node, dict) else None
     return {"path": path or None, "code": "invalid", "detail": err.msg}
 
 

@@ -2019,6 +2019,9 @@ async def test_yaml_tab_without_the_file(hass: HomeAssistant, tmp_path, hass_ws_
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "digest_window: soon\n"})
     res = (await client.receive_json())["result"]
     assert not res["valid"] and res["errors"][0]["path"] == "digest_window"
+    text_rooms = "rooms:\n  - name: Office\n    temperature: 5\n"
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": text_rooms})
+    assert (await client.receive_json())["result"]["errors"][0]["path"] == "rooms[Office].temperature"
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "- a\n"})
     assert (await client.receive_json())["result"]["errors"][0]["code"] == "not_a_map"
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/check", "text": "a: [\n"})

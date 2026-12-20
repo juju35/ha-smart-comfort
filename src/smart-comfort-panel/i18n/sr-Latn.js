@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Primeni",
   yaml_cancel: "Otkaži",
   yaml_no_change: "Ništa se ne menja.",
+  yaml_no_change_file: "Nijedna opcija se ne menja: Primeni upisuje datoteku kakva jeste (komentari, raspored).",
   yaml_check_first: "Proverite dokument da vidite šta menja pre nego što ga primenite.",
   yaml_before: "Pre primene",
   yaml_export: "Izvezi",

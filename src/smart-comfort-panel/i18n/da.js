@@ -202,6 +202,7 @@ export default {
   yaml_apply: "Anvend",
   yaml_cancel: "Annuller",
   yaml_no_change: "Intet ændres.",
+  yaml_no_change_file: "Ingen indstilling ændres: Anvend skriver filen, som den er (kommentarer, layout).",
   yaml_check_first: "Tjek dokumentet for at se, hvad det ændrer, før du anvender det.",
   yaml_before: "Før anvendelse",
   yaml_export: "Eksportér",
