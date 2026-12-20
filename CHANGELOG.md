@@ -3,7 +3,7 @@
 ## 4.3.0 - 2026-12-20
 
 ### Features
-- **Panel — YAML**: the whole `smart_comfort.yaml` as written, edited in the tab: **Save** checks it first (an invalid file is refused with the reason, nothing written), keeps `smart_comfort.yaml.bak` and applies it at once; a file changed meanwhile is a conflict (**Load the file** or **Overwrite**). New websocket commands `smart_comfort/yaml/get` and `smart_comfort/yaml/save`. The outline of the keys is gone.
+- **Panel — YAML**: the whole `smart_comfort.yaml` as written, edited in the tab: **Save** checks it first (an invalid or empty file is refused with the reason, nothing written), keeps `smart_comfort.yaml.bak` and applies it at once; a file changed meanwhile is a conflict (**Load the file** or **Overwrite**). New websocket commands `smart_comfort/yaml/get` and `smart_comfort/yaml/save`. The outline of the keys is gone.
 - **Panel — Settings and YAML** laid out like House Rules': no header card nor side menu, cards with a round tinted icon and a bold title, each setting on a row (label and help on the left, its value on the right), device families as folded groups, the file in a bar (path, when it changed, **Reload**).
 
 ## 4.2.1 - 2026-12-20

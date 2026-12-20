@@ -133,6 +133,9 @@ class ConfigFile:
 
     def _check_text(self, text: str) -> str | None:
         """What is wrong with `text` as the file (read as it would be, with its includes and secrets), None if valid."""
+        if not text.strip():
+            # Read empty, the file would be filled again with the settings in use: say so instead.
+            return f"{self.path.name} can't be empty: delete it to keep the configuration in Home Assistant only"
         check = self.path.with_name(f".{self.path.name}.check")
         try:
             write_utf8_file_atomic(str(check), text)
@@ -150,9 +153,14 @@ class ConfigFile:
             check.unlink(missing_ok=True)
         return None
 
-    def _save_text(self, text: str) -> None:
+    def _save_text(self, text: str, digest: str) -> tuple[str, str] | None:
+        """Written if the file is still the one read (`digest`), in one go; else the file now and its hash."""
+        current, now = self._text()
+        if now != digest:
+            return current, now
         shutil.copy2(self.path, self.path.with_name(f"{self.path.name}.bak"))
         write_utf8_file_atomic(str(self.path), text)
+        return None
 
     def _write(self, old: dict[str, Any] | None, new: dict[str, Any]) -> float | None:
         Writer().write(self.path, old or {}, new)
@@ -225,7 +233,9 @@ class ConfigFile:
             return {"result": "conflict", "text": current, "hash": now}
         if (problem := await self.hass.async_add_executor_job(self._check_text, text)) is not None:
             return {"result": "invalid", "error": problem}
-        await self.hass.async_add_executor_job(self._save_text, text)
+        # Checked again just before writing, in the same job: a change made while the text was checked isn't lost.
+        if (changed := await self.hass.async_add_executor_job(self._save_text, text, digest)) is not None:
+            return {"result": "conflict", "text": changed[0], "hash": changed[1]}
         return {"result": "ok", "hash": text_hash(text)}
 
     def info(self) -> dict[str, Any] | None:

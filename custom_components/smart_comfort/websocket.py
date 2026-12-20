@@ -200,11 +200,15 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         payload = status(manager, dt_util.utcnow()) if manager is not None else None
         entry = _entry(hass)
         rev = revision(entry.options) if entry is not None else None
-        message = json_bytes({"status": payload, "revision": rev})
+        # The file's modification time too: a change that leaves the options as they are (a comment) still shows.
+        file = hass.data.get(k.DOMAIN, {}).get("file")
+        mtime = file.mtime if file is not None and file.active else None
+        event = {"status": payload, "revision": rev, "file_mtime": mtime}
+        message = json_bytes(event)
         if last and last[0] == message:
             return  # Nothing changed since the last evaluation: the panel isn't drawn again for nothing.
         last[:] = [message]
-        connection.send_message(websocket_api.event_message(msg["id"], {"status": payload, "revision": rev}))
+        connection.send_message(websocket_api.event_message(msg["id"], event))
 
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, k.SIGNAL_UPDATE, send)
     connection.send_result(msg["id"])

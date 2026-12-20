@@ -40,6 +40,7 @@ export class SmartComfortPanelSections {
    *  each; an expandable a folded group of rows, its values under its name unless `flatten` (as in ha-form). */
   _rows(schema, data, onChange, label, helper) {
     const box = this._el("div", "srows");
+    const scope = schemaKeys(schema)[0] || "";
     let state = JSON.parse(JSON.stringify(data || {}));
     const read = (path, name) => path.reduce((o, key) => o?.[key], state)?.[name];
     const write = (path, name, value) => {
@@ -58,10 +59,12 @@ export class SmartComfortPanelSections {
           rowsOf(f.schema, path, parent);
         } else if (f.type === "expandable") {
           const title = label(f);
+          // Kept open across redraws, by its card and its place in it ("Advanced" is in more than one card).
+          const key = `${scope}/${[...path, f.name].join(".")}/${title}`;
           const group = document.createElement("details");
           group.className = "sgroup";
-          group.open = this._openGroups.has(title);
-          group.addEventListener("toggle", () => (group.open ? this._openGroups.add(title) : this._openGroups.delete(title)));
+          group.open = this._openGroups.has(key);
+          group.addEventListener("toggle", () => (group.open ? this._openGroups.add(key) : this._openGroups.delete(key)));
           const summary = document.createElement("summary");
           if (f.icon) {
             const i = document.createElement("ha-icon");
@@ -79,6 +82,10 @@ export class SmartComfortPanelSections {
           selector.selector = f.selector;
           selector.value = read(path, f.name);
           selector.required = false;
+          // Its label inside the field too (as in Home Assistant's forms): what names it to a screen reader.
+          // A switch keeps none: its formfield would print it a second time on the row.
+          if (f.selector?.boolean) selector.setAttribute("aria-label", label(f));
+          else selector.label = label(f);
           selector.addEventListener("value-changed", (ev) => {
             ev.stopPropagation();
             selector.value = ev.detail.value;

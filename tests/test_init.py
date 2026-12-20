@@ -1968,6 +1968,10 @@ async def test_yaml_tab_reads_and_saves_the_whole_file(hass: HomeAssistant, tmp_
         {"type": f"{DOMAIN}/yaml/save", "text": "digest_window: nine\n", "hash": got["hash"]}
     )
     assert (await client.receive_json())["result"]["result"] == "invalid"
+    # Empty: refused too (read empty, it would be filled again with the settings in use).
+    await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "  \n", "hash": got["hash"]})
+    res = (await client.receive_json())["result"]
+    assert res["result"] == "invalid" and "empty" in res["error"] and path.read_text() == original
     assert not (tmp_path / ".smart_comfort.yaml.check").exists()
     # Saved: written whole, the previous one in .bak, applied at once.
     text = "# My comfort\ndigest_window: 8  # longer\n"
@@ -1981,6 +1985,11 @@ async def test_yaml_tab_reads_and_saves_the_whole_file(hass: HomeAssistant, tmp_
     await client.send_json_auto_id({"type": f"{DOMAIN}/yaml/save", "text": "digest_window: 2\n", "hash": got["hash"]})
     res = (await client.receive_json())["result"]
     assert res["result"] == "conflict" and res["text"] == text and path.read_text() == text
+    # Each status tells the file's modification time (a comment changed shows in the YAML tab).
+    await client.send_json_auto_id({"type": f"{DOMAIN}/subscribe"})
+    await client.receive_json()
+    event = (await client.receive_json())["event"]
+    assert event["file_mtime"] == hass.data[DOMAIN]["file"].mtime
 
 
 async def test_yaml_tab_without_the_file(hass: HomeAssistant, tmp_path, hass_ws_client) -> None:

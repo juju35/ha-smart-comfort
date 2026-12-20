@@ -268,6 +268,15 @@ export class SmartComfortPanel extends HTMLElement {
           this._reload();
           return;
         }
+        // The file changed without changing the options (a comment): the YAML tab reads it again.
+        const file = this._config?.file;
+        if (file && msg.file_mtime && msg.file_mtime !== file.mtime) {
+          file.mtime = msg.file_mtime;
+          if (this._tab === "yaml_tab") {
+            this._renderTab();
+            return;
+          }
+        }
         if (this._tab === "overview") this._renderTab();
         else {
           this._renderHead();

@@ -388,9 +388,10 @@ customElements.define("ha-selector", class extends customElements.get("ha-form")
   set selector(v) { this._sel = v; this._queue(); }
   set value(v) { this._value = v; this._queue(); }
   set required(_v) {}
+  set label(v) { this._text = v; this._queue(); }
   _render() {
     if (!this._sel) return;
-    this._label = () => "";
+    this._label = () => this._text || "";
     const html = this._sel.boolean
       ? `<div style="display:flex;justify-content:flex-end"><span class="switch${this._value ? " on" : ""}"></span></div>`
       : this._field({ name: "v", selector: this._sel }, { v: this._value });

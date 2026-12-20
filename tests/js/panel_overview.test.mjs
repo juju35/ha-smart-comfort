@@ -328,6 +328,16 @@ test("settings rows: a row per field, grids unfolded, a section's values under i
   selectors[4].listeners["value-changed"]({ stopPropagation() {}, detail: { value: "/x" } });
   assert.equal(out.url, "/x", "flattened: at the top level");
   assert.equal(p._forms.length, 5, "their hass kept up to date");
+  assert.equal(selectors[1].label, "a", "named inside the field (screen readers)");
+  assert.equal(selectors[0].attrs["aria-label"], "enabled", "a switch by its aria-label");
+  // Groups kept open by card: the same title in another card stays closed.
+  const groups = box.all((e) => e.className === "sgroup");
+  groups[1].open = true;
+  groups[1].listeners.toggle();
+  const other = p._rows([{ name: "x", selector: { text: {} } }, schema[3]], {}, () => {}, (f) => f.title || f.name);
+  assert.equal(other.all((e) => e.className === "sgroup")[0].open, false);
+  const same = p._rows(schema, {}, () => {}, (f) => f.title || f.name);
+  assert.equal(same.all((e) => e.className === "sgroup")[1].open, true);
 });
 
 test("yaml tab: the whole file editable, a save bar once changed", () => {
