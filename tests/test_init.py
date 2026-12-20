@@ -1785,6 +1785,8 @@ async def test_can_close_airing_sensor_and_unresponsive_repair(hass: HomeAssista
         "control": {"confirm_tries": 1},
         "rooms": [{**OPTIONS["rooms"][0], "co2": "sensor.co2_sejour"}, OPTIONS["rooms"][1]],
     }
+    # Midday, in the window boost hours: the fan's commands below depend on them (the test failed out of them).
+    freezer.move_to(dt_util.now().replace(hour=12, minute=0, second=0, microsecond=0))
     _states(hass, sejour=24.0)
     hass.states.async_set("sensor.out1", "8")
     hass.states.async_set("sensor.out2", "9")
