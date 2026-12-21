@@ -5,7 +5,8 @@ now. Only what changed between `base` and `new` is applied: a setting the YAML l
 the YAML and the UI both changed a setting to different values, the YAML wins and its path is reported.
 
 Lists of rooms, places and devices are matched by item (room `id` or name, `entity_id`, the entity id itself), so a
-room added in the UI stays when the YAML adds or changes another one. Other lists are single values.
+room added in the UI stays when the YAML adds or changes another one. Other lists are single values. One item written
+without its list (`climate: climate.a`) counts as a list of one.
 """
 
 from __future__ import annotations
@@ -35,8 +36,24 @@ def _merge(base: Any, cur: Any, new: Any, path: str, conflicts: list[str]) -> An
         lists = [[] if base is MISSING else base, cur, new]
         if (maps := [_keyed(items) for items in lists]) and all(m is not None for m in maps):
             return _lists(*maps, path, conflicts)
+    if isinstance(cur, list) != isinstance(new, list) and (lists := [_listed(v) for v in (base, cur, new)]):
+        maps = [None if items is None else _keyed(items) for items in lists]
+        if all(m is not None for m in maps):
+            merged = _lists(*maps, path, conflicts)
+            return merged[0] if len(merged) == 1 else merged
     conflicts.append(path or "*")
     return new
+
+
+def _listed(value: Any) -> list | None:
+    """A value as the list of items it stands for: itself, one entity (its id, or a device with its settings) alone, or
+    none; None when it is something else."""
+    if value is MISSING:
+        return []
+    if isinstance(value, list):
+        return value
+    entity = value.get("entity_id") if isinstance(value, dict) else value
+    return [value] if isinstance(entity, str) and "." in entity else None
 
 
 def _dicts(base: dict, cur: dict, new: dict, path: str, conflicts: list[str]) -> dict:
