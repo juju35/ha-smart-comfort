@@ -8,6 +8,7 @@
 
 ### Fixes
 - **Panel**: a device added to a room and left without an entity no longer blocks **Save**; it is left out.
+- **YAML**: a change of the file next to a list grown in the panel (one air conditioner or sensor in the file, several in the panel) is merged item by item, instead of replacing the list.
 
 ## 4.6.0 - 2026-12-21
 

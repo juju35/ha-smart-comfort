@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime, time, timedelta
 
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -12,6 +12,7 @@ from custom_components.smart_comfort.config import build_settings
 from custom_components.smart_comfort.const import DOMAIN
 from custom_components.smart_comfort.control import Controller, DeviceState, RoomContext
 from custom_components.smart_comfort.discovery import Found, merge
+from custom_components.smart_comfort.merge import merge as merge_yaml
 from custom_components.smart_comfort.schema import ROOM
 
 T0 = datetime(2026, 7, 1, 12, 0, tzinfo=UTC)
@@ -59,6 +60,33 @@ def test_none_cools_while_another_one_heats():
     off = _states(left="off", right="off")
     assert {e for e, _s, _d in _calls(c.evaluate(T0, NOON, room, _ctx(23.5), off))} == {LEFT}
     assert not c.targets.get(RIGHT, "").startswith("cool")
+
+
+def test_the_one_heating_goes_first_whatever_the_order():
+    heat = {"mode": "heat", "heat_comfort": 24, "max_outdoor": None}
+    c, room = _room(LEFT, {"entity_id": RIGHT, **heat})
+    off = _states(left="off", right="off")
+    assert {e for e, _s, _d in _calls(c.evaluate(T0, NOON, room, _ctx(23.5), off))} == {RIGHT}
+    # Changed by hand, the one that heated no longer keeps the other from cooling.
+    c.overrides[RIGHT] = T0 + timedelta(hours=1)
+    assert LEFT in {e for e, _s, _d in _calls(c.evaluate(T0, NOON, room, _ctx(23.5), off))}
+
+
+def test_yaml_change_keeps_the_devices_added_in_the_panel():
+    def options(climate):
+        return {"rooms": [{"name": "Loft", "climate": climate}]}
+
+    changed = {"entity_id": LEFT, "cool_above": 25}
+    # One in the file, a second one added in the panel, the first one then changed in the file.
+    assert merge_yaml(options(LEFT), options([LEFT, RIGHT]), options(changed)) == (options([changed, RIGHT]), [])
+    # The other way round: a list in the file, one removed in the panel.
+    assert merge_yaml(options([LEFT, RIGHT]), options(LEFT), options([changed, RIGHT])) == (options(changed), [])
+    sensors = [
+        {"rooms": [{"name": "Loft", "temperature": t}]} for t in ("sensor.a", ["sensor.a", "sensor.b"], "sensor.c")
+    ]
+    assert merge_yaml(*sensors)[0]["rooms"][0]["temperature"] == ["sensor.b", "sensor.c"]
+    # Not entities: still one value, the file's, and a conflict.
+    assert merge_yaml({"tag": "a"}, {"tag": ["b"]}, {"tag": "c"}) == ({"tag": "c"}, ["tag"])
 
 
 def test_each_schedule_gives_its_own_slot():

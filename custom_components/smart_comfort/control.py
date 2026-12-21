@@ -1159,9 +1159,16 @@ class Controller:
             ctx.covers_shading_at = self.covers_shading_at(room)
         warming = self.warming(room, ctx, states) if on.get("heating", True) else Warming(ctx.heating)
         climates = room.climate if on.get("climate", True) else ()
-        for ac in climates:
-            # Each on its own settings and program; none cools while another one heats the room.
-            others = any(heating(self.targets.get(o.entity_id)) for o in climates if o is not ac)
+        # Each on its own settings and program; none cools while another one heats the room: those on heat go first, so
+        # that the others know in the same evaluation. One left alone (changed by hand, paused) doesn't count.
+        for ac in sorted(climates, key=lambda d: self._climate_program(d, serving(d), now, room)[1] != AC_MODE_HEAT):
+            others = any(
+                heating(self.targets.get(o.entity_id))
+                and not self.overridden(o.entity_id, now)
+                and not self.held(o.entity_id, now)
+                for o in climates
+                if o is not ac
+            )
             against = Warming(True, warming.setpoint) if others else warming
             decision = self._climate(ac, serving(ac), now, night, against, room)
             cmds += self._device(now, ac.entity_id, states, decision)
