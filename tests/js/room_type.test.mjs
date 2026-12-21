@@ -37,3 +37,16 @@ test("a changed type is stored, living space included", () => {
   panel._setRoomType(other, "annex");
   assert.equal(other.type, "annex");
 });
+
+test("one air conditioner alone is stored without a list, several with one, none removes the key", () => {
+  const panel = new Panel();
+  const room = { name: "Loft", climate: "climate.a" };
+  panel._storeItems(room, "climate", ["climate.a", { entity_id: "climate.b" }]);
+  assert.deepEqual(room.climate, ["climate.a", { entity_id: "climate.b" }]);
+  panel._storeItems(room, "climate", ["climate.a"]);
+  assert.equal(room.climate, "climate.a");
+  panel._storeItems(room, "climate", []);
+  assert.equal("climate" in room, false);
+  panel._storeItems(room, "fans", ["fan.a"]);
+  assert.deepEqual(room.fans, ["fan.a"]);
+});

@@ -240,6 +240,14 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
 
 
+def _mean(values: list[float | None]) -> float | None:
+    """The mean of the sensors that report, None without one: a single one's value as it is."""
+    known = [v for v in values if v is not None]
+    if len(known) < 2:
+        return known[0] if known else None
+    return round(sum(known) / len(known), 2)
+
+
 def present(state: State | None) -> bool:
     """Someone is home according to a zone, person, tracker, group or boolean entity. Unknown: yes."""
     if state is None or state.state in BAD_STATES:
@@ -969,13 +977,12 @@ class SmartComfort:
         return False
 
     def heating_states(self, room: Room) -> tuple[dict[str, str | None], dict[str, datetime]]:
-        """States of the heaters' schedule, Tempo and off-peak entities, and of the air conditioner's schedule and
-        presence sensor; when each schedule turns on next."""
+        """States of the heaters' schedule, Tempo and off-peak entities, and of the air conditioners' schedules and
+        presence sensors; when each schedule turns on next."""
         states: dict[str, str | None] = {}
         next_on: dict[str, datetime] = {}
         programs = [(heater.entities, heater.schedule) for heater in room.heating]
-        if room.climate is not None:
-            programs.append((room.climate.entities, room.climate.schedule))
+        programs += [(dev.entities, dev.schedule) for dev in room.climate]
         for entities, schedule in programs:
             for entity_id in entities:
                 state = self.hass.states.get(entity_id)
@@ -987,23 +994,20 @@ class SmartComfort:
                     next_on[schedule] = dt_util.as_utc(when)
         return states, next_on
 
-    def slot_data(self, room: Room) -> dict[str, Any]:
-        """The additional data of the air conditioner's schedule's slot now on (Home Assistant's schedule helper:
-        each block may carry data, here a `temperature` and a `mode`, cool or heat): {} outside its slots."""
-        dev = room.climate
-        if (
-            dev is None
-            or not dev.schedule
-            or (state := self.hass.states.get(dev.schedule)) is None
-            or state.state != "on"
-        ):
-            return {}
-        out: dict[str, Any] = {}
-        if (temperature := _number(state.attributes.get("temperature"))) is not None:
-            out["temperature"] = float(temperature)
-        if (mode := str(state.attributes.get("mode") or "").strip().lower()) in (AC_MODE_COOL, AC_MODE_HEAT):
-            out["mode"] = mode
-        return out
+    def slot_data(self, room: Room) -> dict[str, dict[str, Any]]:
+        """The additional data of the slot now on of each air conditioner's schedule, by schedule (Home Assistant's
+        schedule helper: each block may carry data, here a `temperature` and a `mode`, cool or heat): none outside its
+        slots."""
+        slots: dict[str, dict[str, Any]] = {}
+        for schedule in {dev.schedule for dev in room.climate if dev.schedule}:
+            if (state := self.hass.states.get(schedule)) is None or state.state != "on":
+                continue
+            out = slots.setdefault(schedule, {})
+            if (temperature := _number(state.attributes.get("temperature"))) is not None:
+                out["temperature"] = float(temperature)
+            if (mode := str(state.attributes.get("mode") or "").strip().lower()) in (AC_MODE_COOL, AC_MODE_HEAT):
+                out["mode"] = mode
+        return slots
 
     def _outdoor_gone(self, settled: bool) -> bool:
         """Every outdoor temperature entity no longer exists (not just unavailable)."""
@@ -1079,21 +1083,24 @@ class SmartComfort:
         now = now or dt_util.utcnow()
         outdoor, outdoor_noise, outdoor_air, outdoor_humidity, gone = self._outdoors(now)
         opened, open_since, closed_since = self._openings(room, now)
-        temperature = _temperature(self._live(room.temperature, now)) if room.temperature else None
+        temperature = _mean([_temperature(self._live(e, now)) for e in room.temperature])
         settled = self._settled(now)
         sources = (
             ("temperature", room.temperature),
-            ("co2", room.co2),
-            ("tvoc", room.tvoc),
-            ("hcho", room.hcho),
+            ("co2", (room.co2,)),
+            ("tvoc", (room.tvoc,)),
+            ("hcho", (room.hcho,)),
             ("humidity", room.humidity),
-            ("noise", room.noise),
+            ("noise", (room.noise,)),
         )
-        # Gone, or gone quiet: an alert of theirs ends instead of holding on a value no longer known.
+        # Gone, or gone quiet (every sensor of the kind): an alert of theirs ends instead of holding on a value no
+        # longer known.
         missing = {
             n
-            for n, entity_id in sources
-            if entity_id and settled and (self.hass.states.get(entity_id) is None or entity_id in self._stale_now)
+            for n, entities in sources
+            if settled
+            and any(entities)
+            and all(self.hass.states.get(e) is None or e in self._stale_now for e in entities if e)
         }
         if settled and room.indoor_air and all(self.hass.states.get(e) is None for e in room.indoor_air):
             missing.add("indoor_air")
@@ -1103,7 +1110,7 @@ class SmartComfort:
             co2=_float(self._live(room.co2, now)) if room.co2 else None,
             tvoc=_gas(self._live(room.tvoc, now), "tvoc") if room.tvoc else None,
             hcho=_gas(self._live(room.hcho, now), "hcho") if room.hcho else None,
-            humidity=_float(self._live(room.humidity, now)) if room.humidity else None,
+            humidity=_mean([_float(self._live(e, now)) for e in room.humidity]),
             noise=_float(self._live(room.noise, now)) if room.noise else None,
             pm25=_worst([_float(self._air_state(e, now)) for e in room.pm25]),
             pm10=_worst([_float(self._air_state(e, now)) for e in room.pm10]),
@@ -1136,10 +1143,10 @@ class SmartComfort:
             humidity=reading.humidity,
             full_tanks=self._full_tanks(room),
         )
-        if room.heating or room.climate is not None:
+        if room.heating or room.climate:
             ctx.states, ctx.next_on = self.heating_states(room)
-        if room.climate is not None:
-            ctx.slot = self.slot_data(room)
+        if room.climate:
+            ctx.slots = self.slot_data(room)
         if room.covers:
             ctx.sun_elevation, ctx.sun_azimuth = self.sun_elevation(), self.sun_azimuth()
             behind = {e for c in room.covers for e in c.openings}

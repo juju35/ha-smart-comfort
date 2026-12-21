@@ -84,7 +84,7 @@ def test_offsets_move_the_cooling_threshold_and_the_heating_setpoint():
         }
     )
     room = s.rooms[0]
-    cool_above = room.climate.cool_above
+    cool_above = room.climate[0].cool_above
     off = {"climate.ac": DeviceState(on=False, hvac_mode="off")}
     # Pre-cooling on a hot day: from the threshold less the margin.
     assert Controller(s).evaluate(T0, NOON, room, _ctx(cool_above - 0.5), off) == []
@@ -113,7 +113,7 @@ def test_cooling_rate_and_time_to_the_setpoint():
     eta = c.eta(room, 26.4, {"climate.ac": DeviceState(on=True, hvac_mode="cool")})
     assert eta == {
         "mode": "cool",
-        "target": room.climate.setpoint,
-        "minutes": round((26.4 - room.climate.setpoint) / 1.8 * 60),
+        "target": room.climate[0].setpoint,
+        "minutes": round((26.4 - room.climate[0].setpoint) / 1.8 * 60),
         "rate": 1.8,
     }

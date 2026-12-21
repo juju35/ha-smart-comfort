@@ -86,6 +86,18 @@ rooms:
 
 Quote `"off"`: bare, YAML reads it as false (Smart Comfort reads that as off too). The options are in [Devices](devices.md#a-program-time-slots-presence-cooling-or-heating).
 
+A room with several air conditioners or sensors takes lists:
+
+```yaml
+rooms:
+  - name: Loft
+    temperature: [sensor.kitchen_temperature, sensor.sofa_temperature]   # averaged
+    climate:
+      - climate.loft_left
+      - entity_id: climate.loft_right
+        cool_above: 26
+```
+
 ## Seasonal targets
 
 Off by default. Turned on, too cold and too hot follow the season and each room's `type` (`living_space`, `bedroom`, `bathroom`, `annex`); change only the values you want:

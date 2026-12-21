@@ -47,9 +47,9 @@ export const asList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 // Sensors of a room, in the order of its form.
 export const SENSOR_KEYS = ["temperature", "co2", "tvoc", "hcho", "humidity", "noise", "pm25", "pm10", "air_quality", "surface_temperature"];
 
-/** Drop empty values, recursively; empty objects go too. */
+/** Drop empty values, recursively; empty objects go too (a device just added, not picked yet). */
 export function prune(value) {
-  if (Array.isArray(value)) return value.map(prune);
+  if (Array.isArray(value)) return value.map(prune).filter((v) => !(v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 0));
   if (value && typeof value === "object") {
     const out = {};
     for (const [key, v] of Object.entries(value)) {

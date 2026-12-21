@@ -305,20 +305,23 @@ ROOM = vol.Schema(
         vol.Optional(k.CONF_AREA): cv.string,
         # Who the room belongs to: its heating goes away while none of them is home.
         vol.Optional(k.CONF_PERSONS): vol.Any(None, cv.entity_id, [cv.entity_id]),
-        vol.Optional(k.CONF_TEMPERATURE): vol.Any(None, cv.entity_id),
+        # One sensor, or several averaged.
+        vol.Optional(k.CONF_TEMPERATURE): vol.Any(None, cv.entity_id, [cv.entity_id]),
         vol.Optional(k.CONF_CO2): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_TVOC): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_HCHO): vol.Any(None, cv.entity_id),
-        vol.Optional(k.CONF_HUMIDITY): vol.Any(None, cv.entity_id),
+        vol.Optional(k.CONF_HUMIDITY): vol.Any(None, cv.entity_id, [cv.entity_id]),
         vol.Optional(k.CONF_NOISE): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_PM25): cv.entity_ids,
         vol.Optional(k.CONF_PM10): cv.entity_ids,
         vol.Optional(k.CONF_AIR_QUALITY): cv.entity_ids,
         vol.Optional(k.CONF_OPENINGS): cv.entity_ids,
+        # An air conditioner, or a list of them (one alone stays as written).
         vol.Optional(k.CONF_CLIMATE): vol.Any(
             None,
             cv.entity_domain("climate"),
             vol.Schema({vol.Required(k.CONF_ENTITY_ID): cv.entity_domain("climate"), **CLIMATE}),
+            _devices("climate", CLIMATE),
         ),
         vol.Optional(k.CONF_FANS): _devices("fan", FAN),
         vol.Optional(k.CONF_PURIFIERS): _devices("fan", PURIFIER),
