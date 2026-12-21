@@ -304,7 +304,7 @@ ROOM = vol.Schema(
         # Home Assistant area the room was discovered from (re-running the discovery updates it).
         vol.Optional(k.CONF_AREA): cv.string,
         # Who the room belongs to: its heating goes away while none of them is home.
-        vol.Optional(k.CONF_PERSONS): vol.Any(None, cv.entity_ids),
+        vol.Optional(k.CONF_PERSONS): vol.Any(None, cv.entity_id, [cv.entity_id]),
         vol.Optional(k.CONF_TEMPERATURE): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_CO2): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_TVOC): vol.Any(None, cv.entity_id),
