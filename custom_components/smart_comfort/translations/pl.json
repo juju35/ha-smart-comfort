@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Okno ochrony przed zalewem.",
           "household_min_rooms": "Gdy tyle pomieszczeń mieszkalnych jest za ciepłych (lub za zimnych), jeden alert domu zastępuje ich alerty. 0: wyłączone.",
           "vacation": "Włączony przełącznik, kalendarz lub harmonogram oznacza urlop (tryb domu na Auto): wysyłane są tylko alerty krytyczne.",
-          "guests": "Włączony przełącznik, kalendarz lub harmonogram oznacza gości (tryb domu na Auto), nawet gdy wszyscy są poza domem: ogrzewanie działa, jakby domownicy byli w domu.",
+          "guests": "Włączony przełącznik, kalendarz lub harmonogram oznacza gości (tryb domu na Auto), nawet gdy wszyscy są poza domem: ogrzewanie działa, jakby domownicy byli w domu. Powiadomienia są wysyłane jak w domu, a alarmy za ciepło i za zimno pojawiają się wcześniej (margines dla gości).",
           "guest_margin": "Tryb gości: alerty za ciepło i za zimno pojawiają się o tyle wcześniej.",
           "briefing_time": "Godzina porannego powiadomienia: typ dnia, temperatura maks. i min. oraz czynności dnia. Puste: wyłączone.",
           "briefing_detail": "Skrót: tylko dzień. Normalny: z czynnościami. Szczegółowy: także temperatura każdego pomieszczenia.",

@@ -290,7 +290,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `tariff_reduce` / `tariff_cool_offset` | 1.5 / 1 °C | Expensive hours: heaters' comfort and eco lower, air conditioners start later |
 | `precool_margin` | 1 °C | A hot day: air conditioners start cooling this much sooner (not during expensive hours) |
 | `vacation` | none | A boolean, calendar, schedule or binary sensor on means vacation (household mode on `auto`): as away |
-| `guests` | none | A boolean, calendar, schedule or binary sensor on means guests (household mode on `auto`), even while everyone is away or on vacation: no heating or air conditioner goes away ([#195](https://github.com/juju35/ha-smart-comfort/issues/195)) |
+| `guests` | none | A boolean, calendar, schedule or binary sensor on means guests (household mode on `auto`), even while everyone is away or on vacation: no heating or air conditioner goes away, notifications and the morning briefing go out as at home, and `guest_margin` applies ([#195](https://github.com/juju35/ha-smart-comfort/issues/195)) |
 | `guest_margin` | 1 °C | Household mode `guests`: too hot and too cold come this much sooner in the living spaces |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
 | `critical_volume` | 0.5 | Volume of the iOS critical sound, 0 to 1 |

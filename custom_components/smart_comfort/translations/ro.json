@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Fereastra anti-avalanșă.",
           "household_min_rooms": "Când atâtea camere de locuit sunt prea calde (sau prea reci), o singură alertă a locuinței le înlocuiește pe ale lor. 0: dezactivat.",
           "vacation": "Un boolean, calendar sau program pornit înseamnă vacanță (modul locuinței pe Auto): se trimit doar alertele critice.",
-          "guests": "Un boolean, calendar sau program pornit înseamnă oaspeți (modul casei pe Auto), chiar dacă toți sunt plecați: încălzirea continuă ca și cum ați fi acasă.",
+          "guests": "Un boolean, calendar sau program pornit înseamnă oaspeți (modul casei pe Auto), chiar dacă toți sunt plecați: încălzirea continuă ca și cum ați fi acasă. Notificările se trimit ca acasă, iar prea cald și prea rece apar mai devreme (marja pentru oaspeți).",
           "guest_margin": "Modul Oaspeți: alertele prea cald și prea rece vin mai devreme cu atât.",
           "briefing_time": "Ora notificării de dimineață: tipul zilei, maxima și minima și gesturile zilei. Gol: dezactivat.",
           "briefing_detail": "Rezumat: doar ziua. Normal: cu gesturile. Detaliat: și temperatura fiecărei camere.",

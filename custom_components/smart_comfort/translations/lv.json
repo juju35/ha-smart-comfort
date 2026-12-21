@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Plūdu aizsardzības logs.",
           "household_min_rooms": "Kad tik daudz dzīvojamo telpu ir pārāk siltas (vai aukstas), viens mājas brīdinājums aizstāj to brīdinājumus. 0: izslēgts.",
           "vacation": "Ieslēgts slēdzis, kalendārs vai grafiks nozīmē atvaļinājumu (mājas režīms Auto): tiek sūtīti tikai kritiski brīdinājumi.",
-          "guests": "Ieslēgts slēdzis, kalendārs vai grafiks nozīmē viesus (mājsaimniecības režīms Auto), pat ja visi ir prom: apkure turpina darboties, it kā jūs būtu mājās.",
+          "guests": "Ieslēgts slēdzis, kalendārs vai grafiks nozīmē viesus (mājsaimniecības režīms Auto), pat ja visi ir prom: apkure turpina darboties, it kā jūs būtu mājās. Paziņojumi tiek sūtīti kā mājās, un pārāk karsts un pārāk auksts pienāk agrāk (viesu rezerve).",
           "guest_margin": "Viesu režīms: brīdinājumi pārāk silts un pārāk auksts pienāk tik daudz agrāk.",
           "briefing_time": "Rīta paziņojuma laiks: dienas veids, augstākā un zemākā temperatūra un dienas darbības. Tukšs: izslēgts.",
           "briefing_detail": "Īsi: tikai diena. Parasti: ar darbībām. Detalizēti: arī katras telpas temperatūra.",

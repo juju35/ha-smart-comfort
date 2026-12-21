@@ -102,7 +102,7 @@
           "flood_guard_minutes": "La fenêtre de l'anti-rebond.",
           "household_min_rooms": "Dès que ce nombre de pièces de vie a trop chaud (ou trop froid), une seule alerte de foyer remplace les leurs. 0 : désactivé.",
           "vacation": "Un booléen, calendrier ou planning allumé signifie vacances (mode du foyer sur Auto) : seules les alertes critiques sont envoyées.",
-          "guests": "Un booléen, calendrier ou planning activé signifie invités (mode du foyer sur Auto), même quand tout le monde est absent : le chauffage continue comme si vous étiez là.",
+          "guests": "Un booléen, calendrier ou planning activé signifie invités (mode du foyer sur Auto), même quand tout le monde est absent : le chauffage continue comme si vous étiez là. Les notifications partent comme à la maison, et trop chaud / trop froid arrivent plus tôt (marge invités).",
           "guest_margin": "Mode Invités : les alertes trop chaud et trop froid arrivent d'autant plus tôt.",
           "briefing_time": "Heure de la notification du matin : le type de journée, ses températures haute et basse et les gestes du jour. Vide : désactivé.",
           "briefing_detail": "Résumé : la journée seule. Normal : avec les gestes. Détaillé : aussi la température de chaque pièce.",

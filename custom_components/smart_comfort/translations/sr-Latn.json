@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Prozor zaštite od poplave.",
           "household_min_rooms": "Kada je toliko stambenih prostorija previše toplo (ili hladno), jedno upozorenje doma zamenjuje njihova. 0: isključeno.",
           "vacation": "Uključen prekidač, kalendar ili raspored znači odmor (režim doma na Auto): šalju se samo kritična upozorenja.",
-          "guests": "Uključen prekidač, kalendar ili raspored znači goste (režim domaćinstva na Auto), čak i kad su svi odsutni: grejanje radi kao da ste kod kuće.",
+          "guests": "Uključen prekidač, kalendar ili raspored znači goste (režim domaćinstva na Auto), čak i kad su svi odsutni: grejanje radi kao da ste kod kuće. Obaveštenja se šalju kao kod kuće, a previše toplo i previše hladno stižu ranije (margina za goste).",
           "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije.",
           "briefing_time": "Vreme jutarnjeg obaveštenja: vrsta dana, najviša i najniža temperatura i radnje dana. Prazno: isključeno.",
           "briefing_detail": "Kratko: samo dan. Normalno: sa radnjama. Detaljno: i temperatura svake prostorije.",

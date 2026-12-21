@@ -102,7 +102,7 @@
           "flood_guard_minutes": "La finestra dell'antirimbalzo.",
           "household_min_rooms": "Quando questo numero di stanze abitate è troppo caldo (o freddo), un solo avviso della casa sostituisce i loro. 0: disattivato.",
           "vacation": "Un booleano, calendario o programma attivo significa vacanza (modalità della casa su Auto): vengono inviati solo gli avvisi critici.",
-          "guests": "Un booleano, calendario o programma attivo significa ospiti (modalità della casa su Auto), anche quando tutti sono fuori: il riscaldamento continua come se foste a casa.",
+          "guests": "Un booleano, calendario o programma attivo significa ospiti (modalità della casa su Auto), anche quando tutti sono fuori: il riscaldamento continua come se foste a casa. Le notifiche partono come quando siete a casa, e troppo caldo e troppo freddo arrivano prima (margine ospiti).",
           "guest_margin": "Modalità Ospiti: gli avvisi troppo caldo e troppo freddo arrivano prima di questo valore.",
           "briefing_time": "Ora della notifica del mattino: il tipo di giornata, massima e minima e i gesti del giorno. Vuoto: disattivato.",
           "briefing_detail": "Sintesi: solo la giornata. Normale: con i gesti. Dettagliato: anche la temperatura di ogni stanza.",

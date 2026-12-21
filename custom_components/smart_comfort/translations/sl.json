@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Okno zaščite pred poplavo.",
           "household_min_rooms": "Ko je toliko bivalnih prostorov pretoplih (ali prehladnih), eno opozorilo doma nadomesti njihova. 0: izklopljeno.",
           "vacation": "Vklopljeno stikalo, koledar ali urnik pomeni dopust (način doma na Samodejno): pošiljajo se le kritična opozorila.",
-          "guests": "Vklopljeno stikalo, koledar ali urnik pomeni goste (način gospodinjstva Samodejno), tudi ko so vsi odsotni: ogrevanje deluje, kot da ste doma.",
+          "guests": "Vklopljeno stikalo, koledar ali urnik pomeni goste (način gospodinjstva Samodejno), tudi ko so vsi odsotni: ogrevanje deluje, kot da ste doma. Obvestila se pošiljajo kot doma, pretoplo in prehladno pa prideta prej (rezerva za goste).",
           "guest_margin": "Način Gostje: opozorila pretoplo in prehladno pridejo toliko prej.",
           "briefing_time": "Ura jutranjega obvestila: vrsta dneva, najvišja in najnižja temperatura ter opravila dneva. Prazno: izklopljeno.",
           "briefing_detail": "Kratko: samo dan. Običajno: z opravili. Podrobno: tudi temperatura vsakega prostora.",

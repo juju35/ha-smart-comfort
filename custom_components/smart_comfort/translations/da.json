@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Tidsvinduet for oversvømmelsesværnet.",
           "household_min_rooms": "Når så mange opholdsrum er for varme (eller kolde), erstatter én husstandsalarm deres. 0: fra.",
           "vacation": "En boolean, kalender eller tidsplan, der er tændt, betyder ferie (husstandstilstand på Auto): kun kritiske alarmer sendes.",
-          "guests": "En boolean, kalender eller tidsplan, der er tændt, betyder gæster (husstandstilstand på Auto), også når alle er ude: varmen fortsætter, som om I var hjemme.",
+          "guests": "En boolean, kalender eller tidsplan, der er tændt, betyder gæster (husstandstilstand på Auto), også når alle er ude: varmen fortsætter, som om I var hjemme. Notifikationer sendes som hjemme, og for varmt og for koldt kommer tidligere (gæstemargen).",
           "guest_margin": "Gæstetilstand: alarmerne for varm og for kold kommer så meget tidligere.",
           "briefing_time": "Tidspunkt for morgenbeskeden: dagtypen, høj- og lavtemperatur og dagens handlinger. Tom: fra.",
           "briefing_detail": "Kort: kun dagen. Normal: med handlingerne. Detaljeret: også hvert rums temperatur.",

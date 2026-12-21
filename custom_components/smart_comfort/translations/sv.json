@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Tidsfönstret för flodskyddet.",
           "household_min_rooms": "När så många bostadsrum är för varma (eller kalla) ersätter ett hushållslarm deras. 0: av.",
           "vacation": "En boolean, kalender eller ett schema som är på betyder semester (hushållsläge på Auto): bara kritiska larm skickas.",
-          "guests": "En boolean, kalender eller ett schema som är på betyder gäster (hushållsläge på Auto), även när alla är borta: värmen fortsätter som om ni vore hemma.",
+          "guests": "En boolean, kalender eller ett schema som är på betyder gäster (hushållsläge på Auto), även när alla är borta: värmen fortsätter som om ni vore hemma. Aviseringar skickas som hemma, och för varmt och för kallt kommer tidigare (gästmarginalen).",
           "guest_margin": "Gästläge: larmen för varmt och för kallt kommer så mycket tidigare.",
           "briefing_time": "Tid för morgonaviseringen: dagtypen, högsta och lägsta temperatur och dagens åtgärder. Tomt: av.",
           "briefing_detail": "Kort: bara dagen. Normal: med åtgärderna. Detaljerad: även varje rums temperatur.",

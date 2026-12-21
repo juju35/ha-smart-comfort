@@ -102,7 +102,7 @@
           "flood_guard_minutes": "La ventana del antirrebote.",
           "household_min_rooms": "Cuando este número de estancias habitables tiene demasiado calor (o frío), una sola alerta del hogar sustituye a las suyas. 0: desactivado.",
           "vacation": "Un booleano, calendario o programa activado significa vacaciones (modo del hogar en Auto): solo se envían las alertas críticas.",
-          "guests": "Un booleano, calendario u horario activado significa invitados (modo del hogar en Auto), aunque todos estén fuera: la calefacción sigue como si estuviera en casa.",
+          "guests": "Un booleano, calendario u horario activado significa invitados (modo del hogar en Auto), aunque todos estén fuera: la calefacción sigue como si estuviera en casa. Las notificaciones se envían como en casa, y demasiado calor y demasiado frío llegan antes (margen de invitados).",
           "guest_margin": "Modo Invitados: las alertas de demasiado calor y frío llegan antes en esta medida.",
           "briefing_time": "Hora de la notificación de la mañana: el tipo de día, sus máxima y mínima y los gestos del día. Vacío: desactivado.",
           "briefing_detail": "Resumen: solo el día. Normal: con los gestos. Detallado: también la temperatura de cada estancia.",

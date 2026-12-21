@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Az áradásvédelem időablaka.",
           "household_min_rooms": "Ha ennyi lakóhelyiség túl meleg (vagy túl hideg), egyetlen háztartási riasztás helyettesíti az övéiket. 0: ki.",
           "vacation": "Egy bekapcsolt logikai érték, naptár vagy ütemezés szabadságot jelent (háztartási mód Auto): csak kritikus riasztások mennek ki.",
-          "guests": "Egy bekapcsolt logikai segéd, naptár vagy ütemterv vendégeket jelent (háztartási mód: Auto), akkor is, ha mindenki távol van: a fűtés úgy megy tovább, mintha otthon lennének.",
+          "guests": "Egy bekapcsolt logikai segéd, naptár vagy ütemterv vendégeket jelent (háztartási mód: Auto), akkor is, ha mindenki távol van: a fűtés úgy megy tovább, mintha otthon lennének. Az értesítések úgy mennek ki, mint otthon, a túl meleg és a túl hideg pedig hamarabb jelez (vendégráhagyás).",
           "guest_margin": "Vendég mód: a túl meleg és túl hideg riasztások ennyivel korábban jönnek.",
           "briefing_time": "A reggeli értesítés ideje: a nap típusa, a legmagasabb és legalacsonyabb hőmérséklet és a nap teendői. Üres: ki.",
           "briefing_detail": "Rövid: csak a nap. Normál: a teendőkkel. Részletes: minden helyiség hőmérsékletével is.",

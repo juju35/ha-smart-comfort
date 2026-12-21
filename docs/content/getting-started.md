@@ -79,7 +79,7 @@ While you're there, consider:
 - **Quiet hours** (e.g. 22:30 – 08:00): only critical alerts at night
 - **Presence** (e.g. `zone.home`): no non-critical alerts while nobody is home
 - **Vacation** (e.g. `input_boolean.vacation`): the household mode switches to *Vacation* while it is on
-- **Guests** (e.g. `input_boolean.guests`): the heating stays on while it is on, even with all of you out
+- **Guests** (e.g. `input_boolean.guests`): while it is on, the heating stays on and alerts are sent as at home, even with all of you out
 
 ## 6. Save and test
 

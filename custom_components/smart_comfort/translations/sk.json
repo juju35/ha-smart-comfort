@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Okno ochrany pred záplavou.",
           "household_min_rooms": "Keď je toľko obytných miestností príliš teplých (alebo studených), jedno upozornenie domácnosti nahradí ich upozornenia. 0: vypnuté.",
           "vacation": "Zapnutý prepínač, kalendár alebo plán znamená dovolenku (režim domácnosti na Auto): posielajú sa len kritické upozornenia.",
-          "guests": "Zapnutý prepínač, kalendár alebo rozvrh znamená hostí (režim domácnosti Auto), aj keď sú všetci preč: kúrenie pokračuje, akoby ste boli doma.",
+          "guests": "Zapnutý prepínač, kalendár alebo rozvrh znamená hostí (režim domácnosti Auto), aj keď sú všetci preč: kúrenie pokračuje, akoby ste boli doma. Upozornenia sa posielajú ako doma a príliš teplo a príliš chladno prídu skôr (rezerva pre hostí).",
           "guest_margin": "Režim Hostia: upozornenia príliš teplo a príliš chladno prídu o toľko skôr.",
           "briefing_time": "Čas ranného oznámenia: typ dňa, maximum a minimum a úkony dňa. Prázdne: vypnuté.",
           "briefing_detail": "Stručne: len deň. Normálne: s úkonmi. Podrobne: aj teplota každej miestnosti.",

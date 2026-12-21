@@ -102,7 +102,7 @@
           "flood_guard_minutes": "Het tijdvenster van de floodbeveiliging.",
           "household_min_rooms": "Zodra zoveel woonruimtes te warm (of te koud) zijn, vervangt één huishoudmelding die van hen. 0: uit.",
           "vacation": "Een ingeschakelde boolean, agenda of schema betekent vakantie (huishoudmodus op Auto): alleen kritieke meldingen worden verstuurd.",
-          "guests": "Een boolean, agenda of schema dat aan staat betekent gasten (huishoudmodus op Auto), ook als iedereen weg is: de verwarming blijft aan alsof u thuis bent.",
+          "guests": "Een boolean, agenda of schema dat aan staat betekent gasten (huishoudmodus op Auto), ook als iedereen weg is: de verwarming blijft aan alsof u thuis bent. Meldingen worden verstuurd zoals thuis, en te warm en te koud komen eerder (gastenmarge).",
           "guest_margin": "Gastenmodus: de meldingen te warm en te koud komen zoveel eerder.",
           "briefing_time": "Tijd van de ochtendmelding: het dagtype, de hoogste en laagste temperatuur en de handelingen van de dag. Leeg: uit.",
           "briefing_detail": "Kort: alleen de dag. Normaal: met de handelingen. Uitgebreid: ook de temperatuur van elke ruimte.",

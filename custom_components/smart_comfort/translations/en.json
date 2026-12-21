@@ -102,7 +102,7 @@
           "flood_guard_minutes": "The window of the flood guard.",
           "household_min_rooms": "Once this many living spaces are too hot (or too cold), one household alert replaces theirs. 0: off.",
           "vacation": "A boolean, calendar or schedule that is on means vacation (household mode on Auto): only critical alerts are sent.",
-          "guests": "A boolean, calendar or schedule that is on means guests (household mode on Auto), even while everyone is away: the heating stays on as if you were home.",
+          "guests": "A boolean, calendar or schedule that is on means guests (household mode on Auto), even while everyone is away: the heating stays on as if you were home. Notifications go out as at home, and too hot and too cold come sooner (guest margin).",
           "guest_margin": "Guests mode: the too hot and too cold alerts come this much sooner.",
           "briefing_time": "Time of the morning notification: the day's type, its high and low, and the gestures of the day. Empty: off.",
           "briefing_detail": "Summary: the day only. Normal: with the gestures. Detailed: each room's temperature too.",

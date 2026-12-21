@@ -102,7 +102,7 @@
           "flood_guard_minutes": "A janela do antirrepique.",
           "household_min_rooms": "Quando este número de cômodos de convivência está quente (ou frio) demais, um único alerta da casa substitui os deles. 0: desligado.",
           "vacation": "Um booleano, calendário ou agenda ligado significa férias (modo da casa em Auto): só os alertas críticos são enviados.",
-          "guests": "Um booleano, calendário ou agenda ligado significa convidados (modo da casa em Auto), mesmo com todos fora: o aquecimento continua como se você estivesse em casa.",
+          "guests": "Um booleano, calendário ou agenda ligado significa convidados (modo da casa em Auto), mesmo com todos fora: o aquecimento continua como se você estivesse em casa. As notificações são enviadas como em casa, e quente demais e frio demais chegam mais cedo (margem de convidados).",
           "guest_margin": "Modo Convidados: os alertas de quente e frio demais chegam mais cedo nesta medida.",
           "briefing_time": "Hora da notificação da manhã: o tipo de dia, máxima e mínima e as ações do dia. Vazio: desligado.",
           "briefing_detail": "Resumo: só o dia. Normal: com as ações. Detalhado: também a temperatura de cada cômodo.",
