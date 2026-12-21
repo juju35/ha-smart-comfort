@@ -404,7 +404,6 @@ def _room_schema(room: dict[str, Any]) -> vol.Schema:
         raw = [raw] if isinstance(raw, (str, dict)) else raw
         return [i if isinstance(i, str) else i[k.CONF_ENTITY_ID] for i in raw]
 
-    climate = ids(k.CONF_CLIMATE)
     return vol.Schema(
         {
             vol.Required(k.CONF_NAME, default=room.get(k.CONF_NAME, "")): TEXT,
@@ -412,18 +411,20 @@ def _room_schema(room: dict[str, Any]) -> vol.Schema:
                 list(k.ROOM_TYPES), "room_type"
             ),
             _opt(k.CONF_PERSONS, ids(k.CONF_PERSONS)): _pick(PERSONS, multiple=True),
-            _opt(k.CONF_TEMPERATURE, room.get(k.CONF_TEMPERATURE)): _entity("sensor", device_class="temperature"),
+            _opt(k.CONF_TEMPERATURE, ids(k.CONF_TEMPERATURE)): _entity(
+                "sensor", multiple=True, device_class="temperature"
+            ),
             _opt(k.CONF_CO2, room.get(k.CONF_CO2)): _entity("sensor", device_class="carbon_dioxide"),
             # Home Assistant has a device class for the VOC sensors, none for formaldehyde (picked by name).
             _opt(k.CONF_TVOC, room.get(k.CONF_TVOC)): _entity("sensor", device_class="volatile_organic_compounds"),
             _opt(k.CONF_HCHO, room.get(k.CONF_HCHO)): _entity("sensor"),
-            _opt(k.CONF_HUMIDITY, room.get(k.CONF_HUMIDITY)): _entity("sensor", device_class="humidity"),
+            _opt(k.CONF_HUMIDITY, ids(k.CONF_HUMIDITY)): _entity("sensor", multiple=True, device_class="humidity"),
             _opt(k.CONF_NOISE, room.get(k.CONF_NOISE)): _entity("sensor", device_class="sound_pressure"),
             _opt(k.CONF_PM25, ids(k.CONF_PM25)): _entity("sensor", multiple=True, device_class="pm25"),
             _opt(k.CONF_PM10, ids(k.CONF_PM10)): _entity("sensor", multiple=True, device_class="pm10"),
             _opt(k.CONF_AIR_QUALITY, ids(k.CONF_AIR_QUALITY)): _pick(AIR_INDEX, multiple=True),
             _opt(k.CONF_OPENINGS, list(room.get(k.CONF_OPENINGS) or [])): _pick(OPENINGS, multiple=True),
-            _opt(k.CONF_CLIMATE, climate[0] if climate else None): _entity("climate"),
+            _opt(k.CONF_CLIMATE, ids(k.CONF_CLIMATE)): _entity("climate", multiple=True),
             _opt(k.CONF_FANS, ids(k.CONF_FANS)): _entity("fan", multiple=True),
             _opt(k.CONF_PURIFIERS, ids(k.CONF_PURIFIERS)): _entity("fan", multiple=True),
             _opt(k.CONF_LIGHTS, ids(k.CONF_LIGHTS)): _entity("light", multiple=True),
@@ -463,6 +464,11 @@ def _keep_items(old: Any, new_ids: list[str]) -> list[Any]:
     return [by_id.get(e, e) for e in new_ids]
 
 
+def _one_or_list(value: Any) -> Any:
+    """One item alone is stored as itself, as before a room could have several."""
+    return value[0] if isinstance(value, list) and len(value) == 1 else value
+
+
 def _room_from_form(user_input: dict[str, Any], old: dict[str, Any]) -> dict[str, Any]:
     room = copy.deepcopy(old)
     room[k.CONF_NAME] = user_input[k.CONF_NAME].strip()
@@ -473,19 +479,14 @@ def _room_from_form(user_input: dict[str, Any], old: dict[str, Any]) -> dict[str
         room[k.CONF_TYPE] = room_type
     for key in (k.CONF_TEMPERATURE, k.CONF_CO2, k.CONF_TVOC, k.CONF_HCHO, k.CONF_HUMIDITY, k.CONF_NOISE):
         if user_input.get(key):
-            room[key] = user_input[key]
+            room[key] = _one_or_list(user_input[key])
         else:
             room.pop(key, None)
     for key in (k.CONF_PERSONS, k.CONF_PM25, k.CONF_PM10, k.CONF_AIR_QUALITY, k.CONF_OPENINGS):
         room[key] = list(user_input.get(key) or [])
-    climate = user_input.get(k.CONF_CLIMATE)
-    old_climate = old.get(k.CONF_CLIMATE)
-    if climate:
-        room[k.CONF_CLIMATE] = (
-            old_climate if isinstance(old_climate, dict) and old_climate.get(k.CONF_ENTITY_ID) == climate else climate
-        )
-    else:
-        room.pop(k.CONF_CLIMATE, None)
+    room[k.CONF_CLIMATE] = _one_or_list(
+        _keep_items(old.get(k.CONF_CLIMATE), list(user_input.get(k.CONF_CLIMATE) or []))
+    )
     room[k.CONF_FANS] = _keep_items(old.get(k.CONF_FANS), list(user_input.get(k.CONF_FANS) or []))
     room[k.CONF_PURIFIERS] = _keep_items(old.get(k.CONF_PURIFIERS), list(user_input.get(k.CONF_PURIFIERS) or []))
     room[k.CONF_LIGHTS] = _keep_items(old.get(k.CONF_LIGHTS), list(user_input.get(k.CONF_LIGHTS) or []))

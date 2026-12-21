@@ -378,7 +378,9 @@ outdoors:
 
 ### Device control
 
-A room's devices: `climate` (one air conditioner), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities), `heating` (`climate` entities, or `switch` entities for a plain heater on a smart plug) and `covers`. Each family can be turned off with its own switch.
+A room's `temperature` and `humidity` take one sensor or a list: several are averaged, those unavailable or gone quiet left out ([#193](https://github.com/juju35/ha-smart-comfort/issues/193)).
+
+A room's devices: `climate` (an air conditioner, or a list: each follows its own settings and program, from the room's average), `fans`, `purifiers`, `dehumidifiers` (`humidifier` or `switch` entities), `heating` (`climate` entities, or `switch` entities for a plain heater on a smart plug) and `covers`. Each family can be turned off with its own switch.
 
 General rules:
 

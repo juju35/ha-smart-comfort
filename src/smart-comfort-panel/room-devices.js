@@ -1,5 +1,5 @@
 // ── Room devices ──
-// The devices of a room: its air conditioner, fans, air purifiers, dehumidifiers, heaters, covers and lights. Each device shows
+// The devices of a room: its air conditioners, fans, air purifiers, dehumidifiers, heaters, covers and lights. Each device shows
 // its few essential settings, the rest under Advanced, in a tile of its own; an empty field shows the default it falls
 // back to (greyed), an unset switch its default state. Methods of SmartComfortPanel, copied onto its prototype at registration.
 import { EQUIPMENT, bool, entity, humidity, lightingLevels, minutes, num, pick } from "./form.js";
@@ -39,7 +39,7 @@ export class SmartComfortPanelRoomDevices {
     return { select: { mode: "dropdown", custom_value: true, options } };
   }
 
-  /** Air conditioner, fans, purifiers, dehumidifiers, heaters and covers of a room, each with its settings. */
+  /** Air conditioners, fans, purifiers, dehumidifiers, heaters and covers of a room, each with its settings. */
   /** The devices of a room; `covers`: only its covers (true), all but them (false), or everything (null). */
   _roomDevices(body, room, index, covers = null) {
     if (covers === true) {
@@ -47,44 +47,9 @@ export class SmartComfortPanelRoomDevices {
       this._addChips(body, [[this._t("cover"), () => this._addItem(room, "covers")]]);
       return;
     }
-    if (room.climate || this._shown.has(`${index}:climate`)) {
-      const climate = room.climate ? this._item(room.climate) : {};
-      const defaults = this._effectiveControl(room, "climate");
-      const line = this._el("div", "device-item slot");
-      const form = this._deviceForm(
-        "climate",
-        climate,
-        defaults,
-        (value) => {
-          if (!value.entity_id) delete room.climate;
-          else room.climate = this._store(value);
-        },
-        (value) => this._climateSchema(value.entity_id, { ...defaults, ...value })
-      );
-      line.append(
-        form,
-        this._iconButton("mdi:delete-outline", this._t("remove"), () => {
-          delete room.climate;
-          this._shown.delete(`${index}:climate`);
-          this._changed();
-          this._renderTab();
-        })
-      );
-      body.append(line);
-    }
-    for (const key of ["fans", "purifiers", "dehumidifiers", "heating", ...(covers === false ? [] : ["covers"])]) this._deviceList(body, room, key);
+    for (const key of ["climate", "fans", "purifiers", "dehumidifiers", "heating", ...(covers === false ? [] : ["covers"])]) this._deviceList(body, room, key);
     this._addChips(body, [
-      ...(room.climate || this._shown.has(`${index}:climate`)
-        ? []
-        : [
-            [
-              this._t("climate"),
-              () => {
-                this._shown.add(`${index}:climate`);
-                this._renderTab();
-              },
-            ],
-          ]),
+      [this._t("climate"), () => this._addItem(room, "climate")],
       [this._t("fan"), () => this._addItem(room, "fans")],
       [this._t("purifier"), () => this._addItem(room, "purifiers")],
       [this._t("dehumidifier"), () => this._addItem(room, "dehumidifiers")],
@@ -93,7 +58,13 @@ export class SmartComfortPanelRoomDevices {
     ]);
   }
 
-  /** The fans, purifiers, dehumidifiers, heaters, covers or lights of a room: one block each. */
+  /** The devices of a kind back in the room: none removes the key, one air conditioner alone is stored without a list. */
+  _storeItems(room, key, items) {
+    if (!items.length) delete room[key];
+    else room[key] = key === "climate" && items.length === 1 ? items[0] : items;
+  }
+
+  /** The air conditioners, fans, purifiers, dehumidifiers, heaters, covers or lights of a room: one block each. */
   _deviceList(body, room, key) {
     const items = Array.isArray(room[key]) ? room[key] : room[key] ? [room[key]] : [];
     const defaults =
@@ -102,6 +73,7 @@ export class SmartComfortPanelRoomDevices {
         : this._effectiveControl(room, key);
     const schemaFor = (item) =>
       ({
+        climate: () => this._climateSchema(item.entity_id, { ...defaults, ...item }),
         fans: () => this._fanSchema(item.entity_id),
         lights: () => this._lightSchema(item, defaults),
         dehumidifiers: () => this._dehumidifierSchema(item),
@@ -116,7 +88,7 @@ export class SmartComfortPanelRoomDevices {
         defaults,
         (value) => {
           items[i] = this._store(value);
-          room[key] = items.filter((x) => x && (typeof x === "string" || x.entity_id));
+          this._storeItems(room, key, items.filter((x) => x && (typeof x === "string" || x.entity_id)));
         },
         schemaFor
       );
@@ -124,8 +96,7 @@ export class SmartComfortPanelRoomDevices {
         form,
         this._iconButton("mdi:delete-outline", this._t("remove"), () => {
           items.splice(i, 1);
-          if (items.length) room[key] = items;
-          else delete room[key];
+          this._storeItems(room, key, items);
           this._changed();
           this._renderTab();
         })

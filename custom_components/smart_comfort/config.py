@@ -750,19 +750,20 @@ class Room:
     name: str
     # Living space (its own alert defaults) or annex (cellar, garage…): the type picks which defaults apply.
     type: str = ROOM_TYPE_LIVING
-    temperature: str | None = None
+    # Temperature and humidity: one sensor, or several averaged (a large room, #193).
+    temperature: tuple[str, ...] = ()
     co2: str | None = None
     # Volatile organic compounds and formaldehyde (µg/m³): a sensor each, normalised before the thresholds.
     tvoc: str | None = None
     hcho: str | None = None
-    humidity: str | None = None
+    humidity: tuple[str, ...] = ()
     noise: str | None = None
     # Indoor air: fine particles (µg/m³) and air quality index sensors, the worst one counts.
     pm25: tuple[str, ...] = ()
     pm10: tuple[str, ...] = ()
     air_quality: tuple[str, ...] = ()
     openings: tuple[str, ...] = ()
-    climate: ClimateDevice | None = None
+    climate: tuple[ClimateDevice, ...] = ()
     fans: tuple[FanDevice, ...] = ()
     purifiers: tuple[PurifierDevice, ...] = ()
     dehumidifiers: tuple[DehumidifierDevice, ...] = ()
@@ -793,7 +794,7 @@ class Room:
         """The equipment of the families controlled (every family when not given)."""
         on = families or {}
         return (
-            ([self.climate] if self.climate and on.get("climate", True) else [])
+            (list(self.climate) if on.get("climate", True) else [])
             + (list(self.fans) if on.get("fans", True) else [])
             + (list(self.purifiers) if on.get("purifiers", True) else [])
             + (list(self.dehumidifiers) if on.get("dehumidifiers", True) else [])
@@ -812,9 +813,8 @@ class Room:
 
     @cached_property
     def devices(self) -> list[str]:
-        devices = [self.climate.entity_id] if self.climate else []
         return (
-            devices
+            [c.entity_id for c in self.climate]
             + [f.entity_id for f in self.fans]
             + [p.entity_id for p in self.purifiers]
             + [d.entity_id for d in self.dehumidifiers]
@@ -842,19 +842,18 @@ class Room:
         sensors = [
             e
             for e in (
-                self.temperature,
+                *self.temperature,
                 self.co2,
                 self.tvoc,
                 self.hcho,
-                self.humidity,
+                *self.humidity,
                 self.noise,
                 self.surface_temperature,
             )
             if e
         ]
         heating = [e for h in self.heating for e in h.entities]
-        if self.climate is not None:
-            heating += [e for e in self.climate.entities if e not in heating]
+        heating += [e for c in self.climate for e in c.entities]
         covers = [e for c in self.covers for e in (*c.entities, *c.openings)]
         return (
             sensors
@@ -862,7 +861,7 @@ class Room:
             + list(self.openings)
             + list(self.tanks)
             + list(self.pellets)
-            + heating
+            + list(dict.fromkeys(heating))
             + list(dict.fromkeys(covers))
         )
 
@@ -1027,34 +1026,35 @@ def _room(
     room_alerts = raw.get(CONF_ALERTS) or {}
     room_control = raw.get(CONF_CONTROL) or {}
 
-    climate = None
-    if items := _device_items(raw.get(CONF_CLIMATE)):
-        entity_id, own = items[0]
+    climates = []
+    for entity_id, own in _device_items(raw.get(CONF_CLIMATE)):
         c = _merge(control[CONF_CLIMATE], room_control.get(CONF_CLIMATE), own)
-        climate = ClimateDevice(
-            entity_id=entity_id,
-            cool_above=float(c[CONF_COOL_ABOVE]),
-            off_below=float(c[CONF_OFF_BELOW]),
-            setpoint=float(c[CONF_SETPOINT]),
-            fan_mode=c[CONF_FAN_MODE],
-            closed_for=int(c[CONF_CLOSED_FOR]),
-            off_on_open=int(c[CONF_OFF_ON_OPEN]),
-            night_fan_mode=c[CONF_NIGHT_FAN_MODE] or None,
-            display=c[CONF_DISPLAY] or None,
-            reset_at=parse_time(c[CONF_RESET_AT]),
-            min_outdoor=_float(c.get(CONF_MIN_OUTDOOR)),
-            wait_covers=_wait(c[CONF_WAIT_COVERS]),
-            mode=c.get(CONF_MODE) or AC_MODE_COOL,
-            schedule=c.get(CONF_SCHEDULE) or None,
-            schedule_off=AC_LEVEL_OFF if c.get(CONF_SCHEDULE_OFF) in (AC_LEVEL_OFF, False) else AC_LEVEL_ECO,
-            eco_setpoint=float(c[CONF_ECO_SETPOINT]),
-            heat_comfort=float(c[CONF_HEAT_COMFORT]),
-            heat_eco=float(c[CONF_HEAT_ECO]),
-            away=AC_LEVEL_OFF if c.get(CONF_AWAY) is False else c.get(CONF_AWAY) or None,
-            presence=c.get(CONF_PRESENCE) or None,
-            vacant_after=int(c[CONF_VACANT_AFTER] or 0),
-            max_outdoor=_float(c.get(CONF_MAX_OUTDOOR)),
-            **_shared(c, own, safety=True),
+        climates.append(
+            ClimateDevice(
+                entity_id=entity_id,
+                cool_above=float(c[CONF_COOL_ABOVE]),
+                off_below=float(c[CONF_OFF_BELOW]),
+                setpoint=float(c[CONF_SETPOINT]),
+                fan_mode=c[CONF_FAN_MODE],
+                closed_for=int(c[CONF_CLOSED_FOR]),
+                off_on_open=int(c[CONF_OFF_ON_OPEN]),
+                night_fan_mode=c[CONF_NIGHT_FAN_MODE] or None,
+                display=c[CONF_DISPLAY] or None,
+                reset_at=parse_time(c[CONF_RESET_AT]),
+                min_outdoor=_float(c.get(CONF_MIN_OUTDOOR)),
+                wait_covers=_wait(c[CONF_WAIT_COVERS]),
+                mode=c.get(CONF_MODE) or AC_MODE_COOL,
+                schedule=c.get(CONF_SCHEDULE) or None,
+                schedule_off=AC_LEVEL_OFF if c.get(CONF_SCHEDULE_OFF) in (AC_LEVEL_OFF, False) else AC_LEVEL_ECO,
+                eco_setpoint=float(c[CONF_ECO_SETPOINT]),
+                heat_comfort=float(c[CONF_HEAT_COMFORT]),
+                heat_eco=float(c[CONF_HEAT_ECO]),
+                away=AC_LEVEL_OFF if c.get(CONF_AWAY) is False else c.get(CONF_AWAY) or None,
+                presence=c.get(CONF_PRESENCE) or None,
+                vacant_after=int(c[CONF_VACANT_AFTER] or 0),
+                max_outdoor=_float(c.get(CONF_MAX_OUTDOOR)),
+                **_shared(c, own, safety=True),
+            )
         )
     fans = []
     for entity_id, own in _device_items(raw.get(CONF_FANS)):
@@ -1124,8 +1124,8 @@ def _room(
         )
     heating = []
     for entity_id, own in _device_items(raw.get(CONF_HEATING)):
-        if climate is not None and entity_id == climate.entity_id:
-            continue  # Already the room's air conditioner: one device, one controller.
+        if any(entity_id == c.entity_id for c in climates):
+            continue  # Already an air conditioner of the room: one device, one controller.
         h = _merge(control[CONF_HEATING], room_control.get(CONF_HEATING), own)
         if entity_id.startswith("switch."):
             # A plain heater on a smart plug: no presets, no stove; its power sensor is its own, never a default.
@@ -1215,17 +1215,17 @@ def _room(
         id=room_id,
         name=name,
         type=room_type,
-        temperature=raw.get(CONF_TEMPERATURE) or None,
+        temperature=_ids(raw.get(CONF_TEMPERATURE)),
         co2=raw.get(CONF_CO2) or None,
         tvoc=raw.get(CONF_TVOC) or None,
         hcho=raw.get(CONF_HCHO) or None,
-        humidity=raw.get(CONF_HUMIDITY) or None,
+        humidity=_ids(raw.get(CONF_HUMIDITY)),
         noise=raw.get(CONF_NOISE) or None,
         pm25=_ids(raw.get(CONF_PM25)),
         pm10=_ids(raw.get(CONF_PM10)),
         air_quality=_ids(raw.get(CONF_AIR_QUALITY)),
         openings=tuple([openings] if isinstance(openings, str) else openings),
-        climate=climate,
+        climate=tuple(climates),
         fans=tuple(fans),
         purifiers=tuple(purifiers),
         dehumidifiers=tuple(dehumidifiers),

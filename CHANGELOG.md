@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.7.0 - 2026-12-21
+
+### Features
+- **Several air conditioners in a room** ([#193](https://github.com/juju35/ha-smart-comfort/issues/193)): `climate` takes a list, each unit on its own settings and program, from the room's temperature; none cools while another one heats the room. The panel adds them one by one, as the heaters (already several per room), and **Discover** adds every unit of an area, no longer the first one only.
+- **Several temperature or humidity sensors in a room**: averaged, those unavailable or gone quiet left out. One sensor or one air conditioner alone stays written as before.
+
+### Fixes
+- **Panel**: a device added to a room and left without an entity no longer blocks **Save**; it is left out.
+
 ## 4.6.0 - 2026-12-21
 
 ### Features

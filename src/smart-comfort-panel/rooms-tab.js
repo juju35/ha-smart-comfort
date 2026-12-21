@@ -312,11 +312,12 @@ export class SmartComfortPanelRooms {
   /** Sensors of a room: only those it has, and buttons to add the others. */
   _roomSensors(body, room, index) {
     const all = [
-      ["temperature", "temperature"],
+      // Several temperature or humidity sensors: averaged.
+      ["temperature", "temperature", true],
       ["co2", "co2"],
       ["tvoc", "tvoc"],
       ["hcho", "hcho"],
-      ["humidity", "humidity"],
+      ["humidity", "humidity", true],
       ["noise", "noise"],
       // Indoor air: lists (the worst counts), the purifiers' sensors too.
       ["pm25", "pm25", true],
@@ -330,11 +331,12 @@ export class SmartComfortPanelRooms {
       body.append(
         this._form(
           shown.map(([key, kind, multiple]) => ({ name: key, selector: pick(kind, multiple ? { multiple } : {}) })),
-          Object.fromEntries(shown.map(([key]) => [key, room[key]])),
+          Object.fromEntries(shown.map(([key, , multiple]) => [key, multiple ? asList(room[key]) : room[key]])),
           (value) => {
             for (const [key] of shown) {
               if (isEmpty(value[key])) delete room[key];
-              else room[key] = value[key];
+              // One temperature or humidity sensor alone is stored without a list.
+              else room[key] = ["temperature", "humidity"].includes(key) && value[key].length === 1 ? value[key][0] : value[key];
             }
           },
           (f) => this._label("room", f.name)

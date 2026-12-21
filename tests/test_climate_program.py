@@ -90,7 +90,7 @@ def test_yaml_unquoted_off_reads_as_off():
     with pytest.raises(vol.Invalid):
         vol.Schema(CLIMATE)({"mode": "dry"})
     _c, room = setup(schedule=SCHEDULE, schedule_off=False)
-    assert room.climate.schedule_off == "off"
+    assert room.climate[0].schedule_off == "off"
 
 
 def test_nobody_home_off_or_eco():
@@ -125,12 +125,12 @@ def test_empty_room_goes_eco_after_vacant_after():
 
 def test_slot_data_sets_the_setpoint_and_the_way():
     c, room = setup(schedule=SCHEDULE, mode="both")
-    slot = {"states": {SCHEDULE: "on"}, "slot": {"temperature": 25.0}}
+    slot = {"states": {SCHEDULE: "on"}, "slots": {SCHEDULE: {"temperature": 25.0}}}
     assert calls(c.evaluate(T0, NOON, room, ctx(27.0, **slot), OFF))[1][2] == {"temperature": 25.0}
     assert c.targets[AC] == "cool:comfort:25"
     # Data ignored outside the slots, and a mode of the slot wins over the season.
     c, room = setup(schedule=SCHEDULE, mode="both")
-    heat = {"states": {SCHEDULE: "on"}, "slot": {"mode": "heat", "temperature": 20.0}}
+    heat = {"states": {SCHEDULE: "on"}, "slots": {SCHEDULE: {"mode": "heat", "temperature": 20.0}}}
     assert calls(c.evaluate(T0, NOON, room, ctx(18.0, outdoor=8.0, **heat), OFF)) == [
         (AC, "climate.set_hvac_mode", {"hvac_mode": "heat"}),
         (AC, "climate.set_temperature", {"temperature": 20.0}),
@@ -223,7 +223,7 @@ def test_shared_unit_heats_for_the_coldest_room():
     c, room = setup(heating=["climate.radiator"], mode="heat")
     assert calls(c.evaluate(T0, NOON, room, ctx(21.5, outdoor=4.0), OFF)) == []
     heats = c._climate_heat(
-        room.climate, neediest(ctx(21.5, outdoor=4.0), [ctx(19.5, outdoor=4.0)]), T0, "comfort", None, True
+        room.climate[0], neediest(ctx(21.5, outdoor=4.0), [ctx(19.5, outdoor=4.0)]), T0, "comfort", None, True
     )
     assert heats[0] == "heat:comfort:21"
 
