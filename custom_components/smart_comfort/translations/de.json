@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Flutschutz: Minuten",
           "household_min_rooms": "Haushaltsalarme: Räume",
           "vacation": "Urlaub",
+          "guests": "Gäste",
           "guest_margin": "Gästemarge",
           "briefing_time": "Morgenbriefing",
           "briefing_detail": "Detail des Briefings",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Das Zeitfenster des Flutschutzes.",
           "household_min_rooms": "Sobald so viele Wohnräume zu warm (oder zu kalt) sind, ersetzt ein Haushaltsalarm ihre Alarme. 0: aus.",
           "vacation": "Ein eingeschalteter Boolean, Kalender oder Zeitplan bedeutet Urlaub (Haushaltsmodus auf Auto): nur kritische Alarme werden gesendet.",
+          "guests": "Ein eingeschalteter Boolean, Kalender oder Zeitplan bedeutet Gäste (Haushaltsmodus auf Auto), auch wenn alle abwesend sind: die Heizung läuft weiter, als wären Sie zu Hause.",
           "guest_margin": "Gästemodus: die Alarme zu warm und zu kalt kommen um so viel früher.",
           "briefing_time": "Uhrzeit der Morgenbenachrichtigung: Tagestyp, Höchst- und Tiefstwert und die Handgriffe des Tages. Leer: aus.",
           "briefing_detail": "Kurz: nur der Tag. Normal: mit den Handgriffen. Ausführlich: auch die Temperatur jedes Raums.",
@@ -429,7 +431,8 @@
           "heating": "Heizung",
           "dehumidifiers": "Luftentfeuchter",
           "lights": "Lichter",
-          "type": "Typ"
+          "type": "Typ",
+          "persons": "Personen"
         },
         "description": "Sensoren und Geräte des Raums. Leer lassen, was er nicht hat.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Luftqualitätsindex-Sensoren des Raums (HomeKit 1–5, europäisch 1–6, US-AQI).",
           "lights": "Dimmbare Lichter: ihre Helligkeit folgt der Tageszeit, solange sie an sind (adaptive Beleuchtung).",
           "type": "Ein Wohnraum nutzt die Standard-Alarmschwellen; ein Nebenraum (Keller, Garage, Werkstatt…) hat eigene – nur Frost und Schimmel.",
+          "persons": "Wem der Raum gehört: seine Heizung geht auf den Abwesend-Sollwert, solange keine dieser Personen zu Hause ist, die anderen Räume wie gewohnt. Leer: nur, wenn niemand zu Hause ist.",
           "surface_temperature": "Temperatur der kältesten Wand oder des kältesten Fensters (Kondensationsrisiko). Leer: aus Innen- und Außentemperatur geschätzt."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Luftentfeuchter",
           "lights": "Lichter",
           "type": "Typ",
+          "persons": "Personen",
           "area": "Bereich"
         },
         "description": "Sensoren und Geräte des Raums. Leer lassen, was er nicht hat.",
@@ -508,6 +513,7 @@
           "air_quality": "Luftqualitätsindex-Sensoren des Raums (HomeKit 1–5, europäisch 1–6, US-AQI).",
           "lights": "Dimmbare Lichter: ihre Helligkeit folgt der Tageszeit, solange sie an sind (adaptive Beleuchtung).",
           "type": "Ein Wohnraum nutzt die Standard-Alarmschwellen; ein Nebenraum (Keller, Garage, Werkstatt…) hat eigene – nur Frost und Schimmel.",
+          "persons": "Wem der Raum gehört: seine Heizung geht auf den Abwesend-Sollwert, solange keine dieser Personen zu Hause ist, die anderen Räume wie gewohnt. Leer: nur, wenn niemand zu Hause ist.",
           "surface_temperature": "Temperatur der kältesten Wand oder des kältesten Fensters (Kondensationsrisiko). Leer: aus Innen- und Außentemperatur geschätzt."
         }
       },

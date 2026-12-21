@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Zaščita pred poplavo: minute",
           "household_min_rooms": "Opozorila doma: prostori",
           "vacation": "Dopust",
+          "guests": "Gostje",
           "guest_margin": "Rezerva za goste",
           "briefing_time": "Jutranji povzetek",
           "briefing_detail": "Podrobnost povzetka",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Okno zaščite pred poplavo.",
           "household_min_rooms": "Ko je toliko bivalnih prostorov pretoplih (ali prehladnih), eno opozorilo doma nadomesti njihova. 0: izklopljeno.",
           "vacation": "Vklopljeno stikalo, koledar ali urnik pomeni dopust (način doma na Samodejno): pošiljajo se le kritična opozorila.",
+          "guests": "Vklopljeno stikalo, koledar ali urnik pomeni goste (način gospodinjstva Samodejno), tudi ko so vsi odsotni: ogrevanje deluje, kot da ste doma.",
           "guest_margin": "Način Gostje: opozorila pretoplo in prehladno pridejo toliko prej.",
           "briefing_time": "Ura jutranjega obvestila: vrsta dneva, najvišja in najnižja temperatura ter opravila dneva. Prazno: izklopljeno.",
           "briefing_detail": "Kratko: samo dan. Običajno: z opravili. Podrobno: tudi temperatura vsakega prostora.",
@@ -429,7 +431,8 @@
           "heating": "Ogrevanje",
           "dehumidifiers": "Razvlaževalniki",
           "lights": "Luči",
-          "type": "Vrsta"
+          "type": "Vrsta",
+          "persons": "Osebe"
         },
         "description": "Tipala in naprave prostora. Pustite prazno, česar nima.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Senzorji indeksa kakovosti zraka v prostoru (HomeKit 1–5, evropski 1–6, ameriški AQI).",
           "lights": "Zatemnilne luči: njihova svetlost sledi času dneva, dokler so prižgane (prilagodljiva razsvetljava).",
           "type": "Bivalni prostor uporablja standardne pragove; pomožni prostor (klet, garaža, delavnica…) uporablja svoje — samo zmrzal in plesen.",
+          "persons": "Čigava je soba: njeno ogrevanje preide na temperaturo odsotnosti, dokler nikogo od njih ni doma, druge sobe kot običajno. Prazno: samo ko ni doma nikogar.",
           "surface_temperature": "Temperatura najhladnejše stene ali okna (nevarnost kondenzacije). Prazno: ocenjena iz notranje in zunanje temperature."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Razvlaževalniki",
           "lights": "Luči",
           "type": "Vrsta",
+          "persons": "Osebe",
           "area": "Območje"
         },
         "description": "Tipala in naprave prostora. Pustite prazno, česar nima.",
@@ -508,6 +513,7 @@
           "air_quality": "Senzorji indeksa kakovosti zraka v prostoru (HomeKit 1–5, evropski 1–6, ameriški AQI).",
           "lights": "Zatemnilne luči: njihova svetlost sledi času dneva, dokler so prižgane (prilagodljiva razsvetljava).",
           "type": "Bivalni prostor uporablja standardne pragove; pomožni prostor (klet, garaža, delavnica…) uporablja svoje — samo zmrzal in plesen.",
+          "persons": "Čigava je soba: njeno ogrevanje preide na temperaturo odsotnosti, dokler nikogo od njih ni doma, druge sobe kot običajno. Prazno: samo ko ni doma nikogar.",
           "surface_temperature": "Temperatura najhladnejše stene ali okna (nevarnost kondenzacije). Prazno: ocenjena iz notranje in zunanje temperature."
         }
       },

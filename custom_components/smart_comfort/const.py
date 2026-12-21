@@ -27,8 +27,10 @@ CONF_FLOOD_COUNT: Final = "flood_guard_count"
 CONF_FLOOD_MINUTES: Final = "flood_guard_minutes"
 # Household alerts: once this many living spaces are too hot (or too cold), one alert stands for all of them (0: off).
 CONF_HOUSEHOLD_ROOMS: Final = "household_min_rooms"
-# Household mode: a boolean or calendar on means vacation; the guests mode tightens the comfort thresholds by this.
+# Household mode: a boolean or calendar on means vacation, another one guests; the guests mode tightens the comfort
+# thresholds by the margin.
 CONF_VACATION: Final = "vacation"
+CONF_GUESTS: Final = "guests"
 CONF_GUEST_MARGIN: Final = "guest_margin"
 # Morning briefing: sent at briefing_time (none: off), from the forecast of a weather entity (the first of
 # outdoor_temperature by default); the day's type from its high against day_cutoffs.
@@ -49,6 +51,8 @@ CONF_SNOOZE_DURATION: Final = "snooze_duration"
 CONF_QUIET_START: Final = "quiet_start"
 CONF_QUIET_END: Final = "quiet_end"
 CONF_PRESENCE: Final = "presence"
+# The persons a room belongs to: its heating goes away while none of them is home.
+CONF_PERSONS: Final = "persons"
 CONF_CLEAR_WHEN_RESOLVED: Final = "clear_when_resolved"
 # Minutes without a report after which a sensor's last value is no longer trusted (0: never).
 CONF_STALE_AFTER: Final = "stale_after"

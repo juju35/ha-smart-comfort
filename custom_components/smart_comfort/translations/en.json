@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Flood guard: minutes",
           "household_min_rooms": "Household alerts: rooms",
           "vacation": "Vacation",
+          "guests": "Guests",
           "guest_margin": "Guest margin",
           "briefing_time": "Morning briefing",
           "briefing_detail": "Briefing detail",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "The window of the flood guard.",
           "household_min_rooms": "Once this many living spaces are too hot (or too cold), one household alert replaces theirs. 0: off.",
           "vacation": "A boolean, calendar or schedule that is on means vacation (household mode on Auto): only critical alerts are sent.",
+          "guests": "A boolean, calendar or schedule that is on means guests (household mode on Auto), even while everyone is away: the heating stays on as if you were home.",
           "guest_margin": "Guests mode: the too hot and too cold alerts come this much sooner.",
           "briefing_time": "Time of the morning notification: the day's type, its high and low, and the gestures of the day. Empty: off.",
           "briefing_detail": "Summary: the day only. Normal: with the gestures. Detailed: each room's temperature too.",
@@ -429,7 +431,8 @@
           "heating": "Heating",
           "dehumidifiers": "Dehumidifiers",
           "lights": "Lights",
-          "type": "Type"
+          "type": "Type",
+          "persons": "Persons"
         },
         "description": "Sensors and devices of the room. Leave empty what it doesn't have.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Air quality index sensors of the room (HomeKit 1–5, European 1–6, US AQI).",
           "lights": "Dimmable lights: their brightness follows the time of day while they are on (adaptive lighting).",
           "type": "Living space uses the standard alert defaults; an annex (cellar, garage, workshop…) uses its own — frost and mould only.",
+          "persons": "Whose room it is: its heating goes to its away setpoint while none of them is home, the other rooms as usual. Empty: only while nobody at all is home.",
           "surface_temperature": "Temperature of the coldest wall or window (condensation risk). Empty: estimated from the indoor and outdoor temperatures."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Dehumidifiers",
           "lights": "Lights",
           "type": "Type",
+          "persons": "Persons",
           "area": "Area"
         },
         "description": "Sensors and devices of the room. Leave empty what it doesn't have.",
@@ -508,6 +513,7 @@
           "air_quality": "Air quality index sensors of the room (HomeKit 1–5, European 1–6, US AQI).",
           "lights": "Dimmable lights: their brightness follows the time of day while they are on (adaptive lighting).",
           "type": "Living space uses the standard alert defaults; an annex (cellar, garage, workshop…) uses its own — frost and mould only.",
+          "persons": "Whose room it is: its heating goes to its away setpoint while none of them is home, the other rooms as usual. Empty: only while nobody at all is home.",
           "surface_temperature": "Temperature of the coldest wall or window (condensation risk). Empty: estimated from the indoor and outdoor temperatures."
         }
       },

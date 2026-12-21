@@ -303,6 +303,8 @@ ROOM = vol.Schema(
         vol.Optional(k.CONF_TYPE): vol.In(k.ROOM_TYPES),
         # Home Assistant area the room was discovered from (re-running the discovery updates it).
         vol.Optional(k.CONF_AREA): cv.string,
+        # Who the room belongs to: its heating goes away while none of them is home.
+        vol.Optional(k.CONF_PERSONS): vol.Any(None, cv.entity_ids),
         vol.Optional(k.CONF_TEMPERATURE): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_CO2): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_TVOC): vol.Any(None, cv.entity_id),
@@ -387,6 +389,7 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_FLOOD_MINUTES): vol.All(MINUTES, vol.Range(min=1)),
         vol.Optional(k.CONF_HOUSEHOLD_ROOMS): vol.All(vol.Coerce(int), vol.Range(min=0, max=50)),
         vol.Optional(k.CONF_VACATION): vol.Any(None, cv.entity_id),
+        vol.Optional(k.CONF_GUESTS): vol.Any(None, cv.entity_id),
         vol.Optional(k.CONF_GUEST_MARGIN): vol.All(NUMBER, vol.Range(min=0, max=5)),
         vol.Optional(k.CONF_BRIEFING_TIME): vol.Any(None, time_string),
         vol.Optional(k.CONF_BRIEFING_DETAIL): vol.In(k.BRIEFING_DETAILS),

@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Antirimbalzo: minuti",
           "household_min_rooms": "Avvisi della casa: stanze",
           "vacation": "Vacanza",
+          "guests": "Ospiti",
           "guest_margin": "Margine ospiti",
           "briefing_time": "Briefing del mattino",
           "briefing_detail": "Dettaglio del briefing",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "La finestra dell'antirimbalzo.",
           "household_min_rooms": "Quando questo numero di stanze abitate è troppo caldo (o freddo), un solo avviso della casa sostituisce i loro. 0: disattivato.",
           "vacation": "Un booleano, calendario o programma attivo significa vacanza (modalità della casa su Auto): vengono inviati solo gli avvisi critici.",
+          "guests": "Un booleano, calendario o programma attivo significa ospiti (modalità della casa su Auto), anche quando tutti sono fuori: il riscaldamento continua come se foste a casa.",
           "guest_margin": "Modalità Ospiti: gli avvisi troppo caldo e troppo freddo arrivano prima di questo valore.",
           "briefing_time": "Ora della notifica del mattino: il tipo di giornata, massima e minima e i gesti del giorno. Vuoto: disattivato.",
           "briefing_detail": "Sintesi: solo la giornata. Normale: con i gesti. Dettagliato: anche la temperatura di ogni stanza.",
@@ -429,7 +431,8 @@
           "heating": "Riscaldamento",
           "dehumidifiers": "Deumidificatori",
           "lights": "Luci",
-          "type": "Tipo"
+          "type": "Tipo",
+          "persons": "Persone"
         },
         "description": "Sensori e dispositivi della stanza. Lascia vuoto ciò che non ha.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Sensori dell'indice di qualità dell'aria della stanza (HomeKit 1–5, europeo 1–6, AQI statunitense).",
           "lights": "Luci dimmerabili: la loro luminosità segue il momento della giornata mentre sono accese (illuminazione adattiva).",
           "type": "Un ambiente abitato usa le soglie standard; un locale di servizio (cantina, garage, officina…) usa le proprie — solo gelo e muffa.",
+          "persons": "Di chi è la stanza: il suo riscaldamento passa al setpoint di assenza finché nessuna di loro è in casa, le altre stanze come al solito. Vuoto: solo quando non c'è nessuno in casa.",
           "surface_temperature": "Temperatura della parete o finestra più fredda (rischio di condensa). Vuoto: stimata dalle temperature interna ed esterna."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Deumidificatori",
           "lights": "Luci",
           "type": "Tipo",
+          "persons": "Persone",
           "area": "Area"
         },
         "description": "Sensori e dispositivi della stanza. Lascia vuoto ciò che non ha.",
@@ -508,6 +513,7 @@
           "air_quality": "Sensori dell'indice di qualità dell'aria della stanza (HomeKit 1–5, europeo 1–6, AQI statunitense).",
           "lights": "Luci dimmerabili: la loro luminosità segue il momento della giornata mentre sono accese (illuminazione adattiva).",
           "type": "Un ambiente abitato usa le soglie standard; un locale di servizio (cantina, garage, officina…) usa le proprie — solo gelo e muffa.",
+          "persons": "Di chi è la stanza: il suo riscaldamento passa al setpoint di assenza finché nessuna di loro è in casa, le altre stanze come al solito. Vuoto: solo quando non c'è nessuno in casa.",
           "surface_temperature": "Temperatura della parete o finestra più fredda (rischio di condensa). Vuoto: stimata dalle temperature interna ed esterna."
         }
       },

@@ -185,12 +185,15 @@ export class SmartComfortPanelRooms {
               { name: "area", selector: { area: {} } },
             ],
           },
+          { name: "persons", selector: pick("persons", { multiple: true }) },
         ],
-        { name: room.name, type: room.type || "living_space", area: room.area || "" },
+        { name: room.name, type: room.type || "living_space", area: room.area || "", persons: asList(room.persons) },
         (value) => {
           room.name = value.name;
           if (value.area) room.area = value.area;
           else delete room.area;
+          if (isEmpty(value.persons)) delete room.persons;
+          else room.persons = value.persons;
           title.lastChild.textContent = room.name || "—";
           this._setRoomType(room, value.type);
         },

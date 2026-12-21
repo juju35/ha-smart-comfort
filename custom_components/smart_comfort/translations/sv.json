@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Flodskydd: minuter",
           "household_min_rooms": "Hushållslarm: rum",
           "vacation": "Semester",
+          "guests": "Gäster",
           "guest_margin": "Gästmarginal",
           "briefing_time": "Morgonbriefing",
           "briefing_detail": "Briefingens detaljnivå",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Tidsfönstret för flodskyddet.",
           "household_min_rooms": "När så många bostadsrum är för varma (eller kalla) ersätter ett hushållslarm deras. 0: av.",
           "vacation": "En boolean, kalender eller ett schema som är på betyder semester (hushållsläge på Auto): bara kritiska larm skickas.",
+          "guests": "En boolean, kalender eller ett schema som är på betyder gäster (hushållsläge på Auto), även när alla är borta: värmen fortsätter som om ni vore hemma.",
           "guest_margin": "Gästläge: larmen för varmt och för kallt kommer så mycket tidigare.",
           "briefing_time": "Tid för morgonaviseringen: dagtypen, högsta och lägsta temperatur och dagens åtgärder. Tomt: av.",
           "briefing_detail": "Kort: bara dagen. Normal: med åtgärderna. Detaljerad: även varje rums temperatur.",
@@ -429,7 +431,8 @@
           "heating": "Uppvärmning",
           "dehumidifiers": "Avfuktare",
           "lights": "Lampor",
-          "type": "Typ"
+          "type": "Typ",
+          "persons": "Personer"
         },
         "description": "Rummets sensorer och enheter. Lämna tomt det som rummet inte har.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Rummets sensorer för luftkvalitetsindex (HomeKit 1–5, europeiskt 1–6, amerikanskt AQI).",
           "lights": "Dimbara lampor: deras ljusstyrka följer tiden på dygnet medan de är tända (adaptiv belysning).",
           "type": "Ett vardagsrum använder standardtrösklarna; ett biutrymme (källare, garage, verkstad…) använder egna — bara frost och mögel.",
+          "persons": "Vems rummet är: värmen går till bortatemperaturen så länge ingen av dem är hemma, övriga rum som vanligt. Tomt: bara när ingen alls är hemma.",
           "surface_temperature": "Temperatur på den kallaste väggen eller det kallaste fönstret (kondensrisk). Tomt: uppskattad från inne- och utetemperaturen."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Avfuktare",
           "lights": "Lampor",
           "type": "Typ",
+          "persons": "Personer",
           "area": "Område"
         },
         "description": "Rummets sensorer och enheter. Lämna tomt det som rummet inte har.",
@@ -508,6 +513,7 @@
           "air_quality": "Rummets sensorer för luftkvalitetsindex (HomeKit 1–5, europeiskt 1–6, amerikanskt AQI).",
           "lights": "Dimbara lampor: deras ljusstyrka följer tiden på dygnet medan de är tända (adaptiv belysning).",
           "type": "Ett vardagsrum använder standardtrösklarna; ett biutrymme (källare, garage, verkstad…) använder egna — bara frost och mögel.",
+          "persons": "Vems rummet är: värmen går till bortatemperaturen så länge ingen av dem är hemma, övriga rum som vanligt. Tomt: bara när ingen alls är hemma.",
           "surface_temperature": "Temperatur på den kallaste väggen eller det kallaste fönstret (kondensrisk). Tomt: uppskattad från inne- och utetemperaturen."
         }
       },

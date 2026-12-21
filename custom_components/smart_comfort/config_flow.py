@@ -93,7 +93,7 @@ AIR_INDEX = [
     *({"integration": platform, "domain": "sensor"} for platform in k.AIR_PLATFORMS),
 ]
 OPENINGS = [{"domain": "binary_sensor", "device_class": ["window", "door", "opening", "garage_door"]}]
-# What can say "on vacation": a boolean, a calendar (an event on), a schedule or a binary sensor.
+# What can say "on vacation" or "guests": a boolean, a calendar (an event on), a schedule or a binary sensor.
 VACATION = ["input_boolean", "calendar", "schedule", "binary_sensor"]
 
 
@@ -124,6 +124,9 @@ PRESENCE = [
     {"domain": "binary_sensor", "device_class": ["occupancy", "presence"]},
     {"domain": "calendar"},  # A calendar of absences: away while one of its events is on.
 ]
+
+# Who a room belongs to.
+PERSONS = [{"domain": "person"}, {"domain": "group"}, {"domain": "device_tracker"}, {"domain": "input_boolean"}]
 
 
 def _select(options: list[str], key: str, multiple: bool = False, custom: bool = False) -> SelectSelector:
@@ -247,6 +250,7 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
             _opt(k.CONF_QUIET_END, o.get(k.CONF_QUIET_END)): TimeSelector(),
             _opt(k.CONF_PRESENCE, _as_list(o.get(k.CONF_PRESENCE))): _pick(PRESENCE, multiple=True),
             _opt(k.CONF_VACATION, o.get(k.CONF_VACATION)): _entity(VACATION),
+            _opt(k.CONF_GUESTS, o.get(k.CONF_GUESTS)): _entity(VACATION),
             vol.Required(k.CONF_GUEST_MARGIN, default=o.get(k.CONF_GUEST_MARGIN, k.DEFAULT_GUEST_MARGIN)): _number(
                 "°C", 0.5, 0, 5
             ),
@@ -407,6 +411,7 @@ def _room_schema(room: dict[str, Any]) -> vol.Schema:
             vol.Required(k.CONF_TYPE, default=room.get(k.CONF_TYPE) or k.ROOM_TYPE_LIVING): _select(
                 list(k.ROOM_TYPES), "room_type"
             ),
+            _opt(k.CONF_PERSONS, ids(k.CONF_PERSONS)): _pick(PERSONS, multiple=True),
             _opt(k.CONF_TEMPERATURE, room.get(k.CONF_TEMPERATURE)): _entity("sensor", device_class="temperature"),
             _opt(k.CONF_CO2, room.get(k.CONF_CO2)): _entity("sensor", device_class="carbon_dioxide"),
             # Home Assistant has a device class for the VOC sensors, none for formaldehyde (picked by name).
@@ -471,7 +476,7 @@ def _room_from_form(user_input: dict[str, Any], old: dict[str, Any]) -> dict[str
             room[key] = user_input[key]
         else:
             room.pop(key, None)
-    for key in (k.CONF_PM25, k.CONF_PM10, k.CONF_AIR_QUALITY, k.CONF_OPENINGS):
+    for key in (k.CONF_PERSONS, k.CONF_PM25, k.CONF_PM10, k.CONF_AIR_QUALITY, k.CONF_OPENINGS):
         room[key] = list(user_input.get(key) or [])
     climate = user_input.get(k.CONF_CLIMATE)
     old_climate = old.get(k.CONF_CLIMATE)

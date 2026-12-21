@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Ochrona przed zalewem: minuty",
           "household_min_rooms": "Alerty domu: pomieszczenia",
           "vacation": "Urlop",
+          "guests": "Goście",
           "guest_margin": "Margines gości",
           "briefing_time": "Poranny briefing",
           "briefing_detail": "Szczegółowość briefingu",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Okno ochrony przed zalewem.",
           "household_min_rooms": "Gdy tyle pomieszczeń mieszkalnych jest za ciepłych (lub za zimnych), jeden alert domu zastępuje ich alerty. 0: wyłączone.",
           "vacation": "Włączony przełącznik, kalendarz lub harmonogram oznacza urlop (tryb domu na Auto): wysyłane są tylko alerty krytyczne.",
+          "guests": "Włączony przełącznik, kalendarz lub harmonogram oznacza gości (tryb domu na Auto), nawet gdy wszyscy są poza domem: ogrzewanie działa, jakby domownicy byli w domu.",
           "guest_margin": "Tryb gości: alerty za ciepło i za zimno pojawiają się o tyle wcześniej.",
           "briefing_time": "Godzina porannego powiadomienia: typ dnia, temperatura maks. i min. oraz czynności dnia. Puste: wyłączone.",
           "briefing_detail": "Skrót: tylko dzień. Normalny: z czynnościami. Szczegółowy: także temperatura każdego pomieszczenia.",
@@ -429,7 +431,8 @@
           "heating": "Ogrzewanie",
           "dehumidifiers": "Osuszacze",
           "lights": "Światła",
-          "type": "Typ"
+          "type": "Typ",
+          "persons": "Osoby"
         },
         "description": "Czujniki i urządzenia pomieszczenia. Pozostaw puste to, czego nie ma.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Czujniki indeksu jakości powietrza w pomieszczeniu (HomeKit 1–5, europejski 1–6, amerykański AQI).",
           "lights": "Światła ściemniane: ich jasność podąża za porą dnia, gdy są włączone (oświetlenie adaptacyjne).",
           "type": "Pomieszczenie mieszkalne używa standardowych progów; pomieszczenie gospodarcze (piwnica, garaż, warsztat…) używa własnych — tylko mróz i pleśń.",
+          "persons": "Czyj jest pokój: jego ogrzewanie przechodzi na temperaturę nieobecności, gdy żadnej z tych osób nie ma w domu, pozostałe pokoje bez zmian. Puste: tylko gdy nikogo nie ma w domu.",
           "surface_temperature": "Temperatura najzimniejszej ściany lub okna (ryzyko kondensacji). Puste: szacowana z temperatury wewnętrznej i zewnętrznej."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Osuszacze",
           "lights": "Światła",
           "type": "Typ",
+          "persons": "Osoby",
           "area": "Obszar"
         },
         "description": "Czujniki i urządzenia pomieszczenia. Pozostaw puste to, czego nie ma.",
@@ -508,6 +513,7 @@
           "air_quality": "Czujniki indeksu jakości powietrza w pomieszczeniu (HomeKit 1–5, europejski 1–6, amerykański AQI).",
           "lights": "Światła ściemniane: ich jasność podąża za porą dnia, gdy są włączone (oświetlenie adaptacyjne).",
           "type": "Pomieszczenie mieszkalne używa standardowych progów; pomieszczenie gospodarcze (piwnica, garaż, warsztat…) używa własnych — tylko mróz i pleśń.",
+          "persons": "Czyj jest pokój: jego ogrzewanie przechodzi na temperaturę nieobecności, gdy żadnej z tych osób nie ma w domu, pozostałe pokoje bez zmian. Puste: tylko gdy nikogo nie ma w domu.",
           "surface_temperature": "Temperatura najzimniejszej ściany lub okna (ryzyko kondensacji). Puste: szacowana z temperatury wewnętrznej i zewnętrznej."
         }
       },

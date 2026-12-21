@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Floodbeveiliging: minuten",
           "household_min_rooms": "Huishoudmeldingen: ruimtes",
           "vacation": "Vakantie",
+          "guests": "Gasten",
           "guest_margin": "Gastenmarge",
           "briefing_time": "Ochtendbriefing",
           "briefing_detail": "Detail van de briefing",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Het tijdvenster van de floodbeveiliging.",
           "household_min_rooms": "Zodra zoveel woonruimtes te warm (of te koud) zijn, vervangt één huishoudmelding die van hen. 0: uit.",
           "vacation": "Een ingeschakelde boolean, agenda of schema betekent vakantie (huishoudmodus op Auto): alleen kritieke meldingen worden verstuurd.",
+          "guests": "Een boolean, agenda of schema dat aan staat betekent gasten (huishoudmodus op Auto), ook als iedereen weg is: de verwarming blijft aan alsof u thuis bent.",
           "guest_margin": "Gastenmodus: de meldingen te warm en te koud komen zoveel eerder.",
           "briefing_time": "Tijd van de ochtendmelding: het dagtype, de hoogste en laagste temperatuur en de handelingen van de dag. Leeg: uit.",
           "briefing_detail": "Kort: alleen de dag. Normaal: met de handelingen. Uitgebreid: ook de temperatuur van elke ruimte.",
@@ -429,7 +431,8 @@
           "heating": "Verwarming",
           "dehumidifiers": "Ontvochtigers",
           "lights": "Lampen",
-          "type": "Type"
+          "type": "Type",
+          "persons": "Personen"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Luchtkwaliteitsindexsensoren van de ruimte (HomeKit 1–5, Europees 1–6, Amerikaanse AQI).",
           "lights": "Dimbare lampen: hun helderheid volgt het moment van de dag zolang ze aan zijn (adaptieve verlichting).",
           "type": "Een leefruimte gebruikt de standaarddrempels; een bijruimte (kelder, garage, werkplaats…) gebruikt eigen drempels — alleen vorst en schimmel.",
+          "persons": "Van wie de kamer is: de verwarming gaat naar de afwezig-instelling zolang niemand van hen thuis is, de andere kamers zoals gewoonlijk. Leeg: alleen als er helemaal niemand thuis is.",
           "surface_temperature": "Temperatuur van de koudste wand of het koudste raam (condensatierisico). Leeg: geschat uit de binnen- en buitentemperatuur."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Ontvochtigers",
           "lights": "Lampen",
           "type": "Type",
+          "persons": "Personen",
           "area": "Ruimte"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
@@ -508,6 +513,7 @@
           "air_quality": "Luchtkwaliteitsindexsensoren van de ruimte (HomeKit 1–5, Europees 1–6, Amerikaanse AQI).",
           "lights": "Dimbare lampen: hun helderheid volgt het moment van de dag zolang ze aan zijn (adaptieve verlichting).",
           "type": "Een leefruimte gebruikt de standaarddrempels; een bijruimte (kelder, garage, werkplaats…) gebruikt eigen drempels — alleen vorst en schimmel.",
+          "persons": "Van wie de kamer is: de verwarming gaat naar de afwezig-instelling zolang niemand van hen thuis is, de andere kamers zoals gewoonlijk. Leeg: alleen als er helemaal niemand thuis is.",
           "surface_temperature": "Temperatuur van de koudste wand of het koudste raam (condensatierisico). Leeg: geschat uit de binnen- en buitentemperatuur."
         }
       },

@@ -70,3 +70,4 @@ subtitle: The words of this manual and of the panel, in one sentence each.
 | **Morning briefing** | One quiet notification each morning: the day's type from the forecast and its gestures. | *Hot day · 31 °C*: air now, the shutters follow the sun |
 | **Pre-cooling** | On a hot day, the air conditioners start a little sooner. | Cooling from 22 °C instead of 23 °C |
 | **Household mode** | Who is home: Auto, Home, Away, Vacation or Guests. | On vacation, only critical alerts reach your phone |
+| **Persons** (of a room) | Whose room it is: its heating goes away with them. | Paul travels: only his room goes to 16 °C |

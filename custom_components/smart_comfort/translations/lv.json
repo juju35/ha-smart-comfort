@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Plūdu aizsardzība: minūtes",
           "household_min_rooms": "Mājas brīdinājumi: telpas",
           "vacation": "Atvaļinājums",
+          "guests": "Viesi",
           "guest_margin": "Viesu rezerve",
           "briefing_time": "Rīta pārskats",
           "briefing_detail": "Pārskata detalizācija",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Plūdu aizsardzības logs.",
           "household_min_rooms": "Kad tik daudz dzīvojamo telpu ir pārāk siltas (vai aukstas), viens mājas brīdinājums aizstāj to brīdinājumus. 0: izslēgts.",
           "vacation": "Ieslēgts slēdzis, kalendārs vai grafiks nozīmē atvaļinājumu (mājas režīms Auto): tiek sūtīti tikai kritiski brīdinājumi.",
+          "guests": "Ieslēgts slēdzis, kalendārs vai grafiks nozīmē viesus (mājsaimniecības režīms Auto), pat ja visi ir prom: apkure turpina darboties, it kā jūs būtu mājās.",
           "guest_margin": "Viesu režīms: brīdinājumi pārāk silts un pārāk auksts pienāk tik daudz agrāk.",
           "briefing_time": "Rīta paziņojuma laiks: dienas veids, augstākā un zemākā temperatūra un dienas darbības. Tukšs: izslēgts.",
           "briefing_detail": "Īsi: tikai diena. Parasti: ar darbībām. Detalizēti: arī katras telpas temperatūra.",
@@ -429,7 +431,8 @@
           "heating": "Apkure",
           "dehumidifiers": "Mitruma savācēji",
           "lights": "Gaismas",
-          "type": "Tips"
+          "type": "Tips",
+          "persons": "Personas"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Telpas gaisa kvalitātes indeksa sensori (HomeKit 1–5, Eiropas 1–6, ASV AQI).",
           "lights": "Regulējamas gaismas: to spilgtums seko diennakts laikam, kamēr tās ir ieslēgtas (adaptīvais apgaismojums).",
           "type": "Dzīvojamā telpa izmanto standarta sliekšņus; palīgtelpa (pagrabs, garāža, darbnīca…) izmanto savus — tikai salu un pelējumu.",
+          "persons": "Kam pieder istaba: tās apkure pāriet uz prombūtnes temperatūru, kamēr neviena no šīm personām nav mājās, pārējās istabas kā parasti. Tukšs: tikai tad, kad mājās nav neviena.",
           "surface_temperature": "Aukstākās sienas vai loga temperatūra (kondensāta risks). Tukšs: novērtēta no iekšējās un āra temperatūras."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Mitruma savācēji",
           "lights": "Gaismas",
           "type": "Tips",
+          "persons": "Personas",
           "area": "Zona"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
@@ -508,6 +513,7 @@
           "air_quality": "Telpas gaisa kvalitātes indeksa sensori (HomeKit 1–5, Eiropas 1–6, ASV AQI).",
           "lights": "Regulējamas gaismas: to spilgtums seko diennakts laikam, kamēr tās ir ieslēgtas (adaptīvais apgaismojums).",
           "type": "Dzīvojamā telpa izmanto standarta sliekšņus; palīgtelpa (pagrabs, garāža, darbnīca…) izmanto savus — tikai salu un pelējumu.",
+          "persons": "Kam pieder istaba: tās apkure pāriet uz prombūtnes temperatūru, kamēr neviena no šīm personām nav mājās, pārējās istabas kā parasti. Tukšs: tikai tad, kad mājās nav neviena.",
           "surface_temperature": "Aukstākās sienas vai loga temperatūra (kondensāta risks). Tukšs: novērtēta no iekšējās un āra temperatūras."
         }
       },

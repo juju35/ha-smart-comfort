@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Ochrana pred záplavou: minúty",
           "household_min_rooms": "Upozornenia domácnosti: miestnosti",
           "vacation": "Dovolenka",
+          "guests": "Hostia",
           "guest_margin": "Rezerva pre hostí",
           "briefing_time": "Ranný prehľad",
           "briefing_detail": "Podrobnosť prehľadu",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Okno ochrany pred záplavou.",
           "household_min_rooms": "Keď je toľko obytných miestností príliš teplých (alebo studených), jedno upozornenie domácnosti nahradí ich upozornenia. 0: vypnuté.",
           "vacation": "Zapnutý prepínač, kalendár alebo plán znamená dovolenku (režim domácnosti na Auto): posielajú sa len kritické upozornenia.",
+          "guests": "Zapnutý prepínač, kalendár alebo rozvrh znamená hostí (režim domácnosti Auto), aj keď sú všetci preč: kúrenie pokračuje, akoby ste boli doma.",
           "guest_margin": "Režim Hostia: upozornenia príliš teplo a príliš chladno prídu o toľko skôr.",
           "briefing_time": "Čas ranného oznámenia: typ dňa, maximum a minimum a úkony dňa. Prázdne: vypnuté.",
           "briefing_detail": "Stručne: len deň. Normálne: s úkonmi. Podrobne: aj teplota každej miestnosti.",
@@ -429,7 +431,8 @@
           "heating": "Kúrenie",
           "dehumidifiers": "Odvlhčovače",
           "lights": "Svetlá",
-          "type": "Typ"
+          "type": "Typ",
+          "persons": "Osoby"
         },
         "description": "Senzory a zariadenia miestnosti. Nechajte prázdne, čo nemá.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Senzory indexu kvality vzduchu v miestnosti (HomeKit 1–5, európsky 1–6, americký AQI).",
           "lights": "Stmievateľné svetlá: ich jas sleduje dennú dobu, kým svietia (adaptívne osvetlenie).",
           "type": "Obytný priestor používa štandardné prahy; vedľajší priestor (pivnica, garáž, dielňa…) používa vlastné — len mráz a pleseň.",
+          "persons": "Koho je izba: jej kúrenie prejde na teplotu neprítomnosti, kým nikto z nich nie je doma, ostatné izby ako zvyčajne. Prázdne: len keď nie je doma nikto.",
           "surface_temperature": "Teplota najchladnejšej steny alebo okna (riziko kondenzácie). Prázdne: odhadnutá z vnútornej a vonkajšej teploty."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Odvlhčovače",
           "lights": "Svetlá",
           "type": "Typ",
+          "persons": "Osoby",
           "area": "Oblasť"
         },
         "description": "Senzory a zariadenia miestnosti. Nechajte prázdne, čo nemá.",
@@ -508,6 +513,7 @@
           "air_quality": "Senzory indexu kvality vzduchu v miestnosti (HomeKit 1–5, európsky 1–6, americký AQI).",
           "lights": "Stmievateľné svetlá: ich jas sleduje dennú dobu, kým svietia (adaptívne osvetlenie).",
           "type": "Obytný priestor používa štandardné prahy; vedľajší priestor (pivnica, garáž, dielňa…) používa vlastné — len mráz a pleseň.",
+          "persons": "Koho je izba: jej kúrenie prejde na teplotu neprítomnosti, kým nikto z nich nie je doma, ostatné izby ako zvyčajne. Prázdne: len keď nie je doma nikto.",
           "surface_temperature": "Teplota najchladnejšej steny alebo okna (riziko kondenzácie). Prázdne: odhadnutá z vnútornej a vonkajšej teploty."
         }
       },

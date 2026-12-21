@@ -290,6 +290,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `tariff_reduce` / `tariff_cool_offset` | 1.5 / 1 °C | Expensive hours: heaters' comfort and eco lower, air conditioners start later |
 | `precool_margin` | 1 °C | A hot day: air conditioners start cooling this much sooner (not during expensive hours) |
 | `vacation` | none | A boolean, calendar, schedule or binary sensor on means vacation (household mode on `auto`): as away |
+| `guests` | none | A boolean, calendar, schedule or binary sensor on means guests (household mode on `auto`), even while everyone is away or on vacation: no heating or air conditioner goes away ([#195](https://github.com/juju35/ha-smart-comfort/issues/195)) |
 | `guest_margin` | 1 °C | Household mode `guests`: too hot and too cold come this much sooner in the living spaces |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
 | `critical_volume` | 0.5 | Volume of the iOS critical sound, 0 to 1 |
@@ -500,6 +501,18 @@ Dry above a humidity or during a condensation risk, off when a window stays open
 <summary>Heating (<code>heating.*</code>)</summary>
 
 Comfort or eco from a schedule, away while nobody is home, frost protection in an annex or while a window stays open, off when it's warm outside and never while the air conditioner cools.
+
+A room can have its own `persons` (persons, groups, trackers, booleans): it goes away as soon as none of them is home, the other rooms as usual ([#194](https://github.com/juju35/ha-smart-comfort/issues/194)). So does its air conditioner when its program has an `away` level. Guests at home (`guests`), or a household mode chosen by hand, keep it as usual.
+
+```yaml
+presence: zone.home
+guests: input_boolean.guests
+rooms:
+  - name: Paul's room
+    persons: [person.paul]
+    temperature: sensor.paul_temperature
+    heating: [climate.paul_radiator]
+```
 
 A plain heater on a smart plug (a `switch` entity, no thermostat) follows the same modes as an on/off thermostat: switched off once the room reaches the mode's setpoint, back on once it is `hysteresis` below it. It is off while the room temperature is unknown, and turned off (never left on) when the heating family is turned off. Presets, `stove` and `pellets` don't apply to it. Discover doesn't add plugs: add them yourself.
 
@@ -763,7 +776,7 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `switch.smart_comfort_air_conditioner_control`, `_fan_control`, `_purifier_control`, `_dehumidifier_control`, `_heating_control`, `_cover_control` | Control one family. Turned off, the devices Smart Comfort was driving go back to rest; those changed by hand are left as they are |
 | `switch.smart_comfort_adaptive_lighting` | Adapt the brightness of the lights |
 | `switch.smart_comfort_simulation` | Simulation: everything is decided as usual but nothing is sent to the devices; the Activity tab lists what would have been done, marked *Simulated*. Off by itself after `simulation_minutes` (`until` attribute); turned off, the real state is applied from scratch |
-| `select.smart_comfort_household_mode` | Household mode: `auto` (from `vacation` and `presence`), `home`, `away`, `vacation`, `guests`; the mode in force in `in_force`. Kept across restarts |
+| `select.smart_comfort_household_mode` | Household mode: `auto` (from `guests`, `vacation` and `presence`), `home`, `away`, `vacation`, `guests`; the mode in force in `in_force`. Kept across restarts |
 | `button.smart_comfort_notify_now` | Send every current problem now |
 | `button.smart_comfort_cancel_snoozes` | Cancel every snooze |
 

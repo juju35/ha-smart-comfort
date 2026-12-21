@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.6.0 - 2026-12-21
+
+### Features
+- **Persons of a room** ([#194](https://github.com/juju35/ha-smart-comfort/issues/194)): the new `persons` option of a room (persons, groups, trackers or booleans; **Persons** under the room's name in the panel) sends its heaters to their away setpoint while none of them is home, the other rooms as usual. Its air conditioner too, when its program has an `away` level. An unknown person counts as home; a device serving several rooms goes away only when all of them are.
+- **Guests entity** ([#195](https://github.com/juju35/ha-smart-comfort/issues/195)): with the new `guests` option (a boolean, calendar, schedule or binary sensor), the household mode on Auto is *Guests* while it is on, even with everyone away or on vacation: no heating goes away.
+- The `vacation` entity is followed as soon as it changes, no longer at the next check.
+
 ## 4.5.0 - 2026-12-20
 
 ### Features

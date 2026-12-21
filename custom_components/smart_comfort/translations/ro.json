@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Anti-avalanșă: minute",
           "household_min_rooms": "Alerte ale locuinței: camere",
           "vacation": "Vacanță",
+          "guests": "Oaspeți",
           "guest_margin": "Marjă pentru oaspeți",
           "briefing_time": "Briefing de dimineață",
           "briefing_detail": "Detaliul briefingului",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Fereastra anti-avalanșă.",
           "household_min_rooms": "Când atâtea camere de locuit sunt prea calde (sau prea reci), o singură alertă a locuinței le înlocuiește pe ale lor. 0: dezactivat.",
           "vacation": "Un boolean, calendar sau program pornit înseamnă vacanță (modul locuinței pe Auto): se trimit doar alertele critice.",
+          "guests": "Un boolean, calendar sau program pornit înseamnă oaspeți (modul casei pe Auto), chiar dacă toți sunt plecați: încălzirea continuă ca și cum ați fi acasă.",
           "guest_margin": "Modul Oaspeți: alertele prea cald și prea rece vin mai devreme cu atât.",
           "briefing_time": "Ora notificării de dimineață: tipul zilei, maxima și minima și gesturile zilei. Gol: dezactivat.",
           "briefing_detail": "Rezumat: doar ziua. Normal: cu gesturile. Detaliat: și temperatura fiecărei camere.",
@@ -429,7 +431,8 @@
           "heating": "Încălzire",
           "dehumidifiers": "Dezumidificatoare",
           "lights": "Lumini",
-          "type": "Tip"
+          "type": "Tip",
+          "persons": "Persoane"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Senzori ai indicelui de calitate a aerului din cameră (HomeKit 1–5, european 1–6, AQI american).",
           "lights": "Lumini reglabile: luminozitatea lor urmează momentul zilei cât timp sunt aprinse (iluminare adaptivă).",
           "type": "O cameră de locuit folosește pragurile standard; o anexă (pivniță, garaj, atelier…) folosește pragurile proprii — doar îngheț și mucegai.",
+          "persons": "A cui este camera: încălzirea ei trece la temperatura de absență cât timp niciuna dintre ele nu este acasă, celelalte camere ca de obicei. Gol: numai când nu este nimeni acasă.",
           "surface_temperature": "Temperatura celui mai rece perete sau geam (risc de condens). Gol: estimată din temperaturile interioară și exterioară."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Dezumidificatoare",
           "lights": "Lumini",
           "type": "Tip",
+          "persons": "Persoane",
           "area": "Zonă"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
@@ -508,6 +513,7 @@
           "air_quality": "Senzori ai indicelui de calitate a aerului din cameră (HomeKit 1–5, european 1–6, AQI american).",
           "lights": "Lumini reglabile: luminozitatea lor urmează momentul zilei cât timp sunt aprinse (iluminare adaptivă).",
           "type": "O cameră de locuit folosește pragurile standard; o anexă (pivniță, garaj, atelier…) folosește pragurile proprii — doar îngheț și mucegai.",
+          "persons": "A cui este camera: încălzirea ei trece la temperatura de absență cât timp niciuna dintre ele nu este acasă, celelalte camere ca de obicei. Gol: numai când nu este nimeni acasă.",
           "surface_temperature": "Temperatura celui mai rece perete sau geam (risc de condens). Gol: estimată din temperaturile interioară și exterioară."
         }
       },

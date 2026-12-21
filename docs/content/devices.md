@@ -129,7 +129,7 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 **Comfort when you're there, eco the rest of the time, and nothing wasted.**
 
 - **Comfort or eco from a schedule** — a `schedule` helper of Home Assistant: on = comfort. Without a schedule: comfort all the time (frost protection in an annex).
-- **Away** while nobody is home, **frost protection** in annexes and while a window stays open.
+- **Away** while nobody is home, or room by room (below), **frost protection** in annexes and while a window stays open.
 - **Off when it's warm outside** (16 °C), and never while the air conditioner cools.
 - **Anticipation**: comfort starts early enough for the room to be warm on time — Smart Comfort learns how fast each room warms up.
 - **EDF Tempo**: 2 °C cooler on red days, and a little warmer in the off-peak hours before one (white days: as you set them).
@@ -152,6 +152,16 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 
 > [!NOTE]
 > A guest room heated only when you have guests: give its heater an `input_boolean` as schedule (on when guests are here), and *frost* outside the schedule.
+
+### Someone is away, not everybody
+
+Give a room its own **Persons** (Rooms → the room, under its name): its heating goes to the away setpoint as soon as none of them is home, while the other rooms carry on. The room's air conditioner follows too, when its program has an **Away** level. A person whose location is unknown counts as home.
+
+> [!EXAMPLE]
+> Paul is travelling for the week. His room has *Paul* as its person: it stays at 16 °C, the rest of the home follows its schedule. When he is back, his room does too.
+
+> [!NOTE]
+> Guests at home? Turn on the **Guests** entity (**Settings → Notifications**), or pick *Guests* as the [household mode](alerts.md#household-mode): no room goes away, whoever is out.
 
 ### A heater on a smart plug
 

@@ -30,6 +30,7 @@ export class SmartComfortPanelSettings {
         },
         { name: "presence", selector: pick("presence", { multiple: true }) },
         { name: "vacation", selector: entity(["input_boolean", "calendar", "schedule", "binary_sensor"]) },
+        { name: "guests", selector: entity(["input_boolean", "calendar", "schedule", "binary_sensor"]) },
         { name: "digest_window", selector: minutes() },
         { name: "reminder", selector: minutes() },
         { name: "critical_reminders", selector: text },

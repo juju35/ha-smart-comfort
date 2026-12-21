@@ -45,6 +45,8 @@ export const PICK = {
     // A calendar of absences: away while one of its events is on.
     { domain: "calendar" },
   ],
+  // Who a room belongs to.
+  persons: [{ domain: "person" }, { domain: "group" }, { domain: "device_tracker" }, { domain: "input_boolean" }],
   schedule: ON_OFF,
   tempo: [sensor("enum")],
   offpeak: [{ domain: "binary_sensor" }, sensor("enum"), ...ON_OFF],

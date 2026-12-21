@@ -126,12 +126,15 @@ The **Household mode** pill of the Overview (and `select.smart_comfort_household
 
 | Mode | What changes |
 |---|---|
-| **Auto** (default) | *Vacation* while the `vacation` entity is on, *Away* while nobody is home (`presence`), *Home* otherwise. The pill shows the mode in force, e.g. *Auto · Away* |
+| **Auto** (default) | *Guests* while the `guests` entity is on, *Vacation* while the `vacation` entity is on, *Away* while nobody is home (`presence`), *Home* otherwise. The pill shows the mode in force, e.g. *Auto · Away* |
 | **Home** | Everything as usual |
 | **Away** / **Vacation** | Only critical alerts are sent; the heating goes to its away setpoint |
-| **Guests** | Too hot and too cold come 1 °C sooner (the **Guest margin**), so the guest room is comfortable |
+| **Guests** | Too hot and too cold come 1 °C sooner (the **Guest margin**), so the guest room is comfortable; no room's heating goes away, even with all of you out |
 
-Choose a mode to force it (it stays across restarts); choose **Auto** to go back to the automatic one. The vacation entity (a boolean, a calendar with your holidays, a schedule) is set in **Settings → Notifications → Vacation**.
+Choose a mode to force it (it stays across restarts); choose **Auto** to go back to the automatic one. The vacation entity (a boolean, a calendar with your holidays, a schedule) is set in **Settings → Notifications → Vacation**, the guests one just below (**Guests**).
+
+> [!EXAMPLE]
+> You go out for the evening and leave your guests at home. `input_boolean.guests` is on: the household mode reads *Auto · Guests* and the heating stays on, although every person of the household is away.
 
 ## Common adjustments
 

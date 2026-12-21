@@ -420,7 +420,7 @@ class SmartComfort:
             | set(s.outdoor_air)
             | set(s.outdoor_humidity)
         )
-        sensors.update(s.presence)
+        sensors.update(s.presence, *(r.persons for r in s.rooms), filter(None, (s.vacation, s.guests)))
         devices = {e for r in s.rooms for e in r.devices} | {light.entity_id for r in s.rooms for light in r.lights}
         if s.central is not None:
             devices.add(s.central.entity_id)
@@ -1275,18 +1275,27 @@ class SmartComfort:
         return bool(others) and not any(present(state) for state in others)
 
     def mode(self) -> str:
-        """The household mode in force: the one chosen, or in auto, vacation (its entity on), away (nobody home) or
-        home."""
+        """The household mode in force: the one chosen, or in auto, guests (its entity on, even with the household
+        away: they are home), vacation (its entity on), away (nobody home) or home."""
         if self.household_mode != MODE_AUTO:
             return self.household_mode
-        vacation = self.settings.vacation
-        if vacation and (state := self.hass.states.get(vacation)) is not None and state.state == "on":
-            return MODE_VACATION
+        for entity_id, mode in ((self.settings.guests, MODE_GUESTS), (self.settings.vacation, MODE_VACATION)):
+            if entity_id and (state := self.hass.states.get(entity_id)) is not None and state.state == "on":
+                return mode
         return MODE_AWAY_HOUSEHOLD if self.nobody_home() else MODE_HOME
 
     def away(self) -> bool:
         """Away or on vacation: only the critical alerts go out, the heaters go to their away setpoint."""
         return self.mode() in (MODE_AWAY_HOUSEHOLD, MODE_VACATION)
+
+    def room_away(self, room: Room) -> bool:
+        """The room's heating goes away: the household is, or in auto none of the room's own persons is home (an unknown
+        one counts as home). A mode chosen (home, guests) and the guests entity leave every room as usual."""
+        if self.away():
+            return True
+        if not room.persons or self.household_mode != MODE_AUTO or self.mode() == MODE_GUESTS:
+            return False
+        return not any(present(self.hass.states.get(e)) for e in room.persons)
 
     @callback
     def set_household_mode(self, mode: str) -> None:
@@ -1345,7 +1354,6 @@ class SmartComfort:
             self.engine.evaluate(now, readings, self.outdoor())
             self._track_open(readings, contexts)
             self._advise(readings)
-            away = self.away()
             stove = self.stove_heating()
             winter, hot_day = self.winter(), self.day is not None and self.day.kind in HOT_DAYS
             heating_season = season_of(dt_util.as_local(now).date(), *self.settings.heating_dates) == SEASON_HEATING
@@ -1365,7 +1373,7 @@ class SmartComfort:
                         if (ep := self.engine.episodes.get(f"{room.id}|{kind}")) is not None
                     ]
                     ctx.airing_since = min(damp, default=None)
-                ctx.away, ctx.stove_heating, ctx.local = away, stove, dt_util.as_local(now)
+                ctx.away, ctx.stove_heating, ctx.local = self.room_away(room), stove, dt_util.as_local(now)
                 ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
                 ctx.winter, ctx.hot_day = winter, hot_day
                 ctx.heating_season = heating_season

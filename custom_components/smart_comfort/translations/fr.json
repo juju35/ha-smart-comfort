@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Anti-rebond : minutes",
           "household_min_rooms": "Alertes de foyer : pièces",
           "vacation": "Vacances",
+          "guests": "Invités",
           "guest_margin": "Marge invités",
           "briefing_time": "Briefing du matin",
           "briefing_detail": "Détail du briefing",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "La fenêtre de l'anti-rebond.",
           "household_min_rooms": "Dès que ce nombre de pièces de vie a trop chaud (ou trop froid), une seule alerte de foyer remplace les leurs. 0 : désactivé.",
           "vacation": "Un booléen, calendrier ou planning allumé signifie vacances (mode du foyer sur Auto) : seules les alertes critiques sont envoyées.",
+          "guests": "Un booléen, calendrier ou planning activé signifie invités (mode du foyer sur Auto), même quand tout le monde est absent : le chauffage continue comme si vous étiez là.",
           "guest_margin": "Mode Invités : les alertes trop chaud et trop froid arrivent d'autant plus tôt.",
           "briefing_time": "Heure de la notification du matin : le type de journée, ses températures haute et basse et les gestes du jour. Vide : désactivé.",
           "briefing_detail": "Résumé : la journée seule. Normal : avec les gestes. Détaillé : aussi la température de chaque pièce.",
@@ -429,7 +431,8 @@
           "heating": "Chauffage",
           "dehumidifiers": "Déshumidificateurs",
           "lights": "Lumières",
-          "type": "Type"
+          "type": "Type",
+          "persons": "Personnes"
         },
         "description": "Capteurs et appareils de la pièce. Laissez vide ce qu'elle n'a pas.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Capteurs d'indice de qualité de l'air de la pièce (HomeKit 1–5, européen 1–6, AQI américain).",
           "lights": "Lumières variables : leur intensité suit le moment de la journée quand elles sont allumées (éclairage adaptatif).",
           "type": "Une pièce de vie utilise les seuils d'alerte standard ; une annexe (cave, garage, atelier…) utilise les siens — gel et moisissure seulement.",
+          "persons": "À qui est la pièce : son chauffage passe à sa consigne d'absence quand aucune d'elles n'est à la maison, les autres pièces comme d'habitude. Vide : seulement quand personne n'est à la maison.",
           "surface_temperature": "Température du mur ou de la fenêtre le plus froid (risque de condensation). Vide : estimée à partir des températures intérieure et extérieure."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Déshumidificateurs",
           "lights": "Lumières",
           "type": "Type",
+          "persons": "Personnes",
           "area": "Zone"
         },
         "description": "Capteurs et appareils de la pièce. Laissez vide ce qu'elle n'a pas.",
@@ -508,6 +513,7 @@
           "air_quality": "Capteurs d'indice de qualité de l'air de la pièce (HomeKit 1–5, européen 1–6, AQI américain).",
           "lights": "Lumières variables : leur intensité suit le moment de la journée quand elles sont allumées (éclairage adaptatif).",
           "type": "Une pièce de vie utilise les seuils d'alerte standard ; une annexe (cave, garage, atelier…) utilise les siens — gel et moisissure seulement.",
+          "persons": "À qui est la pièce : son chauffage passe à sa consigne d'absence quand aucune d'elles n'est à la maison, les autres pièces comme d'habitude. Vide : seulement quand personne n'est à la maison.",
           "surface_temperature": "Température du mur ou de la fenêtre le plus froid (risque de condensation). Vide : estimée à partir des températures intérieure et extérieure."
         }
       },

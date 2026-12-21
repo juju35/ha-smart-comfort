@@ -2056,3 +2056,51 @@ async def test_ac_program_reads_the_slot_data_of_its_schedule(hass: HomeAssistan
     await _evaluate(hass, entry)
     assert [c.data["temperature"] for c in calls["set_temperature"]] == [25, 27]
     assert not calls["turn_off"]
+
+
+async def test_guests_entity_and_the_persons_of_a_room(hass: HomeAssistant) -> None:
+    """A room of its own persons goes away with them, the others stay as usual (#194); guests at home, or a mode chosen,
+    and every room is heated as usual (#195)."""
+    _states(hass)
+    hass.states.async_set("person.paul", "home")
+    hass.states.async_set("person.anna", "home")
+    for entity_id in ("input_boolean.guests", "input_boolean.vacances"):
+        hass.states.async_set(entity_id, "off")
+    rooms = [
+        {"name": "Paul", "persons": ["person.paul"], "heating": ["climate.paul"]},
+        {"name": "Hall", "heating": ["climate.hall"]},
+    ]
+    entry = await _setup(
+        hass,
+        {
+            **OPTIONS,
+            "rooms": rooms,
+            "presence": ["person.paul", "person.anna"],
+            "vacation": "input_boolean.vacances",
+            "guests": "input_boolean.guests",
+        },
+    )
+    manager = entry.runtime_data
+
+    def away() -> list[bool]:
+        return [manager.room_away(room) for room in manager.settings.rooms]
+
+    assert away() == [False, False]
+    hass.states.async_set("person.paul", "not_home")
+    assert manager.mode() == "home" and away() == [True, False]
+    hass.states.async_set("person.paul", "unavailable")
+    assert away() == [False, False], "unknown: as if at home"
+    hass.states.async_set("person.paul", "Work")
+    assert away() == [True, False], "in another zone"
+    hass.states.async_set("person.anna", "not_home")
+    assert manager.mode() == "away" and away() == [True, True]
+    # Guests, even with everyone away or on vacation.
+    hass.states.async_set("input_boolean.vacances", "on")
+    assert manager.mode() == "vacation"
+    hass.states.async_set("input_boolean.guests", "on")
+    assert manager.mode() == "guests" and away() == [False, False]
+    hass.states.async_set("input_boolean.guests", "off")
+    hass.states.async_set("input_boolean.vacances", "off")
+    manager.set_household_mode("home")
+    assert away() == [False, False], "a mode chosen wins over the persons"
+    await hass.async_block_till_done()

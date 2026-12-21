@@ -321,7 +321,7 @@ class RoomContext:
     airing_since: datetime | None = None
     # Tank sensors that are on (full).
     full_tanks: frozenset[str] = frozenset()
-    # Nobody home (the presence option), a stove of the home heating.
+    # Nobody home (the presence option), or none of the room's own persons; a stove of the home heating.
     away: bool = False
     stove_heating: bool = False
     # States of the heaters' schedules, Tempo and off-peak entities; when each schedule turns on next.
@@ -387,7 +387,8 @@ def _fan_commands(entity_id: str, percentage: int | None, preset: str | None) ->
 
 def neediest(ctx: RoomContext, others: Iterable[RoomContext]) -> RoomContext:
     """A device serving several rooms is driven by the one that needs it most: the warmest temperature, the highest
-    humidity, polluted or damp air in any of them. The openings, the heating and the rest stay those of its own room."""
+    humidity, polluted or damp air in any of them; away only when all of them are. The openings, the heating and the
+    rest stay those of its own room."""
     every = [ctx, *others]
     temperatures = [c.temperature for c in every if c.temperature is not None]
     humidities = [c.humidity for c in every if c.humidity is not None]
@@ -398,6 +399,7 @@ def neediest(ctx: RoomContext, others: Iterable[RoomContext]) -> RoomContext:
         humidity=max(humidities, default=None),
         polluted=any(c.polluted for c in every),
         damp=any(c.damp for c in every),
+        away=all(c.away for c in every),
     )
 
 

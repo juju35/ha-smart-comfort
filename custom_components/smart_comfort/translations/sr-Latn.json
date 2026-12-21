@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Zaštita od poplave: minuti",
           "household_min_rooms": "Upozorenja doma: prostorije",
           "vacation": "Odmor",
+          "guests": "Gosti",
           "guest_margin": "Margina za goste",
           "briefing_time": "Jutarnji pregled",
           "briefing_detail": "Detaljnost pregleda",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Prozor zaštite od poplave.",
           "household_min_rooms": "Kada je toliko stambenih prostorija previše toplo (ili hladno), jedno upozorenje doma zamenjuje njihova. 0: isključeno.",
           "vacation": "Uključen prekidač, kalendar ili raspored znači odmor (režim doma na Auto): šalju se samo kritična upozorenja.",
+          "guests": "Uključen prekidač, kalendar ili raspored znači goste (režim domaćinstva na Auto), čak i kad su svi odsutni: grejanje radi kao da ste kod kuće.",
           "guest_margin": "Režim gostiju: upozorenja previše toplo i previše hladno stižu toliko ranije.",
           "briefing_time": "Vreme jutarnjeg obaveštenja: vrsta dana, najviša i najniža temperatura i radnje dana. Prazno: isključeno.",
           "briefing_detail": "Kratko: samo dan. Normalno: sa radnjama. Detaljno: i temperatura svake prostorije.",
@@ -429,7 +431,8 @@
           "heating": "Grejanje",
           "dehumidifiers": "Odvlaživači",
           "lights": "Svetla",
-          "type": "Tip"
+          "type": "Tip",
+          "persons": "Osobe"
         },
         "description": "Senzori i uređaji u sobi. Ostavite prazno ono što soba nema.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Senzori indeksa kvaliteta vazduha u prostoriji (HomeKit 1–5, evropski 1–6, američki AQI).",
           "lights": "Svetla sa podesivom jačinom: njihova jačina prati doba dana dok su uključena (prilagodljivo osvetljenje).",
           "type": "Stambeni prostor koristi standardne pragove upozorenja; pomoćna prostorija (podrum, garaža, radionica…) koristi svoje — samo mraz i buđ.",
+          "persons": "Čija je soba: njeno grejanje prelazi na temperaturu odsustva dok niko od njih nije kod kuće, ostale sobe kao i obično. Prazno: samo kad nema nikoga kod kuće.",
           "surface_temperature": "Temperatura najhladnijeg zida ili prozora (rizik od kondenzacije). Prazno: procenjena iz unutrašnje i spoljne temperature."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Odvlaživači",
           "lights": "Svetla",
           "type": "Tip",
+          "persons": "Osobe",
           "area": "Područje"
         },
         "description": "Senzori i uređaji u sobi. Ostavite prazno ono što soba nema.",
@@ -508,6 +513,7 @@
           "air_quality": "Senzori indeksa kvaliteta vazduha u prostoriji (HomeKit 1–5, evropski 1–6, američki AQI).",
           "lights": "Svetla sa podesivom jačinom: njihova jačina prati doba dana dok su uključena (prilagodljivo osvetljenje).",
           "type": "Stambeni prostor koristi standardne pragove upozorenja; pomoćna prostorija (podrum, garaža, radionica…) koristi svoje — samo mraz i buđ.",
+          "persons": "Čija je soba: njeno grejanje prelazi na temperaturu odsustva dok niko od njih nije kod kuće, ostale sobe kao i obično. Prazno: samo kad nema nikoga kod kuće.",
           "surface_temperature": "Temperatura najhladnijeg zida ili prozora (rizik od kondenzacije). Prazno: procenjena iz unutrašnje i spoljne temperature."
         }
       },

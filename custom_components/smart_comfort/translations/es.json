@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Antirrebote: minutos",
           "household_min_rooms": "Alertas del hogar: estancias",
           "vacation": "Vacaciones",
+          "guests": "Invitados",
           "guest_margin": "Margen de invitados",
           "briefing_time": "Resumen de la mañana",
           "briefing_detail": "Detalle del resumen",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "La ventana del antirrebote.",
           "household_min_rooms": "Cuando este número de estancias habitables tiene demasiado calor (o frío), una sola alerta del hogar sustituye a las suyas. 0: desactivado.",
           "vacation": "Un booleano, calendario o programa activado significa vacaciones (modo del hogar en Auto): solo se envían las alertas críticas.",
+          "guests": "Un booleano, calendario u horario activado significa invitados (modo del hogar en Auto), aunque todos estén fuera: la calefacción sigue como si estuviera en casa.",
           "guest_margin": "Modo Invitados: las alertas de demasiado calor y frío llegan antes en esta medida.",
           "briefing_time": "Hora de la notificación de la mañana: el tipo de día, sus máxima y mínima y los gestos del día. Vacío: desactivado.",
           "briefing_detail": "Resumen: solo el día. Normal: con los gestos. Detallado: también la temperatura de cada estancia.",
@@ -429,7 +431,8 @@
           "heating": "Calefacción",
           "dehumidifiers": "Deshumidificadores",
           "lights": "Luces",
-          "type": "Tipo"
+          "type": "Tipo",
+          "persons": "Personas"
         },
         "description": "Sensores y aparatos de la estancia. Deje vacío lo que no tenga.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Sensores de índice de calidad del aire de la estancia (HomeKit 1–5, europeo 1–6, AQI de EE. UU.).",
           "lights": "Luces regulables: su brillo sigue el momento del día mientras están encendidas (iluminación adaptativa).",
           "type": "Una estancia habitable usa los umbrales estándar; un anexo (bodega, garaje, taller…) usa los suyos: solo heladas y moho.",
+          "persons": "De quién es la habitación: su calefacción pasa a la consigna de ausencia mientras ninguna de ellas esté en casa, las demás habitaciones como siempre. Vacío: solo cuando no haya nadie en casa.",
           "surface_temperature": "Temperatura de la pared o ventana más fría (riesgo de condensación). Vacío: estimada a partir de las temperaturas interior y exterior."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Deshumidificadores",
           "lights": "Luces",
           "type": "Tipo",
+          "persons": "Personas",
           "area": "Área"
         },
         "description": "Sensores y aparatos de la estancia. Deje vacío lo que no tenga.",
@@ -508,6 +513,7 @@
           "air_quality": "Sensores de índice de calidad del aire de la estancia (HomeKit 1–5, europeo 1–6, AQI de EE. UU.).",
           "lights": "Luces regulables: su brillo sigue el momento del día mientras están encendidas (iluminación adaptativa).",
           "type": "Una estancia habitable usa los umbrales estándar; un anexo (bodega, garaje, taller…) usa los suyos: solo heladas y moho.",
+          "persons": "De quién es la habitación: su calefacción pasa a la consigna de ausencia mientras ninguna de ellas esté en casa, las demás habitaciones como siempre. Vacío: solo cuando no haya nadie en casa.",
           "surface_temperature": "Temperatura de la pared o ventana más fría (riesgo de condensación). Vacío: estimada a partir de las temperaturas interior y exterior."
         }
       },

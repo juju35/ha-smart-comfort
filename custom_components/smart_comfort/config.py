@@ -82,6 +82,7 @@ from .const import (
     CONF_FROST_PRESET,
     CONF_GLARE,
     CONF_GUEST_MARGIN,
+    CONF_GUESTS,
     CONF_HCHO,
     CONF_HEAT_COMFORT,
     CONF_HEAT_ECO,
@@ -154,6 +155,7 @@ from .const import (
     CONF_OUTDOORS,
     CONF_PELLETS,
     CONF_PERCENTAGE,
+    CONF_PERSONS,
     CONF_PM10,
     CONF_PM10_HYSTERESIS,
     CONF_PM10_THRESHOLD,
@@ -774,6 +776,8 @@ class Room:
     # now are refreshed by the manager before each evaluation (`naps_on`).
     nap_entities: tuple[str, ...] = ()
     naps_on: set[str] = field(default_factory=set, compare=False, repr=False)
+    # Who the room belongs to (persons, trackers, groups, booleans): away while none of them is home (#194).
+    persons: tuple[str, ...] = ()
     # Its lights on presence (`presence:`), no longer applied: moved to House Rules.
     presence_moved: bool = False
 
@@ -898,6 +902,8 @@ class Settings:
     household_rooms: int = DEFAULT_HOUSEHOLD_ROOMS
     # Vacation: an entity on (boolean, calendar…) means vacation; guests tighten the comfort thresholds by the margin.
     vacation: str | None = None
+    # Guests: an entity on (boolean, calendar…) means guests, whoever else is away (#195).
+    guests: str | None = None
     guest_margin: float = DEFAULT_GUEST_MARGIN
     # Morning briefing (time None: off), its weather entity and the day types' cutoffs.
     briefing_time: time | None = None
@@ -1237,6 +1243,7 @@ def _room(
             if isinstance(n, dict)
         ),
         nap_entities=tuple(n for n in raw.get(CONF_NAPS) or [] if isinstance(n, str)),
+        persons=_ids(raw.get(CONF_PERSONS)),
         presence_moved=bool(raw.get(CONF_PRESENCE_LIGHTS)),
         alerts={kind: AlertSettings.from_dict(_merge(alerts[kind], room_alerts.get(kind))) for kind in KINDS},
     )
@@ -1395,6 +1402,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         flood_minutes=max(1, int(options.get(CONF_FLOOD_MINUTES, DEFAULT_FLOOD_MINUTES))),
         household_rooms=int(options.get(CONF_HOUSEHOLD_ROOMS, DEFAULT_HOUSEHOLD_ROOMS)),
         vacation=options.get(CONF_VACATION) or None,
+        guests=options.get(CONF_GUESTS) or None,
         guest_margin=float(options.get(CONF_GUEST_MARGIN, DEFAULT_GUEST_MARGIN)),
         briefing_time=parse_time(options.get(CONF_BRIEFING_TIME)),
         briefing_detail=str(options.get(CONF_BRIEFING_DETAIL) or DEFAULT_BRIEFING_DETAIL),

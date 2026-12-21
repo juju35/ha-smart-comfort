@@ -65,6 +65,7 @@
           "flood_guard_minutes": "Oversvømmelsesværn: minutter",
           "household_min_rooms": "Husstandsalarmer: rum",
           "vacation": "Ferie",
+          "guests": "Gæster",
           "guest_margin": "Gæstemargin",
           "briefing_time": "Morgenbriefing",
           "briefing_detail": "Briefingens detalje",
@@ -101,6 +102,7 @@
           "flood_guard_minutes": "Tidsvinduet for oversvømmelsesværnet.",
           "household_min_rooms": "Når så mange opholdsrum er for varme (eller kolde), erstatter én husstandsalarm deres. 0: fra.",
           "vacation": "En boolean, kalender eller tidsplan, der er tændt, betyder ferie (husstandstilstand på Auto): kun kritiske alarmer sendes.",
+          "guests": "En boolean, kalender eller tidsplan, der er tændt, betyder gæster (husstandstilstand på Auto), også når alle er ude: varmen fortsætter, som om I var hjemme.",
           "guest_margin": "Gæstetilstand: alarmerne for varm og for kold kommer så meget tidligere.",
           "briefing_time": "Tidspunkt for morgenbeskeden: dagtypen, høj- og lavtemperatur og dagens handlinger. Tom: fra.",
           "briefing_detail": "Kort: kun dagen. Normal: med handlingerne. Detaljeret: også hvert rums temperatur.",
@@ -429,7 +431,8 @@
           "heating": "Opvarmning",
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
-          "type": "Type"
+          "type": "Type",
+          "persons": "Personer"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {
@@ -456,6 +459,7 @@
           "air_quality": "Rummets luftkvalitetsindekssensorer (HomeKit 1–5, europæisk 1–6, amerikansk AQI).",
           "lights": "Dæmpbare lys: deres lysstyrke følger tidspunktet på dagen, mens de er tændt (adaptiv belysning).",
           "type": "Et opholdsrum bruger standardgrænserne; et birum (kælder, garage, værksted…) bruger sine egne — kun frost og skimmel.",
+          "persons": "Hvis værelset er: varmen går til fraværstemperaturen, så længe ingen af dem er hjemme, de andre rum som sædvanligt. Tom: kun når slet ingen er hjemme.",
           "surface_temperature": "Temperatur på den koldeste væg eller det koldeste vindue (risiko for kondens). Tom: anslået ud fra inde- og udetemperatur."
         }
       },
@@ -481,6 +485,7 @@
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
           "type": "Type",
+          "persons": "Personer",
           "area": "Område"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
@@ -508,6 +513,7 @@
           "air_quality": "Rummets luftkvalitetsindekssensorer (HomeKit 1–5, europæisk 1–6, amerikansk AQI).",
           "lights": "Dæmpbare lys: deres lysstyrke følger tidspunktet på dagen, mens de er tændt (adaptiv belysning).",
           "type": "Et opholdsrum bruger standardgrænserne; et birum (kælder, garage, værksted…) bruger sine egne — kun frost og skimmel.",
+          "persons": "Hvis værelset er: varmen går til fraværstemperaturen, så længe ingen af dem er hjemme, de andre rum som sædvanligt. Tom: kun når slet ingen er hjemme.",
           "surface_temperature": "Temperatur på den koldeste væg eller det koldeste vindue (risiko for kondens). Tom: anslået ud fra inde- og udetemperatur."
         }
       },
