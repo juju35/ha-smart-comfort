@@ -95,7 +95,7 @@ def suggest(
                 {"id": f"{TYPE_THRESHOLD}:{room.id}:{kind}", "type": TYPE_THRESHOLD, "value": round(value, 1), **base}
             )
     for room in settings.rooms:
-        devices = [(room.climate, "cool_above")] if room.climate else []
+        devices = [(dev, "cool_above") for dev in room.climate]
         devices += [(fan, "on_above") for fan in room.fans if fan.on_above is not None]
         for dev, key in devices:
             count = _recent(manual.get(dev.entity_id, ()), since)

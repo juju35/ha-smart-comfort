@@ -49,6 +49,13 @@ Each section below follows the same plan: what the device does, an example, and 
 > [!EXAMPLE]
 > A 31 °C day is forecast. At 13:00 the living room is at 22.6 °C: with pre-cooling, the air conditioner starts (22 °C instead of 23 °C). At 18:00 peak hours begin: it waits until 24 °C before starting again.
 
+### Several in one room
+
+A large room can have several: add them one by one (Rooms → the room → **Devices**), each with its own thresholds, setpoint and program. They all go by the room's temperature, so give it several sensors too: with more than one **Temperature** (or **Humidity**) sensor, Smart Comfort takes their average and leaves out those that don't answer. None cools while another one heats. Several heaters in a room work the same way.
+
+> [!EXAMPLE]
+> The loft has a unit at each end and two thermometers, 24 °C by the kitchen and 23 °C by the sofa: 23.5 °C on average. The first unit starts at 23 °C; the second one, set to **Cool from** 26 °C, only joins in on the hottest days.
+
 ### A program: time slots, presence, cooling or heating
 
 **Comfort when you're there, eco the rest of the time — in summer and, for a reversible unit, in winter too.** Open the **Program** block of the air conditioner (or of **Settings → Device control → Air conditioners** for every one). Without a program, nothing changes: it cools as above, all the time.

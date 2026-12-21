@@ -198,7 +198,7 @@ async def test_config_and_options_flow(hass: HomeAssistant) -> None:
         result["flow_id"],
         {
             "name": "Chambre Léa",
-            "temperature": "sensor.t_lea",
+            "temperature": ["sensor.t_lea"],
             "fans": ["fan.lea"],
             "overrides": {"too_hot_threshold": 25, "fan_preset": "Brise Naturelle"},
         },

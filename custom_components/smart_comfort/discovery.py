@@ -1083,8 +1083,10 @@ def discover_rooms(hass: HomeAssistant) -> Found:
             e for e in area.entities if e.domain == "climate" and "cool" in (e.attributes.get("hvac_modes") or [])
         ]
         if coolers:
-            cooler = min(coolers, key=lambda e: e.entity_id)
-            room[k.CONF_CLIMATE] = _with_display(_climate(cooler), cooler, by_device)
+            found_coolers = [
+                _with_display(_climate(e), e, by_device) for e in sorted(coolers, key=lambda e: e.entity_id)
+            ]
+            room[k.CONF_CLIMATE] = found_coolers[0] if len(found_coolers) == 1 else found_coolers
         fans, purifiers = [], []
         for e in sorted((e for e in area.entities if e.domain == "fan"), key=lambda e: e.entity_id):
             if "climate" in device_domains.get(e.device_id or "", set()):
@@ -1177,7 +1179,6 @@ def merge(options: dict[str, Any], found: Found) -> tuple[dict[str, Any], Report
             k.CONF_HCHO,
             k.CONF_HUMIDITY,
             k.CONF_NOISE,
-            k.CONF_CLIMATE,
         ):
             if key in new and not match.get(key):
                 match[key] = new[key]
@@ -1188,14 +1189,12 @@ def merge(options: dict[str, Any], found: Found) -> tuple[dict[str, Any], Report
                 if key not in own:
                     own[key] = value
                     changed = True
-        if match.get(k.CONF_CLIMATE) and _item_id(match[k.CONF_CLIMATE]) == _item_id(new.get(k.CONF_CLIMATE, "")):
-            match[k.CONF_CLIMATE], completed = _complete(match[k.CONF_CLIMATE], new[k.CONF_CLIMATE])
-            changed = changed or completed
         for key in (
             k.CONF_PM25,
             k.CONF_PM10,
             k.CONF_AIR_QUALITY,
             k.CONF_OPENINGS,
+            k.CONF_CLIMATE,
             k.CONF_FANS,
             k.CONF_PURIFIERS,
             k.CONF_DEHUMIDIFIERS,
@@ -1203,17 +1202,21 @@ def merge(options: dict[str, Any], found: Found) -> tuple[dict[str, Any], Report
             k.CONF_COVERS,
             k.CONF_LIGHTS,
         ):
-            current = _list(match.get(key))
-            found_items = {_item_id(i): i for i in new.get(key, [])}
+            current, items = _list(match.get(key)), _list(new.get(key))
+            found_items = {_item_id(i): i for i in items}
             completed_items = []
             for item in current:
                 done, completed = _complete(item, found_items.get(_item_id(item)))
                 completed_items.append(done)
                 changed = changed or completed
             known = {_item_id(i) for i in current}
-            added = [i for i in new.get(key, []) if _item_id(i) not in known]
+            if key == k.CONF_CLIMATE:
+                known |= {_item_id(i) for i in _list(match.get(k.CONF_HEATING))}  # Set as a heater: left so.
+            added = [i for i in items if _item_id(i) not in known]
             if added or completed_items != current:
-                match[key] = completed_items + added
+                merged = completed_items + added
+                # One air conditioner alone stays as it is written, without a list.
+                match[key] = merged[0] if key == k.CONF_CLIMATE and len(merged) == 1 else merged
                 changed = True
         if changed:
             report.updated.append(match[k.CONF_NAME])
