@@ -350,6 +350,8 @@ class SmartComfort:
         self.missing_entities: list[str] | None = None
         self.stale_sensors: list[str] | None = None
         self._stale_now: set[str] = set()
+        # Devices boosted while simulating: nothing was sent, their boost ends with the simulation.
+        self._simulated_boosts: set[str] = set()
         # The repairs already logged as a warning: their later changes are logged at debug level.
         self._warned: set[str] = set()
         # Since when each room has an opening open, kept across restarts (an entity's last_changed is not).
@@ -592,8 +594,10 @@ class SmartComfort:
                     blocking=True,
                     return_response=True,
                 )
-            except Exception as err:  # noqa: BLE001 - a weather entity without this forecast type
+            except Exception as err:  # noqa: BLE001 - a weather entity without this forecast type, or a passing error
                 _LOGGER.debug("No %s forecast from %s: %s", kind, entity, err)
+                if kind in self.forecast:
+                    out[kind] = self.forecast[kind]  # Had before: a passing error, kept until the next one.
                 continue
             out[kind] = list(((response or {}).get(entity) or {}).get("forecast") or [])
         self.forecast = out
@@ -1115,18 +1119,6 @@ class SmartComfort:
             ("humidity", room.humidity),
             ("noise", (room.noise,)),
         )
-        # Gone, or gone quiet (every sensor of the kind): an alert of theirs ends instead of holding on a value no
-        # longer known.
-        missing = {
-            n
-            for n, entities in sources
-            if settled
-            and any(entities)
-            and all(self.hass.states.get(e) is None or e in self._stale_now for e in entities if e)
-        }
-        if settled and room.indoor_air and all(self.hass.states.get(e) is None for e in room.indoor_air):
-            missing.add("indoor_air")
-        missing |= gone
         reading = RoomReading(
             temperature=temperature,
             co2=_float(self._live(room.co2, now)) if room.co2 else None,
@@ -1144,8 +1136,20 @@ class SmartComfort:
             pellets=min((v for e in room.pellets if (v := _float(self.hass.states.get(e))) is not None), default=None),
             open=opened,
             has_openings=bool(room.openings),
-            missing=frozenset(missing),
         )
+        # Gone, or gone quiet (every sensor of the kind): an alert of theirs ends instead of holding on a value no
+        # longer known. Told once they are read: the ones gone quiet are known then (_live).
+        missing = {
+            n
+            for n, entities in sources
+            if settled
+            and any(entities)
+            and all(self.hass.states.get(e) is None or e in self._stale_now for e in entities if e)
+        }
+        if settled and room.indoor_air and all(self.hass.states.get(e) is None for e in room.indoor_air):
+            missing.add("indoor_air")
+        missing |= gone
+        reading.missing = frozenset(missing)
         surface_sensor = _temperature(self._live(room.surface_temperature, now)) if room.surface_temperature else None
         reading.surface = surface_temperature(temperature, outdoor, surface_sensor)
         reading.surface_measured = surface_sensor is not None
@@ -1954,6 +1958,9 @@ class SmartComfort:
 
     def _end_simulation(self) -> None:
         self.simulation, self.simulation_until = False, None
+        for entity_id in self._simulated_boosts:
+            self.controller.holds.pop(entity_id, None)
+        self._simulated_boosts.clear()
         devices = [d for room in self.settings.rooms for d in room.devices]
         if self.settings.central is not None:
             devices.append(self.settings.central.entity_id)
@@ -2030,16 +2037,18 @@ class SmartComfort:
                         for room in self.settings.rooms:
                             commands += self.controller.rest(now, room, family, self.device_states(room))
                     if sent := await self._run(commands, now):
-                        async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent))
+                        async_dispatcher_send(
+                            self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent, self.simulation)
+                        )
                     # Its targets dropped: no longer counted as handling an alert, applied again once back.
                     on = dict.fromkeys(FAMILIES, False) | {family: True}
                     for room in self.settings.rooms:
                         self.controller.forget(d.entity_id for d in room.controlled(on))
+                        for display in room.displays_of(on):
+                            self.displays.wanted.pop(display, None)
                     if family == "heating" and self.settings.central is not None:
                         # The central heating switch is left as it is, and applied again once back.
                         self.controller.forget([self.settings.central.entity_id])
-                        for display in room.displays_of(on):
-                            self.displays.wanted.pop(display, None)
                     self.save()
         await self.async_evaluate()  # The alerts no longer handled come back, the family turned on is applied.
 
@@ -2152,13 +2161,15 @@ class SmartComfort:
                 if (hold := self.controller.holds.get(dev.entity_id)) is not before and hold and hold[1] == HOLD_BOOST:
                     boosted.append(dev.entity_id)
             if sent := await self._run(commands, now):
-                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent))
+                async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, self.activity.commands(now, sent, self.simulation))
             # A device whose boost failed or wasn't sent isn't boosted: no hold blocking it, not counted.
             done = {id(cmd) for cmd, ok in sent if ok}
             failed = {cmd.device or cmd.entity_id for cmd in commands if id(cmd) not in done}
             for entity_id in failed & set(boosted):
                 self.controller.holds.pop(entity_id, None)
             boosted = [entity_id for entity_id in boosted if entity_id not in failed]
+            if self.simulation:
+                self._simulated_boosts.update(boosted)
             for device in {cmd.device for cmd in commands if cmd.device} - failed:
                 self.controller.command_succeeded(device)
             if not boosted:

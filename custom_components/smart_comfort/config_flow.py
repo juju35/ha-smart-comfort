@@ -148,36 +148,10 @@ def _opt(key: str, value: Any) -> vol.Optional:
     )
 
 
-# Device settings the options flow doesn't show (air conditioners, fans): left as they are when it saves.
-PANEL_ONLY_FIELDS = (
-    k.CONF_WAIT_COVERS,
-    k.CONF_MAX_RUNTIME,
-    k.CONF_REST_TIME,
-    # The air conditioners' program (#190).
-    k.CONF_MODE,
-    k.CONF_SCHEDULE,
-    k.CONF_SCHEDULE_OFF,
-    k.CONF_ECO_SETPOINT,
-    k.CONF_HEAT_COMFORT,
-    k.CONF_HEAT_ECO,
-    k.CONF_AWAY,
-    k.CONF_PRESENCE,
-    k.CONF_VACANT_AFTER,
-    k.CONF_MAX_OUTDOOR,
-)
-# Control settings the options flow doesn't show: left as they are when it saves.
-PANEL_ONLY = frozenset(
-    {
-        k.CONF_DEHUMIDIFIERS,
-        k.CONF_HEATING,
-        k.CONF_COVERS,
-        k.CONF_SHOWER_RISE,
-        k.CONF_SHOWER_BOOST,
-        k.CONF_CONFIRM_TRIES,
-        k.CONF_SIMULATION_MINUTES,
-        k.CONF_CENTRAL_HEATING,
-    }
-)
+def _shown(schema: vol.Schema | section) -> set[str]:
+    """The options a form (or one of its sections) shows: every other one is kept as it is when it saves."""
+    fields = schema.schema.schema if isinstance(schema, section) else schema.schema
+    return {str(field) for field in fields}
 
 
 def _clean(data: dict[str, Any], defaults: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -609,18 +583,9 @@ class SmartComfortOptionsFlow(OptionsFlow):
 
     async def async_step_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            keep = {
-                key: copy.deepcopy(self.options[key])
-                for key in (
-                    k.CONF_ALERTS,
-                    k.CONF_CONTROL,
-                    k.CONF_ROOMS,
-                    k.CONF_HIDE_HEADER,
-                    k.CONF_PHONE_HEADER,
-                    k.CONF_HOUSE,
-                )
-                if key in self.options
-            }
+            # Set in the panel or YAML only (rooms, places, seasonal targets, lighting…): kept as they are.
+            shown = _shown(_general_schema(self.hass, self.options))
+            keep = {key: copy.deepcopy(value) for key, value in self.options.items() if key not in shown}
             if (result := self._save({**_clean(user_input), **keep})) is not None:
                 return result
         return self._form("general", _general_schema(self.hass, self.options), user_input)
@@ -652,24 +617,23 @@ class SmartComfortOptionsFlow(OptionsFlow):
 
     async def async_step_control(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            # Set in the panel or YAML only (dehumidifiers, heating, shower boost): kept as they are.
-            kept = {key: value for key, value in (self.options.get(k.CONF_CONTROL) or {}).items() if key in PANEL_ONLY}
+            previous = copy.deepcopy(self.options.get(k.CONF_CONTROL) or {})
+            schema = _control_schema(previous)
+            shown = _shown(schema)
             control = _clean(
                 {key: value for key, value in user_input.items() if not isinstance(value, dict)},
-                {key: value for key, value in k.DEFAULT_CONTROL.items() if key not in PANEL_ONLY},
+                {key: value for key, value in k.DEFAULT_CONTROL.items() if key in shown},
             )
-            control.update(kept)
             for key in (k.CONF_ENABLED, k.CONF_SUPPRESS_HANDLED):
                 control[key] = user_input[key]
-            previous = self.options.get(k.CONF_CONTROL) or {}
+            # Set in the panel or YAML only (dehumidifiers, heating, display hours…): kept, not emptied for being
+            # absent from the form; the same in each family's section.
+            control.update({key: value for key, value in previous.items() if key not in shown})
             for key in (k.CONF_CLIMATE, k.CONF_FANS, k.CONF_PURIFIERS):
-                control[key] = _clean(user_input.get(key) or {}, k.DEFAULT_CONTROL[key])
-                # Set in the panel or YAML only: kept as it is, not emptied for being absent from the form.
-                for field in PANEL_ONLY_FIELDS:
-                    if field in (previous.get(key) or {}):
-                        control[key][field] = previous[key][field]
-                    else:
-                        control[key].pop(field, None)
+                fields = _shown(schema.schema[key])
+                defaults = {field: value for field, value in k.DEFAULT_CONTROL[key].items() if field in fields}
+                kept = {field: value for field, value in (previous.get(key) or {}).items() if field not in fields}
+                control[key] = _clean(user_input.get(key) or {}, defaults) | kept
             if (result := self._save({**copy.deepcopy(self.options), k.CONF_CONTROL: control})) is not None:
                 return result
         return self._form("control", _control_schema(self.options.get(k.CONF_CONTROL) or {}), user_input)

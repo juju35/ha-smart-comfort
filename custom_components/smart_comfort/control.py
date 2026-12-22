@@ -15,6 +15,8 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
+from homeassistant.util import dt as dt_util
+
 from .config import (
     ClimateDevice,
     CoverDevice,
@@ -26,6 +28,7 @@ from .config import (
     Room,
     Settings,
     in_window,
+    season_of,
     slugify,
 )
 from .const import (
@@ -37,7 +40,10 @@ from .const import (
     AC_MODE_HEAT,
     COMMAND_RETRY,
     COMMAND_RETRY_MAX,
+    CONF_FAULT_AFTER,
+    CONF_HEATING,
     CONFIRM_AFTER,
+    DEFAULT_CONTROL,
     FAMILIES,
     HEAT_RATE_DEFAULT,
     HEAT_RATE_MAX,
@@ -50,6 +56,7 @@ from .const import (
     KIND_TOO_COLD,
     KIND_TOO_HOT,
     LOCK_STATES,
+    SEASON_HEATING,
     SHOWER_WINDOW,
     WIND_HOLD,
     WINTER_AUTO,
@@ -725,7 +732,8 @@ class Controller:
             self.holds[entity_id] = (until, HOLD_PAUSE, None)
 
     def boost(self, now: datetime, dev: Device, states: dict[str, DeviceState], minutes: int) -> list[Command]:
-        """Turn the device on at full effect for a while (an air conditioner cooling, a fan or a purifier at its
+        """Turn the device on at full effect for a while (an air conditioner cooling, or heating by its mode and
+        season, a fan or a purifier at its
         window boost, a dehumidifier drying, a heater at comfort); then back to what the room needs. No boost for a
         cover, nor for a device unavailable."""
         decision = self._boost_decision(now, dev)
@@ -746,7 +754,10 @@ class Controller:
     def _boost_decision(self, now: datetime, dev: Device) -> Any:
         calm = _calm()
         if isinstance(dev, ClimateDevice):
-            return self._climate(dev, replace(calm, temperature=max(dev.cool_above, dev.off_below + 0.1)), now)
+            # One that both cools and heats: heating in the heating season, as its program would.
+            season = season_of(dt_util.as_local(now).date(), *self.settings.heating_dates) == SEASON_HEATING
+            warm = max(dev.cool_above, dev.off_below + 0.1)
+            return self._climate(dev, replace(calm, temperature=warm, heating_season=season), now)
         if isinstance(dev, FanDevice):
 
             def fan_commands(_state: DeviceState) -> list[Command]:
@@ -1076,7 +1087,10 @@ class Controller:
         start = self.heat_start.setdefault(room.id, (now, temp))
         if temp >= start[1] + WARM_MARGIN:
             self.heat_start[room.id] = start = (now, temp)  # Warming: the wait starts again.
-        fault_after = min(h.fault_after for h in room.heating)
+        # A room heated by its air conditioner alone has no heater to say: the default wait.
+        fault_after = min(
+            (h.fault_after for h in room.heating), default=DEFAULT_CONTROL[CONF_HEATING][CONF_FAULT_AFTER]
+        )
         if now - start[0] >= timedelta(minutes=fault_after):
             self.faults[room.id] = max(setpoints)
         else:
@@ -1119,7 +1133,7 @@ class Controller:
                 "rate": rate,
             }
         setpoints = self.heater_setpoints(room, states)
-        if setpoints and temperature < max(setpoints) and self.heats(room):
+        if setpoints and temperature < max(setpoints):
             target = max(setpoints)
             rate = self.heat_rates.get(room.id, HEAT_RATE_DEFAULT)
             return {

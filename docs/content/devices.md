@@ -257,7 +257,7 @@ Pick weather warning entities in **Weather lock** (a binary sensor or a boolean,
 
 ## Indicator lights and screens
 
-The little lights and screens of your devices (a purifier's ring, a fan's display) are turned off during the quiet night and the naps, then back on. Discover finds them.
+The little lights and screens of your devices (a purifier's ring, a fan's display) are turned off during the quiet night and the naps, then back on. One you turned off yourself stays off. Discover finds them.
 
 > [!EXAMPLE]
 > The bedroom purifier's blue ring keeps you awake: it goes dark at 22:00 and lights up again at 07:00.
@@ -287,7 +287,7 @@ Some devices shouldn't run for hours on end (a portable air conditioner that ove
 Two actions take a device off Smart Comfort's hands for a while, then give it back. The quickest way is the mini card: the button on an alert, or its **Devices** menu (see [Dashboard cards](cards.md)). You can also call them from a script, an automation, a dashboard button or **Developer tools → Actions**.
 
 - **`smart_comfort.pause_control`** leaves the devices alone, whatever the rooms need: nothing is sent to them until the pause is over (60 minutes by default).
-- **`smart_comfort.boost`** runs the devices at full effect: the air conditioner cools, a fan or a purifier goes to its window boost, a dehumidifier dries, a heater goes to comfort. When it's over, Smart Comfort applies what the room needs again — and turns the device back to rest if the room needs nothing. Covers have no boost, and a family you switched off isn't boosted.
+- **`smart_comfort.boost`** runs the devices at full effect: the air conditioner cools (or heats, for one that also heats, during the heating season), a fan or a purifier goes to its window boost, a dehumidifier dries, a heater goes to comfort. When it's over, Smart Comfort applies what the room needs again — and turns the device back to rest if the room needs nothing. Covers have no boost, and a family you switched off isn't boosted.
 - **`smart_comfort.resume_control`** ends the pauses and boosts now.
 
 Give them `rooms`, `devices` or `families` (`climate`, `fans`, `purifiers`, `dehumidifiers`, `heating`, `covers`); without any, every room. Pauses and boosts survive a restart, and the room's comfort sensor shows them (`paused_until`, `boost_until`). A boost's commands are listed in the **Activity** tab; a pause sends nothing, so it isn't. With the device control off, there's no boost, and one already running still ends on time.

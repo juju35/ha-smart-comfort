@@ -1,5 +1,19 @@
 # Changelog
 
+## 4.10.2 - 2026-12-22
+
+### Fixes
+- **An air conditioner heating a room without a heater** no longer stops Smart Comfort: while the room was well below its setpoint, no alert and no command went out for the whole home.
+- **Options menu**: saving **General** no longer removes what it doesn't show (outdoor places, annex alerts, seasonal targets, lighting, outdoor humidity, `file_watch`, `file_write`), nor **Device control** the display hours and the settings of the families set in the panel or in YAML.
+- **A CO₂, VOC, formaldehyde, humidity or noise sensor gone quiet** ends its alert, as a temperature sensor does, instead of keeping it on forever.
+- **Boost** of an air conditioner in `both` heats during the heating season, instead of cooling.
+- **Forecast**: a passing error of the weather entity keeps the last forecast, instead of losing the day's type for half an hour.
+- **Indicator lights and displays** turned off by hand stay off: only the ones Smart Comfort turned off are turned back on. Those of a device family turned off are forgotten with it.
+- **`smart_comfort.yaml` not encoded in UTF-8** is reported as invalid (repair), instead of preventing the start.
+- **Simulation**: a boost is marked as simulated in the activity, and ends with the simulation.
+- **Time to the setpoint** also shown for a room heated by its air conditioner alone.
+- **A suggestion** accepted while Smart Comfort reloads says so, instead of an unknown error.
+
 ## 4.10.1 - 2026-12-22
 
 ### Fixes

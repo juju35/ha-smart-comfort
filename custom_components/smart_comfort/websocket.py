@@ -274,11 +274,10 @@ def ws_header(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
 @websocket_api.async_response
 async def ws_suggestion(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Accept (the setting changed) or dismiss a learned suggestion."""
-    entry = _entry(hass)
-    if entry is None:
-        connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
+    if (manager := _manager(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Smart Comfort is not loaded: try again in a moment")
         return
-    done = await entry.runtime_data.async_suggestion(msg["suggestion"], msg["accept"])
+    done = await manager.async_suggestion(msg["suggestion"], msg["accept"])
     connection.send_result(msg["id"], {"done": done})
 
 
@@ -294,7 +293,11 @@ async def ws_yaml_get(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if entry is None:
         connection.send_error(msg["id"], "not_found", "Smart Comfort is not set up")
         return
-    found = await file.async_text() if file is not None else None
+    try:
+        found = await file.async_text() if file is not None else None
+    except (OSError, UnicodeDecodeError) as err:
+        connection.send_error(msg["id"], "read_failed", file.invalid or str(err))
+        return
     if found is not None:
         connection.send_result(msg["id"], {"mode": "yaml", "path": f"/config/{file.path.name}", **found})
         return

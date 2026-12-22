@@ -68,7 +68,7 @@ def _included(path: Path, seen: set[Path] | None = None) -> list[Path]:
     seen = seen if seen is not None else {path}
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return []
     out = []
     for tag, target in INCLUDE.findall(text):
@@ -108,6 +108,10 @@ class ConfigFile:
             text = self.path.read_text(encoding="utf-8")
         except FileNotFoundError:
             return Read("missing")
+        except UnicodeDecodeError as err:
+            return Read("invalid", error=f"{FILE_NAME} is not encoded in UTF-8: save it again as UTF-8 ({err})")
+        except OSError as err:
+            return Read("invalid", error=str(err))
         included = _included(self.path)
         try:
             raw = load_yaml(self.path, Secrets(Path(self.hass.config.config_dir))) if text.strip() else None

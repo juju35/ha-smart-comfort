@@ -3,7 +3,8 @@
 Pure Python. A display is an on/off light or switch, a brightness number (off = its minimum) or a select
 (off = its "off" option). Smart Comfort acts only when the wanted state changes (the hours start or end, a
 nap starts or ends), like a timed automation: a display turned back on by hand stays on until the next
-change. Turned back on, a display gets the brightness or option it had before.
+change. Only the displays it turned off are turned back on, with the brightness or option they had before:
+one turned off by hand stays off.
 """
 
 from __future__ import annotations
@@ -90,11 +91,15 @@ class DisplayController:
         commands = []
         for entity_id in room.displays_of(families):
             state = states.get(entity_id)
-            if state is None or state.off is None or self.wanted.get(entity_id) == off:
+            if state is None or state.off is None:
+                continue
+            if not off and not state.off:
+                self.before.pop(entity_id, None)  # Back on: nothing left to restore (kept until then, for a retry).
+            if self.wanted.get(entity_id) == off:
                 continue
             self.wanted[entity_id] = off
-            if state.off == off:
-                continue
+            if state.off == off or (not off and entity_id not in self.before):
+                continue  # As wanted already, or turned off by someone else: left so.
             if off:
                 self.before[entity_id] = state.value or ""
             if (cmd := self._command(entity_id, state, off)) is not None:
@@ -103,7 +108,7 @@ class DisplayController:
         return commands
 
     def _command(self, entity_id: str, state: DisplayState, off: bool) -> Command | None:
-        before = self.before.pop(entity_id, None) if not off else None
+        before = self.before.get(entity_id) if not off else None
         if state.domain == "number":
             if off:
                 value: float = state.minimum or 0
