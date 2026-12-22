@@ -77,7 +77,9 @@
           "tariff_expensive": "Estados caros",
           "tariff_reduce": "Horas caras: aquecimento",
           "tariff_cool_offset": "Horas caras: resfriamento",
-          "precool_margin": "Pré-resfriamento"
+          "precool_margin": "Pré-resfriamento",
+          "water_heater": "Aquecedor de água",
+          "house": "Casa da aba Clima"
         },
         "data_description": {
           "notify": "Para onde vão os alertas (notify.mobile_app_…, um grupo de notificação…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Os estados dele que significam caro, ex. hp, rouge.",
           "tariff_reduce": "Nas horas caras, as temperaturas conforto e eco dos aquecedores ficam mais baixas nesta medida.",
           "tariff_cool_offset": "Nas horas caras, os ar-condicionados começam a resfriar mais tarde nesta medida.",
-          "precool_margin": "Em um dia quente, os ar-condicionados começam a resfriar mais cedo nesta medida, antes do pico da tarde."
+          "precool_margin": "Em um dia quente, os ar-condicionados começam a resfriar mais cedo nesta medida, antes do pico da tarde.",
+          "water_heater": "Mostrado na aba Clima: a temperatura e o estado. O Smart Comfort nunca o controla.",
+          "house": "Como a aba Clima desenha a casa."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Desumidificadores",
           "lights": "Luzes",
           "type": "Tipo",
-          "persons": "Pessoas"
+          "persons": "Pessoas",
+          "facing": "Fachada principal"
         },
         "description": "Sensores e dispositivos da divisão. Deixe vazio o que ela não tem.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Luzes reguláveis: o seu brilho segue o momento do dia enquanto estão ligadas (iluminação adaptativa).",
           "type": "Um cômodo habitável usa os limites padrão; um anexo (adega, garagem, oficina…) usa os seus — apenas geada e mofo.",
           "persons": "De quem é o cômodo: o aquecimento passa para a temperatura de ausência enquanto nenhuma delas estiver em casa, os outros cômodos como de costume. Vazio: só quando não houver ninguém em casa.",
-          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interna e externa."
+          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interna e externa.",
+          "facing": "O lado para onde dão as janelas principais: a aba Clima mostra então o sol que o cômodo recebe e o calor que ele traz. Vazio: as fachadas das suas persianas."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Luzes",
           "type": "Tipo",
           "persons": "Pessoas",
-          "area": "Área"
+          "area": "Área",
+          "facing": "Fachada principal"
         },
         "description": "Sensores e dispositivos da divisão. Deixe vazio o que ela não tem.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Luzes reguláveis: o seu brilho segue o momento do dia enquanto estão ligadas (iluminação adaptativa).",
           "type": "Um cômodo habitável usa os limites padrão; um anexo (adega, garagem, oficina…) usa os seus — apenas geada e mofo.",
           "persons": "De quem é o cômodo: o aquecimento passa para a temperatura de ausência enquanto nenhuma delas estiver em casa, os outros cômodos como de costume. Vazio: só quando não houver ninguém em casa.",
-          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interna e externa."
+          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interna e externa.",
+          "facing": "O lado para onde dão as janelas principais: a aba Clima mostra então o sol que o cômodo recebe e o calor que ele traz. Vazio: as fachadas das suas persianas."
         }
       },
       "outdoor": {

@@ -61,6 +61,8 @@ CONF_URL: Final = "url"
 CONF_TAG: Final = "tag"
 CONF_HIDE_HEADER: Final = "hide_header"
 CONF_PHONE_HEADER: Final = "phone_header"
+CONF_HOUSE: Final = "house"
+CONF_WATER_HEATER: Final = "water_heater"
 # smart_comfort.yaml (yaml_file.py): apply its changes / write the panel's changes into it (both on by default).
 CONF_FILE_WATCH: Final = "file_watch"
 CONF_FILE_WRITE: Final = "file_write"
@@ -413,6 +415,8 @@ HOUSEHOLD_MODES: Final = (MODE_AUTO, MODE_HOME, MODE_AWAY_HOUSEHOLD, MODE_VACATI
 HIDE_HEADER_MODES: Final = ("off", "everyone", "non_admins")
 # The panel's header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
 PHONE_HEADERS: Final = ("normal", "tall")
+# The home drawn in the panel's Climate tab.
+HOUSES: Final = ("country", "chalet", "coastal", "modern", "apartment", "cabin")
 
 # Defaults. Durations are minutes.
 DEFAULT_DIGEST_WINDOW: Final = 5

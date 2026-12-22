@@ -77,7 +77,9 @@
           "tariff_expensive": "Drogie stany",
           "tariff_reduce": "Drogie godziny: ogrzewanie",
           "tariff_cool_offset": "Drogie godziny: chłodzenie",
-          "precool_margin": "Wstępne chłodzenie"
+          "precool_margin": "Wstępne chłodzenie",
+          "water_heater": "Podgrzewacz wody",
+          "house": "Dom na karcie Klimat"
         },
         "data_description": {
           "notify": "Dokąd trafiają alerty (notify.mobile_app_…, grupa powiadomień…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Jego stany oznaczające drogo, np. hp, rouge.",
           "tariff_reduce": "W drogich godzinach nastawy komfort i eko grzejników są o tyle niższe.",
           "tariff_cool_offset": "W drogich godzinach klimatyzatory zaczynają chłodzić o tyle później.",
-          "precool_margin": "W ciepły dzień klimatyzatory zaczynają chłodzić o tyle wcześniej, przed popołudniowym szczytem."
+          "precool_margin": "W ciepły dzień klimatyzatory zaczynają chłodzić o tyle wcześniej, przed popołudniowym szczytem.",
+          "water_heater": "Pokazywany na karcie Klimat: temperatura i stan. Smart Comfort nigdy nim nie steruje.",
+          "house": "Jak karta Klimat rysuje dom."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Osuszacze",
           "lights": "Światła",
           "type": "Typ",
-          "persons": "Osoby"
+          "persons": "Osoby",
+          "facing": "Główna elewacja"
         },
         "description": "Czujniki i urządzenia pomieszczenia. Pozostaw puste to, czego nie ma.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Światła ściemniane: ich jasność podąża za porą dnia, gdy są włączone (oświetlenie adaptacyjne).",
           "type": "Pomieszczenie mieszkalne używa standardowych progów; pomieszczenie gospodarcze (piwnica, garaż, warsztat…) używa własnych — tylko mróz i pleśń.",
           "persons": "Czyj jest pokój: jego ogrzewanie przechodzi na temperaturę nieobecności, gdy żadnej z tych osób nie ma w domu, pozostałe pokoje bez zmian. Puste: tylko gdy nikogo nie ma w domu.",
-          "surface_temperature": "Temperatura najzimniejszej ściany lub okna (ryzyko kondensacji). Puste: szacowana z temperatury wewnętrznej i zewnętrznej."
+          "surface_temperature": "Temperatura najzimniejszej ściany lub okna (ryzyko kondensacji). Puste: szacowana z temperatury wewnętrznej i zewnętrznej.",
+          "facing": "Strona, na którą wychodzą główne okna: karta Klimat pokazuje wtedy słońce w pomieszczeniu i ciepło, które ono daje. Puste: elewacje jego rolet."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Światła",
           "type": "Typ",
           "persons": "Osoby",
-          "area": "Obszar"
+          "area": "Obszar",
+          "facing": "Główna elewacja"
         },
         "description": "Czujniki i urządzenia pomieszczenia. Pozostaw puste to, czego nie ma.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Światła ściemniane: ich jasność podąża za porą dnia, gdy są włączone (oświetlenie adaptacyjne).",
           "type": "Pomieszczenie mieszkalne używa standardowych progów; pomieszczenie gospodarcze (piwnica, garaż, warsztat…) używa własnych — tylko mróz i pleśń.",
           "persons": "Czyj jest pokój: jego ogrzewanie przechodzi na temperaturę nieobecności, gdy żadnej z tych osób nie ma w domu, pozostałe pokoje bez zmian. Puste: tylko gdy nikogo nie ma w domu.",
-          "surface_temperature": "Temperatura najzimniejszej ściany lub okna (ryzyko kondensacji). Puste: szacowana z temperatury wewnętrznej i zewnętrznej."
+          "surface_temperature": "Temperatura najzimniejszej ściany lub okna (ryzyko kondensacji). Puste: szacowana z temperatury wewnętrznej i zewnętrznej.",
+          "facing": "Strona, na którą wychodzą główne okna: karta Klimat pokazuje wtedy słońce w pomieszczeniu i ciepło, które ono daje. Puste: elewacje jego rolet."
         }
       },
       "outdoor": {

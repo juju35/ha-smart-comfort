@@ -77,7 +77,9 @@
           "tariff_expensive": "Teure Zustände",
           "tariff_reduce": "Teure Stunden: Heizung",
           "tariff_cool_offset": "Teure Stunden: Kühlung",
-          "precool_margin": "Vorkühlen"
+          "precool_margin": "Vorkühlen",
+          "water_heater": "Warmwasserbereiter",
+          "house": "Haus im Tab Klima"
         },
         "data_description": {
           "notify": "Wohin die Meldungen gehen (notify.mobile_app_…, eine notify-Gruppe…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Seine Zustände, die teuer bedeuten, z. B. hp, rouge.",
           "tariff_reduce": "In den teuren Stunden sind die Komfort- und Eco-Sollwerte der Heizkörper um so viel niedriger.",
           "tariff_cool_offset": "In den teuren Stunden beginnen die Klimageräte um so viel später zu kühlen.",
-          "precool_margin": "An einem warmen Tag beginnen die Klimageräte um so viel früher zu kühlen, vor der Nachmittagsspitze."
+          "precool_margin": "An einem warmen Tag beginnen die Klimageräte um so viel früher zu kühlen, vor der Nachmittagsspitze.",
+          "water_heater": "Wird im Tab Klima angezeigt: Temperatur und Zustand. Smart Comfort steuert ihn nie.",
+          "house": "Wie der Tab Klima das Haus zeichnet."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Luftentfeuchter",
           "lights": "Lichter",
           "type": "Typ",
-          "persons": "Personen"
+          "persons": "Personen",
+          "facing": "Hauptfassade"
         },
         "description": "Sensoren und Geräte des Raums. Leer lassen, was er nicht hat.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Dimmbare Lichter: ihre Helligkeit folgt der Tageszeit, solange sie an sind (adaptive Beleuchtung).",
           "type": "Ein Wohnraum nutzt die Standard-Alarmschwellen; ein Nebenraum (Keller, Garage, Werkstatt…) hat eigene – nur Frost und Schimmel.",
           "persons": "Wem der Raum gehört: seine Heizung geht auf den Abwesend-Sollwert, solange keine dieser Personen zu Hause ist, die anderen Räume wie gewohnt. Leer: nur, wenn niemand zu Hause ist.",
-          "surface_temperature": "Temperatur der kältesten Wand oder des kältesten Fensters (Kondensationsrisiko). Leer: aus Innen- und Außentemperatur geschätzt."
+          "surface_temperature": "Temperatur der kältesten Wand oder des kältesten Fensters (Kondensationsrisiko). Leer: aus Innen- und Außentemperatur geschätzt.",
+          "facing": "Die Seite, zu der die Hauptfenster zeigen: Der Tab Klima zeigt dann die Sonne in diesem Raum und die Wärme, die sie bringt. Leer: die Fassaden seiner Rollläden."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lichter",
           "type": "Typ",
           "persons": "Personen",
-          "area": "Bereich"
+          "area": "Bereich",
+          "facing": "Hauptfassade"
         },
         "description": "Sensoren und Geräte des Raums. Leer lassen, was er nicht hat.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Dimmbare Lichter: ihre Helligkeit folgt der Tageszeit, solange sie an sind (adaptive Beleuchtung).",
           "type": "Ein Wohnraum nutzt die Standard-Alarmschwellen; ein Nebenraum (Keller, Garage, Werkstatt…) hat eigene – nur Frost und Schimmel.",
           "persons": "Wem der Raum gehört: seine Heizung geht auf den Abwesend-Sollwert, solange keine dieser Personen zu Hause ist, die anderen Räume wie gewohnt. Leer: nur, wenn niemand zu Hause ist.",
-          "surface_temperature": "Temperatur der kältesten Wand oder des kältesten Fensters (Kondensationsrisiko). Leer: aus Innen- und Außentemperatur geschätzt."
+          "surface_temperature": "Temperatur der kältesten Wand oder des kältesten Fensters (Kondensationsrisiko). Leer: aus Innen- und Außentemperatur geschätzt.",
+          "facing": "Die Seite, zu der die Hauptfenster zeigen: Der Tab Klima zeigt dann die Sonne in diesem Raum und die Wärme, die sie bringt. Leer: die Fassaden seiner Rollläden."
         }
       },
       "outdoor": {

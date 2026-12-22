@@ -1,6 +1,6 @@
 ---
 title: Dashboard cards
-order: 7
+order: 8
 icon: mdiCardsOutline
 subtitle: The Smart Comfort cards and how to add them to a dashboard.
 ---

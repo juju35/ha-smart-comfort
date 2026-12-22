@@ -44,17 +44,17 @@ export class SmartComfortPanelOverview {
     content.append(card);
   }
 
+  /** Whether the status is there; until then "…", or that the integration isn't loaded, in its place. */
+  _hasStatus(content) {
+    if (this._status) return true;
+    content.append(this._status === undefined ? this._el("div", "banner", "…") : this._el("div", "banner error", this._t("not_loaded")));
+    return false;
+  }
+
   _renderOverview(content) {
     this._renderStart(content);
     const s = this._status;
-    if (s === undefined) {
-      content.append(this._el("div", "banner", "…"));
-      return;
-    }
-    if (!s) {
-      content.append(this._el("div", "banner error", this._t("not_loaded")));
-      return;
-    }
+    if (!this._hasStatus(content)) return;
 
     // Two columns. The main one: the score ring with a bar per room group and what is short of an alert, the alerts
     // to handle (the household mode in its header), the rooms by group. The side one: my day (the forecast's
@@ -575,17 +575,19 @@ export class SmartComfortPanelOverview {
       detail.append(list);
     }
     const link = this._el("button", "link", this._t("ov_settings"));
-    link.addEventListener("click", () => {
-      // The room opened in the Rooms tab.
-      const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === r.name);
-      if (index >= 0) {
-        this._expanded?.add(index);
-        this._roomSel = index;
-      }
-      this._goTab("rooms");
-    });
+    link.addEventListener("click", () => this._openRoom(r.name));
     detail.append(link);
     return detail;
+  }
+
+  /** The room opened in the Rooms tab. */
+  _openRoom(name) {
+    const index = (this._draft?.rooms || this._config.options.rooms || []).findIndex((x) => x.name === name);
+    if (index >= 0) {
+      this._expanded?.add(index);
+      this._roomSel = index;
+    }
+    this._goTab("rooms");
   }
 
   // The central heating switch (#151): amber while on with the number of rooms calling for heat, plain while off,

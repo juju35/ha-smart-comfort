@@ -14,6 +14,7 @@ subtitle: A tour of the Smart Comfort page in the sidebar, tab by tab.
 |---|---|
 | See what's wrong right now | **Overview** → *To handle first* |
 | Stop being notified about a problem for a while | **Overview** → **Snooze** on the alert (4 hours) |
+| See which room is cold, damp or badly insulated | **Climate** |
 | Understand why a device just turned on | **Activity** |
 | Pause the control of every device at once | **Overview** → the *Device control* switch |
 | Add a sensor or a device to a room | **Rooms** → the room → **+** |
@@ -23,7 +24,7 @@ subtitle: A tour of the Smart Comfort page in the sidebar, tab by tab.
 
 ## The top bar and the sidebar badge
 
-The top bar shows the state of the home at a glance: the number of points to watch, the **comfort score**, the outdoor temperature, and an illustration that changes with the situation (hot, cold, cooling, an alert). Its round buttons send a summary now (**Notify now**) or open the integration.
+The top bar shows the state of the home at a glance: the number of points to watch, the **comfort score**, the outdoor temperature, and a living room that changes with the situation (hot, cold, cooling, an alert). Each tab puts its own piece in front of it: the score on a screen, the house and the water heater, the rooms, the bell with the number of alerts, the week. Its round buttons send a summary now (**Notify now**) or open the integration.
 
 The sidebar item carries a badge with the number of active alerts, coloured by the worst one.
 
@@ -64,6 +65,15 @@ Turn on `switch.smart_comfort_simulation` to try a new setup safely: Smart Comfo
 
 Each device of an unfolded room tile says why it is in its state, in words: "Cooling: the room is too warm", "Changed by hand: left alone until 16:00", "Resting after its longest run, until 15:15".
 
+## Climate
+
+Your home cut open, each room tinted by the measure you pick: **Heating**, **Airing**, **Condensation**, **Insulation** or **Sun**. Click a room for its details, its temperature over 24 hours and what to do; under the house, a table compares every room. The water heater is shown there too, never driven. See [The climate of each room](climate.md).
+
+![The Climate tab](shot:panel-climate|700)
+
+> [!EXAMPLE]
+> Pick **Condensation** on a cold morning: the bathroom is amber, with *1.2 °C of margin*. Its sheet says to air it for a few minutes.
+
 ## Activity
 
 What Smart Comfort did, and why: "Cooling", "Window boost", "Off: a window stays open", "Changed by hand: left alone until 15:20", notifications sent and cleared…
@@ -74,7 +84,7 @@ This is the first place to look when you wonder "why did my fan just turn on?". 
 
 ## Rooms
 
-Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right: its name, type, **Persons** (whose room it is, see [Someone is away](devices.md#someone-is-away-not-everybody)) and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
+Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right: its name, type, **Persons** (whose room it is, see [Someone is away](devices.md#someone-is-away-not-everybody)), **Main facade** (the side its windows face, for the [sun it gets](climate.md#sun)) and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
 
 | Sub-tab | What you set |
 |---|---|
@@ -154,7 +164,7 @@ With `smart_comfort:` in `configuration.yaml`, the document is read only: copy i
 
 ## Settings
 
-One card per subject, each setting on a row: what it does on the left, its value on the right. The **configuration source** (the `smart_comfort.yaml` file, its path, when it changed and **Reload**, see [YAML](yaml.md)), notifications (where, presence, grouping, reminders), the morning briefing and tariff, the default behaviour of each device family (one folded group per family, and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting and the dashboards.
+One card per subject, each setting on a row: what it does on the left, its value on the right. The **configuration source** (the `smart_comfort.yaml` file, its path, when it changed and **Reload**, see [YAML](yaml.md)), notifications (where, presence, grouping, reminders), the morning briefing and tariff, the **Climate** tab (its water heater, how its house is drawn), the default behaviour of each device family (one folded group per family, and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting and the dashboards.
 
 > [!EXAMPLE]
 > To be told sooner of alerts that come in a burst, find **Digest window** in **Notifications** and lower it to 2: one grouped notification after 2 minutes instead of 5.

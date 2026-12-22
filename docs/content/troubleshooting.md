@@ -1,6 +1,6 @@
 ---
 title: Troubleshooting
-order: 10
+order: 11
 icon: mdiLifebuoy
 subtitle: Answers to the most common questions and problems.
 ---
@@ -74,6 +74,10 @@ HomeKit indoor PM2.5, PM10 and air quality sensors can report only when the valu
 ### A repair says entities no longer exist
 
 An entity of the configuration was removed, renamed or disabled. **Fix** in the repair removes it from the configuration (a device goes with its settings). If you renamed it, pick the new one in the room instead (Rooms → the room), and the repair goes away.
+
+### The Climate tab says Learning or Not measured
+
+The insulation is measured on nights with the heating off, the windows closed and at least 5 °C between inside and outside; the sun, while it is on the room's **Main facade** with the heating off. A radiator that never stops, or a window sensor stuck on open, leaves nothing to measure. See [The climate of each room](climate.md).
 
 ### Discover picked the wrong sensor
 

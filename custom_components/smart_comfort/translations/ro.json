@@ -77,7 +77,9 @@
           "tariff_expensive": "Stări scumpe",
           "tariff_reduce": "Ore scumpe: încălzire",
           "tariff_cool_offset": "Ore scumpe: răcire",
-          "precool_margin": "Prerăcire"
+          "precool_margin": "Prerăcire",
+          "water_heater": "Boiler",
+          "house": "Casa din fila Climat"
         },
         "data_description": {
           "notify": "Unde ajung alertele (notify.mobile_app_…, un grup notify…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Stările lui care înseamnă scump, de ex. hp, rouge.",
           "tariff_reduce": "În orele scumpe, consemnele confort și eco ale caloriferelor scad cu atât.",
           "tariff_cool_offset": "În orele scumpe, aparatele de aer condiționat încep să răcească mai târziu cu atât.",
-          "precool_margin": "Într-o zi caldă, aparatele de aer condiționat încep să răcească mai devreme cu atât, înaintea vârfului de după-amiază."
+          "precool_margin": "Într-o zi caldă, aparatele de aer condiționat încep să răcească mai devreme cu atât, înaintea vârfului de după-amiază.",
+          "water_heater": "Afișat în fila Climat: temperatura și starea. Smart Comfort nu îl comandă niciodată.",
+          "house": "Cum desenează fila Climat casa."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Dezumidificatoare",
           "lights": "Lumini",
           "type": "Tip",
-          "persons": "Persoane"
+          "persons": "Persoane",
+          "facing": "Fațada principală"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Lumini reglabile: luminozitatea lor urmează momentul zilei cât timp sunt aprinse (iluminare adaptivă).",
           "type": "O cameră de locuit folosește pragurile standard; o anexă (pivniță, garaj, atelier…) folosește pragurile proprii — doar îngheț și mucegai.",
           "persons": "A cui este camera: încălzirea ei trece la temperatura de absență cât timp niciuna dintre ele nu este acasă, celelalte camere ca de obicei. Gol: numai când nu este nimeni acasă.",
-          "surface_temperature": "Temperatura celui mai rece perete sau geam (risc de condens). Gol: estimată din temperaturile interioară și exterioară."
+          "surface_temperature": "Temperatura celui mai rece perete sau geam (risc de condens). Gol: estimată din temperaturile interioară și exterioară.",
+          "facing": "Partea spre care dau ferestrele principale: fila Climat arată atunci soarele primit de cameră și căldura adusă. Gol: fațadele rulourilor sale."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lumini",
           "type": "Tip",
           "persons": "Persoane",
-          "area": "Zonă"
+          "area": "Zonă",
+          "facing": "Fațada principală"
         },
         "description": "Senzorii și aparatele camerei. Lăsați gol ce nu are.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Lumini reglabile: luminozitatea lor urmează momentul zilei cât timp sunt aprinse (iluminare adaptivă).",
           "type": "O cameră de locuit folosește pragurile standard; o anexă (pivniță, garaj, atelier…) folosește pragurile proprii — doar îngheț și mucegai.",
           "persons": "A cui este camera: încălzirea ei trece la temperatura de absență cât timp niciuna dintre ele nu este acasă, celelalte camere ca de obicei. Gol: numai când nu este nimeni acasă.",
-          "surface_temperature": "Temperatura celui mai rece perete sau geam (risc de condens). Gol: estimată din temperaturile interioară și exterioară."
+          "surface_temperature": "Temperatura celui mai rece perete sau geam (risc de condens). Gol: estimată din temperaturile interioară și exterioară.",
+          "facing": "Partea spre care dau ferestrele principale: fila Climat arată atunci soarele primit de cameră și căldura adusă. Gol: fațadele rulourilor sale."
         }
       },
       "outdoor": {

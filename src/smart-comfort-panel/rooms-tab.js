@@ -1,6 +1,7 @@
 // ── Rooms tab ──
 // The Rooms tab: a card per room, with its sensors, its alert overrides, its lighting and its presence. Methods of
 // SmartComfortPanel, copied onto its prototype at registration.
+import { FACING_CHOICES } from "./room-devices.js";
 import { KIND_ICONS } from "./constants.js";
 import { SENSOR_KEYS, asList, isEmpty, prune, shifted } from "./configuration.js";
 import { WEEKDAYS, bool, grid, pick, text, time } from "./form.js";
@@ -186,14 +187,17 @@ export class SmartComfortPanelRooms {
             ],
           },
           { name: "persons", selector: pick("persons", { multiple: true }) },
+          { name: "facing", selector: { select: { mode: "dropdown", options: FACING_CHOICES.filter((v) => v !== "custom").map((value) => ({ value, label: this._t(`facing_${value}`) })) } } },
         ],
-        { name: room.name, type: room.type || "living_space", area: room.area || "", persons: asList(room.persons) },
+        { name: room.name, type: room.type || "living_space", area: room.area || "", persons: asList(room.persons), facing: room.facing || "" },
         (value) => {
           room.name = value.name;
           if (value.area) room.area = value.area;
           else delete room.area;
           if (isEmpty(value.persons)) delete room.persons;
           else room.persons = value.persons;
+          if (value.facing) room.facing = value.facing;
+          else delete room.facing;
           title.lastChild.textContent = room.name || "—";
           this._setRoomType(room, value.type);
         },

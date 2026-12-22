@@ -11,7 +11,7 @@ const setpoint = num("°C", { step: 0.5, min: 0, max: 35 });
 // How a dehumidifier spends the night: a choice standing for night_off and night_mode (never stored as such).
 const NIGHT = "night_behaviour";
 // A cover's facade (facing), or "custom": an azimuth range typed as two angles (azimuth: [from, to]).
-const FACING_CHOICES = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest", "custom"];
+export const FACING_CHOICES = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest", "custom"];
 const AZIMUTH_FROM = "azimuth_from";
 const AZIMUTH_TO = "azimuth_to";
 const angle = num("°", { step: 1, min: 0, max: 360 });

@@ -77,7 +77,9 @@
           "tariff_expensive": "Dārgie stāvokļi",
           "tariff_reduce": "Dārgās stundas: apkure",
           "tariff_cool_offset": "Dārgās stundas: dzesēšana",
-          "precool_margin": "Iepriekšēja dzesēšana"
+          "precool_margin": "Iepriekšēja dzesēšana",
+          "water_heater": "Ūdens sildītājs",
+          "house": "Māja cilnē Klimats"
         },
         "data_description": {
           "notify": "Kur nonāk brīdinājumi (notify.mobile_app_…, notify grupa…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Tā stāvokļi, kas nozīmē dārgi, piem., hp, rouge.",
           "tariff_reduce": "Dārgajās stundās radiatoru komforta un eko iestatījumi ir par tik zemāki.",
           "tariff_cool_offset": "Dārgajās stundās kondicionieri sāk dzesēt par tik vēlāk.",
-          "precool_margin": "Siltā dienā kondicionieri sāk dzesēt par tik agrāk, pirms pēcpusdienas maksimuma."
+          "precool_margin": "Siltā dienā kondicionieri sāk dzesēt par tik agrāk, pirms pēcpusdienas maksimuma.",
+          "water_heater": "Redzams cilnē Klimats: temperatūra un stāvoklis. Smart Comfort to nekad nevada.",
+          "house": "Kā cilne Klimats zīmē māju."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Mitruma savācēji",
           "lights": "Gaismas",
           "type": "Tips",
-          "persons": "Personas"
+          "persons": "Personas",
+          "facing": "Galvenā fasāde"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Regulējamas gaismas: to spilgtums seko diennakts laikam, kamēr tās ir ieslēgtas (adaptīvais apgaismojums).",
           "type": "Dzīvojamā telpa izmanto standarta sliekšņus; palīgtelpa (pagrabs, garāža, darbnīca…) izmanto savus — tikai salu un pelējumu.",
           "persons": "Kam pieder istaba: tās apkure pāriet uz prombūtnes temperatūru, kamēr neviena no šīm personām nav mājās, pārējās istabas kā parasti. Tukšs: tikai tad, kad mājās nav neviena.",
-          "surface_temperature": "Aukstākās sienas vai loga temperatūra (kondensāta risks). Tukšs: novērtēta no iekšējās un āra temperatūras."
+          "surface_temperature": "Aukstākās sienas vai loga temperatūra (kondensāta risks). Tukšs: novērtēta no iekšējās un āra temperatūras.",
+          "facing": "Puse, uz kuru vērsti galvenie logi: cilne Klimats tad rāda sauli telpā un tās doto siltumu. Tukšs: telpas slēģu fasādes."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Gaismas",
           "type": "Tips",
           "persons": "Personas",
-          "area": "Zona"
+          "area": "Zona",
+          "facing": "Galvenā fasāde"
         },
         "description": "Telpas sensori un ierīces. Atstājiet tukšu to, kā tai nav.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Regulējamas gaismas: to spilgtums seko diennakts laikam, kamēr tās ir ieslēgtas (adaptīvais apgaismojums).",
           "type": "Dzīvojamā telpa izmanto standarta sliekšņus; palīgtelpa (pagrabs, garāža, darbnīca…) izmanto savus — tikai salu un pelējumu.",
           "persons": "Kam pieder istaba: tās apkure pāriet uz prombūtnes temperatūru, kamēr neviena no šīm personām nav mājās, pārējās istabas kā parasti. Tukšs: tikai tad, kad mājās nav neviena.",
-          "surface_temperature": "Aukstākās sienas vai loga temperatūra (kondensāta risks). Tukšs: novērtēta no iekšējās un āra temperatūras."
+          "surface_temperature": "Aukstākās sienas vai loga temperatūra (kondensāta risks). Tukšs: novērtēta no iekšējās un āra temperatūras.",
+          "facing": "Puse, uz kuru vērsti galvenie logi: cilne Klimats tad rāda sauli telpā un tās doto siltumu. Tukšs: telpas slēģu fasādes."
         }
       },
       "outdoor": {

@@ -1,5 +1,5 @@
 // ── Tabs ──
-export const TABS = ["overview", "activity", "rooms", "outdoors", "alerts", "schedule", "yaml_tab", "settings"];
+export const TABS = ["overview", "climate_tab", "activity", "rooms", "outdoors", "alerts", "schedule", "yaml_tab", "settings"];
 // Activity tab: its filters (a failed command goes with what it was sent to), the icons of its lines, the lines kept.
 // Covers and the simulated lines are filters of their own: a cover's lines leave the devices', a simulated line stays in
 // its group too.
@@ -37,5 +37,5 @@ export const activityGroup = (entry) => {
 /** The line is in the filter: its group, or simulated for the simulated filter. */
 export const inActivityGroup = (entry, group) =>
   group === "all" || (group === "simulated" ? !!entry.simulated : activityGroup(entry) === group);
-// Addresses of the tabs of earlier versions.
-export const OLD_TABS = { notifications: "settings", control: "settings" };
+// Addresses of the tabs of earlier versions, and /climate for the Climate tab.
+export const OLD_TABS = { notifications: "settings", control: "settings", climate: "climate_tab" };

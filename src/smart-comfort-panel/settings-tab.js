@@ -3,6 +3,9 @@
 // prototype at registration.
 import { LEVEL_KEYS, bool, entity, grid, humidity, lightingLevels, minutes, num, percent, pick, text, time } from "./form.js";
 
+// How the Climate tab draws the house (HOUSES of const.py; a test keeps them the same).
+const HOUSE_STYLES = ["country", "chalet", "coastal", "modern", "apartment", "cabin"];
+
 // Where the device control labels live: the step's own, then each device section's.
 const CONTROL_SECTIONS = [null, "climate", "fans", "purifiers", "dehumidifiers", "heating", "central_heating", "covers"];
 
@@ -79,6 +82,19 @@ export class SmartComfortPanelSettings {
     send.append(this._button(this._t("send_briefing"), () => this._service("send_briefing")));
     briefing.append(send);
     content.append(briefing);
+
+    // The Climate tab: the water heater it shows (read only), how its house is drawn.
+    const climate = this._hcard(this._t("climate_tab"), "mdi:home-thermometer-outline");
+    climate.append(
+      this._topForm(
+        [
+        { name: "water_heater", selector: { entity: { filter: [{ domain: "water_heater" }, { domain: "sensor", device_class: "temperature" }] } } },
+        { name: "house", selector: { select: { mode: "dropdown", options: HOUSE_STYLES.map((value) => ({ value, label: this._t(`cl_house_${value}`) })) } } },
+        ],
+        true
+      )
+    );
+    content.append(climate);
 
     const control = this._hcard(this._t("control"), "mdi:air-conditioner");
     control.append(

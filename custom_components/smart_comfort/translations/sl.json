@@ -77,7 +77,9 @@
           "tariff_expensive": "Draga stanja",
           "tariff_reduce": "Dragi časi: ogrevanje",
           "tariff_cool_offset": "Dragi časi: hlajenje",
-          "precool_margin": "Predhlajenje"
+          "precool_margin": "Predhlajenje",
+          "water_heater": "Grelnik vode",
+          "house": "Hiša na zavihku Podnebje"
         },
         "data_description": {
           "notify": "Kam gredo opozorila (notify.mobile_app_…, skupina notify…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Njegova stanja, ki pomenijo drago, npr. hp, rouge.",
           "tariff_reduce": "V dragih urah so nastavljene vrednosti udobje in eko radiatorjev toliko nižje.",
           "tariff_cool_offset": "V dragih urah klimatske naprave začnejo hladiti toliko pozneje.",
-          "precool_margin": "Na topel dan klimatske naprave začnejo hladiti toliko prej, pred popoldansko konico."
+          "precool_margin": "Na topel dan klimatske naprave začnejo hladiti toliko prej, pred popoldansko konico.",
+          "water_heater": "Prikazan na zavihku Podnebje: temperatura in stanje. Smart Comfort ga nikoli ne krmili.",
+          "house": "Kako zavihek Podnebje nariše hišo."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Razvlaževalniki",
           "lights": "Luči",
           "type": "Vrsta",
-          "persons": "Osebe"
+          "persons": "Osebe",
+          "facing": "Glavna fasada"
         },
         "description": "Tipala in naprave prostora. Pustite prazno, česar nima.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Zatemnilne luči: njihova svetlost sledi času dneva, dokler so prižgane (prilagodljiva razsvetljava).",
           "type": "Bivalni prostor uporablja standardne pragove; pomožni prostor (klet, garaža, delavnica…) uporablja svoje — samo zmrzal in plesen.",
           "persons": "Čigava je soba: njeno ogrevanje preide na temperaturo odsotnosti, dokler nikogo od njih ni doma, druge sobe kot običajno. Prazno: samo ko ni doma nikogar.",
-          "surface_temperature": "Temperatura najhladnejše stene ali okna (nevarnost kondenzacije). Prazno: ocenjena iz notranje in zunanje temperature."
+          "surface_temperature": "Temperatura najhladnejše stene ali okna (nevarnost kondenzacije). Prazno: ocenjena iz notranje in zunanje temperature.",
+          "facing": "Stran, na katero gledajo glavna okna: zavihek Podnebje tedaj pokaže sonce v prostoru in toploto, ki jo prinese. Prazno: fasade njegovih rolet."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Luči",
           "type": "Vrsta",
           "persons": "Osebe",
-          "area": "Območje"
+          "area": "Območje",
+          "facing": "Glavna fasada"
         },
         "description": "Tipala in naprave prostora. Pustite prazno, česar nima.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Zatemnilne luči: njihova svetlost sledi času dneva, dokler so prižgane (prilagodljiva razsvetljava).",
           "type": "Bivalni prostor uporablja standardne pragove; pomožni prostor (klet, garaža, delavnica…) uporablja svoje — samo zmrzal in plesen.",
           "persons": "Čigava je soba: njeno ogrevanje preide na temperaturo odsotnosti, dokler nikogo od njih ni doma, druge sobe kot običajno. Prazno: samo ko ni doma nikogar.",
-          "surface_temperature": "Temperatura najhladnejše stene ali okna (nevarnost kondenzacije). Prazno: ocenjena iz notranje in zunanje temperature."
+          "surface_temperature": "Temperatura najhladnejše stene ali okna (nevarnost kondenzacije). Prazno: ocenjena iz notranje in zunanje temperature.",
+          "facing": "Stran, na katero gledajo glavna okna: zavihek Podnebje tedaj pokaže sonce v prostoru in toploto, ki jo prinese. Prazno: fasade njegovih rolet."
         }
       },
       "outdoor": {

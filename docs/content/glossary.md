@@ -1,6 +1,6 @@
 ---
 title: Glossary
-order: 9
+order: 10
 icon: mdiAlphabeticalVariant
 subtitle: The words of this manual and of the panel, in one sentence each.
 ---
@@ -18,6 +18,8 @@ subtitle: The words of this manual and of the panel, in one sentence each.
 | **Seasonal targets** | Too cold / too hot by season and room type, after the ADEME's guidance; off by default, in the **Alerts** tab. | 19 °C in the living room while heating, 18 °C in mid-season |
 | **Annex** | A room you don't live in (cellar, garage, workshop, attic): only frost and mould are watched, and it stays out of the comfort score. | The garage warns you below 5 °C, so the pipes don't freeze |
 | **Outdoor place** | A garden, terrace or balcony with its own sensors. Its readings decide the window advice. | The terrace, with its thermometer: when it's cooler there than inside, you're told to open the windows |
+| **Main facade** | The side a room's main windows face; tells when the sun is on them. | The living room faces south: the **Climate** tab shows what the sun brings it |
+| **Dew point** | The temperature at which the damp of the air turns into water. A wall colder than that gets wet. | 21 °C and 71 % in the bathroom: water settles on anything below 15.7 °C |
 | **Discover** | The button that finds your rooms, sensors and devices from your areas. Running it again only adds what's new. | You add a CO₂ sensor to the office: run Discover again and it's added to the room, nothing else changes |
 
 ## Alerts

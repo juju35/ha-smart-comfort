@@ -77,7 +77,9 @@
           "tariff_expensive": "Stati costosi",
           "tariff_reduce": "Ore costose: riscaldamento",
           "tariff_cool_offset": "Ore costose: climatizzazione",
-          "precool_margin": "Pre-raffrescamento"
+          "precool_margin": "Pre-raffrescamento",
+          "water_heater": "Scaldabagno",
+          "house": "Casa della scheda Clima"
         },
         "data_description": {
           "notify": "Dove vanno gli avvisi (notify.mobile_app_…, un gruppo di notifica…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "I suoi stati che significano costoso, ad es. hp, rouge.",
           "tariff_reduce": "Nelle ore costose, le temperature comfort ed eco dei radiatori scendono di tanto.",
           "tariff_cool_offset": "Nelle ore costose, i climatizzatori iniziano a raffreddare tanto più tardi.",
-          "precool_margin": "In una giornata calda, i climatizzatori iniziano a raffreddare tanto prima, prima del picco pomeridiano."
+          "precool_margin": "In una giornata calda, i climatizzatori iniziano a raffreddare tanto prima, prima del picco pomeridiano.",
+          "water_heater": "Mostrato nella scheda Clima: temperatura e stato. Smart Comfort non lo comanda mai.",
+          "house": "Come la scheda Clima disegna la casa."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Deumidificatori",
           "lights": "Luci",
           "type": "Tipo",
-          "persons": "Persone"
+          "persons": "Persone",
+          "facing": "Facciata principale"
         },
         "description": "Sensori e dispositivi della stanza. Lascia vuoto ciò che non ha.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Luci dimmerabili: la loro luminosità segue il momento della giornata mentre sono accese (illuminazione adattiva).",
           "type": "Un ambiente abitato usa le soglie standard; un locale di servizio (cantina, garage, officina…) usa le proprie — solo gelo e muffa.",
           "persons": "Di chi è la stanza: il suo riscaldamento passa al setpoint di assenza finché nessuna di loro è in casa, le altre stanze come al solito. Vuoto: solo quando non c'è nessuno in casa.",
-          "surface_temperature": "Temperatura della parete o finestra più fredda (rischio di condensa). Vuoto: stimata dalle temperature interna ed esterna."
+          "surface_temperature": "Temperatura della parete o finestra più fredda (rischio di condensa). Vuoto: stimata dalle temperature interna ed esterna.",
+          "facing": "Il lato su cui danno le finestre principali: la scheda Clima mostra allora il sole che la stanza riceve e il calore che porta. Vuoto: le facciate delle sue tapparelle."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Luci",
           "type": "Tipo",
           "persons": "Persone",
-          "area": "Area"
+          "area": "Area",
+          "facing": "Facciata principale"
         },
         "description": "Sensori e dispositivi della stanza. Lascia vuoto ciò che non ha.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Luci dimmerabili: la loro luminosità segue il momento della giornata mentre sono accese (illuminazione adattiva).",
           "type": "Un ambiente abitato usa le soglie standard; un locale di servizio (cantina, garage, officina…) usa le proprie — solo gelo e muffa.",
           "persons": "Di chi è la stanza: il suo riscaldamento passa al setpoint di assenza finché nessuna di loro è in casa, le altre stanze come al solito. Vuoto: solo quando non c'è nessuno in casa.",
-          "surface_temperature": "Temperatura della parete o finestra più fredda (rischio di condensa). Vuoto: stimata dalle temperature interna ed esterna."
+          "surface_temperature": "Temperatura della parete o finestra più fredda (rischio di condensa). Vuoto: stimata dalle temperature interna ed esterna.",
+          "facing": "Il lato su cui danno le finestre principali: la scheda Clima mostra allora il sole che la stanza riceve e il calore che porta. Vuoto: le facciate delle sue tapparelle."
         }
       },
       "outdoor": {

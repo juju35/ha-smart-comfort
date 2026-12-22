@@ -77,7 +77,9 @@
           "tariff_expensive": "Dyra lägen",
           "tariff_reduce": "Dyra timmar: värme",
           "tariff_cool_offset": "Dyra timmar: kyla",
-          "precool_margin": "Förkylning"
+          "precool_margin": "Förkylning",
+          "water_heater": "Varmvattenberedare",
+          "house": "Hus på fliken Klimat"
         },
         "data_description": {
           "notify": "Vart varningarna skickas (notify.mobile_app_…, en notify-grupp…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Dess lägen som betyder dyrt, t.ex. hp, rouge.",
           "tariff_reduce": "Under de dyra timmarna sänks elementens komfort- och eco-börvärden så mycket.",
           "tariff_cool_offset": "Under de dyra timmarna börjar luftkonditioneringen kyla så mycket senare.",
-          "precool_margin": "En varm dag börjar luftkonditioneringen kyla så mycket tidigare, före eftermiddagens topp."
+          "precool_margin": "En varm dag börjar luftkonditioneringen kyla så mycket tidigare, före eftermiddagens topp.",
+          "water_heater": "Visas på fliken Klimat: temperatur och tillstånd. Smart Comfort styr den aldrig.",
+          "house": "Hur fliken Klimat ritar huset."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Avfuktare",
           "lights": "Lampor",
           "type": "Typ",
-          "persons": "Personer"
+          "persons": "Personer",
+          "facing": "Huvudfasad"
         },
         "description": "Rummets sensorer och enheter. Lämna tomt det som rummet inte har.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Dimbara lampor: deras ljusstyrka följer tiden på dygnet medan de är tända (adaptiv belysning).",
           "type": "Ett vardagsrum använder standardtrösklarna; ett biutrymme (källare, garage, verkstad…) använder egna — bara frost och mögel.",
           "persons": "Vems rummet är: värmen går till bortatemperaturen så länge ingen av dem är hemma, övriga rum som vanligt. Tomt: bara när ingen alls är hemma.",
-          "surface_temperature": "Temperatur på den kallaste väggen eller det kallaste fönstret (kondensrisk). Tomt: uppskattad från inne- och utetemperaturen."
+          "surface_temperature": "Temperatur på den kallaste väggen eller det kallaste fönstret (kondensrisk). Tomt: uppskattad från inne- och utetemperaturen.",
+          "facing": "Sidan som de viktigaste fönstren vetter mot: fliken Klimat visar då solen i rummet och värmen den ger. Tomt: fasaderna för rummets jalusier."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lampor",
           "type": "Typ",
           "persons": "Personer",
-          "area": "Område"
+          "area": "Område",
+          "facing": "Huvudfasad"
         },
         "description": "Rummets sensorer och enheter. Lämna tomt det som rummet inte har.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Dimbara lampor: deras ljusstyrka följer tiden på dygnet medan de är tända (adaptiv belysning).",
           "type": "Ett vardagsrum använder standardtrösklarna; ett biutrymme (källare, garage, verkstad…) använder egna — bara frost och mögel.",
           "persons": "Vems rummet är: värmen går till bortatemperaturen så länge ingen av dem är hemma, övriga rum som vanligt. Tomt: bara när ingen alls är hemma.",
-          "surface_temperature": "Temperatur på den kallaste väggen eller det kallaste fönstret (kondensrisk). Tomt: uppskattad från inne- och utetemperaturen."
+          "surface_temperature": "Temperatur på den kallaste väggen eller det kallaste fönstret (kondensrisk). Tomt: uppskattad från inne- och utetemperaturen.",
+          "facing": "Sidan som de viktigaste fönstren vetter mot: fliken Klimat visar då solen i rummet och värmen den ger. Tomt: fasaderna för rummets jalusier."
         }
       },
       "outdoor": {

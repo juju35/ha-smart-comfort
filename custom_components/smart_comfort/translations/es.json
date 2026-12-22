@@ -77,7 +77,9 @@
           "tariff_expensive": "Estados caros",
           "tariff_reduce": "Horas caras: calefacción",
           "tariff_cool_offset": "Horas caras: climatización",
-          "precool_margin": "Preenfriamiento"
+          "precool_margin": "Preenfriamiento",
+          "water_heater": "Calentador de agua",
+          "house": "Casa de la pestaña Clima"
         },
         "data_description": {
           "notify": "Adónde van las alertas (notify.mobile_app_…, un grupo notify…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Sus estados que significan caro, p. ej. hp, rouge.",
           "tariff_reduce": "Durante las horas caras, las consignas confort y eco de los radiadores bajan en esta medida.",
           "tariff_cool_offset": "Durante las horas caras, los aires acondicionados empiezan a enfriar más tarde en esta medida.",
-          "precool_margin": "En un día caluroso, los aires acondicionados empiezan a enfriar antes en esta medida, antes del pico de la tarde."
+          "precool_margin": "En un día caluroso, los aires acondicionados empiezan a enfriar antes en esta medida, antes del pico de la tarde.",
+          "water_heater": "Se muestra en la pestaña Clima: su temperatura y su estado. Smart Comfort nunca lo controla.",
+          "house": "Cómo dibuja la casa la pestaña Clima."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Deshumidificadores",
           "lights": "Luces",
           "type": "Tipo",
-          "persons": "Personas"
+          "persons": "Personas",
+          "facing": "Fachada principal"
         },
         "description": "Sensores y aparatos de la estancia. Deje vacío lo que no tenga.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Luces regulables: su brillo sigue el momento del día mientras están encendidas (iluminación adaptativa).",
           "type": "Una estancia habitable usa los umbrales estándar; un anexo (bodega, garaje, taller…) usa los suyos: solo heladas y moho.",
           "persons": "De quién es la habitación: su calefacción pasa a la consigna de ausencia mientras ninguna de ellas esté en casa, las demás habitaciones como siempre. Vacío: solo cuando no haya nadie en casa.",
-          "surface_temperature": "Temperatura de la pared o ventana más fría (riesgo de condensación). Vacío: estimada a partir de las temperaturas interior y exterior."
+          "surface_temperature": "Temperatura de la pared o ventana más fría (riesgo de condensación). Vacío: estimada a partir de las temperaturas interior y exterior.",
+          "facing": "El lado al que dan sus ventanas principales: la pestaña Clima muestra entonces el sol que recibe la habitación y el calor que aporta. Vacío: las fachadas de sus persianas."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Luces",
           "type": "Tipo",
           "persons": "Personas",
-          "area": "Área"
+          "area": "Área",
+          "facing": "Fachada principal"
         },
         "description": "Sensores y aparatos de la estancia. Deje vacío lo que no tenga.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Luces regulables: su brillo sigue el momento del día mientras están encendidas (iluminación adaptativa).",
           "type": "Una estancia habitable usa los umbrales estándar; un anexo (bodega, garaje, taller…) usa los suyos: solo heladas y moho.",
           "persons": "De quién es la habitación: su calefacción pasa a la consigna de ausencia mientras ninguna de ellas esté en casa, las demás habitaciones como siempre. Vacío: solo cuando no haya nadie en casa.",
-          "surface_temperature": "Temperatura de la pared o ventana más fría (riesgo de condensación). Vacío: estimada a partir de las temperaturas interior y exterior."
+          "surface_temperature": "Temperatura de la pared o ventana más fría (riesgo de condensación). Vacío: estimada a partir de las temperaturas interior y exterior.",
+          "facing": "El lado al que dan sus ventanas principales: la pestaña Clima muestra entonces el sol que recibe la habitación y el calor que aporta. Vacío: las fachadas de sus persianas."
         }
       },
       "outdoor": {

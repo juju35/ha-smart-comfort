@@ -102,6 +102,21 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         # Points off its comfort score short of an alert (below the heating setpoint, humidity out of range).
         "score_penalty": comfort_gap(manager, room, reading, states),
         "dew_point": reading.dew_point,
+        # How far its coldest surface is above the dew point (condensation below 0); that surface measured by a sensor
+        # or estimated.
+        "dew_margin": reading.dew_margin,
+        "surface": reading.surface,
+        "surface_measured": room.surface_temperature is not None,
+        # The Climate tab: its heaters' setpoint and whether one heats now, its insulation and the sun's part.
+        "heated": bool(room.heating),
+        "heating_now": room.name in manager.heat_demand,
+        "setpoint": max(
+            (s.setpoint for h in room.heating if (s := states.get(h.entity_id)) and s.on and s.setpoint is not None),
+            default=None,
+        ),
+        **manager.thermal.info(room.id, reading.temperature, manager.outdoor(), dt_util.as_local(now).date()),
+        "sun_known": bool(room.facades),
+        "sunlit": room.sunlit(manager.sun_elevation(), manager.sun_azimuth()),
         "heat_rate": controller.heat_rates.get(room.id),
         "cool_rate": controller.cool_rates.get(room.id),
         # How long until the room reaches its setpoint (heating or cooling), from its learnt rate.
@@ -212,6 +227,7 @@ def status(manager: SmartComfort, now: datetime) -> dict[str, Any]:
         # The pauses and boosts under way (smart_comfort.pause_control, boost).
         "holds": manager.holds(now),
         "central_heating": central_info(manager, now),
+        "water_heater": manager.water_heater(),
         "lighting_enabled": manager.lighting_enabled,
         "lighting_phase": phase(manager.settings, dt_util.as_local(now), manager.sun_elevation()),
         "last_notification": manager.last_notification,

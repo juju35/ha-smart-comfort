@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.10.0 - 2026-12-22
+
+### Features
+- **Climate tab**: the home cut open, its rooms on Home Assistant's floors and tinted by the measure picked — heating, airing, condensation, insulation or sun. A room opens its five measures, its temperature over 24 hours and what to do about it; a table compares every room. On a phone, a list of the rooms.
+- **Insulation of each room**, learnt on cold nights with the heating off and the openings closed: good, average or poor, with what the room loses an hour now.
+- **Solar gain of each room**, from its new **Main facade** (`facing`) or its covers' facades.
+- **Water heater** (`water_heater`): its temperature and state in the Climate tab, read only.
+- **House in the Climate tab** (`house`): country house, chalet, seaside house, modern house, apartment or cabin.
+- **A top bar for each tab**: the same living room, more detailed and following the state of the home, with the tab's own piece in front of it.
+
 ## 4.9.0 - 2026-12-22
 
 ### Features

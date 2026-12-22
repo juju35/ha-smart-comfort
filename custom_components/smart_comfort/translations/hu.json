@@ -77,7 +77,9 @@
           "tariff_expensive": "Drága állapotok",
           "tariff_reduce": "Drága órák: fűtés",
           "tariff_cool_offset": "Drága órák: hűtés",
-          "precool_margin": "Előhűtés"
+          "precool_margin": "Előhűtés",
+          "water_heater": "Vízmelegítő",
+          "house": "Ház a Klíma lapon"
         },
         "data_description": {
           "notify": "Hová mennek a riasztások (notify.mobile_app_…, egy notify csoport…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Az állapotai, amelyek drágát jelentenek, pl. hp, rouge.",
           "tariff_reduce": "A drága órákban a radiátorok komfort és eco alapjelei ennyivel alacsonyabbak.",
           "tariff_cool_offset": "A drága órákban a klímák ennyivel később kezdenek hűteni.",
-          "precool_margin": "Meleg napon a klímák ennyivel korábban kezdenek hűteni, a délutáni csúcs előtt."
+          "precool_margin": "Meleg napon a klímák ennyivel korábban kezdenek hűteni, a délutáni csúcs előtt.",
+          "water_heater": "A Klíma lapon látható: a hőmérséklete és az állapota. A Smart Comfort sosem vezérli.",
+          "house": "Hogyan rajzolja a házat a Klíma lap."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Páramentesítők",
           "lights": "Lámpák",
           "type": "Típus",
-          "persons": "Személyek"
+          "persons": "Személyek",
+          "facing": "Fő homlokzat"
         },
         "description": "A helyiség érzékelői és eszközei. Hagyja üresen, ami nincs benne.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Szabályozható fényerejű lámpák: fényerejük a napszakot követi, amíg be vannak kapcsolva (adaptív világítás).",
           "type": "A lakótér a szokásos küszöböket használja; a melléképület (pince, garázs, műhely…) a sajátjait — csak fagy és penész.",
           "persons": "Kié a szoba: a fűtése a távolléti hőmérsékletre áll, amíg egyikük sincs otthon, a többi szoba a szokásos módon működik. Üres: csak ha senki sincs otthon.",
-          "surface_temperature": "A leghidegebb fal vagy ablak hőmérséklete (páralecsapódás veszélye). Üres: a belső és külső hőmérsékletből becsülve."
+          "surface_temperature": "A leghidegebb fal vagy ablak hőmérséklete (páralecsapódás veszélye). Üres: a belső és külső hőmérsékletből becsülve.",
+          "facing": "Az az oldal, amerre a fő ablakok néznek: a Klíma lap ekkor mutatja a helyiségbe jutó napot és a hőt, amit hoz. Üresen: a redőnyeinek homlokzatai."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lámpák",
           "type": "Típus",
           "persons": "Személyek",
-          "area": "Terület"
+          "area": "Terület",
+          "facing": "Fő homlokzat"
         },
         "description": "A helyiség érzékelői és eszközei. Hagyja üresen, ami nincs benne.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Szabályozható fényerejű lámpák: fényerejük a napszakot követi, amíg be vannak kapcsolva (adaptív világítás).",
           "type": "A lakótér a szokásos küszöböket használja; a melléképület (pince, garázs, műhely…) a sajátjait — csak fagy és penész.",
           "persons": "Kié a szoba: a fűtése a távolléti hőmérsékletre áll, amíg egyikük sincs otthon, a többi szoba a szokásos módon működik. Üres: csak ha senki sincs otthon.",
-          "surface_temperature": "A leghidegebb fal vagy ablak hőmérséklete (páralecsapódás veszélye). Üres: a belső és külső hőmérsékletből becsülve."
+          "surface_temperature": "A leghidegebb fal vagy ablak hőmérséklete (páralecsapódás veszélye). Üres: a belső és külső hőmérsékletből becsülve.",
+          "facing": "Az az oldal, amerre a fő ablakok néznek: a Klíma lap ekkor mutatja a helyiségbe jutó napot és a hőt, amit hoz. Üresen: a redőnyeinek homlokzatai."
         }
       },
       "outdoor": {

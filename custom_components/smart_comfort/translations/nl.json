@@ -77,7 +77,9 @@
           "tariff_expensive": "Dure standen",
           "tariff_reduce": "Dure uren: verwarming",
           "tariff_cool_offset": "Dure uren: koeling",
-          "precool_margin": "Voorkoelen"
+          "precool_margin": "Voorkoelen",
+          "water_heater": "Boiler",
+          "house": "Huis op het tabblad Klimaat"
         },
         "data_description": {
           "notify": "Waar de waarschuwingen naartoe gaan (notify.mobile_app_…, een meldingsgroep…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Zijn standen die duur betekenen, bijv. hp, rouge.",
           "tariff_reduce": "Tijdens de dure uren liggen de comfort- en eco-setpoints van de verwarming zoveel lager.",
           "tariff_cool_offset": "Tijdens de dure uren beginnen de airco's zoveel later met koelen.",
-          "precool_margin": "Op een warme dag beginnen de airco's zoveel eerder met koelen, vóór de middagpiek."
+          "precool_margin": "Op een warme dag beginnen de airco's zoveel eerder met koelen, vóór de middagpiek.",
+          "water_heater": "Getoond op het tabblad Klimaat: de temperatuur en de toestand. Smart Comfort stuurt hem nooit aan.",
+          "house": "Hoe het tabblad Klimaat het huis tekent."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Ontvochtigers",
           "lights": "Lampen",
           "type": "Type",
-          "persons": "Personen"
+          "persons": "Personen",
+          "facing": "Hoofdgevel"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Dimbare lampen: hun helderheid volgt het moment van de dag zolang ze aan zijn (adaptieve verlichting).",
           "type": "Een leefruimte gebruikt de standaarddrempels; een bijruimte (kelder, garage, werkplaats…) gebruikt eigen drempels — alleen vorst en schimmel.",
           "persons": "Van wie de kamer is: de verwarming gaat naar de afwezig-instelling zolang niemand van hen thuis is, de andere kamers zoals gewoonlijk. Leeg: alleen als er helemaal niemand thuis is.",
-          "surface_temperature": "Temperatuur van de koudste wand of het koudste raam (condensatierisico). Leeg: geschat uit de binnen- en buitentemperatuur."
+          "surface_temperature": "Temperatuur van de koudste wand of het koudste raam (condensatierisico). Leeg: geschat uit de binnen- en buitentemperatuur.",
+          "facing": "De kant waarop de belangrijkste ramen uitkijken: het tabblad Klimaat toont dan de zon in deze ruimte en de warmte die ze brengt. Leeg: de gevels van de rolluiken."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lampen",
           "type": "Type",
           "persons": "Personen",
-          "area": "Ruimte"
+          "area": "Ruimte",
+          "facing": "Hoofdgevel"
         },
         "description": "Sensoren en apparaten van de kamer. Laat leeg wat er niet is.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Dimbare lampen: hun helderheid volgt het moment van de dag zolang ze aan zijn (adaptieve verlichting).",
           "type": "Een leefruimte gebruikt de standaarddrempels; een bijruimte (kelder, garage, werkplaats…) gebruikt eigen drempels — alleen vorst en schimmel.",
           "persons": "Van wie de kamer is: de verwarming gaat naar de afwezig-instelling zolang niemand van hen thuis is, de andere kamers zoals gewoonlijk. Leeg: alleen als er helemaal niemand thuis is.",
-          "surface_temperature": "Temperatuur van de koudste wand of het koudste raam (condensatierisico). Leeg: geschat uit de binnen- en buitentemperatuur."
+          "surface_temperature": "Temperatuur van de koudste wand of het koudste raam (condensatierisico). Leeg: geschat uit de binnen- en buitentemperatuur.",
+          "facing": "De kant waarop de belangrijkste ramen uitkijken: het tabblad Klimaat toont dan de zon in deze ruimte en de warmte die ze brengt. Leeg: de gevels van de rolluiken."
         }
       },
       "outdoor": {

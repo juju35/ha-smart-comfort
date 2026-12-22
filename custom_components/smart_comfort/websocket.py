@@ -45,6 +45,7 @@ GENERAL_DEFAULTS = {
     k.CONF_TAG: k.DEFAULT_TAG,
     k.CONF_HIDE_HEADER: "off",
     k.CONF_PHONE_HEADER: "normal",
+    k.CONF_HOUSE: k.HOUSES[0],
 }
 
 

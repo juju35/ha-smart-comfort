@@ -222,6 +222,7 @@ from .const import (
     CONF_VACATION,
     CONF_WAIT_COVERS,
     CONF_WARMTH,
+    CONF_WATER_HEATER,
     CONF_WIND,
     CONF_WINTER,
     DEFAULT_ALERTS,
@@ -770,6 +771,8 @@ class Room:
     heating: tuple[HeatingDevice, ...] = ()
     covers: tuple[CoverDevice, ...] = ()
     surface_temperature: str | None = None
+    # Azimuth range of the facade its windows are on (`facing`); None: its covers' (see `sunlit`).
+    azimuth: tuple[float, float] | None = None
     alerts: dict[str, AlertSettings] = field(default_factory=dict)
     lights: tuple[LightDevice, ...] = ()
     naps: tuple[Nap, ...] = ()
@@ -786,6 +789,20 @@ class Room:
     def is_annex(self) -> bool:
         """An annex (cellar, garage, workshop…): kept out of the home's comfort score."""
         return self.type == ROOM_TYPE_ANNEX
+
+    @property
+    def facades(self) -> tuple[tuple[float, float], ...]:
+        """The azimuth ranges the sun shines in from: its own facade, else those of its covers."""
+        if self.azimuth is not None:
+            return (self.azimuth,)
+        return tuple(dict.fromkeys(c.azimuth for c in self.covers if c.azimuth is not None))
+
+    def sunlit(self, elevation: float | None, azimuth: float | None) -> bool:
+        """The sun is up and on one of its facades."""
+        if elevation is None or azimuth is None or elevation <= 0:
+            return False
+        azimuth %= 360
+        return any(a <= azimuth <= b if a <= b else azimuth >= a or azimuth <= b for a, b in self.facades)
 
     def napping(self, local: datetime) -> bool:
         return bool(self.naps_on) or any(nap.active(local) for nap in self.naps)
@@ -904,6 +921,8 @@ class Settings:
     # Guests: an entity on (boolean, calendar…) means guests, whoever else is away (#195).
     guests: str | None = None
     guest_margin: float = DEFAULT_GUEST_MARGIN
+    # The water heater shown in the Climate tab (or its tank's temperature sensor): never driven.
+    water_heater: str | None = None
     # Morning briefing (time None: off), its weather entity and the day types' cutoffs.
     briefing_time: time | None = None
     briefing_detail: str = DEFAULT_BRIEFING_DETAIL
@@ -1232,6 +1251,7 @@ def _room(
         heating=tuple(heating),
         covers=tuple(covers),
         surface_temperature=raw.get(CONF_SURFACE_TEMPERATURE) or None,
+        azimuth=cover_azimuth(raw.get(CONF_FACING), None),
         lights=_lights(raw, lighting),
         naps=tuple(
             Nap(
@@ -1403,6 +1423,7 @@ def build_settings(options: dict[str, Any], today: date | None = None) -> Settin
         household_rooms=int(options.get(CONF_HOUSEHOLD_ROOMS, DEFAULT_HOUSEHOLD_ROOMS)),
         vacation=options.get(CONF_VACATION) or None,
         guests=options.get(CONF_GUESTS) or None,
+        water_heater=options.get(CONF_WATER_HEATER) or None,
         guest_margin=float(options.get(CONF_GUEST_MARGIN, DEFAULT_GUEST_MARGIN)),
         briefing_time=parse_time(options.get(CONF_BRIEFING_TIME)),
         briefing_detail=str(options.get(CONF_BRIEFING_DETAIL) or DEFAULT_BRIEFING_DETAIL),

@@ -1,6 +1,6 @@
 ---
 title: YAML
-order: 8
+order: 9
 icon: mdiCodeBraces
 subtitle: Keep the configuration in smart_comfort.yaml, in sync with the panel.
 ---

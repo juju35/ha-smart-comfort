@@ -332,6 +332,8 @@ ROOM = vol.Schema(
         # Shutters, blinds, curtains and awnings, closed (deployed) for solar protection.
         vol.Optional(k.CONF_COVERS): _devices("cover", COVER),
         vol.Optional(k.CONF_SURFACE_TEMPERATURE): vol.Any(None, cv.entity_id),
+        # The facade its windows are on, for the sun's part of its warmth (else its covers').
+        vol.Optional(k.CONF_FACING): vol.Any(None, vol.In(k.FACINGS)),
         vol.Optional(k.CONF_LIGHTS): _devices("light", LIGHT),
         vol.Optional(k.CONF_LIGHTING): vol.Schema(LIGHTING_LEVELS),
         vol.Optional(k.CONF_NAPS): vol.All(cv.ensure_list, [NAP]),
@@ -415,6 +417,9 @@ OPTIONS = vol.Schema(
         vol.Optional(k.CONF_TAG): cv.string,
         vol.Optional(k.CONF_HIDE_HEADER): vol.In(k.HIDE_HEADER_MODES),
         vol.Optional(k.CONF_PHONE_HEADER): vol.In(k.PHONE_HEADERS),
+        vol.Optional(k.CONF_HOUSE): vol.In(k.HOUSES),
+        # Shown in the Climate tab, never driven: a water heater, or the temperature sensor of its tank.
+        vol.Optional(k.CONF_WATER_HEATER): vol.Any(None, cv.entity_domain(["water_heater", "sensor"])),
         vol.Optional(k.CONF_FILE_WATCH): cv.boolean,
         vol.Optional(k.CONF_FILE_WRITE): cv.boolean,
         vol.Optional(k.CONF_ALERTS): ALERTS,

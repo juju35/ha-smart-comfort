@@ -50,5 +50,5 @@ export const SMART_COMFORT_PHONE_CSS = `
   :host([ph-tall]) .topbar .shbanner { height: calc(118px + var(--ph-t,0px)); }
   :host([ph-tall]) .topbar .shhead { bottom: 48px; }
   :host([ph-tall]) .hacts { top: calc(var(--ph-t,0px) + 18px); }
-  :host([ph-tall]) .topbar .shscene { display: block; right: var(--ph-r,0px); width: 261px; height: 58px; }
+  :host([ph-tall]) .topbar .shscene { display: block; right: auto; left: calc(var(--ph-l,0px) - 45px); width: 488px; height: 50px; }
 `;

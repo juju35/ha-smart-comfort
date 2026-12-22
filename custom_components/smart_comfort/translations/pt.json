@@ -77,7 +77,9 @@
           "tariff_expensive": "Estados caros",
           "tariff_reduce": "Horas caras: aquecimento",
           "tariff_cool_offset": "Horas caras: arrefecimento",
-          "precool_margin": "Pré-arrefecimento"
+          "precool_margin": "Pré-arrefecimento",
+          "water_heater": "Termoacumulador",
+          "house": "Casa do separador Clima"
         },
         "data_description": {
           "notify": "Para onde vão os alertas (notify.mobile_app_…, um grupo de notificação…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Os seus estados que significam caro, p. ex. hp, rouge.",
           "tariff_reduce": "Nas horas caras, as temperaturas conforto e eco dos aquecedores baixam nesta medida.",
           "tariff_cool_offset": "Nas horas caras, os ares condicionados começam a arrefecer mais tarde nesta medida.",
-          "precool_margin": "Num dia quente, os ares condicionados começam a arrefecer mais cedo nesta medida, antes do pico da tarde."
+          "precool_margin": "Num dia quente, os ares condicionados começam a arrefecer mais cedo nesta medida, antes do pico da tarde.",
+          "water_heater": "Mostrado no separador Clima: a temperatura e o estado. O Smart Comfort nunca o controla.",
+          "house": "Como o separador Clima desenha a casa."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Desumidificadores",
           "lights": "Luzes",
           "type": "Tipo",
-          "persons": "Pessoas"
+          "persons": "Pessoas",
+          "facing": "Fachada principal"
         },
         "description": "Sensores e dispositivos da divisão. Deixe vazio o que ela não tem.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Luzes reguláveis: o seu brilho segue o momento do dia enquanto estão ligadas (iluminação adaptativa).",
           "type": "Uma divisão habitável usa os limites padrão; um anexo (adega, garagem, oficina…) usa os seus — apenas geada e bolor.",
           "persons": "De quem é a divisão: o aquecimento passa para a temperatura de ausência enquanto nenhuma delas estiver em casa, as outras divisões como habitualmente. Vazio: só quando não está ninguém em casa.",
-          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interior e exterior."
+          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interior e exterior.",
+          "facing": "O lado para onde dão as janelas principais: o separador Clima mostra então o sol que a divisão recebe e o calor que traz. Vazio: as fachadas dos seus estores."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Luzes",
           "type": "Tipo",
           "persons": "Pessoas",
-          "area": "Área"
+          "area": "Área",
+          "facing": "Fachada principal"
         },
         "description": "Sensores e dispositivos da divisão. Deixe vazio o que ela não tem.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Luzes reguláveis: o seu brilho segue o momento do dia enquanto estão ligadas (iluminação adaptativa).",
           "type": "Uma divisão habitável usa os limites padrão; um anexo (adega, garagem, oficina…) usa os seus — apenas geada e bolor.",
           "persons": "De quem é a divisão: o aquecimento passa para a temperatura de ausência enquanto nenhuma delas estiver em casa, as outras divisões como habitualmente. Vazio: só quando não está ninguém em casa.",
-          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interior e exterior."
+          "surface_temperature": "Temperatura da parede ou janela mais fria (risco de condensação). Vazio: estimada a partir das temperaturas interior e exterior.",
+          "facing": "O lado para onde dão as janelas principais: o separador Clima mostra então o sol que a divisão recebe e o calor que traz. Vazio: as fachadas dos seus estores."
         }
       },
       "outdoor": {

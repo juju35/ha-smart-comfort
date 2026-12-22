@@ -251,6 +251,7 @@ def _general_schema(hass: HomeAssistant, o: dict[str, Any], first: bool = False)
             _opt(k.CONF_PRESENCE, _as_list(o.get(k.CONF_PRESENCE))): _pick(PRESENCE, multiple=True),
             _opt(k.CONF_VACATION, o.get(k.CONF_VACATION)): _entity(VACATION),
             _opt(k.CONF_GUESTS, o.get(k.CONF_GUESTS)): _entity(VACATION),
+            _opt(k.CONF_WATER_HEATER, o.get(k.CONF_WATER_HEATER)): _entity(["water_heater", "sensor"]),
             vol.Required(k.CONF_GUEST_MARGIN, default=o.get(k.CONF_GUEST_MARGIN, k.DEFAULT_GUEST_MARGIN)): _number(
                 "°C", 0.5, 0, 5
             ),
@@ -610,7 +611,14 @@ class SmartComfortOptionsFlow(OptionsFlow):
         if user_input is not None:
             keep = {
                 key: copy.deepcopy(self.options[key])
-                for key in (k.CONF_ALERTS, k.CONF_CONTROL, k.CONF_ROOMS, k.CONF_HIDE_HEADER, k.CONF_PHONE_HEADER)
+                for key in (
+                    k.CONF_ALERTS,
+                    k.CONF_CONTROL,
+                    k.CONF_ROOMS,
+                    k.CONF_HIDE_HEADER,
+                    k.CONF_PHONE_HEADER,
+                    k.CONF_HOUSE,
+                )
                 if key in self.options
             }
             if (result := self._save({**_clean(user_input), **keep})) is not None:

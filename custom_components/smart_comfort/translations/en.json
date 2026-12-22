@@ -77,7 +77,9 @@
           "tariff_expensive": "Expensive states",
           "tariff_reduce": "Expensive hours: heating",
           "tariff_cool_offset": "Expensive hours: cooling",
-          "precool_margin": "Pre-cooling"
+          "precool_margin": "Pre-cooling",
+          "water_heater": "Water heater",
+          "house": "House in the Climate tab"
         },
         "data_description": {
           "notify": "Where the alerts go (notify.mobile_app_…, a notify group…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Its states that mean expensive, e.g. hp, rouge.",
           "tariff_reduce": "During the expensive hours, the heaters' comfort and eco setpoints are this much lower.",
           "tariff_cool_offset": "During the expensive hours, the air conditioners start cooling this much later.",
-          "precool_margin": "On a hot day, the air conditioners start cooling this much sooner, before the afternoon peak."
+          "precool_margin": "On a hot day, the air conditioners start cooling this much sooner, before the afternoon peak.",
+          "water_heater": "Shown in the Climate tab: its temperature and state. Smart Comfort never drives it.",
+          "house": "How the Climate tab draws the house."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Dehumidifiers",
           "lights": "Lights",
           "type": "Type",
-          "persons": "Persons"
+          "persons": "Persons",
+          "facing": "Main facade"
         },
         "description": "Sensors and devices of the room. Leave empty what it doesn't have.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Dimmable lights: their brightness follows the time of day while they are on (adaptive lighting).",
           "type": "Living space uses the standard alert defaults; an annex (cellar, garage, workshop…) uses its own — frost and mould only.",
           "persons": "Whose room it is: its heating goes to its away setpoint while none of them is home, the other rooms as usual. Empty: only while nobody at all is home.",
-          "surface_temperature": "Temperature of the coldest wall or window (condensation risk). Empty: estimated from the indoor and outdoor temperatures."
+          "surface_temperature": "Temperature of the coldest wall or window (condensation risk). Empty: estimated from the indoor and outdoor temperatures.",
+          "facing": "The side its main windows face: the Climate tab then shows the sun this room gets and the heat it brings. Empty: its covers' facades."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lights",
           "type": "Type",
           "persons": "Persons",
-          "area": "Area"
+          "area": "Area",
+          "facing": "Main facade"
         },
         "description": "Sensors and devices of the room. Leave empty what it doesn't have.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Dimmable lights: their brightness follows the time of day while they are on (adaptive lighting).",
           "type": "Living space uses the standard alert defaults; an annex (cellar, garage, workshop…) uses its own — frost and mould only.",
           "persons": "Whose room it is: its heating goes to its away setpoint while none of them is home, the other rooms as usual. Empty: only while nobody at all is home.",
-          "surface_temperature": "Temperature of the coldest wall or window (condensation risk). Empty: estimated from the indoor and outdoor temperatures."
+          "surface_temperature": "Temperature of the coldest wall or window (condensation risk). Empty: estimated from the indoor and outdoor temperatures.",
+          "facing": "The side its main windows face: the Climate tab then shows the sun this room gets and the heat it brings. Empty: its covers' facades."
         }
       },
       "outdoor": {

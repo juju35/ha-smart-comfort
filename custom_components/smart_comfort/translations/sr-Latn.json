@@ -77,7 +77,9 @@
           "tariff_expensive": "Skupa stanja",
           "tariff_reduce": "Skupi sati: grejanje",
           "tariff_cool_offset": "Skupi sati: hlađenje",
-          "precool_margin": "Prethodno hlađenje"
+          "precool_margin": "Prethodno hlađenje",
+          "water_heater": "Bojler",
+          "house": "Kuća na kartici Klima"
         },
         "data_description": {
           "notify": "Gde se šalju obaveštenja (notify.mobile_app_…, grupa za obaveštenja…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Njegova stanja koja znače skupo, npr. hp, rouge.",
           "tariff_reduce": "Tokom skupih sati zadate vrednosti komfor i eko grejalica su toliko niže.",
           "tariff_cool_offset": "Tokom skupih sati klima uređaji počinju da hlade toliko kasnije.",
-          "precool_margin": "Toplog dana klima uređaji počinju da hlade toliko ranije, pre popodnevnog vrhunca."
+          "precool_margin": "Toplog dana klima uređaji počinju da hlade toliko ranije, pre popodnevnog vrhunca.",
+          "water_heater": "Prikazan na kartici Klima: temperatura i stanje. Smart Comfort njime nikada ne upravlja.",
+          "house": "Kako kartica Klima crta kuću."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Odvlaživači",
           "lights": "Svetla",
           "type": "Tip",
-          "persons": "Osobe"
+          "persons": "Osobe",
+          "facing": "Glavna fasada"
         },
         "description": "Senzori i uređaji u sobi. Ostavite prazno ono što soba nema.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Svetla sa podesivom jačinom: njihova jačina prati doba dana dok su uključena (prilagodljivo osvetljenje).",
           "type": "Stambeni prostor koristi standardne pragove upozorenja; pomoćna prostorija (podrum, garaža, radionica…) koristi svoje — samo mraz i buđ.",
           "persons": "Čija je soba: njeno grejanje prelazi na temperaturu odsustva dok niko od njih nije kod kuće, ostale sobe kao i obično. Prazno: samo kad nema nikoga kod kuće.",
-          "surface_temperature": "Temperatura najhladnijeg zida ili prozora (rizik od kondenzacije). Prazno: procenjena iz unutrašnje i spoljne temperature."
+          "surface_temperature": "Temperatura najhladnijeg zida ili prozora (rizik od kondenzacije). Prazno: procenjena iz unutrašnje i spoljne temperature.",
+          "facing": "Strana na koju gledaju glavni prozori: kartica Klima tada prikazuje sunce u prostoriji i toplotu koju donosi. Prazno: fasade njenih roletni."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Svetla",
           "type": "Tip",
           "persons": "Osobe",
-          "area": "Područje"
+          "area": "Područje",
+          "facing": "Glavna fasada"
         },
         "description": "Senzori i uređaji u sobi. Ostavite prazno ono što soba nema.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Svetla sa podesivom jačinom: njihova jačina prati doba dana dok su uključena (prilagodljivo osvetljenje).",
           "type": "Stambeni prostor koristi standardne pragove upozorenja; pomoćna prostorija (podrum, garaža, radionica…) koristi svoje — samo mraz i buđ.",
           "persons": "Čija je soba: njeno grejanje prelazi na temperaturu odsustva dok niko od njih nije kod kuće, ostale sobe kao i obično. Prazno: samo kad nema nikoga kod kuće.",
-          "surface_temperature": "Temperatura najhladnijeg zida ili prozora (rizik od kondenzacije). Prazno: procenjena iz unutrašnje i spoljne temperature."
+          "surface_temperature": "Temperatura najhladnijeg zida ili prozora (rizik od kondenzacije). Prazno: procenjena iz unutrašnje i spoljne temperature.",
+          "facing": "Strana na koju gledaju glavni prozori: kartica Klima tada prikazuje sunce u prostoriji i toplotu koju donosi. Prazno: fasade njenih roletni."
         }
       },
       "outdoor": {

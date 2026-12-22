@@ -77,7 +77,9 @@
           "tariff_expensive": "Drahé stavy",
           "tariff_reduce": "Drahé hodiny: kúrenie",
           "tariff_cool_offset": "Drahé hodiny: chladenie",
-          "precool_margin": "Predchladenie"
+          "precool_margin": "Predchladenie",
+          "water_heater": "Ohrievač vody",
+          "house": "Dom na karte Klíma"
         },
         "data_description": {
           "notify": "Kam idú upozornenia (notify.mobile_app_…, skupina notify…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Jeho stavy, ktoré znamenajú drahé, napr. hp, rouge.",
           "tariff_reduce": "Počas drahých hodín sú požadované teploty komfort a eko radiátorov o toľko nižšie.",
           "tariff_cool_offset": "Počas drahých hodín začnú klimatizácie chladiť o toľko neskôr.",
-          "precool_margin": "V teplý deň začnú klimatizácie chladiť o toľko skôr, pred popoludňajšou špičkou."
+          "precool_margin": "V teplý deň začnú klimatizácie chladiť o toľko skôr, pred popoludňajšou špičkou.",
+          "water_heater": "Zobrazený na karte Klíma: teplota a stav. Smart Comfort ho nikdy neovláda.",
+          "house": "Ako karta Klíma kreslí dom."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Odvlhčovače",
           "lights": "Svetlá",
           "type": "Typ",
-          "persons": "Osoby"
+          "persons": "Osoby",
+          "facing": "Hlavná fasáda"
         },
         "description": "Senzory a zariadenia miestnosti. Nechajte prázdne, čo nemá.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Stmievateľné svetlá: ich jas sleduje dennú dobu, kým svietia (adaptívne osvetlenie).",
           "type": "Obytný priestor používa štandardné prahy; vedľajší priestor (pivnica, garáž, dielňa…) používa vlastné — len mráz a pleseň.",
           "persons": "Koho je izba: jej kúrenie prejde na teplotu neprítomnosti, kým nikto z nich nie je doma, ostatné izby ako zvyčajne. Prázdne: len keď nie je doma nikto.",
-          "surface_temperature": "Teplota najchladnejšej steny alebo okna (riziko kondenzácie). Prázdne: odhadnutá z vnútornej a vonkajšej teploty."
+          "surface_temperature": "Teplota najchladnejšej steny alebo okna (riziko kondenzácie). Prázdne: odhadnutá z vnútornej a vonkajšej teploty.",
+          "facing": "Strana, na ktorú smerujú hlavné okná: karta Klíma potom ukáže slnko v miestnosti a teplo, ktoré prináša. Prázdne: fasády jej roliet."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Svetlá",
           "type": "Typ",
           "persons": "Osoby",
-          "area": "Oblasť"
+          "area": "Oblasť",
+          "facing": "Hlavná fasáda"
         },
         "description": "Senzory a zariadenia miestnosti. Nechajte prázdne, čo nemá.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Stmievateľné svetlá: ich jas sleduje dennú dobu, kým svietia (adaptívne osvetlenie).",
           "type": "Obytný priestor používa štandardné prahy; vedľajší priestor (pivnica, garáž, dielňa…) používa vlastné — len mráz a pleseň.",
           "persons": "Koho je izba: jej kúrenie prejde na teplotu neprítomnosti, kým nikto z nich nie je doma, ostatné izby ako zvyčajne. Prázdne: len keď nie je doma nikto.",
-          "surface_temperature": "Teplota najchladnejšej steny alebo okna (riziko kondenzácie). Prázdne: odhadnutá z vnútornej a vonkajšej teploty."
+          "surface_temperature": "Teplota najchladnejšej steny alebo okna (riziko kondenzácie). Prázdne: odhadnutá z vnútornej a vonkajšej teploty.",
+          "facing": "Strana, na ktorú smerujú hlavné okná: karta Klíma potom ukáže slnko v miestnosti a teplo, ktoré prináša. Prázdne: fasády jej roliet."
         }
       },
       "outdoor": {

@@ -88,6 +88,7 @@ from .moisture import absolute_humidity, dew_point, surface_temperature
 from .schema import OPTIONS
 from .suggestions import DISMISS_DAYS, apply, suggest
 from .suggestions import WINDOW_DAYS as SUGGEST_DAYS
+from .thermal import Thermal, ThermalReading
 from .websocket import check_rooms
 
 _LOGGER = logging.getLogger(__name__)
@@ -322,6 +323,8 @@ class SmartComfort:
         self.states: dict[str, dict[str, DeviceState]] = {}
         # The rooms calling for heat at the last evaluation (their names), for the heat demand sensor and the panel.
         self.heat_demand: list[str] = []
+        # How each room holds its warmth and what the sun brings it (the Climate tab).
+        self.thermal = Thermal()
         self._outdoor_cache: tuple[datetime, Any] | None = None
         # The options the settings were built from: the entities they name, checked for the repairs.
         self.options: dict[str, Any] = {}
@@ -354,6 +357,8 @@ class SmartComfort:
         data = self.hass.data.get(DOMAIN, {}).pop("state", None) or await self.store.async_load() or {}
         self.engine.restore(data.get("engine") or {})
         self.controller.restore(data.get("control") or {})
+        self.thermal.restore(data.get("thermal") or {})
+        self.thermal.keep(room.id for room in self.settings.rooms)
         self.lights.restore(data.get("lighting") or {})
         self.displays.restore(data.get("displays") or {})
         self.activity.restore(data.get("activity"))
@@ -428,7 +433,7 @@ class SmartComfort:
             | set(s.outdoor_air)
             | set(s.outdoor_humidity)
         )
-        sensors.update(s.presence, *(r.persons for r in s.rooms), filter(None, (s.vacation, s.guests)))
+        sensors.update(s.presence, *(r.persons for r in s.rooms), filter(None, (s.vacation, s.guests, s.water_heater)))
         devices = {e for r in s.rooms for e in r.devices} | {light.entity_id for r in s.rooms for light in r.lights}
         if s.central is not None:
             devices.add(s.central.entity_id)
@@ -485,6 +490,7 @@ class SmartComfort:
         return {
             "engine": self.engine.as_dict(),
             "control": self.controller.as_dict(),
+            "thermal": self.thermal.as_dict(),
             "lighting": self.lights.as_dict(),
             "displays": self.displays.as_dict(),
             "activity": self.activity.as_dict(),
@@ -1417,6 +1423,7 @@ class SmartComfort:
                 for room in self.settings.rooms
                 if room.heating and self.controller.heat_demand(room, contexts[room.id], states_by_room[room.id])
             ]
+            self._track_thermal(now, contexts, states_by_room)
             if self.control_enabled and self.families.get("heating", True):
                 commands += self.controller.central(now, bool(self.heat_demand), self.central_state(), self.heat_demand)
             self._check_health(now)
@@ -1439,6 +1446,61 @@ class SmartComfort:
             await self._deliver(result, now)
         if not self._stopped:
             self._update_listeners()
+
+    def _track_thermal(
+        self,
+        now: datetime,
+        contexts: dict[str, RoomContext],
+        states_by_room: dict[str, dict[str, DeviceState]],
+    ) -> None:
+        """One more reading of each room for its heat loss and its solar gain (thermal.py)."""
+        elevation, azimuth = self.sun_elevation(), self.sun_azimuth()
+        today = dt_util.as_local(now).date()
+        for room in self.settings.rooms:
+            ctx, states = contexts[room.id], states_by_room[room.id]
+            reading = ThermalReading(
+                temperature=ctx.temperature,
+                outdoor=ctx.outdoor,
+                active=self._conditioned(room, states, ctx.heating_season),
+                closed=not ctx.has_openings or ctx.any_open is False,
+                sun_up=None if elevation is None else elevation > 0,
+                sunlit=room.sunlit(elevation, azimuth),
+            )
+            self.thermal.track(room.id, reading, now, today)
+
+    def _conditioned(self, room: Room, states: dict[str, DeviceState], heating_season: bool) -> bool | None:
+        """A heater or an air conditioner of the room is at work; None without one in the heating season (a radiator
+        Smart Comfort does not know may heat) or while one is unavailable."""
+        units = [states.get(d.entity_id) for d in (*room.heating, *room.climate)]
+        if not units:
+            return None if heating_season else False
+        if any(unit is None or not unit.available for unit in units):
+            return None
+        if room.name in self.heat_demand:
+            return True
+        return any(
+            (state := states[ac.entity_id]).on
+            and (state.hvac_action not in ("idle", "off") if state.hvac_action is not None else True)
+            for ac in room.climate
+        )
+
+    def water_heater(self) -> dict[str, Any] | None:
+        """The water heater shown in the Climate tab: its temperature and target (°C), off or away; None without one."""
+        if (entity_id := self.settings.water_heater) is None:
+            return None
+        out: dict[str, Any] = {"entity_id": entity_id, "temperature": None, "target": None, "state": "unavailable"}
+        state = self.hass.states.get(entity_id)
+        if state is None or state.state in BAD_STATES:
+            return out
+        if state.domain == "sensor":
+            return {**out, "temperature": _temperature(state), "state": "on"}
+        away = str(state.attributes.get("away_mode") or "").lower() == "on"
+        return {
+            **out,
+            "temperature": self._to_celsius(_number(state.attributes.get("current_temperature"))),
+            "target": self._to_celsius(_number(state.attributes.get("temperature"))),
+            "state": "off" if state.state == "off" else "away" if away else "on",
+        }
 
     def _track_open(self, readings: dict[str, RoomReading], contexts: dict[str, RoomContext]) -> None:
         """Since when each room has an opening open: kept while it stays open, across restarts too."""

@@ -502,6 +502,7 @@ AREAS = {
     "bedroom": "Bedroom",
     "bathroom": "Bathroom",
     "office": "Office",
+    "kitchen": "Kitchen",
     "entrance": "Entrance",
     "garden": "Garden",
 }
@@ -551,6 +552,7 @@ ROOMS = {
     },
     "Bathroom": {"humidity": "sensor.bathroom_humidity", "dehumidifiers": ["humidifier.bathroom_dehumidifier"]},
     "Office": {"temperature": "sensor.office_temperature", "heating": ["climate.office_radiator"]},
+    "Kitchen": {"temperature": "sensor.kitchen_temperature", "facing": "east"},
     "Entrance": {
         "lights": ["light.entrance"],
     },
@@ -564,7 +566,7 @@ GARDEN = {
 
 
 def rooms(order):
-    return [{"name": name, **ROOMS[name]} for name in order]
+    return [{"name": name, "area": name.lower().replace(" ", "_"), **ROOMS[name]} for name in order]
 
 
 # Saved: the rooms in the order the user set. Discovered: the areas in alphabetical order.
@@ -575,6 +577,11 @@ SAVED = {
     "quiet_end": "08:00:00",
     "control": {"display_off": "20:00:00", "display_on": "10:00:00"},
     "tariff": "sensor.electricity_tariff",
+}
+CLIMATE_SAVED = {
+    **SAVED,
+    "rooms": rooms(["Living Room", "Kitchen", "Bedroom", "Office", "Bathroom", "Entrance"]),
+    "water_heater": "water_heater.tank",
 }
 DISCOVERED = {"rooms": rooms(["Bathroom", "Bedroom", "Living Room", "Office"]), "outdoors": [GARDEN]}
 REPORT = {
@@ -819,6 +826,142 @@ START_STATUS = {
 }
 
 
+def climate_room(name, kind="living_space", **values):
+    """A room of the Climate tab: heated, its margin above the dew point, how it keeps its heat, the sun it gets."""
+    fields = {
+        "heated": True,
+        "heating_now": False,
+        "setpoint": None,
+        "dew_point": None,
+        "dew_margin": None,
+        "surface": None,
+        "surface_measured": False,
+        "loss": None,
+        "loss_now": None,
+        "insulation": None,
+        "sun_known": False,
+        "sun_gain": None,
+        "sun_minutes": 0,
+        "sunlit": False,
+        "type": kind,
+    }
+    alerts = values.pop("alerts", [])
+    return room_status(name, alerts, None, values.pop("lights", None), **{**fields, **values})
+
+
+# A cold, sunny late morning: the Climate tab (a room warming up, one to air, one near condensation, one losing its heat).
+CLIMATE_STATUS = {
+    **STATUS,
+    "alerts": [alert("bathroom", "Bathroom", "condensation_risk", 1.2, severity="warning")],
+    "night": False,
+    "outdoor_temperature": 4.2,
+    "outdoor_noise": 48,
+    "outdoor_air": 2,
+    "holds": [],
+    "floods": {},
+    "suggestions": [],
+    "day": None,
+    "water_heater": {"entity_id": "water_heater.tank", "temperature": 54, "target": 55, "state": "on"},
+    "rooms": [
+        climate_room(
+            "Living Room",
+            temperature=20.6,
+            humidity=44,
+            co2=640,
+            setpoint=20.5,
+            dew_point=8.0,
+            surface=15.4,
+            dew_margin=7.4,
+            loss=0.017,
+            loss_now=0.28,
+            insulation="good",
+            sun_known=True,
+            sun_gain=1.4,
+            sun_minutes=95,
+            sunlit=True,
+            airing={"advice": "keep_closed", "reason": "cold"},
+        ),
+        climate_room(
+            "Kitchen",
+            temperature=19.8,
+            humidity=49,
+            co2=720,
+            setpoint=20,
+            dew_point=8.8,
+            surface=14.1,
+            dew_margin=5.3,
+            loss=0.03,
+            loss_now=0.47,
+            insulation="average",
+            sun_known=True,
+            sun_gain=0.6,
+            sun_minutes=50,
+            airing={"advice": "keep_closed", "reason": "cold"},
+        ),
+        climate_room(
+            "Bedroom",
+            "bedroom",
+            temperature=18.1,
+            humidity=56,
+            co2=1280,
+            setpoint=18,
+            dew_point=9.1,
+            surface=12.7,
+            dew_margin=3.6,
+            loss=0.019,
+            loss_now=0.26,
+            insulation="good",
+            sun_known=True,
+            airing={"advice": "open", "reason": "co2"},
+        ),
+        climate_room(
+            "Office",
+            temperature=17.4,
+            humidity=47,
+            co2=560,
+            setpoint=20,
+            heating_now=True,
+            eta={"mode": "heat", "target": 20, "minutes": 50, "rate": 3.1},
+            dew_point=5.9,
+            surface=9.8,
+            dew_margin=3.9,
+            loss=0.052,
+            loss_now=0.69,
+            insulation="poor",
+            airing={"advice": "keep_closed", "reason": "cold"},
+        ),
+        climate_room(
+            "Bathroom",
+            "bathroom",
+            temperature=21.2,
+            humidity=71,
+            setpoint=21,
+            dew_point=15.7,
+            surface=16.9,
+            surface_measured=True,
+            dew_margin=1.2,
+            insulation=None,
+            airing={"advice": "open", "reason": "dry"},
+            alerts=["condensation_risk"],
+        ),
+        climate_room(
+            "Entrance",
+            "annex",
+            is_annex=True,
+            heated=False,
+            temperature=16.8,
+            lights={"light.entrance": {"target": None}},
+        ),
+    ],
+}
+# The house of the Climate tab: the bedrooms and the bathroom upstairs, as set on Home Assistant's floors.
+FLOORS = {
+    "first": {"floor_id": "first", "name": "First floor", "level": 1},
+    "ground": {"floor_id": "ground", "name": "Ground floor", "level": 0},
+}
+AREA_FLOORS = {"bedroom": "first", "bathroom": "first", "office": "first"}
+
+
 def flatten(tree, prefix):
     out = {}
     for key, value in tree.items():
@@ -846,6 +989,7 @@ def config(options):
                 "critical_volume": const.DEFAULT_CRITICAL_VOLUME,
                 "tag": const.DEFAULT_TAG,
                 "hide_header": "off",
+                "house": "country",
                 "flood_guard_count": const.DEFAULT_FLOOD_COUNT,
                 "flood_guard_minutes": const.DEFAULT_FLOOD_MINUTES,
                 "household_min_rooms": const.DEFAULT_HOUSEHOLD_ROOMS,
@@ -950,7 +1094,11 @@ def mock(options, status):
     return {
         "states": states,
         "entities": entities,
-        "areas": {area_id: {"area_id": area_id, "name": name} for area_id, name in AREAS.items()},
+        "areas": {
+            area_id: {"area_id": area_id, "name": name, "floor_id": AREA_FLOORS.get(area_id, "ground")}
+            for area_id, name in AREAS.items()
+        },
+        "floors": FLOORS,
         "services": {"notify": {"mobile_app_phone": {}}},
         "language": "en",
         "config": config(options),
@@ -971,7 +1119,7 @@ MOUNT = """async ([data, tab, dark]) => {
     const el = document.createElement("smart-comfort-panel");
     const pretty = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     const hass = {
-        states: data.states, entities: data.entities, areas: data.areas, services: data.services,
+        states: data.states, entities: data.entities, areas: data.areas, floors: data.floors, services: data.services,
         language: data.language, locale: { language: data.language },
         // The tabs' illustrated headers draw their night picture in Home Assistant's dark mode
         themes: { darkMode: dark },
@@ -986,6 +1134,12 @@ MOUNT = """async ([data, tab, dark]) => {
                     ? { mode: "yaml", path: "/config/smart_comfort.yaml", text: data.yaml_text, hash: "0", includes: true }
                     : { mode: "storage", text: data.yaml_text, hash: "0", includes: false };
             if (msg.type === "smart_comfort/yaml/check") return { valid: true, errors: [], changes: [] };
+            // The Climate tab's curve: a night at 17 °C, warmed up in the morning, the sun of the day before
+            if (msg.type === "history/history_during_period") {
+                const from = Date.parse(msg.start_time) / 1000;
+                const at = [[0, 20.3], [2, 21.1], [4, 21.3], [6, 20.6], [10, 20.2], [12, 19.2], [15, 18.1], [18, 17.2], [19, 17.4], [20.5, 19.2], [22, 20.2], [24, 20.6]];
+                return Object.fromEntries(msg.entity_ids.map((id) => [id, at.map(([h, v]) => ({ s: String(v), lu: from + h * 3600 }))]));
+            }
             throw new Error(`unexpected ${msg.type}`);
         },
         connection: {
@@ -1055,6 +1209,16 @@ FILE = {
 
 SHOTS = [
     {"file": "panel-overview", "options": SAVED, "status": STATUS, "tab": "overview", "height": 900},
+    {"file": "panel-climate", "options": CLIMATE_SAVED, "status": CLIMATE_STATUS, "tab": "climate", "height": 1220},
+    {
+        "file": "phone-climate",
+        "options": CLIMATE_SAVED,
+        "status": CLIMATE_STATUS,
+        "tab": "climate",
+        "clicks": [(".clim-pick", "Condensation")],
+        "height": 700,
+        "width": 390,
+    },
     # On a phone, with the normal header and the tall one (Settings > Header on phones)
     {"file": "phone", "options": SAVED, "status": STATUS, "tab": "overview", "height": 520, "width": 390},
     {
@@ -1309,6 +1473,17 @@ def header_status(scene):
 
 # The animated header states, each with the length of one loop of all its animations (seconds).
 GIFS = [("hot", 12), ("cold", 3), ("cool", 12), ("warn", 2)]
+# The top bar of each tab (the overview's is in the states above): the file's name, the tab. Loops of 4 seconds.
+TAB_GIFS = {
+    "panel-tab-climate": "climate_tab",
+    "panel-tab-activity": "activity",
+    "panel-tab-rooms": "rooms",
+    "panel-tab-outdoors": "outdoors",
+    "panel-tab-alerts": "alerts",
+    "panel-tab-schedule": "schedule",
+    "panel-tab-yaml": "yaml_tab",
+    "panel-tab-settings": "settings",
+}
 GIF_FPS = 12
 SEEK = """(t) => new Promise((done) => {
     const roots = [document];
@@ -1362,10 +1537,10 @@ TOPBAR = """() => {
 }"""
 
 
-def render_panel_gif(browser, scene, seconds, theme):
+def render_panel_gif(browser, name, seconds, theme, status, tab="overview", options=SAVED):
     """The panel's top bar in one animated state, stepped frame by frame like the mini card's header (ffmpeg)."""
-    name = f"panel-header-{scene}" + ("-dark" if theme == "dark" else "")
-    context, page = open_panel(browser, name, theme, 300, SAVED, header_status(scene), "overview")
+    name += "-dark" if theme == "dark" else ""
+    context, page = open_panel(browser, name, theme, 300, options, status, tab)
     page.wait_for_timeout(200)
     clip = page.evaluate(TOPBAR)
     write_gif(page, clip, name, seconds)
@@ -1469,7 +1644,10 @@ def main():
         for scene, seconds in GIFS:
             for theme in THEMES:
                 render_gif(browser, scene, seconds, theme)
-                render_panel_gif(browser, scene, seconds, theme)
+                render_panel_gif(browser, f"panel-header-{scene}", seconds, theme, header_status(scene))
+        for name, tab in TAB_GIFS.items():
+            for theme in THEMES:
+                render_panel_gif(browser, name, 4, theme, CLIMATE_STATUS, tab, CLIMATE_SAVED)
         browser.close()
     remove_orphans()
 

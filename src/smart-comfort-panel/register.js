@@ -7,6 +7,7 @@ import { SmartComfortPanelSections } from "./form-sections.js";
 import { SmartComfortPanelActivity } from "./activity-tab.js";
 import { SmartComfortPanelYaml } from "./yaml.js";
 import { SmartComfortPanelOverview } from "./overview-tab.js";
+import { SmartComfortPanelClimate } from "./climate-tab.js";
 import { SmartComfortPanelRooms } from "./rooms-tab.js";
 import { SmartComfortPanelRoomDevices } from "./room-devices.js";
 import { SmartComfortPanelOutdoors } from "./outdoors-tab.js";
@@ -19,6 +20,7 @@ for (const part of [
   SmartComfortPanelActivity,
   SmartComfortPanelYaml,
   SmartComfortPanelOverview,
+  SmartComfortPanelClimate,
   SmartComfortPanelRooms,
   SmartComfortPanelRoomDevices,
   SmartComfortPanelOutdoors,

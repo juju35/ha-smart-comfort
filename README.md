@@ -56,6 +56,7 @@ A device changed by hand is left alone for an hour, and a problem a device is al
 - **Simulation mode**: try a configuration safely — everything is decided, nothing is sent, the Activity tab shows what would have been done
 - **Learned suggestions**: an alert you always ignore, a device you keep changing by hand — the Overview suggests the setting that fits, applied in one click (the mini card shows it too)
 - **Airing advice** per room: open, keep open, close or keep closed, from CO₂, humidity and the indoor and outdoor temperatures, with how fast an open window airs the room
+- **Room climate**: your home cut open, each room with its heating, airing, condensation margin, insulation (learnt on cold nights) and solar gain, and the water heater
 - **Repairs**: an entity of the configuration that no longer exists (removed in one click), a sensor that has gone quiet (its frozen value left out), a device that doesn't respond
 - **A sidebar panel**, **three dashboard cards**, and YAML that stays in sync with the panel
 - 22 languages
@@ -101,11 +102,12 @@ Every default is meant to work as is; change only what you need. The [user manua
 
 ### Configuration panel
 
-The **Smart Comfort** page in the sidebar (administrators only) holds the whole configuration. Its top bar shows the comfort score, the outdoor temperature and the state of the home; its sidebar item shows the number of active alerts.
+The **Smart Comfort** page in the sidebar (administrators only) holds the whole configuration. Its top bar shows the comfort score, the outdoor temperature and the state of the home, with a picture of its own on each tab; its sidebar item shows the number of active alerts.
 
 | Tab | What it's for |
 |---|---|
 | **Overview** | The comfort score with the counts by severity; the alerts to handle first, by the points they'd win back, with **Snooze** / **Got it** and a boost button; the rooms by type with their score; the notifications / device control / lighting switches (device control also per family) |
+| **Climate** | The home cut open, its rooms tinted by the measure picked (heating, airing, condensation, insulation, sun); a room's details with its temperature over 24 hours and what to do; every room in a table; the water heater, read only |
 | **Activity** | What Smart Comfort did and why, live and by day, with filters |
 | **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
@@ -136,8 +138,16 @@ Names are recognised in English, French, German, Spanish, Italian, Dutch, Portug
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-overview.png" alt="Overview of the Smart Comfort panel" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-overview-dark.png" alt="Overview of the Smart Comfort panel, dark mode" width="700"> |
 
+| The Climate tab | Dark mode |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-climate.png" alt="Climate tab of the Smart Comfort panel" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-climate-dark.png" alt="Climate tab of the Smart Comfort panel, dark mode" width="700"> |
+
 <details>
 <summary>More screenshots</summary>
+
+| The Climate tab on a phone | Dark mode |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-climate.png" alt="Climate tab on a phone" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-climate-dark.png" alt="Climate tab on a phone, dark mode" width="320"> |
 
 | The panel's item in the sidebar, with the badge of the active alerts | Dark mode |
 |---|---|
@@ -299,11 +309,37 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). An unav
 | `vacation` | none | A boolean, calendar, schedule or binary sensor on means vacation (household mode on `auto`): as away |
 | `guests` | none | A boolean, calendar, schedule or binary sensor on means guests (household mode on `auto`), even while everyone is away or on vacation: no heating or air conditioner goes away, notifications and the morning briefing go out as at home, and `guest_margin` applies ([#195](https://github.com/juju35/ha-smart-comfort/issues/195)) |
 | `guest_margin` | 1 °C | Household mode `guests`: too hot and too cold come this much sooner in the living spaces |
+| `water_heater` | none | A `water_heater` entity, or the temperature sensor of the tank: shown in the Climate tab, never driven |
+| `house` | `country` | How the Climate tab draws the home: `country`, `chalet`, `coastal`, `modern`, `apartment` or `cabin` |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
 | `critical_volume` | 0.5 | Volume of the iOS critical sound, 0 to 1 |
 | `url` | none | Opened when the notification is tapped |
 | `tag` | `smart_comfort` | Notification tag: each notification replaces the previous one |
 | `hide_header` | `off` | Hide the dashboards' and the panel's top bar: `off`, `everyone` or `non_admins` (`?show_header` in an address shows it anyway) |
+
+</details>
+
+<details>
+<summary>Room climate</summary>
+
+The **Climate** tab works out, for each room:
+
+- **heating** — the setpoint, or the time left to reach it
+- **airing** — open or close the windows now, and why
+- **condensation** — the margin of the coldest wall above the dew point (`surface_temperature`, or an estimate); to watch below 2 °C
+- **insulation** — learnt from how fast the room cools with its heating off, its openings closed, the sun down and at least 5 °C of difference with outdoors: good up to 2 % of that difference lost an hour, average up to 4 %, poor above
+- **sun** — the degrees it brought today, measured with the heating off while it is on the room's facade
+
+The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors.
+
+```yaml
+water_heater: water_heater.tank
+house: chalet
+rooms:
+  - name: Living room
+    temperature: sensor.living_room_temperature
+    facing: south
+```
 
 </details>
 
@@ -724,6 +760,24 @@ In a Sections view the card is a whole section wide.
 | Too cold. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-cold.gif" alt="Panel top bar, cold" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-cold-dark.gif" alt="Panel top bar, cold, dark mode" width="480"> |
 | Cooling. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-cool.gif" alt="Panel top bar, cool" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-cool-dark.gif" alt="Panel top bar, cool, dark mode" width="480"> |
 | Another alert. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-warn.gif" alt="Panel top bar, warn" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-header-warn-dark.gif" alt="Panel top bar, warn, dark mode" width="480"> |
+
+</details>
+
+<details>
+<summary>The top bar of each tab</summary>
+
+The same living room on every tab, following the state of the home, with the tab's own piece in front of it.
+
+| Tab | Light | Dark |
+|---|---|---|
+| Climate: the water heater, the house with its rooms, the set temperature, the misted window. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-climate.gif" alt="Panel top bar, climate tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-climate-dark.gif" alt="Panel top bar, climate tab, dark mode" width="480"> |
+| Activity: the log, the fan and the purifier. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-activity.gif" alt="Panel top bar, activity tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-activity-dark.gif" alt="Panel top bar, activity tab, dark mode" width="480"> |
+| Rooms: three of your rooms, those with an alert first. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-rooms.gif" alt="Panel top bar, rooms tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-rooms-dark.gif" alt="Panel top bar, rooms tab, dark mode" width="480"> |
+| Outdoors: the terrace, its weather station and the air quality. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-outdoors.gif" alt="Panel top bar, outdoors tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-outdoors-dark.gif" alt="Panel top bar, outdoors tab, dark mode" width="480"> |
+| Alerts: the alerts under way, the bell and the phone. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-alerts.gif" alt="Panel top bar, alerts tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-alerts-dark.gif" alt="Panel top bar, alerts tab, dark mode" width="480"> |
+| Schedule: the time, the week and the night. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-schedule.gif" alt="Panel top bar, schedule tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-schedule-dark.gif" alt="Panel top bar, schedule tab, dark mode" width="480"> |
+| YAML: the file being edited. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-yaml.gif" alt="Panel top bar, yaml tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-yaml-dark.gif" alt="Panel top bar, yaml tab, dark mode" width="480"> |
+| Settings: the tools and the switches. | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-settings.gif" alt="Panel top bar, settings tab" width="480"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-tab-settings-dark.gif" alt="Panel top bar, settings tab, dark mode" width="480"> |
 
 </details>
 

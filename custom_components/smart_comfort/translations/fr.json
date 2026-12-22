@@ -77,7 +77,9 @@
           "tariff_expensive": "États chers",
           "tariff_reduce": "Heures chères : chauffage",
           "tariff_cool_offset": "Heures chères : clim",
-          "precool_margin": "Pré-refroidissement"
+          "precool_margin": "Pré-refroidissement",
+          "water_heater": "Chauffe-eau",
+          "house": "Maison de l'onglet Climat"
         },
         "data_description": {
           "notify": "Où envoyer les alertes (notify.mobile_app_…, un groupe notify…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Ses états qui veulent dire cher, par ex. hp, rouge.",
           "tariff_reduce": "Pendant les heures chères, les consignes confort et éco des radiateurs baissent d'autant.",
           "tariff_cool_offset": "Pendant les heures chères, les climatiseurs se lancent d'autant plus tard.",
-          "precool_margin": "Un jour chaud, les climatiseurs se lancent d'autant plus tôt, avant le pic de l'après-midi."
+          "precool_margin": "Un jour chaud, les climatiseurs se lancent d'autant plus tôt, avant le pic de l'après-midi.",
+          "water_heater": "Affiché dans l'onglet Climat : sa température et son état. Smart Comfort ne le pilote jamais.",
+          "house": "Le dessin de la maison dans l'onglet Climat."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Déshumidificateurs",
           "lights": "Lumières",
           "type": "Type",
-          "persons": "Personnes"
+          "persons": "Personnes",
+          "facing": "Façade principale"
         },
         "description": "Capteurs et appareils de la pièce. Laissez vide ce qu'elle n'a pas.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Lumières variables : leur intensité suit le moment de la journée quand elles sont allumées (éclairage adaptatif).",
           "type": "Une pièce de vie utilise les seuils d'alerte standard ; une annexe (cave, garage, atelier…) utilise les siens — gel et moisissure seulement.",
           "persons": "À qui est la pièce : son chauffage passe à sa consigne d'absence quand aucune d'elles n'est à la maison, les autres pièces comme d'habitude. Vide : seulement quand personne n'est à la maison.",
-          "surface_temperature": "Température du mur ou de la fenêtre le plus froid (risque de condensation). Vide : estimée à partir des températures intérieure et extérieure."
+          "surface_temperature": "Température du mur ou de la fenêtre le plus froid (risque de condensation). Vide : estimée à partir des températures intérieure et extérieure.",
+          "facing": "Le côté où donnent ses fenêtres principales : l'onglet Climat montre alors le soleil que reçoit la pièce et la chaleur qu'il apporte. Vide : les façades de ses volets."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lumières",
           "type": "Type",
           "persons": "Personnes",
-          "area": "Zone"
+          "area": "Zone",
+          "facing": "Façade principale"
         },
         "description": "Capteurs et appareils de la pièce. Laissez vide ce qu'elle n'a pas.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Lumières variables : leur intensité suit le moment de la journée quand elles sont allumées (éclairage adaptatif).",
           "type": "Une pièce de vie utilise les seuils d'alerte standard ; une annexe (cave, garage, atelier…) utilise les siens — gel et moisissure seulement.",
           "persons": "À qui est la pièce : son chauffage passe à sa consigne d'absence quand aucune d'elles n'est à la maison, les autres pièces comme d'habitude. Vide : seulement quand personne n'est à la maison.",
-          "surface_temperature": "Température du mur ou de la fenêtre le plus froid (risque de condensation). Vide : estimée à partir des températures intérieure et extérieure."
+          "surface_temperature": "Température du mur ou de la fenêtre le plus froid (risque de condensation). Vide : estimée à partir des températures intérieure et extérieure.",
+          "facing": "Le côté où donnent ses fenêtres principales : l'onglet Climat montre alors le soleil que reçoit la pièce et la chaleur qu'il apporte. Vide : les façades de ses volets."
         }
       },
       "outdoor": {

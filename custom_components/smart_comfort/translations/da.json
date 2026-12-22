@@ -77,7 +77,9 @@
           "tariff_expensive": "Dyre tilstande",
           "tariff_reduce": "Dyre timer: varme",
           "tariff_cool_offset": "Dyre timer: køling",
-          "precool_margin": "Forkøling"
+          "precool_margin": "Forkøling",
+          "water_heater": "Vandvarmer",
+          "house": "Hus på fanen Klima"
         },
         "data_description": {
           "notify": "Hvor advarslerne sendes hen (notify.mobile_app_…, en notify-gruppe…).",
@@ -114,7 +116,9 @@
           "tariff_expensive": "Dens tilstande, der betyder dyrt, f.eks. hp, rouge.",
           "tariff_reduce": "I de dyre timer er radiatorernes komfort- og eco-setpunkter så meget lavere.",
           "tariff_cool_offset": "I de dyre timer begynder airconditionanlæggene at køle så meget senere.",
-          "precool_margin": "En varm dag begynder airconditionanlæggene at køle så meget tidligere, før eftermiddagens top."
+          "precool_margin": "En varm dag begynder airconditionanlæggene at køle så meget tidligere, før eftermiddagens top.",
+          "water_heater": "Vises på fanen Klima: temperatur og tilstand. Smart Comfort styrer den aldrig.",
+          "house": "Hvordan fanen Klima tegner huset."
         }
       },
       "alerts": {
@@ -433,7 +437,8 @@
           "dehumidifiers": "Affugtere",
           "lights": "Lys",
           "type": "Type",
-          "persons": "Personer"
+          "persons": "Personer",
+          "facing": "Hovedfacade"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {
@@ -461,7 +466,8 @@
           "lights": "Dæmpbare lys: deres lysstyrke følger tidspunktet på dagen, mens de er tændt (adaptiv belysning).",
           "type": "Et opholdsrum bruger standardgrænserne; et birum (kælder, garage, værksted…) bruger sine egne — kun frost og skimmel.",
           "persons": "Hvis værelset er: varmen går til fraværstemperaturen, så længe ingen af dem er hjemme, de andre rum som sædvanligt. Tom: kun når slet ingen er hjemme.",
-          "surface_temperature": "Temperatur på den koldeste væg eller det koldeste vindue (risiko for kondens). Tom: anslået ud fra inde- og udetemperatur."
+          "surface_temperature": "Temperatur på den koldeste væg eller det koldeste vindue (risiko for kondens). Tom: anslået ud fra inde- og udetemperatur.",
+          "facing": "Den side, de vigtigste vinduer vender mod: fanen Klima viser så solen i rummet og varmen, den giver. Tom: facaderne for rummets skodder."
         }
       },
       "room": {
@@ -487,7 +493,8 @@
           "lights": "Lys",
           "type": "Type",
           "persons": "Personer",
-          "area": "Område"
+          "area": "Område",
+          "facing": "Hovedfacade"
         },
         "description": "Rummets sensorer og enheder. Lad det, rummet ikke har, være tomt.",
         "sections": {
@@ -515,7 +522,8 @@
           "lights": "Dæmpbare lys: deres lysstyrke følger tidspunktet på dagen, mens de er tændt (adaptiv belysning).",
           "type": "Et opholdsrum bruger standardgrænserne; et birum (kælder, garage, værksted…) bruger sine egne — kun frost og skimmel.",
           "persons": "Hvis værelset er: varmen går til fraværstemperaturen, så længe ingen af dem er hjemme, de andre rum som sædvanligt. Tom: kun når slet ingen er hjemme.",
-          "surface_temperature": "Temperatur på den koldeste væg eller det koldeste vindue (risiko for kondens). Tom: anslået ud fra inde- og udetemperatur."
+          "surface_temperature": "Temperatur på den koldeste væg eller det koldeste vindue (risiko for kondens). Tom: anslået ud fra inde- og udetemperatur.",
+          "facing": "Den side, de vigtigste vinduer vender mod: fanen Klima viser så solen i rummet og varmen, den giver. Tom: facaderne for rummets skodder."
         }
       },
       "outdoor": {

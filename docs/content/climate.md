@@ -1,0 +1,68 @@
+---
+title: The climate of each room
+order: 7
+icon: mdiHomeThermometerOutline
+subtitle: Heating, airing, condensation, insulation and sun, room by room, on a picture of your home.
+---
+
+> [!SUMMARY]
+> The **Climate** tab shows your home cut open. Pick a measure, and each room takes the colour of its state. Click a room for its details and what to do about it. It works with the sensors you already have; two settings make it more complete: the **Main facade** of a room, and your **Water heater**.
+
+## Read the house
+
+![The Climate tab](shot:panel-climate|700)
+
+Five buttons choose what the house shows:
+
+| Measure | What it tells you | What it needs |
+|---|---|---|
+| **Heating** | The set temperature, or how long until the room reaches it | A heater in the room |
+| **Airing** | Whether to open or close the window now, and why | A temperature or CO₂ sensor |
+| **Condensation** | How far the coldest wall is from the point where water settles on it | Temperature and humidity sensors |
+| **Insulation** | How well the room keeps its warmth: *Good*, *Average* or *Poor* | A heater, a temperature sensor, and a few cold nights |
+| **Sun** | How much the sun warmed the room today | The room's **Main facade** |
+
+Click a room: its sheet shows the five measures at once, its temperature over the last 24 hours, and a sentence saying what to do. **Room settings** opens it in the **Rooms** tab. Under the house, **Room by room** compares every room; **To watch** keeps only those that need something.
+
+The rooms are placed on the floors you set in Home Assistant (**Settings → Areas**). Without floors, the bedrooms and bathrooms are drawn upstairs. A floor shows four rooms at most, those to watch first; the others are counted (**+2**) and stay in the table.
+
+On a phone, a list of the rooms replaces the house and the table.
+
+> [!EXAMPLE]
+> The office reads *20 °C in 50 min* under **Heating**, and *Poor* under **Insulation**. Its sheet says it loses its heat 3 times faster than the living room: time to check the window seals.
+
+## Condensation
+
+Damp air leaves water on cold surfaces: a window frame, a corner behind a cupboard. Mould follows. **Condensation** shows the margin left, in degrees: below 2 °C the room is to watch, at 0 °C water settles.
+
+> [!EXAMPLE]
+> After a shower, the bathroom shows *1.2 °C of margin*. The sheet says to air it for a few minutes; the margin is back to 5 °C a quarter of an hour later.
+
+## Insulation
+
+Smart Comfort measures it by itself: at night, with the heating off and the windows closed, it looks at how fast the room cools down. It needs at least 5 °C between inside and outside, so nothing is measured in summer, and the room says *Learning* until the first good night.
+
+*Good* means about 0.3 °C an hour at most for a room at 20 °C with 5 °C outside; above 0.6 °C, it is *Poor*. *Loses … now* is the loss at today's outdoor temperature.
+
+> [!NOTE]
+> A room next to a colder one, or whose door stays open, loses more. Compare your rooms with each other rather than with a neighbour's.
+
+## Sun
+
+Tell Smart Comfort which way the room's main windows face: **Rooms** → the room → **Main facade**. If its shutters already have a **Facing**, you have nothing to do.
+
+*In the sun now* means the sun is on that facade. The degrees are what the sun added today, measured while the heating is off and the windows closed. *Not measured* means those conditions weren't met.
+
+> [!EXAMPLE]
+> The living room faces south and shows *+1.4 °C* at noon: on a sunny winter day, keep its shutters open.
+
+## Water heater
+
+Choose it in **Settings** → **Climate** → **Water heater**: a water heater entity, or just the temperature sensor of the tank. It appears in the cellar with its temperature and set temperature; a click opens its details.
+
+> [!NOTE]
+> It is shown, never driven: Smart Comfort doesn't turn your water heater on or off.
+
+## Choose your house
+
+**Settings** → **Climate** → **House in the Climate tab**: *Country house*, *Chalet*, *Seaside house*, *Modern house*, *Apartment* or *Cabin*. Only the drawing changes.
