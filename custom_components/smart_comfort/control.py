@@ -931,6 +931,24 @@ class Controller:
         """A heater of the room has a heating target of Smart Comfort's."""
         return any(heating(self.targets.get(h.entity_id)) for h in room.heating)
 
+    def ac_heating(self, room: Room, temperature: float | None, states: dict[str, DeviceState]) -> dict[str, Any]:
+        """The room's air conditioners as heaters (reversible ones), for the Climate tab: `heats` when one can (its
+        program heats, or it is in heat mode now), `now` when one does, `setpoints` of those in heat mode."""
+        out: dict[str, Any] = {"heats": False, "now": False, "setpoints": []}
+        for ac in room.climate:
+            state = states.get(ac.entity_id)
+            on = state is not None and state.available and state.hvac_mode == "heat"
+            out["heats"] = out["heats"] or on or ac.mode != AC_MODE_COOL
+            if state is None or not on:
+                continue
+            if state.setpoint is not None:
+                out["setpoints"].append(state.setpoint)
+            if state.hvac_action is not None:
+                out["now"] = out["now"] or state.hvac_action in HEATING_ACTIONS
+            elif state.setpoint is not None and temperature is not None:
+                out["now"] = out["now"] or temperature < state.setpoint
+        return out
+
     def warming(self, room: Room, ctx: RoomContext, states: dict[str, DeviceState]) -> Warming:
         """How the room's heaters heat, whoever set them (Smart Comfort, by hand, their own schedule): see `Warming`.
         Only the heat mode counts: a reversible heat pump in auto or heat_cool may well be cooling."""

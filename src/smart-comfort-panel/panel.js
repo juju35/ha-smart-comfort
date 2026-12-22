@@ -545,6 +545,11 @@ export class SmartComfortPanel extends HTMLElement {
   _renderTab() {
     const content = this.shadowRoot.querySelector(".content");
     if (!content) return;
+    // The top bar first: it measures the page, which must not be empty then (it would scroll back to its top).
+    if (this._config) this._renderHead();
+    // What is redrawn keeps the keyboard's focus and its sideways scroll (the elements that name themselves in data-focus).
+    const focused = this.shadowRoot.activeElement?.dataset?.focus;
+    const aside = content.querySelector?.(".clim-scroll")?.scrollLeft;
     content.innerHTML = "";
     this._forms = [];
     this._activityList = null;
@@ -573,7 +578,6 @@ export class SmartComfortPanel extends HTMLElement {
       yaml_tab: () => this._renderYaml(content),
       activity: () => this._renderActivity(content),
     }[this._tab];
-    this._renderHead();
     // The tab's header card: a compact header (the picture is the panel's top bar), then the blocks that open the tab
     // (summary tiles, help, discover); the overview and the climate have no header of their own, the top bar is their header.
     // Settings and YAML have none (as in House Rules): their cards and their file bar open them.
@@ -590,6 +594,8 @@ export class SmartComfortPanel extends HTMLElement {
     while (top.nextElementSibling?.matches(".banner.info, .summary, .section-help, .discover, .start")) body.append(top.nextElementSibling);
     if (body.childElementCount) top.append(body);
     if (!top.childElementCount) top.remove();
+    if (focused) [...content.querySelectorAll("[data-focus]")].find((el) => el.dataset.focus === focused)?.focus({ preventScroll: true });
+    if (aside) content.querySelector(".clim-scroll")?.scrollTo(aside, 0);
   }
 
   _format(value, digits = 1) {

@@ -57,18 +57,22 @@ const context = {
 vm.createContext(context);
 const ctx = vm.runInContext(`${source}\n;({ SmartComfortPanel, hsScene, TABS, HOUSE_STYLES })`, context);
 const { SmartComfortPanel } = ctx;
+// The houses, the module the panel imports when the tab is opened
+const houses = readFileSync(new URL("../../custom_components/smart_comfort/frontend/smart-comfort-houses.js", import.meta.url), "utf8");
+const { hmHouseSvg } = await import(`data:text/javascript,${encodeURIComponent(houses)}`);
 
 const HOUSES = /HOUSES: Final = \(([^)]*)\)/;
 
-const ROOM = { heated: true, heating_now: false, setpoint: 20, temperature: 20, humidity: 45, dew_point: 8, dew_margin: 6, alerts: [], devices: {}, lights: {} };
+const ROOM = { heated: true, learns: true, heating_now: false, setpoint: 20, temperature: 20, humidity: 45, dew_point: 8, dew_margin: 6, alerts: [], devices: {}, lights: {} };
 const room = (name, values = {}) => ({ ...ROOM, room_id: name.toLowerCase(), name, ...values });
 
-const climate = (rooms, { hass = {}, options = {}, status = {} } = {}) => {
+const climate = (rooms, { hass = {}, options = {}, status = {}, draw = hmHouseSvg } = {}) => {
   const p = Object.create(SmartComfortPanel.prototype);
   p._hass = { language: "en", states: {}, entities: {}, areas: {}, ...hass };
   p._config = { options: { rooms: rooms.map((r) => ({ name: r.name, area: r.name.toLowerCase() })), ...options } };
   p._status = { alerts: [], outdoor_temperature: 4, rooms, ...status };
   p._renderTab = () => {};
+  p._clDraw = draw;
   const content = new El("div");
   p._renderClimate(content);
   const texts = (cls) => content.all((e) => e.className.split(" ").includes(cls)).map((e) => e.textContent);
@@ -101,7 +105,7 @@ test("the floors are Home Assistant's, else the bedrooms and bathrooms upstairs"
   const rooms = [room("Bedroom", { type: "bedroom" }), room("Living"), room("Cellar", { is_annex: true })];
   const levels = (p) => JSON.stringify(p._clFloors(p._status.rooms).map((f) => [f.under, ...f.rooms.map((r) => r.name)].join(" ")));
   assert.equal(levels(climate(rooms).p), JSON.stringify(["false Bedroom", "false Living", "true Cellar"]));
-  const hass = { areas: { bedroom: { floor_id: "g" }, living: { floor_id: "u" }, cellar: { floor_id: "g" } }, floors: { g: { level: 0 }, u: { level: 1 } } };
+  const hass = { areas: { bedroom: { floor_id: "g" }, living: { floor_id: "u" }, cellar: { floor_id: "g" } }, floors: { g: { floor_id: "g", level: 0 }, u: { floor_id: "u", level: 1 } } };
   assert.equal(levels(climate(rooms, { hass }).p), JSON.stringify(["false Living", "false Bedroom Cellar"]));
 });
 
@@ -140,4 +144,74 @@ test("every tab has its scene, day and night, whatever is known; the ids of two 
 test("the panel offers the houses the integration accepts", () => {
   const python = readFileSync(new URL("../../custom_components/smart_comfort/const.py", import.meta.url), "utf8").match(HOUSES)[1];
   assert.equal(JSON.stringify([...python.matchAll(/"(\w+)"/g)].map((m) => m[1])), JSON.stringify(ctx.HOUSE_STYLES));
+});
+
+test("each house is drawn with its rooms in it", () => {
+  for (const house of ctx.HOUSE_STYLES) {
+    const { content } = climate([room("Living"), room("Bedroom", { type: "bedroom" })], { options: { house } });
+    assert.equal(content.all((e) => /\bclim-room\b/.test(e.className)).length, 2, house);
+    const drawn = hmHouseSvg({ floors: [{ rooms: [{ type: "living" }] }], style: house, u: "t", label: "x" });
+    assert.doesNotMatch(drawn.svg, /undefined|NaN/, house);
+    for (const p of drawn.places) assert.ok(p.left > 0 && p.left + p.width < 100 && p.top > 0 && p.top + p.height < 100, house);
+  }
+});
+
+test("until the houses are there the frame is empty; the list stands for them when they can't be had", () => {
+  const { p, content } = climate([room("Living")], { draw: null });
+  assert.equal(content.all((e) => /\bclim-room\b/.test(e.className)).length, 0);
+  assert.equal(content.all((e) => /no-art/.test(e.className)).length, 0);
+  p._clTries = 1;
+  assert.match(p._clHouse(p._status, p._status.rooms).className, /no-art/);
+});
+
+test("to watch: a window to open or close, a risk; not cooling down, airing already or heating", () => {
+  const names = (rooms) => {
+    const { p } = climate(rooms);
+    p._clWatch = true;
+    return p._clTable(p._status, rooms).all((e) => e.className === "clim-link").map((e) => e.textContent).join();
+  };
+  assert.equal(names([
+    room("Cooling", { eta: { mode: "cool", target: 18, minutes: 20 } }),
+    room("Airing", { airing: { advice: "keep_open", reason: null } }),
+    room("Heating", { eta: { mode: "heat", target: 21, minutes: 20 } }),
+    room("Open", { airing: { advice: "open", reason: "co2" } }),
+    room("Damp", { dew_margin: 1 }),
+  ]), "Open,Damp");
+});
+
+test("condensation follows the threshold of the room's alert", () => {
+  const { p } = climate([room("Living")]);
+  assert.equal(p._clOf(room("a", { dew_margin: 2.5, dew_risk: 3 }), "condensation").tone, "warn");
+  assert.equal(p._clOf(room("a", { dew_margin: 1.5, dew_risk: 1 }), "condensation").tone, "good");
+});
+
+test("the sun warms the room for free only when the weather or its gain says so", () => {
+  const { p } = climate([room("Living")]);
+  const tip = (values) => p._clTip(room("a", { sun_known: true, sunlit: true, ...values }), []);
+  assert.doesNotMatch(tip({ sun_sure: false, sun_gain: null }), /free/);
+  assert.match(tip({ sun_sure: true }), /free/);
+  assert.match(tip({ sun_gain: 0.8 }), /free/);
+});
+
+test("floors without a level keep apart, in the order their rooms suggest; a room on none joins the one that suits it", () => {
+  const rooms = [room("Living"), room("Bedroom", { type: "bedroom" }), room("Kitchen"), room("Bathroom", { type: "bathroom" })];
+  const hass = { areas: { living: { floor_id: "a" }, bedroom: { floor_id: "b" }, kitchen: { floor_id: "a" } }, floors: { a: { floor_id: "a", level: null }, b: { floor_id: "b", level: null } } };
+  const { p } = climate(rooms, { hass });
+  assert.equal(JSON.stringify(p._clFloors(rooms).map((f) => f.rooms.map((r) => r.name))), JSON.stringify([["Bedroom", "Bathroom"], ["Living", "Kitchen"]]));
+});
+
+test("a history that failed is asked again a minute later", async () => {
+  const { p } = climate([room("Living")]);
+  let asked = 0;
+  p._hass.callWS = async () => {
+    asked += 1;
+    throw new Error("not yet");
+  };
+  const box = new El("div");
+  await p._clChart(box, "sensor.t");
+  await p._clChart(box, "sensor.t");
+  assert.equal(asked, 1);
+  p._clHistory.get("sensor.t").at -= 61000;
+  await p._clChart(box, "sensor.t");
+  assert.equal(asked, 2);
 });

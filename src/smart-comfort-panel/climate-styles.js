@@ -8,6 +8,8 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .clim-pick.on { color: color-mix(in srgb, var(--sc-accent) 60%, var(--primary-text-color)); background: color-mix(in srgb, var(--sc-accent) 16%, transparent); }
   .clim-cut { position: relative; width: 100%; max-width: 860px; margin: 0 auto; }
+  .clim-cut:empty { aspect-ratio: 1.1; border-radius: 10px; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+  .clim-sheet { scroll-margin-top: calc(76px + var(--ph-t, 0px)); }
   .clim-cut > svg { display: block; width: 100%; height: 100%; border-radius: 10px; }
   .clim-room, .clim-water, .clim-more { all: unset; position: absolute; box-sizing: border-box; display: flex; justify-content: center; align-items: flex-start; padding: 4px; }
   .clim-room, .clim-water { cursor: pointer; }
@@ -19,12 +21,15 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-tag { max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: 2px 8px 3px; border-radius: 9px; text-align: center;
     background: var(--card-background-color, #fff); color: var(--primary-text-color); box-shadow: 0 1px 4px rgba(0, 0, 0, .22); font-size: 12px; line-height: 15px; }
   .clim-tag > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clim-tag > .clim-name { display: flex; flex-wrap: wrap; gap: 0 4px; } .clim-name > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .clim-name > b { flex: none; }
+  :is(.clim-room, .clim-water) .clim-name { justify-content: center; } .clim-name > span { max-width: 100%; }
   .clim-tag small { font-size: 11px; color: var(--secondary-text-color); }
   .clim-out { position: absolute; top: 10px; left: 10px; }
   .clim-more { align-items: center; font-size: 18px; font-weight: 500; color: #5b4636; }
   .clim-value { color: color-mix(in srgb, var(--clt, currentColor) 62%, var(--primary-text-color)); font-weight: 500; }
   .t-idle .clim-value, .clim-value.t-idle { color: var(--secondary-text-color); font-weight: 400; }
   .clim-list { display: none; }
+  .no-art .clim-cut { display: none; } .no-art .clim-list { display: flex; flex-direction: column; gap: 8px; }
   .clim-line { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 10px; cursor: pointer;
     background: color-mix(in srgb, var(--clt, #9aa4b0) 12%, transparent); border-left: 4px solid var(--clt, #9aa4b0); }
   .clim-line.on { box-shadow: inset 0 0 0 1px var(--clt); }
@@ -59,5 +64,5 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-link { all: unset; cursor: pointer; }
   .clim-link:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   @media (max-width: 1000px) { .clim { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 600px) { .clim-cut, .clim-table { display: none; } .clim-list { display: flex; flex-direction: column; gap: 8px; } }
+  @media (max-width: 600px) { .clim-sheet { scroll-margin-top: calc(122px + var(--ph-t, 0px)); } .clim-cut, .clim-table { display: none; } .clim-list { display: flex; flex-direction: column; gap: 8px; } }
 `;

@@ -65,7 +65,8 @@ This is a **standalone integration** (its own integration, with its own card) â€
 
 ## Source layout
 - The large hand-written frontend files are split into ES modules: `src/smart-comfort-panel/`,
-  `src/smart-comfort-activity-card/`, `src/smart-comfort-mini-card/` (entry `src/<stem>/index.js`).
+  `src/smart-comfort-activity-card/`, `src/smart-comfort-mini-card/`, `src/smart-comfort-houses/` (entry `src/<stem>/index.js`). The houses of the Climate tab are a
+  module of their own, imported by the panel when that tab is first opened.
   `scripts/build-frontend.mjs` (`scripts/bundle.mjs`) assembles each into `custom_components/smart_comfort/frontend/<stem>.js`:
   modules concatenated in the order of the entry file, import lines removed, `export` keywords dropped. The assembled
   files are **not committed** (`.gitignore`): build them before the tests, the screenshots and `scripts/split-frontend.mjs`.

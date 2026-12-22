@@ -10,6 +10,9 @@
 - **House in the Climate tab** (`house`): country house, chalet, seaside house, modern house, apartment or cabin.
 - **A top bar for each tab**: the same living room, more detailed and following the state of the home, with the tab's own piece in front of it.
 
+### Fixes
+- **Overview**: the page no longer goes back to its top each time the state is updated.
+
 ## 4.9.0 - 2026-12-22
 
 ### Features

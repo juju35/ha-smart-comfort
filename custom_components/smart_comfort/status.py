@@ -9,7 +9,15 @@ from homeassistant.util import dt as dt_util
 
 from .briefing import DETAIL_SUMMARY, action_text, day_type, render_briefing
 from .config import Room
-from .const import BOOST_FAMILIES, FLOOD_SUMMARY_AFTER, KIND_HUMIDITY, KIND_TOO_COLD, LOCK_STATES, SEVERITY_INFO
+from .const import (
+    BOOST_FAMILIES,
+    FLOOD_SUMMARY_AFTER,
+    KIND_CONDENSATION,
+    KIND_HUMIDITY,
+    KIND_TOO_COLD,
+    LOCK_STATES,
+    SEVERITY_INFO,
+)
 from .control import HOLD_BOOST, HOLD_PAUSE, DeviceState
 from .engine import Episode, RoomReading, is_handled
 from .lighting import phase
@@ -82,6 +90,7 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
     reading, states = manager.current(room)
     controller = manager.controller
     held = {d: hold for d, hold in controller.holds.items() if hold[0] > now}
+    ac = controller.ac_heating(room, reading.temperature, states)
     return {
         "room_id": room.id,
         "is_annex": room.is_annex,
@@ -106,17 +115,29 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         # or estimated.
         "dew_margin": reading.dew_margin,
         "surface": reading.surface,
-        "surface_measured": room.surface_temperature is not None,
-        # The Climate tab: its heaters' setpoint and whether one heats now, its insulation and the sun's part.
-        "heated": bool(room.heating),
-        "heating_now": room.name in manager.heat_demand,
+        "surface_measured": reading.surface_measured,
+        # The margin its condensation alert watches.
+        "dew_risk": room.alerts[KIND_CONDENSATION].threshold,
+        # The Climate tab: its heaters' setpoint and whether one heats now (a reversible air conditioner too), its
+        # insulation (learnt with a device that tells when it rests) and the sun's part (`sun_sure`: by the weather).
+        "heated": bool(room.heating) or ac["heats"],
+        "heating_now": room.name in manager.heat_demand or ac["now"],
+        "learns": bool(room.heating or room.climate),
         "setpoint": max(
-            (s.setpoint for h in room.heating if (s := states.get(h.entity_id)) and s.on and s.setpoint is not None),
+            [
+                *(
+                    s.setpoint
+                    for h in room.heating
+                    if (s := states.get(h.entity_id)) and s.on and s.setpoint is not None
+                ),
+                *ac["setpoints"],
+            ],
             default=None,
         ),
         **manager.thermal.info(room.id, reading.temperature, manager.outdoor(), dt_util.as_local(now).date()),
         "sun_known": bool(room.facades),
-        "sunlit": room.sunlit(manager.sun_elevation(), manager.sun_azimuth()),
+        "sunlit": manager.sunlit(room),
+        "sun_sure": manager.sunny() is True,
         "heat_rate": controller.heat_rates.get(room.id),
         "cool_rate": controller.cool_rates.get(room.id),
         # How long until the room reaches its setpoint (heating or cooling), from its learnt rate.

@@ -16,15 +16,15 @@ Five buttons choose what the house shows:
 
 | Measure | What it tells you | What it needs |
 |---|---|---|
-| **Heating** | The set temperature, or how long until the room reaches it | A heater in the room |
+| **Heating** | The set temperature, or how long until the room reaches it | A heater, or an air conditioner that heats |
 | **Airing** | Whether to open or close the window now, and why | A temperature or CO₂ sensor |
 | **Condensation** | How far the coldest wall is from the point where water settles on it | Temperature and humidity sensors |
-| **Insulation** | How well the room keeps its warmth: *Good*, *Average* or *Poor* | A heater, a temperature sensor, and a few cold nights |
+| **Insulation** | How well the room keeps its warmth: *Good*, *Average* or *Poor* | A heater or an air conditioner, a temperature sensor, and a few cold nights |
 | **Sun** | How much the sun warmed the room today | The room's **Main facade** |
 
-Click a room: its sheet shows the five measures at once, its temperature over the last 24 hours, and a sentence saying what to do. **Room settings** opens it in the **Rooms** tab. Under the house, **Room by room** compares every room; **To watch** keeps only those that need something.
+Click a room: its sheet shows the five measures at once, its temperature over the last 24 hours, and a sentence saying what to do. **Room settings** opens it in the **Rooms** tab. Under the house, **Room by room** compares every room; **To watch** keeps only those that need something: a window to open or close, a risk of condensation, a poor insulation.
 
-The rooms are placed on the floors you set in Home Assistant (**Settings → Areas**). Without floors, the bedrooms and bathrooms are drawn upstairs. A floor shows four rooms at most, those to watch first; the others are counted (**+2**) and stay in the table.
+The rooms are placed on the floors you set in Home Assistant (**Settings → Areas**), in the order of their levels, or of what their rooms are when a floor has no level. Without floors, the bedrooms and bathrooms are drawn upstairs. A floor shows four rooms at most, those to watch first; the others are counted (**+2**) and stay in the table.
 
 On a phone, a list of the rooms replaces the house and the table.
 
@@ -33,7 +33,7 @@ On a phone, a list of the rooms replaces the house and the table.
 
 ## Condensation
 
-Damp air leaves water on cold surfaces: a window frame, a corner behind a cupboard. Mould follows. **Condensation** shows the margin left, in degrees: below 2 °C the room is to watch, at 0 °C water settles.
+Damp air leaves water on cold surfaces: a window frame, a corner behind a cupboard. Mould follows. **Condensation** shows the margin left, in degrees: below 2 °C (the threshold of the **Condensation risk** alert, if you changed it) the room is to watch, at 0 °C water settles.
 
 > [!EXAMPLE]
 > After a shower, the bathroom shows *1.2 °C of margin*. The sheet says to air it for a few minutes; the margin is back to 5 °C a quarter of an hour later.
@@ -44,6 +44,9 @@ Smart Comfort measures it by itself: at night, with the heating off and the wind
 
 *Good* means about 0.3 °C an hour at most for a room at 20 °C with 5 °C outside; above 0.6 °C, it is *Poor*. *Loses … now* is the loss at today's outdoor temperature.
 
+> [!WARNING]
+> Without a window sensor, a room counts as closed: a window left ajar at night then makes it look badly insulated. Add its **Windows and doors** in the **Rooms** tab.
+
 > [!NOTE]
 > A room next to a colder one, or whose door stays open, loses more. Compare your rooms with each other rather than with a neighbour's.
 
@@ -51,7 +54,7 @@ Smart Comfort measures it by itself: at night, with the heating off and the wind
 
 Tell Smart Comfort which way the room's main windows face: **Rooms** → the room → **Main facade**. If its shutters already have a **Facing**, you have nothing to do.
 
-*In the sun now* means the sun is on that facade. The degrees are what the sun added today, measured while the heating is off and the windows closed. *Not measured* means those conditions weren't met.
+*In the sun now* means the sun is on that facade, and that your weather entity (**Forecast**, in **Settings**) doesn't report clouds or rain. Without a weather entity, only the position of the sun counts. The degrees are what the sun added today, measured while the heating is off and the windows closed. *Not measured* means those conditions weren't met.
 
 > [!EXAMPLE]
 > The living room faces south and shows *+1.4 °C* at noon: on a sunny winter day, keep its shutters open.

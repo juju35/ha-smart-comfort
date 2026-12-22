@@ -113,6 +113,22 @@ COMMAND_GRACE = timedelta(seconds=90)
 COVER_GRACE = timedelta(minutes=3)
 # Cover feature: takes a position (CoverEntityFeature.SET_POSITION).
 COVER_SET_POSITION = 4
+# The weather entity's conditions with the sun out, and those without (thermal.py's solar gain).
+SUNNY = frozenset({"sunny", "partlycloudy", "windy"})
+DULL = frozenset(
+    {
+        "cloudy",
+        "fog",
+        "hail",
+        "lightning",
+        "lightning-rainy",
+        "pouring",
+        "rainy",
+        "snowy",
+        "snowy-rainy",
+        "windy-variant",
+    }
+)
 # The forecast is read again this often; recent days' highs kept; the briefing not sent later than this after its time.
 FORECAST_EVERY = timedelta(minutes=30)
 DAILY_HIGHS = 3
@@ -1132,6 +1148,7 @@ class SmartComfort:
         )
         surface_sensor = _temperature(self._live(room.surface_temperature, now)) if room.surface_temperature else None
         reading.surface = surface_temperature(temperature, outdoor, surface_sensor)
+        reading.surface_measured = surface_sensor is not None
         reading.dew_point = dew_point(temperature, reading.humidity)
         if reading.surface is not None and reading.dew_point is not None:
             reading.dew_margin = round(reading.surface - reading.dew_point, 1)
@@ -1447,6 +1464,17 @@ class SmartComfort:
         if not self._stopped:
             self._update_listeners()
 
+    def sunny(self) -> bool | None:
+        """The weather entity says the sun shines, or that it doesn't; None without one, or when it doesn't tell."""
+        state = self.hass.states.get(self.settings.forecast) if self.settings.forecast else None
+        if state is None:
+            return None
+        return True if state.state in SUNNY else False if state.state in DULL else None
+
+    def sunlit(self, room: Room) -> bool:
+        """The sun is on a facade of the room, and not behind the clouds as far as the weather entity knows."""
+        return self.sunny() is not False and room.sunlit(self.sun_elevation(), self.sun_azimuth())
+
     def _track_thermal(
         self,
         now: datetime,
@@ -1454,7 +1482,7 @@ class SmartComfort:
         states_by_room: dict[str, dict[str, DeviceState]],
     ) -> None:
         """One more reading of each room for its heat loss and its solar gain (thermal.py)."""
-        elevation, azimuth = self.sun_elevation(), self.sun_azimuth()
+        elevation = self.sun_elevation()
         today = dt_util.as_local(now).date()
         for room in self.settings.rooms:
             ctx, states = contexts[room.id], states_by_room[room.id]
@@ -1464,7 +1492,7 @@ class SmartComfort:
                 active=self._conditioned(room, states, ctx.heating_season),
                 closed=not ctx.has_openings or ctx.any_open is False,
                 sun_up=None if elevation is None else elevation > 0,
-                sunlit=room.sunlit(elevation, azimuth),
+                sunlit=self.sunlit(room),
             )
             self.thermal.track(room.id, reading, now, today)
 

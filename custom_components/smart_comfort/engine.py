@@ -137,6 +137,7 @@ class RoomReading:
     # How far (°C) the coldest surface is above the dew point of the room's air (condensation below 0).
     dew_margin: float | None = None
     surface: float | None = None
+    surface_measured: bool = False  # By its sensor, else estimated.
     dew_point: float | None = None
     # How much less water (g/m³) the outdoor air holds than the room's (positive: airing dries).
     drier: float | None = None

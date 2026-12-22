@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 COMPONENT = ROOT / "custom_components/smart_comfort"
 PANEL_JS = (COMPONENT / "frontend/smart-comfort-panel.js").read_text()
+HOUSES_JS = (COMPONENT / "frontend/smart-comfort-houses.js").read_text()
 CARD_JS = (COMPONENT / "frontend/smart-comfort-activity-card.js").read_text()
 MINI_JS = (COMPONENT / "frontend/smart-comfort-mini-card.js").read_text()
 TRANSLATIONS = json.loads((COMPONENT / "translations/en.json").read_text())
@@ -830,6 +831,7 @@ def climate_room(name, kind="living_space", **values):
     """A room of the Climate tab: heated, its margin above the dew point, how it keeps its heat, the sun it gets."""
     fields = {
         "heated": True,
+        "learns": True,
         "heating_now": False,
         "setpoint": None,
         "dew_point": None,
@@ -879,6 +881,7 @@ CLIMATE_STATUS = {
             sun_gain=1.4,
             sun_minutes=95,
             sunlit=True,
+            sun_sure=True,
             airing={"advice": "keep_closed", "reason": "cold"},
         ),
         climate_room(
@@ -949,6 +952,7 @@ CLIMATE_STATUS = {
             "annex",
             is_annex=True,
             heated=False,
+            learns=False,
             temperature=16.8,
             lights={"light.entrance": {"target": None}},
         ),
@@ -1564,6 +1568,11 @@ def open_panel(browser, name, theme, height, options, status, tab, sidebar=False
         "http://homeassistant.local/**",
         lambda route: route.fulfill(content_type="text/html", body=page_html(theme, sidebar)),
     )
+    # The houses of the Climate tab, a file the panel imports.
+    page.route(
+        "**/smart-comfort-houses.js*",
+        lambda route: route.fulfill(content_type="text/javascript", body=HOUSES_JS),
+    )
     page.goto(URL)
     page.add_script_tag(content=HA_ELEMENTS)
     page.add_script_tag(content=PANEL_JS)
@@ -1571,6 +1580,8 @@ def open_panel(browser, name, theme, height, options, status, tab, sidebar=False
     data = mock(options, status)
     data["config"].update(config_extra or {})
     page.evaluate(MOUNT, [data, tab, theme == "dark"])
+    if tab.startswith("climate"):
+        page.wait_for_selector(".clim-cut svg", state="attached")
     return context, page
 
 

@@ -326,11 +326,11 @@ The **Climate** tab works out, for each room:
 
 - **heating** — the setpoint, or the time left to reach it
 - **airing** — open or close the windows now, and why
-- **condensation** — the margin of the coldest wall above the dew point (`surface_temperature`, or an estimate); to watch below 2 °C
-- **insulation** — learnt from how fast the room cools with its heating off, its openings closed, the sun down and at least 5 °C of difference with outdoors: good up to 2 % of that difference lost an hour, average up to 4 %, poor above
-- **sun** — the degrees it brought today, measured with the heating off while it is on the room's facade
+- **condensation** — the margin of the coldest wall above the dew point (`surface_temperature`, or an estimate); to watch below the `condensation_risk` threshold (2 °C)
+- **insulation** — learnt from how fast the room cools with its heating off, its openings closed, the sun down and at least 5 °C of difference with outdoors: good up to 2 % of that difference lost an hour, average up to 4 %, poor above. A room without `openings` counts as closed
+- **sun** — the degrees it brought today, measured with the heating off while it is on the room's facade and the `forecast` weather entity, if any, doesn't report clouds or rain
 
-The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors.
+The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors. A reversible air conditioner in heat mode counts as a heater.
 
 ```yaml
 water_heater: water_heater.tank

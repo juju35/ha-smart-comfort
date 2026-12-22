@@ -8,11 +8,13 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 import voluptuous as vol
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 from custom_components.smart_comfort.config import build_settings
 from custom_components.smart_comfort.const import DOMAIN
 from custom_components.smart_comfort.schema import OPTIONS
+from custom_components.smart_comfort.status import status
 from custom_components.smart_comfort.thermal import (
     LOSS_MAX,
     Thermal,
@@ -186,10 +188,6 @@ async def test_status(hass):
             ],
         },
     )
-    from homeassistant.util import dt as dt_util
-
-    from custom_components.smart_comfort.status import status
-
     found = status(manager, dt_util.utcnow())
     office, hall = found["rooms"]
     assert office["setpoint"] == 19 and office["heating_now"] and office["heated"]
@@ -219,3 +217,59 @@ async def test_water_heater_in_fahrenheit_and_as_a_sensor(hass):
 
 async def test_no_water_heater(hass):
     assert (await _manager(hass, {})).water_heater() is None
+
+
+async def test_a_reversible_air_conditioner_heats(hass):
+    """A room without a heater whose air conditioner heats: its setpoint, whether it heats now, what it can learn."""
+    hass.states.async_set("sensor.t", "18", {"unit_of_measurement": "°C"})
+    modes = {"hvac_modes": ["heat", "cool", "off"], "temperature": 21}
+    hass.states.async_set("climate.ac", "heat", {**modes, "hvac_action": "heating"})
+    manager = await _manager(hass, {"rooms": [{"name": "A", "temperature": "sensor.t", "climate": "climate.ac"}]})
+
+    def room():
+        found = status(manager, dt_util.utcnow())["rooms"][0]
+        return found["heated"], found["heating_now"], found["setpoint"], found["learns"]
+
+    assert room() == (True, True, 21, True)
+    for state, extra, expected in (
+        ("heat", {"hvac_action": "idle"}, (True, False, 21, True)),
+        ("heat", {}, (True, True, 21, True)),  # It doesn't tell: below its setpoint.
+        ("cool", {}, (False, False, None, True)),
+    ):
+        hass.states.async_set("climate.ac", state, {**modes, **extra})
+        await hass.async_block_till_done()
+        await manager.async_evaluate()
+        assert room() == expected, (state, extra)
+
+
+async def test_the_sun_behind_the_clouds(hass, monkeypatch):
+    hass.states.async_set("weather.home", "sunny", {"temperature": 5, "temperature_unit": "°C"})
+    manager = await _manager(hass, {"forecast": "weather.home", "rooms": [{"name": "A", "facing": "south"}]})
+    monkeypatch.setattr(manager, "sun_elevation", lambda: 20.0)
+    monkeypatch.setattr(manager, "sun_azimuth", lambda: 180.0)
+    room = manager.settings.rooms[0]
+    for condition, sunny, sunlit in (
+        ("partlycloudy", True, True),
+        ("rainy", False, False),
+        ("exceptional", None, True),
+        ("unavailable", None, True),
+    ):
+        hass.states.async_set("weather.home", condition)
+        assert (manager.sunny(), manager.sunlit(room)) == (sunny, sunlit), condition
+
+
+async def test_surface_measured_or_estimated(hass):
+    hass.states.async_set("sensor.t", "20", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.h", "60", {"unit_of_measurement": "%"})
+    hass.states.async_set("sensor.out", "4", {"unit_of_measurement": "°C"})
+    hass.states.async_set("sensor.wall", "13", {"unit_of_measurement": "°C"})
+    room = {"name": "A", "temperature": "sensor.t", "humidity": "sensor.h", "surface_temperature": "sensor.wall"}
+    alerts = {"condensation_risk": {"threshold": 3}}
+    manager = await _manager(hass, {"outdoor_temperature": ["sensor.out"], "rooms": [{**room, "alerts": alerts}]})
+    found = status(manager, dt_util.utcnow())["rooms"][0]
+    assert (found["surface"], found["surface_measured"], found["dew_risk"]) == (13, True, 3)
+    hass.states.async_set("sensor.wall", "unavailable")
+    await hass.async_block_till_done()
+    await manager.async_evaluate()
+    found = status(manager, dt_util.utcnow())["rooms"][0]
+    assert found["surface"] != 13 and not found["surface_measured"]

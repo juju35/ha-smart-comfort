@@ -3,19 +3,32 @@
 // the measure picked; the room clicked in a sheet with its temperature over 24 hours; every room in a table. On a phone,
 // a list of the rooms stands for the house and the table. Methods of SmartComfortPanel, copied onto its prototype at
 // registration.
+import { DOMAIN } from "./constants.js";
 import { asList } from "./configuration.js";
 import { intlLocale } from "./language.js";
-import { hmFit, hmHouseSvg } from "./house.js";
 import { roomKind } from "./room-kinds.js";
 
 const CL_MEASURES = ["heating", "airing", "condensation", "insulation", "sun"];
 const CL_ICONS = { heating: "mdi:radiator", airing: "mdi:window-open-variant", condensation: "mdi:water-percent", insulation: "mdi:home-thermometer-outline", sun: "mdi:white-balance-sunny" };
-// Condensation margin (°C above the dew point): a risk below the first, fine from the second (the bar full).
-const CL_MARGIN_RISK = 2;
+// Condensation margin (°C above the dew point): the bar full from here. At risk below the threshold of its alert.
 const CL_MARGIN_FULL = 8;
 // A room losing its warmth this many times faster than the best one is told so.
 const CL_FASTER = 2;
 const CL_HISTORY_MS = 10 * 60000;
+// A failed history, or the houses' file, is asked again after this long.
+const CL_RETRY_MS = 60000;
+// Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
+const CL_LEVELS = { bedroom: 1, kids: 1, bathroom: 1, cellar: -1 };
+const HM_ROOMS_A_LEVEL = 4;
+/** At most four rooms a level: those that need attention first, the others behind « +3 ». */
+const hmFit = (rooms, urgent) => {
+  if (rooms.length <= HM_ROOMS_A_LEVEL) return rooms;
+  const kept = new Set([...rooms].sort((a, b) => urgent(b) - urgent(a)).slice(0, HM_ROOMS_A_LEVEL - 1));
+  return [...rooms.filter((r) => kept.has(r)), { type: "more", n: rooms.length - kept.size }];
+};
+// A measure that calls for something: a tone to watch, or a window to open. Cooling down or airing already is not.
+const clUrgency = (m) => (m.tone === "bad" ? 3 : m.tone === "warn" ? 2 : m.act ? 1 : 0);
+const clWatch = (m) => m.tone === "bad" || m.tone === "warn" || !!m.act;
 
 export class SmartComfortPanelClimate {
 
@@ -36,7 +49,7 @@ export class SmartComfortPanelClimate {
 
   /** The room shown first: the one with the most to say, else the first. */
   _clFirst(rooms) {
-    const weight = (r) => CL_MEASURES.reduce((n, key) => n + ({ bad: 3, warn: 2, info: 1 }[this._clOf(r, key).tone] || 0), 0);
+    const weight = (r) => CL_MEASURES.reduce((n, key) => n + clUrgency(this._clOf(r, key)), 0);
     return rooms.reduce((best, r) => (weight(r) > weight(best) ? r : best), rooms[0]);
   }
 
@@ -67,19 +80,25 @@ export class SmartComfortPanelClimate {
     if (!r.airing?.advice) return { text: "–", sub: co2, tone: "idle", fill: 0 };
     const why = r.airing.reason ? this._t(`cl_why_${r.airing.reason}`) : "";
     const tone = { open: "info", keep_open: "info", close: "warn" }[r.airing.advice] || "idle";
-    return { text: this._t(`rm_advice_${r.airing.advice}`), sub: [why, co2].filter(Boolean).join(" · "), tone, fill: tone === "idle" ? 15 : 85 };
+    return { text: this._t(`rm_advice_${r.airing.advice}`), sub: [why, co2].filter(Boolean).join(" · "), tone, act: r.airing.advice === "open", fill: tone === "idle" ? 15 : 85 };
+  }
+
+  /** The margin under which condensation is a risk in a room: its alert's threshold. */
+  _clRisk(r) {
+    return typeof r.dew_risk === "number" ? r.dew_risk : 2;
   }
 
   _clCondensation(r) {
     if (typeof r.dew_margin !== "number") return { text: "–", sub: "", tone: "idle", fill: 0 };
-    const tone = r.dew_margin <= 0 ? "bad" : r.dew_margin < CL_MARGIN_RISK ? "warn" : "good";
+    const tone = r.dew_margin <= 0 ? "bad" : r.dew_margin < this._clRisk(r) ? "warn" : "good";
     const text = r.dew_margin <= 0 ? this._t("cl_condenses") : this._t("cl_margin", { t: this._clDegrees(r.dew_margin) });
     const sub = r.surface_measured ? this._t("cl_surface", { t: this._clDegrees(r.surface) }) : this._t("cl_dew", { t: this._clDegrees(r.dew_point) });
     return { text, sub, tone, fill: Math.min(100, Math.max(4, (r.dew_margin / CL_MARGIN_FULL) * 100)) };
   }
 
   _clInsulation(r) {
-    if (!r.insulation) return { text: this._t(r.heated ? "cl_learning" : "cl_unknown"), sub: this._t(r.heated ? "cl_learning_sub" : "cl_no_heater"), tone: "idle", fill: 0 };
+    // Learnt in a room whose heater or air conditioner tells when it rests
+    if (!r.insulation) return { text: this._t(r.learns ? "cl_learning" : "cl_unknown"), sub: this._t(r.learns ? "cl_learning_sub" : "cl_no_heater"), tone: "idle", fill: 0 };
     const sub = typeof r.loss_now === "number" ? this._t("cl_loses", { t: `${this._format(r.loss_now, 2)} °C/h` }) : "";
     const tone = { good: "good", average: "plain", poor: "bad" }[r.insulation];
     // The loss at which the bar is empty: twice the limit of « average » (0.04 an hour).
@@ -95,59 +114,94 @@ export class SmartComfortPanelClimate {
 
   /** What to do for a room, in a sentence. */
   _clTip(r, rooms) {
-    if (typeof r.dew_margin === "number" && r.dew_margin < CL_MARGIN_RISK) return this._t(r.airing?.advice === "open" ? "cl_tip_damp_air" : "cl_tip_damp");
+    if (typeof r.dew_margin === "number" && r.dew_margin < this._clRisk(r)) return this._t(r.airing?.advice === "open" ? "cl_tip_damp_air" : "cl_tip_damp");
     if (r.airing?.advice === "open") return this._t("cl_tip_open");
     if (r.airing?.advice === "close") return this._t("cl_tip_close");
     const known = rooms.filter((x) => typeof x.loss === "number" && x.loss > 0);
     const best = known.length > 1 ? known.reduce((a, b) => (b.loss < a.loss ? b : a)) : null;
     if (best && r.insulation === "poor" && r.loss / best.loss >= CL_FASTER) return this._t("cl_tip_loss", { n: this._format(r.loss / best.loss, 1), room: best.name });
-    if (r.sunlit) return this._t("cl_tip_sun");
+    // The sun on the facade is worth a word when the weather or the room's own gain confirms it
+    if (r.sunlit && (r.sun_sure || r.sun_gain >= 0.5)) return this._t("cl_tip_sun");
     return this._t("cl_tip_none");
   }
 
   _clPick(roomId) {
     this._clRoom = roomId;
     this._renderTab();
-    // On a phone, or a narrow page, the sheet is under the list or the house
+    // The sheet brought into view when it isn't: under the house or the list on a narrow page, above the table
     const sheet = this.shadowRoot?.querySelector?.(".clim-sheet");
-    if (sheet && this.clientWidth < 1000) sheet.scrollIntoView?.({ behavior: "smooth", block: "nearest" });
+    const top = sheet?.getBoundingClientRect?.().top;
+    if (top !== undefined && (top < 60 || top > globalThis.innerHeight * 0.6)) sheet.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   // The house.
 
-  /** The levels, from top to bottom: Home Assistant's floors, else guessed (bedrooms and bathrooms upstairs, the
-   *  annexes that are cellars under the ground). */
+  /** The levels, from top to bottom: Home Assistant's floors, by their level (optional there: else by what their rooms
+   *  are). Without floors, the bedrooms and bathrooms upstairs, the annexes that are cellars under the ground. */
   _clFloors(rooms) {
     const conf = this._config.options.rooms || [];
-    const levels = new Map();
-    const floorOf = (r) => {
-      const area = this._hass.areas?.[conf.find((c) => c.name === r.name)?.area];
-      return area?.floor_id ? this._hass.floors?.[area.floor_id] : undefined;
-    };
-    const known = rooms.some(floorOf);
-    for (const r of rooms) {
-      const kind = roomKind(this, r);
-      const upstairs = ["bedroom", "kids", "bathroom"].includes(kind) ? 1 : kind === "cellar" ? -1 : 0;
-      const level = known ? (floorOf(r)?.level ?? 0) : upstairs;
-      if (!levels.has(level)) levels.set(level, []);
-      levels.get(level).push({ ...r, kind });
+    const guess = (r) => CL_LEVELS[r.kind] ?? 0;
+    const floors = new Map();
+    const loose = [];
+    for (const room of rooms) {
+      const r = { ...room, kind: roomKind(this, room) };
+      const floor = this._hass.floors?.[this._hass.areas?.[conf.find((c) => c.name === r.name)?.area]?.floor_id];
+      if (!floor) loose.push(r);
+      else if (floors.has(floor.floor_id)) floors.get(floor.floor_id).rooms.push(r);
+      else floors.set(floor.floor_id, { level: floor.level, rooms: [r] });
+    }
+    const levels = [...floors.values()];
+    for (const f of levels) f.level ??= f.rooms.reduce((sum, r) => sum + guess(r), 0) / f.rooms.length;
+    // A room on no floor goes on the one that suits it, else on the closest to the ground
+    const known = levels.length > 0;
+    for (const r of loose) {
+      let f = levels.find((x) => Math.round(x.level) === guess(r));
+      if (!f && known) f = levels.reduce((a, b) => (Math.abs(b.level) < Math.abs(a.level) ? b : a));
+      if (f) f.rooms.push(r);
+      else levels.push({ level: guess(r), rooms: [r] });
     }
     // Everything upstairs: that is the ground floor.
-    if (!known && !levels.has(0) && levels.has(1)) {
-      levels.set(0, levels.get(1));
-      levels.delete(1);
-    }
-    return [...levels].sort((a, b) => b[0] - a[0]).map(([level, list]) => ({ under: level < 0, rooms: list }));
+    if (!known && !levels.some((f) => f.level === 0)) for (const f of levels) if (f.level === 1) f.level = 0;
+    return levels.sort((a, b) => b.level - a.level).map((f) => ({ under: f.level <= -0.5, rooms: f.rooms }));
+  }
+
+  /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab is first opened, next
+   *  to the panel's and with its version. Until then an empty frame; the list of the rooms when it can't be had. */
+  _clLoad() {
+    if (this._clDraw || this._clLoading) return;
+    this._clLoading = true;
+    const panel = this.panel?.config?._panel_custom?.module_url || `/${DOMAIN}_static/smart-comfort-panel.js`;
+    const tries = this._clTries || 0;
+    const url = panel.replace("smart-comfort-panel.js", "smart-comfort-houses.js") + (tries ? `${panel.includes("?") ? "&" : "?"}retry=${tries}` : "");
+    const drawn = () => {
+      if (this._tab === "climate_tab") this._renderTab();
+    };
+    import(url).then(
+      (houses) => {
+        this._clDraw = houses.hmHouseSvg;
+        drawn();
+      },
+      () => {
+        this._clTries = tries + 1;
+        setTimeout(() => {
+          this._clLoading = false;
+          this._clLoad();
+        }, CL_RETRY_MS);
+        drawn();
+      }
+    );
   }
 
   _clHouse(s, rooms) {
-    const card = this._el("div", "card clim-house");
+    this._clLoad();
+    const card = this._el("div", `card clim-house${!this._clDraw && this._clTries ? " no-art" : ""}`);
     const picks = this._el("div", "clim-picks");
     for (const key of CL_MEASURES) {
       const on = key === this._clMeasure;
       const b = this._el("button", `pill clim-pick${on ? " on" : ""}`);
       b.type = "button";
       b.setAttribute("aria-pressed", String(on));
+      b.dataset.focus = `measure-${key}`;
       const i = document.createElement("ha-icon");
       i.icon = CL_ICONS[key];
       b.append(i, this._el("span", "", this._t(`cl_${key}`)));
@@ -159,12 +213,20 @@ export class SmartComfortPanelClimate {
     }
     card.append(picks);
 
+    const box = this._el("div", "clim-cut");
+    if (this._clDraw) this._clRooms(box, s, rooms);
+    card.append(box, this._clList(s, rooms));
+    return card;
+  }
+
+  /** The house in its frame, a button over each room, the water heater in its cellar. */
+  _clRooms(box, s, rooms) {
     const water = s.water_heater;
-    const urgent = (r) => ({ bad: 3, warn: 2, info: 1 })[this._clOf(r, this._clMeasure).tone] || (r.room_id === this._clRoom ? 0.5 : 0);
+    const urgent = (r) => clUrgency(this._clOf(r, this._clMeasure)) || (r.room_id === this._clRoom ? 0.5 : 0);
     const floors = this._clFloors(rooms).map((f) => ({ ...f, rooms: hmFit(f.rooms, urgent) }));
     if (water && !floors.some((f) => f.rooms.some((r) => r.kind === "cellar"))) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
     const lit = (r) => Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
-    const drawn = hmHouseSvg({
+    const drawn = this._clDraw({
       floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ ...r, type: r.type === "more" ? "more" : r.kind, on: r.water || lit(r), heat: r.water ? null : !!r.heating_now })) })),
       style: this._config.options.house || "country",
       night: Boolean(this._hass.themes?.darkMode),
@@ -172,7 +234,6 @@ export class SmartComfortPanelClimate {
       u: "cl",
       label: this._t("cl_house"),
     });
-    const box = this._el("div", "clim-cut");
     box.innerHTML = drawn.svg;
     box.style.aspectRatio = String(drawn.ratio);
     const at = (el, p) => {
@@ -198,26 +259,32 @@ export class SmartComfortPanelClimate {
       b.type = "button";
       b.setAttribute("aria-pressed", String(r.room_id === this._clRoom));
       const tag = this._el("span", "clim-tag");
-      const first = this._el("span", "clim-name", r.name);
-      if (typeof r.temperature === "number") first.append(this._el("b", "", ` ${this._clDegrees(r.temperature)}`));
-      tag.append(first, this._el("span", "clim-value", m.text));
+      const temperature = typeof r.temperature === "number" ? this._clDegrees(r.temperature) : "";
+      tag.append(this._clName(r.name, temperature), this._el("span", "clim-value", m.text));
+      b.title = [`${r.name} ${temperature}`.trim(), m.text].join(" · ");
+      b.dataset.focus = `room-${r.room_id}`;
       b.append(tag);
       b.addEventListener("click", () => this._clPick(r.room_id));
       box.append(b);
     }
     if (water && tank) box.append(at(this._clWater(water, "clim-water"), { left: tank.left + tank.width * 0.69, top: tank.top + 1, width: tank.width * 0.3, height: tank.height - 2 }));
-    card.append(box, this._clList(s, rooms));
-    return card;
+  }
+
+  /** A room's name and temperature on a line: the name is what gives way when it is short. */
+  _clName(name, temperature) {
+    const line = this._el("span", "clim-name");
+    line.append(this._el("span", "", name));
+    if (temperature) line.append(this._el("b", "", ` ${temperature}`));
+    return line;
   }
 
   /** The water heater: its temperature and what it does; a click opens its more-info. */
   _clWater(water, cls) {
     const b = this._el("button", cls);
     b.type = "button";
+    b.dataset.focus = cls;
     const tag = this._el("span", "clim-tag");
-    const first = this._el("span", "clim-name", this._t("cl_water"));
-    if (typeof water.temperature === "number") first.append(this._el("b", "", ` ${this._clDegrees(water.temperature, 0)}`));
-    tag.append(first);
+    tag.append(this._clName(this._t("cl_water"), typeof water.temperature === "number" ? this._clDegrees(water.temperature, 0) : ""));
     const below = typeof water.target === "number" && typeof water.temperature === "number" && water.temperature < water.target - 5;
     const [text, tone] =
       water.state === "off" ? [this._t("cl_off"), "idle"]
@@ -238,6 +305,7 @@ export class SmartComfortPanelClimate {
       const m = this._clOf(r, this._clMeasure);
       const b = this._el("button", `clim-line t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}`);
       b.type = "button";
+      b.dataset.focus = `line-${r.room_id}`;
       const text = this._el("span", "clim-line-text");
       text.append(this._el("span", "clim-line-name", r.name), this._el("span", "clim-value", m.text));
       b.append(text);
@@ -285,6 +353,7 @@ export class SmartComfortPanelClimate {
     }
     card.append(this._el("div", "clim-tip", this._clTip(r, rooms)));
     const link = this._el("button", "link", this._t("ov_settings"));
+    link.dataset.focus = "sheet";
     link.addEventListener("click", () => this._openRoom(r.name));
     card.append(link);
     return card;
@@ -299,7 +368,13 @@ export class SmartComfortPanelClimate {
     this._clHistory ??= new Map();
     let kept = this._clHistory.get(entity);
     if (!kept || Date.now() - kept.at > CL_HISTORY_MS) {
-      kept = { at: Date.now(), points: this._clFetch(entity).catch(() => []) };
+      const entry = { at: Date.now() };
+      // Not had (the recorder isn't up yet, the connection dropped): asked again a minute later, not ten.
+      entry.points = this._clFetch(entity).catch(() => {
+        entry.at -= CL_HISTORY_MS - CL_RETRY_MS;
+        return [];
+      });
+      kept = entry;
       this._clHistory.set(entity, kept);
     }
     const points = await kept.points;
@@ -349,6 +424,7 @@ export class SmartComfortPanelClimate {
       const b = this._el("button", `pill${on ? " on" : ""}`, this._t(key));
       b.type = "button";
       b.setAttribute("aria-pressed", String(on));
+      b.dataset.focus = `table-${key}`;
       b.addEventListener("click", () => {
         this._clWatch = key === "ov_watch_only";
         this._renderTab();
@@ -356,7 +432,7 @@ export class SmartComfortPanelClimate {
       filter.append(b);
     }
     card.children[0]?.append(this._el("span", "grow"), filter);
-    const watch = (r) => CL_MEASURES.some((key) => ["bad", "warn", "info"].includes(this._clOf(r, key).tone));
+    const watch = (r) => CL_MEASURES.some((key) => clWatch(this._clOf(r, key)));
     const shown = this._clWatch ? rooms.filter(watch) : rooms;
     if (!shown.length) {
       card.append(this._el("div", "help", this._t("ov_all_good")));
@@ -378,6 +454,7 @@ export class SmartComfortPanelClimate {
       th.setAttribute("scope", "row");
       const name = this._el("button", "clim-link", r.name);
       name.type = "button";
+      name.dataset.focus = `row-${r.room_id}`;
       th.append(name, this._el("small", "", [typeof r.temperature === "number" ? this._clDegrees(r.temperature) : "", typeof r.humidity === "number" ? `${this._format(r.humidity, 0)} %` : ""].filter(Boolean).join(" · ")));
       row.append(th);
       for (const key of CL_MEASURES) {

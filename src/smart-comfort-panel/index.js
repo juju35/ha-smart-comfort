@@ -20,8 +20,6 @@ import "./alerts-tab.js";
 import "./schedule-tab.js";
 import "./settings-tab.js";
 import "./house-furniture.js";
-import "./house-styles.js";
-import "./house.js";
 import "./room-kinds.js";
 import "./climate-tab.js";
 import "./climate-styles.js";

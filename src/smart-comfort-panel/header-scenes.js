@@ -2,8 +2,7 @@
 // A living room across the panel's top bar, the same on every tab: the window and its weather, the radiator, the air
 // conditioner, the thermometer and the lamp follow the state of the home. Each tab puts its own piece in front of it.
 // Drawn in a 780 × 80 box, the floor line at 80; its ids are made those of one drawing. Night with the dark theme.
-import { HA_ROOM, haBooks, haFrame, haLg, haPlaid, haR, haRad, haRadiator, haRng, haRug, haStart, haTableLamp, haWarm } from "./house-furniture.js";
-import { haLeafy, haPuff } from "./house-styles.js";
+import { HA_ROOM, haBooks, haFrame, haLeafy, haLg, haPlaid, haPuff, haR, haRad, haRadiator, haRng, haRug, haStart, haTableLamp, haWarm } from "./house-furniture.js";
 
 const HS_FLOOR = 80;
 const HS_TONES = { good: "#43a047", warn: "#f5a623", bad: "#e5484d", info: "#2f80ed" };

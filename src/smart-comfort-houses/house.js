@@ -1,10 +1,9 @@
 // ── The house, cut open ──
 // One generator for every home: the levels from top to bottom, each split evenly between its rooms, inside the walls,
 // the roof and the landscape of its style. The rooms are HTML labels over the drawing, placed in percents of it.
-import { HA_ROOM, haId, haLg, haR, haRad, haRng, haStart, haWarm } from "./house-furniture.js";
+import { HA_ROOM, haId, haLg, haR, haRad, haRng, haStart, haWarm } from "../smart-comfort-panel/house-furniture.js";
 import { HA_SHELL, HA_STYLE, haFir, haMountains } from "./house-styles.js";
 
-const HM_ROOMS_A_LEVEL = 4;
 const HM_ROOM_H = 126;
 /**
  * The drawing and where its rooms are. `floors`: from top to bottom, `{ under, rooms: [{ type, on, heat, … }] }`; `lived`:
@@ -85,10 +84,4 @@ ${soil}${chim}${attic}${g}${roof}${drift}${snow}${out}${lamp}${flakes.filter((f)
     ratio: w / height,
     places: places.map((p) => ({ room: p.room, left: (p.x / w) * 100, top: (p.y / height) * 100, width: (p.w / w) * 100, height: (p.h / height) * 100 })),
   };
-};
-/** At most four rooms a level: those that need attention first, the others behind « +3 ». */
-export const hmFit = (rooms, urgent) => {
-  if (rooms.length <= HM_ROOMS_A_LEVEL) return rooms;
-  const kept = new Set([...rooms].sort((a, b) => urgent(b) - urgent(a)).slice(0, HM_ROOMS_A_LEVEL - 1));
-  return [...rooms.filter((r) => kept.has(r)), { type: "more", n: rooms.length - kept.size }];
 };
