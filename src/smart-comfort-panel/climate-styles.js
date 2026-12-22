@@ -11,7 +11,7 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-cut:empty { aspect-ratio: 1.1; border-radius: 10px; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
   .clim-sheet { scroll-margin-top: calc(76px + var(--ph-t, 0px)); }
   .clim-cut > svg { display: block; width: 100%; height: 100%; border-radius: 10px; }
-  .clim-room, .clim-water, .clim-more { all: unset; position: absolute; box-sizing: border-box; display: flex; justify-content: center; align-items: flex-start; padding: 4px; }
+  .clim-room, .clim-water { all: unset; position: absolute; box-sizing: border-box; display: flex; justify-content: center; align-items: flex-start; padding: 4px; }
   .clim-room, .clim-water { cursor: pointer; }
   .clim-room { background: color-mix(in srgb, var(--clt) 24%, transparent); border-radius: 3px; }
   .clim-room.t-idle { background: transparent; }
@@ -25,7 +25,6 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   :is(.clim-room, .clim-water) .clim-name { justify-content: center; } .clim-name > span { max-width: 100%; }
   .clim-tag small { font-size: 11px; color: var(--secondary-text-color); }
   .clim-out { position: absolute; top: 10px; left: 10px; }
-  .clim-more { align-items: center; font-size: 18px; font-weight: 500; color: #5b4636; }
   .clim-value { color: color-mix(in srgb, var(--clt, currentColor) 62%, var(--primary-text-color)); font-weight: 500; }
   .t-idle .clim-value, .clim-value.t-idle { color: var(--secondary-text-color); font-weight: 400; }
   .clim-list { display: none; }

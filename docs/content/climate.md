@@ -24,7 +24,7 @@ Five buttons choose what the house shows:
 
 Click a room: its sheet shows the five measures at once, its temperature over the last 24 hours, and a sentence saying what to do. **Room settings** opens it in the **Rooms** tab. Under the house, **Room by room** compares every room; **To watch** keeps only those that need something: a window to open or close, a risk of condensation, a poor insulation.
 
-The rooms are placed on the floors you set in Home Assistant (**Settings → Areas**), in the order of their levels, or of what their rooms are when a floor has no level. Without floors, the bedrooms and bathrooms are drawn upstairs. A floor shows four rooms at most, those to watch first; the others are counted (**+2**) and stay in the table.
+The rooms are placed on the floors you set in Home Assistant (**Settings → Areas**), in the order of their levels, or of what their rooms are when a floor has no level. Without floors, the bedrooms and bathrooms are drawn upstairs. A floor with more than four rooms is drawn on several rows, so that every room shows. A floor shows four rooms at most, those to watch first; the others are counted (**+2**) and stay in the table.
 
 On a phone, a list of the rooms replaces the house and the table.
 

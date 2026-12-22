@@ -215,3 +215,14 @@ test("a history that failed is asked again a minute later", async () => {
   await p._clChart(box, "sensor.t");
   assert.equal(asked, 2);
 });
+
+test("a floor with many rooms: every one is drawn, on rows of four at most", () => {
+  const names = ["Living", "Parents", "Lea", "Baby", "Bath", "Toilet", "Entrance", "Corridor"];
+  const hass = { floors: { g: { floor_id: "g", level: 0 } }, areas: Object.fromEntries(names.map((n) => [n, { floor_id: "g" }])) };
+  const options = { house: "apartment", rooms: names.map((n) => ({ name: n, area: n })) };
+  const { content } = climate(names.map((n) => room(n)), { hass, options });
+  const drawn = content.all((e) => /\bclim-room\b/.test(e.className));
+  assert.equal(drawn.length, 8);
+  const rows = drawn.map((b) => b.style.top).reduce((n, top) => ({ ...n, [top]: (n[top] || 0) + 1 }), {});
+  assert.deepEqual(Object.values(rows), [4, 4]);
+});

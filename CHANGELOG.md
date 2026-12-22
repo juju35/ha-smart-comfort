@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.10.1 - 2026-12-22
+
+### Fixes
+- **Climate tab**: every room is drawn in the house. A floor with more than four rooms is spread over several rows, instead of hiding the others behind « +5 ».
+
 ## 4.10.0 - 2026-12-22
 
 ### Features

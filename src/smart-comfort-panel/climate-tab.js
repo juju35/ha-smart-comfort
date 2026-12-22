@@ -20,11 +20,11 @@ const CL_RETRY_MS = 60000;
 // Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
 const CL_LEVELS = { bedroom: 1, kids: 1, bathroom: 1, cellar: -1 };
 const HM_ROOMS_A_LEVEL = 4;
-/** At most four rooms a level: those that need attention first, the others behind « +3 ». */
-const hmFit = (rooms, urgent) => {
-  if (rooms.length <= HM_ROOMS_A_LEVEL) return rooms;
-  const kept = new Set([...rooms].sort((a, b) => urgent(b) - urgent(a)).slice(0, HM_ROOMS_A_LEVEL - 1));
-  return [...rooms.filter((r) => kept.has(r)), { type: "more", n: rooms.length - kept.size }];
+/** A crowded level spread over rows of at most four rooms, in their order: every room is drawn, wide enough for its label. */
+const hmRows = (floor) => {
+  const rows = Math.ceil(floor.rooms.length / HM_ROOMS_A_LEVEL);
+  const cut = (k) => Math.round((k * floor.rooms.length) / rows);
+  return Array.from({ length: rows }, (_, k) => ({ ...floor, rooms: floor.rooms.slice(cut(k), cut(k + 1)) }));
 };
 // A measure that calls for something: a tone to watch, or a window to open. Cooling down or airing already is not.
 const clUrgency = (m) => (m.tone === "bad" ? 3 : m.tone === "warn" ? 2 : m.act ? 1 : 0);
@@ -222,12 +222,11 @@ export class SmartComfortPanelClimate {
   /** The house in its frame, a button over each room, the water heater in its cellar. */
   _clRooms(box, s, rooms) {
     const water = s.water_heater;
-    const urgent = (r) => clUrgency(this._clOf(r, this._clMeasure)) || (r.room_id === this._clRoom ? 0.5 : 0);
-    const floors = this._clFloors(rooms).map((f) => ({ ...f, rooms: hmFit(f.rooms, urgent) }));
+    const floors = this._clFloors(rooms).flatMap(hmRows);
     if (water && !floors.some((f) => f.rooms.some((r) => r.kind === "cellar"))) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
     const lit = (r) => Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
     const drawn = this._clDraw({
-      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ ...r, type: r.type === "more" ? "more" : r.kind, on: r.water || lit(r), heat: r.water ? null : !!r.heating_now })) })),
+      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ ...r, type: r.kind, on: r.water || lit(r), heat: r.water ? null : !!r.heating_now })) })),
       style: this._config.options.house || "country",
       night: Boolean(this._hass.themes?.darkMode),
       water: true,
@@ -249,10 +248,6 @@ export class SmartComfortPanelClimate {
     for (const p of drawn.places) {
       if (p.room.type === "cellar") tank ??= p;
       if (p.room.water) continue;
-      if (p.room.type === "more") {
-        box.append(at(this._el("div", "clim-more", `+${p.room.n}`), p));
-        continue;
-      }
       const r = p.room;
       const m = this._clOf(r, this._clMeasure);
       const b = at(this._el("button", `clim-room t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}`), p);
