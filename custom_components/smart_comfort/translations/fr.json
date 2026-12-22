@@ -58,6 +58,7 @@
           "url": "Action au toucher",
           "tag": "Tag de notification",
           "hide_header": "Masquer la barre du haut",
+          "phone_header": "En-tête sur téléphone",
           "outdoor_humidity": "Humidité extérieure",
           "stale_after": "Silence d'un capteur",
           "critical_reminders": "Rappels critiques",
@@ -630,6 +631,12 @@
         "off": "Non",
         "everyone": "Pour tout le monde",
         "non_admins": "Pour les non-admins"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Haut"
       }
     },
     "family": {

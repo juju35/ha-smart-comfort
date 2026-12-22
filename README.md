@@ -114,7 +114,7 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 | **YAML** | The whole configuration as one YAML document (the whole `smart_comfort.yaml`, or every option kept by Home Assistant): check it, see what it changes path by path, apply it; a plan of its keys, Copy, Export, Import |
 | **Settings** | One setting per row: the configuration source, notifications, briefing and tariff, device defaults, adaptive lighting, dashboards |
 
-Nothing is applied before **Save** (or dropped with **Discard**). Each tab has its own address, e.g. `/smart-comfort/rooms`. **Hide the top bar** (`hide_header`) hides the panel's banner, the tabs staying.
+Nothing is applied before **Save** (or dropped with **Discard**). Each tab has its own address, e.g. `/smart-comfort/rooms`. **Header on phones** (`phone_header`: `normal` or `tall`) gives phones a 118 px header, with the living room under the title. **Hide the top bar** (`hide_header`) hides the panel's banner, the tabs staying.
 
 <details>
 <summary>What Discover finds</summary>
@@ -186,6 +186,13 @@ Names are recognised in English, French, German, Spanish, Italian, Dutch, Portug
 | Settings: the configuration kept in `smart_comfort.yaml` | Dark mode |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-file.png" alt="The configuration source card: smart_comfort.yaml, included files, editing and monitoring switches" width="698"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-file-dark.png" alt="The configuration source card, dark mode" width="698"> |
+
+On a phone, with the normal header, then the tall one (**Header on phones** in Settings):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone.png" alt="On a phone" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-dark.png" alt="On a phone, dark" width="260"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-tall.png" alt="On a phone, tall header" width="260"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-tall-dark.png" alt="On a phone, tall header, dark" width="260"> |
 
 | The YAML tab with `smart_comfort.yaml`, checked: the plan and what applying changes | Dark mode |
 |---|---|

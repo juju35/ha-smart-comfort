@@ -58,6 +58,7 @@
           "url": "Acción al tocar",
           "tag": "Etiqueta de notificación",
           "hide_header": "Ocultar la barra superior",
+          "phone_header": "Encabezado en el móvil",
           "outdoor_humidity": "Humedad exterior",
           "stale_after": "Silencio de un sensor",
           "critical_reminders": "Recordatorios críticos",
@@ -630,6 +631,12 @@
         "off": "No",
         "everyone": "Para todos",
         "non_admins": "Para no administradores"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Alto"
       }
     },
     "family": {

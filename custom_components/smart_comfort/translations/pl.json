@@ -58,6 +58,7 @@
           "url": "Akcja po dotknięciu",
           "tag": "Tag powiadomienia",
           "hide_header": "Ukryj górny pasek",
+          "phone_header": "Nagłówek na telefonie",
           "outdoor_humidity": "Wilgotność na zewnątrz",
           "stale_after": "Cisza czujnika",
           "critical_reminders": "Przypomnienia krytyczne",
@@ -630,6 +631,12 @@
         "off": "Nie",
         "everyone": "Dla wszystkich",
         "non_admins": "Dla nie-administratorów"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normalny",
+        "tall": "Wysoki"
       }
     },
     "family": {

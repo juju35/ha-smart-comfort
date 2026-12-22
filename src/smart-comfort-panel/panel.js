@@ -7,6 +7,7 @@ import { loadHaForm } from "./form.js";
 import { smartComfortPanelFold } from "./folded-top-bar.js";
 import { SCB_ICONS, scbBanner } from "./illustrated-header.js";
 import { STYLE } from "./styles.js";
+import { SMART_COMFORT_PHONE_CSS } from "./phone.js";
 import { STRINGS } from "./i18n/strings.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
@@ -367,7 +368,7 @@ export class SmartComfortPanel extends HTMLElement {
     const root = this.shadowRoot;
     // The top bar is the living room across the page (as on the ENT ONE panel); the tabs under it. The unsaved
     // changes get a bar of their own under the content, sticky at the bottom so it stays in reach (as on System Hub).
-    root.innerHTML = `<style>${STYLE}</style>
+    root.innerHTML = `<style>${STYLE}${SMART_COMFORT_PHONE_CSS}</style>
       <div class="topbar"></div>
       <div class="tabs"><span class="tabmenu"></span><div class="tablist" role="tablist"></div></div>
       <div class="content"></div>
@@ -409,6 +410,7 @@ export class SmartComfortPanel extends HTMLElement {
     if (!bar) return;
     const bare = this._bare();
     this.toggleAttribute("bare", bare);
+    this._phone?.();
     const menu = this._menu;
     if (bare) {
       bar.replaceChildren();

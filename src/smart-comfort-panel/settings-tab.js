@@ -121,6 +121,7 @@ export class SmartComfortPanelSettings {
             select: { mode: "dropdown", options: this._options("hide_header", this._config.hide_header_modes || ["off", "everyone", "non_admins"]) },
           },
         },
+        { name: "phone_header", selector: { select: { mode: "dropdown", options: this._options("phone_header", ["normal", "tall"]) } } },
         ],
         true
       )

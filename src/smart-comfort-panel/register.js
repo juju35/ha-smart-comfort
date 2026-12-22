@@ -1,6 +1,7 @@
 // ── Register ──
 // The panel's methods, written apart by tab (above), are its own: copied onto its prototype as they are
 // (non-enumerable, like the methods of its class), before the element is defined.
+import { smartComfortPanelPhoneWatch } from "./phone.js";
 import { SmartComfortPanel } from "./panel.js";
 import { SmartComfortPanelSections } from "./form-sections.js";
 import { SmartComfortPanelActivity } from "./activity-tab.js";
@@ -40,4 +41,5 @@ for (const part of [
     return connected?.apply(this, args);
   };
 }
+smartComfortPanelPhoneWatch(SmartComfortPanel, (panel) => panel._config?.options?.phone_header);
 if (!customElements.get("smart-comfort-panel")) customElements.define("smart-comfort-panel", SmartComfortPanel);

@@ -58,6 +58,7 @@
           "url": "Actie bij tikken",
           "tag": "Meldingstag",
           "hide_header": "Bovenste balk verbergen",
+          "phone_header": "Koptekst op telefoons",
           "outdoor_humidity": "Buitenluchtvochtigheid",
           "stale_after": "Stilte van een sensor",
           "critical_reminders": "Kritieke herinneringen",
@@ -630,6 +631,12 @@
         "off": "Nee",
         "everyone": "Voor iedereen",
         "non_admins": "Voor niet-beheerders"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normaal",
+        "tall": "Hoog"
       }
     },
     "family": {

@@ -58,6 +58,7 @@
           "url": "Tryckåtgärd",
           "tag": "Aviseringstagg",
           "hide_header": "Dölj det övre fältet",
+          "phone_header": "Sidhuvud på telefon",
           "outdoor_humidity": "Luftfuktighet ute",
           "stale_after": "Sensortystnad",
           "critical_reminders": "Kritiska påminnelser",
@@ -630,6 +631,12 @@
         "off": "Nej",
         "everyone": "För alla",
         "non_admins": "För icke-administratörer"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Hög"
       }
     },
     "family": {

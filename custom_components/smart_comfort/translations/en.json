@@ -58,6 +58,7 @@
           "url": "Tap action",
           "tag": "Notification tag",
           "hide_header": "Hide the top bar",
+          "phone_header": "Header on phones",
           "outdoor_humidity": "Outdoor humidity",
           "stale_after": "Sensor silence limit",
           "critical_reminders": "Critical reminders",
@@ -630,6 +631,12 @@
         "off": "No",
         "everyone": "For everyone",
         "non_admins": "For non-admins"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Tall"
       }
     },
     "family": {

@@ -58,6 +58,7 @@
           "url": "Koppintási művelet",
           "tag": "Értesítési címke",
           "hide_header": "Felső sáv elrejtése",
+          "phone_header": "Fejléc telefonon",
           "outdoor_humidity": "Kültéri páratartalom",
           "stale_after": "Érzékelő csendje",
           "critical_reminders": "Kritikus emlékeztetők",
@@ -630,6 +631,12 @@
         "off": "Nem",
         "everyone": "Mindenkinek",
         "non_admins": "Nem rendszergazdáknak"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normál",
+        "tall": "Magas"
       }
     },
     "family": {

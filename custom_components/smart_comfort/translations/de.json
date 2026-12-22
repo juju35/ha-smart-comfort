@@ -58,6 +58,7 @@
           "url": "Aktion beim Tippen",
           "tag": "Benachrichtigungs-Tag",
           "hide_header": "Obere Leiste ausblenden",
+          "phone_header": "Kopfzeile auf dem Smartphone",
           "outdoor_humidity": "Außenluftfeuchtigkeit",
           "stale_after": "Sensor-Funkstille",
           "critical_reminders": "Kritische Erinnerungen",
@@ -630,6 +631,12 @@
         "off": "Nein",
         "everyone": "Für alle",
         "non_admins": "Für Nicht-Admins"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Hoch"
       }
     },
     "family": {

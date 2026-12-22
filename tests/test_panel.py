@@ -97,6 +97,10 @@ async def test_header_any_user(hass: HomeAssistant, hass_ws_client, hass_read_on
     assert (await client.receive_json())["result"] == {"hide_header": "non_admins"}
     await admin.send_json_auto_id({"type": f"{DOMAIN}/config/save", "options": {**OPTIONS, "hide_header": "kiosk"}})
     assert not (await admin.receive_json())["success"]
+    await admin.send_json_auto_id({"type": f"{DOMAIN}/config/save", "options": {**OPTIONS, "phone_header": "tall"}})
+    assert (await admin.receive_json())["result"]["options"]["phone_header"] == "tall"
+    await admin.send_json_auto_id({"type": f"{DOMAIN}/config/save", "options": {**OPTIONS, "phone_header": "huge"}})
+    assert not (await admin.receive_json())["success"]
 
 
 async def test_subscribe_follows_reloads(hass: HomeAssistant, hass_ws_client) -> None:

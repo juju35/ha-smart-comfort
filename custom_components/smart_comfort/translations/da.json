@@ -58,6 +58,7 @@
           "url": "Tryk-handling",
           "tag": "Notifikationsmærke",
           "hide_header": "Skjul den øverste bjælke",
+          "phone_header": "Sidehoved på telefon",
           "outdoor_humidity": "Udendørs luftfugtighed",
           "stale_after": "Sensor-tavshed",
           "critical_reminders": "Kritiske påmindelser",
@@ -630,6 +631,12 @@
         "off": "Nej",
         "everyone": "For alle",
         "non_admins": "For ikke-administratorer"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Høj"
       }
     },
     "family": {

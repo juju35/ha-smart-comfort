@@ -58,6 +58,7 @@
           "url": "Akce po klepnutí",
           "tag": "Značka oznámení",
           "hide_header": "Skrýt horní lištu",
+          "phone_header": "Záhlaví v telefonu",
           "outdoor_humidity": "Venkovní vlhkost",
           "stale_after": "Ticho senzoru",
           "critical_reminders": "Kritické připomínky",
@@ -630,6 +631,12 @@
         "off": "Ne",
         "everyone": "Pro všechny",
         "non_admins": "Pro neadministrátory"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normální",
+        "tall": "Vysoké"
       }
     },
     "family": {

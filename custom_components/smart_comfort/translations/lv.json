@@ -58,6 +58,7 @@
           "url": "Pieskāriena darbība",
           "tag": "Paziņojuma tags",
           "hide_header": "Paslēpt augšējo joslu",
+          "phone_header": "Galvene tālrunī",
           "outdoor_humidity": "Āra mitrums",
           "stale_after": "Sensora klusums",
           "critical_reminders": "Kritiski atgādinājumi",
@@ -630,6 +631,12 @@
         "off": "Nē",
         "everyone": "Visiem",
         "non_admins": "Ne-administratoriem"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Parasta",
+        "tall": "Augsta"
       }
     },
     "family": {

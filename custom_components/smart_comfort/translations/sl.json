@@ -58,6 +58,7 @@
           "url": "Dejanje ob dotiku",
           "tag": "Oznaka obvestila",
           "hide_header": "Skrij zgornjo vrstico",
+          "phone_header": "Glava na telefonu",
           "outdoor_humidity": "Zunanja vlažnost",
           "stale_after": "Tišina senzorja",
           "critical_reminders": "Kritični opomniki",
@@ -630,6 +631,12 @@
         "off": "Ne",
         "everyone": "Za vse",
         "non_admins": "Za neskrbnike"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Običajna",
+        "tall": "Visoka"
       }
     },
     "family": {

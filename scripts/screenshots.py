@@ -1055,6 +1055,16 @@ FILE = {
 
 SHOTS = [
     {"file": "panel-overview", "options": SAVED, "status": STATUS, "tab": "overview", "height": 900},
+    # On a phone, with the normal header and the tall one (Settings > Header on phones)
+    {"file": "phone", "options": SAVED, "status": STATUS, "tab": "overview", "height": 520, "width": 390},
+    {
+        "file": "phone-tall",
+        "options": {**SAVED, "phone_header": "tall"},
+        "status": STATUS,
+        "tab": "overview",
+        "height": 520,
+        "width": 390,
+    },
     {"file": "panel-start", "options": {}, "status": START_STATUS, "tab": "overview", "height": 600},
     # The one shot with Home Assistant's sidebar around the panel: its item and the badge of the active alerts
     {"file": "panel-sidebar", "options": SAVED, "status": STATUS, "tab": "overview", "height": 420, "sidebar": True},
@@ -1362,11 +1372,11 @@ def render_panel_gif(browser, scene, seconds, theme):
     context.close()
 
 
-def open_panel(browser, name, theme, height, options, status, tab, sidebar=False, config_extra=None):
+def open_panel(browser, name, theme, height, options, status, tab, sidebar=False, config_extra=None, width=None):
     """A page that mimics Home Assistant with the panel mounted on `tab`, its commands answered with the mock data."""
     context = browser.new_context(
-        viewport={"width": WIDTH if sidebar else PANEL_WIDTH, "height": height},
-        device_scale_factor=1,
+        viewport={"width": width or (WIDTH if sidebar else PANEL_WIDTH), "height": height},
+        device_scale_factor=2 if width else 1,
         timezone_id="UTC",
         locale="en-US",
         color_scheme=theme,
@@ -1401,6 +1411,7 @@ def render(browser, shot, theme):
         shot["tab"],
         shot.get("sidebar", False),
         shot.get("config"),
+        shot.get("width"),
     )
     for click in shot.get("clicks", []):
         page.evaluate(CLICK, list(click))

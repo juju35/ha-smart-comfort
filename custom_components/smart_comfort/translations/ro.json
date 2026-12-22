@@ -58,6 +58,7 @@
           "url": "Acțiune la atingere",
           "tag": "Etichetă notificare",
           "hide_header": "Ascunde bara de sus",
+          "phone_header": "Antet pe telefon",
           "outdoor_humidity": "Umiditate exterioară",
           "stale_after": "Tăcerea unui senzor",
           "critical_reminders": "Mementouri critice",
@@ -630,6 +631,12 @@
         "off": "Nu",
         "everyone": "Pentru toți",
         "non_admins": "Pentru non-administratori"
+      }
+    },
+    "phone_header": {
+      "options": {
+        "normal": "Normal",
+        "tall": "Înalt"
       }
     },
     "family": {

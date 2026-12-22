@@ -60,6 +60,7 @@ CONF_CRITICAL_VOLUME: Final = "critical_volume"
 CONF_URL: Final = "url"
 CONF_TAG: Final = "tag"
 CONF_HIDE_HEADER: Final = "hide_header"
+CONF_PHONE_HEADER: Final = "phone_header"
 # smart_comfort.yaml (yaml_file.py): apply its changes / write the panel's changes into it (both on by default).
 CONF_FILE_WATCH: Final = "file_watch"
 CONF_FILE_WRITE: Final = "file_write"
@@ -410,6 +411,8 @@ MODE_GUESTS: Final = "guests"
 HOUSEHOLD_MODES: Final = (MODE_AUTO, MODE_HOME, MODE_AWAY_HOUSEHOLD, MODE_VACATION, MODE_GUESTS)
 # Who the dashboards' top bar is hidden for (smart-comfort-header.js, loaded on every page).
 HIDE_HEADER_MODES: Final = ("off", "everyone", "non_admins")
+# The panel's header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
+PHONE_HEADERS: Final = ("normal", "tall")
 
 # Defaults. Durations are minutes.
 DEFAULT_DIGEST_WINDOW: Final = 5
