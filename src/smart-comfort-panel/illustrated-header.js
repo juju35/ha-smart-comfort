@@ -32,7 +32,7 @@ export function scbGarden(n) {
   const p = (day, night) => (n ? night : day);
   const sky = n
     ? '<circle cx="34" cy="20" r="4" fill="#f3eed2"/><g fill="#fff" opacity=".85"><circle cx="70" cy="12" r=".8"/><circle cx="96" cy="26" r=".6"/><circle cx="128" cy="10" r=".7"/></g>'
-    : `<circle cx="34" cy="22" r="7" fill="#ffd65a"/>${scbCloud(92, 20, 1)}`;
+    : `<circle cx="34" cy="22" r="7" fill="#ffd65a"/><g transform="translate(34 22) scale(0.7)"><path d="M0 -12v-4M0 12v4M-12 0h-4M12 0h4M-8.5 -8.5l-2.8 -2.8M8.5 -8.5l2.8 -2.8M-8.5 8.5l-2.8 2.8M8.5 8.5l2.8 2.8" fill="none" stroke="#ffb512" stroke-width="2.2" stroke-linecap="round"/><path d="M-7 -3Q-5 -8 1 -8" fill="none" stroke="#fff5bf" stroke-linecap="round" stroke-width="1.5"/></g>${scbCloud(92, 20, 1)}`;
   const posts = Array.from({ length: 9 }, (_, i) => `<rect x="${84 + i * 9}" y="62" width="4" height="18" rx="1"/>`).join("");
   return `${sky}<path d="M0 66 C30 52 60 58 90 54 C120 50 140 60 160 56 V80 H0Z" fill="${p("#b9dba4", "#1d3a34")}"/>
     <g transform="translate(58 80)"><rect x="-2" y="-22" width="4" height="22" fill="${p("#8a5a3a", "#4a3a30")}"/><g class="sh-leaf"><circle cy="-30" r="12" fill="${p("#5aa83d", "#2f5e3a")}"/><circle cx="-8" cy="-24" r="8" fill="${p("#4e9a36", "#2a5434")}"/><circle cx="8" cy="-24" r="8" fill="${p("#4e9a36", "#2a5434")}"/></g></g>
@@ -185,7 +185,7 @@ export function scbDecor(kind, n) {
   if (kind === 'A') {
     var sky = n
       ? '<circle cx="66" cy="22" r="3" fill="#f3eed2"/><g fill="#fff" opacity=".8"><circle cx="40" cy="18" r=".7"/><circle cx="52" cy="40" r=".6"/><circle cx="72" cy="38" r=".6"/></g>'
-      : `<circle cx="68" cy="22" r="5" fill="#ffd65a"/>${scbCloud(44, 28, 0.8)}`;
+      : `<circle cx="68" cy="22" r="5" fill="#ffd65a"/><g transform="translate(68 22) scale(0.5)"><path d="M0 -12v-4M0 12v4M-12 0h-4M12 0h4M-8.5 -8.5l-2.8 -2.8M8.5 -8.5l2.8 -2.8M-8.5 8.5l-2.8 2.8M8.5 8.5l2.8 2.8" fill="none" stroke="#ffb512" stroke-width="2.2" stroke-linecap="round"/><path d="M-7 -3Q-5 -8 1 -8" fill="none" stroke="#fff5bf" stroke-linecap="round" stroke-width="1.5"/></g>${scbCloud(44, 28, 0.8)}`;
     return `<rect x="28" y="10" width="52" height="46" rx="1.5" fill="${glass}" stroke="${frame}" stroke-width="2"/>${sky}<path d="M28 44 C40 38 60 40 80 36 V56 H28Z" fill="${p('#a7d39f', '#1d3a4a')}"/>
       <line x1="54" y1="10" x2="54" y2="56" stroke="${frame}" stroke-width="1.6"/><line x1="28" y1="33" x2="80" y2="33" stroke="${frame}" stroke-width="1.6"/><rect x="24" y="56" width="60" height="3" rx="1" fill="${frame}"/>
       <path d="M122 80 V30" stroke="${ink}" stroke-width="1.6"/><path d="M113 30 h18 l-4 -12 h-10z" fill="${p('#efe3c8', '#ffd27a')}"/><ellipse cx="122" cy="79" rx="7" ry="1.6" fill="${ink}"/>${n ? '<path d="M114 30 L100 80 H144 L130 30Z" fill="#ffd27a" opacity=".14"/>' : ''}`;

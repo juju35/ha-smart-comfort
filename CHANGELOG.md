@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.8.0 - 2026-12-22
+
+### Features
+- Add detail to the garden in the illustrated header.
+
 ## 4.7.0 - 2026-12-21
 
 ### Features
