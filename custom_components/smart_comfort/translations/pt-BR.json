@@ -58,7 +58,7 @@
           "url": "Ação ao tocar",
           "tag": "Etiqueta da notificação",
           "hide_header": "Ocultar a barra superior",
-          "phone_header": "Header on phones",
+          "phone_header": "Cabeçalho no celular",
           "outdoor_humidity": "Umidade externa",
           "stale_after": "Silêncio de um sensor",
           "critical_reminders": "Lembretes críticos",
@@ -636,7 +636,7 @@
     "phone_header": {
       "options": {
         "normal": "Normal",
-        "tall": "Tall"
+        "tall": "Alto"
       }
     },
     "family": {
