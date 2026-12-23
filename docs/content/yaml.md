@@ -121,4 +121,4 @@ The full table is in the README (Alerts section).
 
 - The **YAML** tab of the panel shows your configuration as YAML (the whole `smart_comfort.yaml`, or what goes under `smart_comfort:` without it): set something in the panel, then look at how it's written.
 - The **README** has the [full reference of the options](https://github.com/juju35/ha-smart-comfort#settings-reference).
-- The `smart_comfort.get_config` action returns every option in use.
+- The `smart_comfort.get_config` action returns every option in use (administrators and automations).
