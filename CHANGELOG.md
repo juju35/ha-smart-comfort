@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- The `get_config` and `reload` actions are for administrators; automations and scripts can still run them.
+- `pause_control`, `boost` and `resume_control` need the right to control the devices they act on.
+
 ## 4.10.2 - 2026-12-22
 
 ### Fixes

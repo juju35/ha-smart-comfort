@@ -852,9 +852,9 @@ The last 300 entries are kept across restarts, and available with the WebSocket 
 | `smart_comfort.acknowledge` | `rooms`, `kinds` | No reminder nor escalation for the current problems |
 | `smart_comfort.notify_now` | | Send a summary now; returns `sent` |
 | `smart_comfort.send_briefing` | | Send the morning briefing now; returns `sent` |
-| `smart_comfort.get_config` | | Returns the options in use |
-| `smart_comfort.reload` | | Reads the YAML again and applies what changed; returns `applied` and `conflicts` |
-| `smart_comfort.pause_control` | `duration` (min, 60), `rooms`, `devices`, `families` | Leave the devices alone for a while, whatever the rooms need; returns the `devices` paused |
+| `smart_comfort.get_config` | | Returns the options in use (administrators and automations) |
+| `smart_comfort.reload` | | Reads the YAML again and applies what changed; returns `applied` and `conflicts` (administrators and automations) |
+| `smart_comfort.pause_control` | `duration` (min, 60), `rooms`, `devices`, `families` | Leave the devices alone for a while, whatever the rooms need; returns the `devices` paused. The user needs the right to control them |
 | `smart_comfort.boost` | `duration` (min, 60), `rooms`, `devices`, `families` | Full effect for a while: an air conditioner cooling (heating, for one in `heat`, or in `both` during the heating season), a fan or a purifier at its window boost, a dehumidifier drying, a heater at comfort. Then back to what the room needs (to rest when it needs nothing). Not for covers, nor for a family or the device control switched off; returns the `devices` boosted. A boost running when the control is switched off still ends on time |
 | `smart_comfort.resume_control` | `rooms`, `devices` | End the pauses and boosts now; returns the `devices` resumed |
 

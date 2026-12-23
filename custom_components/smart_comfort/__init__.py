@@ -25,6 +25,7 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 
 from . import websocket
+from .access import require_admin, require_control
 from .config import Settings, build_settings, season_of, slugify
 from .const import (
     BOOST_FAMILIES,
@@ -255,13 +256,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
         async def handler(call: ServiceCall) -> dict[str, Any]:
             m = _manager(hass)
-            done = await method(
-                m,
-                call.data.get("duration", DEFAULT_HOLD),
+            rooms, devices, families = (
                 _rooms(m, call.data.get("rooms")),
                 call.data.get("devices"),
                 call.data.get("families"),
             )
+            await require_control(
+                hass, call.context, [dev.entity_id for _room, dev in m.selected(rooms, devices, families)]
+            )
+            done = await method(m, call.data.get("duration", DEFAULT_HOLD), rooms, devices, families)
             return {"devices": done}
 
         return handler
@@ -278,7 +281,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def resume_control(call: ServiceCall) -> dict[str, Any]:
         m = _manager(hass)
-        resumed = await m.async_resume_control(_rooms(m, call.data.get("rooms")), call.data.get("devices"))
+        rooms, devices = _rooms(m, call.data.get("rooms")), call.data.get("devices")
+        await require_control(hass, call.context, [dev.entity_id for _room, dev in m.selected(rooms, devices, None)])
+        resumed = await m.async_resume_control(rooms, devices)
         return {"devices": resumed}
 
     optional = SupportsResponse.OPTIONAL
@@ -302,6 +307,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def get_config(call: ServiceCall) -> dict[str, Any]:
         """The options in use, to copy into the YAML (`smart_comfort:`) or to check what is set."""
+        await require_admin(hass, call.context)
         for entry in hass.config_entries.async_entries(DOMAIN):
             return {"options": dict(entry.options)}
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_loaded")
@@ -312,6 +318,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
     async def reload(call: ServiceCall) -> dict[str, Any]:
         """Read `smart_comfort:` again and apply what changed, without a restart (also listed in Developer tools)."""
+        await require_admin(hass, call.context)
         if file.active:
             applied = await _async_sync_file(hass, file, force=True)
             if file.invalid:
