@@ -84,7 +84,7 @@ This is the first place to look when you wonder "why did my fan just turn on?". 
 
 ## Rooms
 
-Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right: its name, type, **Persons** (whose room it is, see [Someone is away](devices.md#someone-is-away-not-everybody)), **Main facade** (the side its windows face, for the [sun it gets](climate.md#sun)) and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
+Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right (on a phone or a tablet in portrait, the sheet is under the list): its name, type, **Persons** (whose room it is, see [Someone is away](devices.md#someone-is-away-not-everybody)), **Main facade** (the side its windows face, for the [sun it gets](climate.md#sun)) and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
 
 | Sub-tab | What you set |
 |---|---|

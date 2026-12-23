@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.10.3 - 2026-12-23
+
+### Fixes
+- **Rooms tab on a tablet in portrait or a phone**: the list of rooms scrolls with the page, instead of staying over the room's sheet.
+
 ## 4.10.2 - 2026-12-22
 
 ### Fixes
