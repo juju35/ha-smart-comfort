@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixes
+- **Rooms tab on a tablet in portrait or a phone**: the list of rooms scrolls with the page, instead of staying over the room's sheet.
 - The `get_config` and `reload` actions are for administrators; automations and scripts can still run them.
 - `pause_control`, `boost` and `resume_control` need the right to control the devices they act on.
 

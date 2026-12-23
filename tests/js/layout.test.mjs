@@ -34,6 +34,14 @@ test("panel, mobile: a room's summary goes on its own line under its name and ac
   assert.match(summary, /flex-basis:\s*100%/);
 });
 
+test("panel, rooms tab: the list is sticky beside the sheet, not above it on one column", async () => {
+  const css = await source("smart-comfort-panel.js");
+  const list = css.search(/\.room-list \{[^}]*position:\s*sticky/);
+  const narrow = css.search(/@media \(max-width: 900px\) \{ \.roomb \{ grid-template-columns: minmax\(0, 1fr\); \} \.room-list \{ position: static; \} \}/);
+  assert.ok(list >= 0);
+  assert.ok(narrow > list, "the one-column rule comes after the sticky one, or it would not apply");
+});
+
 test("activity card: long texts and entity ids wrap inside the card", async () => {
   const css = await source("smart-comfort-activity-card.js");
   assert.match(rule(css, ".what") || "", /overflow-wrap:\s*anywhere/);

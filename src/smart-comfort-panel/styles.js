@@ -320,8 +320,9 @@ export const STYLE = `
   @media (max-width: 760px) { .ygrid { grid-template-columns: minmax(0, 1fr); } .yside { position: static; } .yplan { display: none; } }
   /* Rooms tab: the rooms on the left, the room's sheet and its sub-tabs on the right. */
   .roomb { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
-  @media (max-width: 900px) { .roomb { grid-template-columns: minmax(0, 1fr); } }
   .room-list { display: flex; flex-direction: column; gap: 6px; position: sticky; top: 64px; }
+  /* One column: the list scrolls away with the page, else it would stay over the sheet under it. */
+  @media (max-width: 900px) { .roomb { grid-template-columns: minmax(0, 1fr); } .room-list { position: static; } }
   .room-group { margin: 8px 0 0; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--secondary-text-color); }
   .room-pick { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
     border: 1px solid var(--divider-color); background: var(--ha-card-background, var(--card-background-color, #fff)); --mdc-icon-size: 20px; }
