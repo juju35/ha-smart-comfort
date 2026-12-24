@@ -467,3 +467,25 @@ test("yaml plan under smart_comfort: alone", () => {
     ]
   );
 });
+
+test("light / dark: the overview is drawn again, a tab with a form only gets its headers", () => {
+  const hass = (darkMode) => ({ language: "en", themes: { darkMode } });
+  for (const [tab, expected] of [["overview", ["tab"]], ["rooms", ["head", "night true"]]]) {
+    const drawn = [];
+    const banner = { classList: { toggle: (c, on) => drawn.push(`${c} ${on}`) } };
+    const p = Object.assign(Object.create(SmartComfortPanel.prototype), {
+      _hass: hass(false),
+      _config: {},
+      _forms: [],
+      _tab: tab,
+      _renderTab: () => drawn.push("tab"),
+      _renderHead: () => drawn.push("head"),
+      classList: { toggle() {} },
+      shadowRoot: { querySelectorAll: () => [banner] },
+    });
+    p.hass = hass(false);
+    assert.deepEqual(drawn, []);
+    p.hass = hass(true);
+    assert.deepEqual(drawn, expected);
+  }
+});
