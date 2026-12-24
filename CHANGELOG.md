@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.10.4 - 2026-12-24
+
+### Fixes
+- **Panel**: the illustrated header follows a switch between the light and dark modes at once, without reloading the page.
+
 ## 4.10.3 - 2026-12-24
 
 ### Fixes

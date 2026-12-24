@@ -69,9 +69,23 @@ export class SmartComfortPanel extends HTMLElement {
   set hass(hass) {
     haPanelContrast(this, hass);
     const first = !this._hass;
+    const dark = Boolean(this._hass?.themes?.darkMode);
     this._hass = hass;
     for (const form of this._forms) form.hass = hass;
     if (first) this._init();
+    else if (dark !== Boolean(hass?.themes?.darkMode)) this._followTheme();
+  }
+
+  /** Switched between light and dark: the scenes follow. The tabs with a form keep it as it is, only their headers change. */
+  _followTheme() {
+    if (!this._config) return;
+    if (["overview", "climate_tab"].includes(this._tab)) {
+      this._renderTab();
+      return;
+    }
+    this._renderHead();
+    const night = Boolean(this._hass.themes?.darkMode);
+    for (const banner of this.shadowRoot.querySelectorAll(".content .shbanner")) banner.classList.toggle("night", night);
   }
 
   get hass() {
