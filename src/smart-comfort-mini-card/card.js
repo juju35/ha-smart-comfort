@@ -123,7 +123,7 @@ export class SmartComfortMiniCard extends HTMLElement {
   }
 
   _t(key, values = {}) {
-    return translate(this._hass?.language, key, values);
+    return translate(this._hass?.language, key, values, (text) => translateDegrees(this._hass, text, values, (n) => this._number(n)));
   }
 
   /** "{n} alerts", with the plural form of the language (one, few, many, other). */
@@ -144,8 +144,9 @@ export class SmartComfortMiniCard extends HTMLElement {
     return new Intl.NumberFormat(intlLocale(this._hass), { maximumFractionDigits: digits }).format(Number(value));
   }
 
-  _temp(value) {
-    return `${this._number(value)}${NBSP}°C`;
+  _temp(value, difference = false) {
+    const known = typeof value === "number";
+    return `${this._number(known ? shownTemperature(this._hass, value, difference) : value)}${NBSP}${isFahrenheit(this._hass) ? "°F" : "°C"}`;
   }
 
   _time(iso) {
@@ -204,7 +205,7 @@ export class SmartComfortMiniCard extends HTMLElement {
       case "pellets_low":
         return `${this._number(alert.value, 0)}${NBSP}%`;
       case "condensation_risk":
-        return `${this._number(alert.value)}${NBSP}°C`;
+        return this._temp(alert.value, true);
       case "air_to_dry":
         return `${ext} −${this._number(alert.value)}${NBSP}g/m³`;
       case "tank_full":

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.11.0 - 2026-12-24
+
+### Features
+- **Fahrenheit**: with a Home Assistant set to °F, the panel, its settings, the cards, the notifications and the briefing show and take °F, with nothing to turn on. The options stay in °C in `smart_comfort.yaml`, so existing settings are unchanged (#213).
+
 ## 4.10.4 - 2026-12-24
 
 ### Fixes

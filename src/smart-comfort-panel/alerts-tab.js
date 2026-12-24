@@ -1,9 +1,10 @@
 // ── Alerts tab ──
 // The Alerts tab: each kind of alert (on or off, its threshold, its severity), by group of rooms. Methods of
 // SmartComfortPanel, copied onto its prototype at registration.
-import { KIND_ICONS, UNITS } from "./constants.js";
+import { DIFFERENCE_KINDS, KIND_ICONS, UNITS } from "./constants.js";
 import { clone, diff, merged } from "./configuration.js";
 import { bool, minutes, num } from "./form.js";
+import { isFahrenheit, toCelsius } from "./units.js";
 
 export class SmartComfortPanelAlerts {
 
@@ -24,7 +25,7 @@ export class SmartComfortPanelAlerts {
     } else {
       fields.push({ name: "enabled", selector: bool });
     }
-    if ("threshold" in defaults) fields.push({ name: "threshold", selector: num(unit) });
+    if ("threshold" in defaults) fields.push({ name: "threshold", selector: num(unit, { difference: DIFFERENCE_KINDS.has(kind) }) });
     for (const key of ["min_indoor", "min_outdoor", "max_outdoor"]) {
       if (key in defaults) fields.push({ name: key, selector: num("°C") });
     }
@@ -60,7 +61,7 @@ export class SmartComfortPanelAlerts {
   _alertColumns(kind, settings, general) {
     const row = this._el("span", `al-cols${settings.enabled === false ? " off" : ""}`);
     const unit = UNITS[kind] || "°C";
-    const threshold = typeof settings.threshold === "number" ? `${this._format(settings.threshold)}${unit === "/6" ? "/6" : ` ${unit}`}` : "—";
+    const threshold = typeof settings.threshold === "number" ? unit === "°C" ? this._degrees(settings.threshold, 1, DIFFERENCE_KINDS.has(kind)) : `${this._format(settings.threshold)}${unit === "/6" ? "/6" : ` ${unit}`}` : "—";
     const severity = settings.severity || "info";
     const tone = severity === "critical" ? "bad" : severity === "warning" ? "warn" : "info";
     const priority = this._el("span", `kpi ${tone} al-prio`, this._options("severity", [severity])[0].label.split(" (")[0]);
@@ -254,21 +255,23 @@ export class SmartComfortPanelAlerts {
       for (const season of seasons) {
         const input = this._el("input");
         input.type = "number";
-        input.step = "0.5";
+        const unit = isFahrenheit(this._hass) ? "°F" : "°C";
+        input.step = unit === "°F" ? "any" : "0.5";
         input.inputMode = "decimal";
         const v = data.targets?.[type]?.[season];
-        input.value = typeof v === "number" ? String(v) : "";
+        input.value = typeof v === "number" ? String(this._inShownUnit(v)) : "";
         input.placeholder = "—";
-        input.setAttribute("aria-label", `${label} · ${this._t(`season_${season}`)} (°C)`);
+        input.setAttribute("aria-label", `${label} · ${this._t(`season_${season}`)} (${unit})`);
         input.addEventListener("change", () => {
           const next = this._seasonalData();
-          const n = input.value === "" ? null : Number(input.value);
+          const typed = input.value === "" ? null : Number(input.value);
+          const n = typed !== null && unit === "°F" ? toCelsius(typed) : typed;
           next.targets[type] = { ...next.targets[type], [season]: Number.isFinite(n) ? n : null };
           this._setSeasonal(next);
           this._changed();
         });
         const cell = this._el("label", `cell ${season === "summer" ? "hot" : "cold"}`);
-        cell.append(this._el("span", "op", season === "summer" ? ">" : "<"), input, this._el("span", "u", "°C"));
+        cell.append(this._el("span", "op", season === "summer" ? ">" : "<"), input, this._el("span", "u", unit));
         table.append(cell);
       }
     }

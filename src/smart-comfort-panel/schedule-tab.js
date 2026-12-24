@@ -140,7 +140,7 @@ export class SmartComfortPanelSchedule {
       const col = this._el("div", `od-day ${["hot", "very_hot"].includes(d.type) ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good"}`);
       col.append(this._el("b", "", d.date ? new Date(d.date).toLocaleDateString(lang, { weekday: "short" }) : ""));
       col.append(this._el("span", "od-type", d.type ? this._t(`od_${d.type}`) : "–"));
-      col.append(this._el("small", "", [d.high, d.low].filter((v) => v != null).map((v) => `${this._format(v, 0)}°`).join(" / ")));
+      col.append(this._el("small", "", [d.high, d.low].filter((v) => v != null).map((v) => `${this._format(this._inShownUnit(v), 0)}°`).join(" / ")));
       // Today the mode in force; ahead the one chosen, vacation from the calendar, else presence decides (Auto).
       const mode = d.mode || (i === 0 ? s.mode : null);
       col.append(this._el("small", `sched-mode${mode ? "" : " auto"}`, mode ? this._t(`mode_${mode}`) : this._t("sched_mode_auto")));

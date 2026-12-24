@@ -22,6 +22,9 @@ Helpful but optional: door and window sensors, an outdoor temperature sensor (or
 > [!TIP]
 > If your devices aren't in areas yet, take a minute to assign them first: Discover will then do almost all the work.
 
+> [!NOTE]
+> This guide gives temperatures in °C. With Home Assistant set to °F (Settings → System → General), Smart Comfort shows and takes °F everywhere in its panel, cards and notifications.
+
 ## 1. Install
 
 [![Add to the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=juju35&repository=ha-smart-comfort&category=integration)

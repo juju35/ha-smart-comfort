@@ -301,7 +301,7 @@ export class SmartComfortPanelOverview {
       const unit = unitOf(a);
       const value = a.kind === "ventilate" || a.kind === "close_windows" ? a.temperature : a.value;
       const digits = ["co2_high", "tvoc_high", "hcho_high", "polluted_air", "bad_air_outside"].includes(a.kind) ? 0 : 1;
-      const parts = [`${this._format(value, digits)}${unit === "/6" ? "" : " "}${unit}`];
+      const parts = [unit === "°C" ? this._degrees(value, digits, a.kind === "condensation_risk") : `${this._format(value, digits)}${unit === "/6" ? "" : " "}${unit}`];
       parts.push(`${this._t("since")} ${this._time(a.since)}`);
       parts.push(a.notified_at ? `${this._t("notified")} ${this._time(a.notified_at)}` : this._t("pending"));
       for (const flag of ["snoozed", "acknowledged", "handled"]) if (a[flag]) parts.push(this._t(flag));
@@ -388,7 +388,7 @@ export class SmartComfortPanelOverview {
     badge.append(this._iconOf(g.kind === "too_cold" ? "mdi:home-thermometer-outline" : "mdi:home-thermometer"));
     const body = this._el("div", "alert-body");
     body.append(this._el("div", "alert-title", `${this._t("home")} — ${this._t(`household_${g.kind}`)}`));
-    const values = members.map((a) => `${a.room_name} ${this._format(a.value, 1)} °C`);
+    const values = members.map((a) => `${a.room_name} ${this._degrees(a.value)}`);
     body.append(this._el("div", "alert-meta", [...values, this._t("household_rooms", { n: members.length })].join(" · ")));
     row.append(badge, body);
     const gain = c.gain(members);
@@ -495,7 +495,7 @@ export class SmartComfortPanelOverview {
         const state = (r.alerts || []).length ? r.alerts.map((k) => this._kindName(k)).join(", ") : this._t("ok");
         txt.append(this._el("span", "rstate", state));
         const values = [
-          typeof r.temperature === "number" ? `${this._format(r.temperature)} °C` : "",
+          typeof r.temperature === "number" ? this._degrees(r.temperature) : "",
           typeof r.humidity === "number" ? `${this._format(r.humidity, 0)} %` : "",
           typeof r.co2 === "number" ? `${this._format(r.co2, 0)} ppm` : "",
         ].filter(Boolean);
@@ -533,7 +533,7 @@ export class SmartComfortPanelOverview {
         badge.append(this._iconOf(this._roomIcon(conf || place, true)));
         const txt = this._el("span", "rtxt");
         txt.append(this._el("span", "rname", place.name));
-        txt.append(this._el("span", "rstate", typeof place.temperature === "number" ? `${this._format(place.temperature)} °C` : "–"));
+        txt.append(this._el("span", "rstate", typeof place.temperature === "number" ? this._degrees(place.temperature) : "–"));
         const det = [
           typeof place.air_quality === "number" ? `${this._t("outdoor_air")} ${this._format(place.air_quality, 0)}/6` : "",
           typeof place.noise === "number" ? `${this._format(place.noise, 0)} dB` : "",

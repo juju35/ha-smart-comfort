@@ -27,6 +27,7 @@ from .const import (
     KIND_WINDOW_OPEN_COLD,
 )
 from .engine import REASON_NEW, REASON_WORSE, Digest, Summary, _severity_rank
+from .units import fill
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -116,10 +117,10 @@ DIGITS = {
 def format_text(texts: dict[str, str], key: str, **values: object) -> str:
     template = texts.get(key) or FALLBACK[key]
     try:
-        return template.format(**values)
+        return fill(texts, key, template, values)
     except (KeyError, IndexError, ValueError):
         _LOGGER.warning("Broken translation for %s: %s", key, template)
-        return FALLBACK[key].format(**values)
+        return fill(texts, key, FALLBACK[key], values)
 
 
 def number(texts: dict[str, str], value: object, digits: int = 1) -> str:

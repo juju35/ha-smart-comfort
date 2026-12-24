@@ -7,6 +7,8 @@ import logging
 from datetime import datetime
 from typing import Any
 
+from .units import fill
+
 _LOGGER = logging.getLogger(__name__)
 
 # Targets (control.py) by the reason they stand for; a heater's "heat:<mode>:<setpoint>" goes by its mode.
@@ -110,7 +112,7 @@ def render_reason(texts: dict[str, str], code: str, values: dict[str, Any], loca
     fields = {"time": until or "", "setpoint": values.get("setpoint") or "?"}
     template = texts.get(key) or FALLBACK[key]
     try:
-        return template.format(**fields)
+        return fill(texts, key, template, fields)
     except (KeyError, IndexError, ValueError):
         _LOGGER.warning("Broken translation for %s: %s", key, template)
-        return FALLBACK[key].format(**fields)
+        return fill(texts, key, FALLBACK[key], fields)

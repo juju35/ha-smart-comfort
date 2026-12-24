@@ -2,7 +2,7 @@
 import { TIME } from "./configuration.js";
 
 export const num = (unit, opts = {}) => ({
-  number: { mode: "box", step: opts.step ?? 0.1, min: opts.min ?? -50, max: opts.max ?? 5000, unit_of_measurement: unit },
+  number: { mode: "box", step: opts.step ?? 0.1, min: opts.min ?? -50, max: opts.max ?? 5000, unit_of_measurement: unit, ...(opts.difference ? { difference: true } : {}) },
 });
 // A relative humidity threshold.
 export const humidity = { number: { mode: "box", step: 1, min: 0, max: 100, unit_of_measurement: "%" } };

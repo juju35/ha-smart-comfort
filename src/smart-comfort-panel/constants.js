@@ -58,5 +58,7 @@ export const UNITS = {
   noisy_outside: "dB",
   bad_air_outside: "/6",
 };
+// Alerts whose threshold is a difference of temperatures: indoors from outdoors, the wall from the dew point.
+export const DIFFERENCE_KINDS = new Set(["ventilate", "close_windows", "condensation_risk"]);
 // Polluted air: by the reading over its threshold, fine particles or the air quality index.
 export const unitOf = (alert) => (alert.kind === "polluted_air" && alert.metric === "aqi" ? "/6" : UNITS[alert.kind] || "°C");

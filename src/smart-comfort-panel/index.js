@@ -3,6 +3,7 @@
 import "./i18n/strings.js";
 import "./constants.js";
 import "./language.js";
+import "./units.js";
 import "./tabs.js";
 import "./configuration.js";
 import "./form.js";

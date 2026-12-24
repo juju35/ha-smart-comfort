@@ -274,7 +274,7 @@ This is the content of `smart_comfort.yaml`; in `configuration.yaml`, indent it 
 
 Settings apply at three levels — **global** (top level, or under `alerts:` / `control:` / `lighting:`), **per room** (`rooms[].alerts:`, `rooms[].control:`, `rooms[].lighting:`) and **per device** (on the device item, without the family prefix). The most specific wins.
 
-Thresholds and setpoints are in °C (sensors in °F or K are converted). An unavailable sensor changes nothing; an opening unavailable for 10 minutes is left out of its room.
+Thresholds and setpoints are in °C (sensors in °F or K are converted). When Home Assistant is set to °F, the panel, the cards, the notifications and the briefing show and take °F; the YAML, the list of day types and the integration's own options form stay in °C. An unavailable sensor changes nothing; an opening unavailable for 10 minutes is left out of its room.
 
 <details>
 <summary>General options</summary>

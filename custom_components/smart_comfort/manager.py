@@ -89,6 +89,7 @@ from .schema import OPTIONS
 from .suggestions import DISMISS_DAYS, apply, suggest
 from .suggestions import WINDOW_DAYS as SUGGEST_DAYS
 from .thermal import Thermal, ThermalReading
+from .units import UNIT_KEY
 from .websocket import check_rooms
 
 _LOGGER = logging.getLogger(__name__)
@@ -473,6 +474,7 @@ class SmartComfort:
             _LOGGER.warning("Could not load the notification texts")
             raw = {}
         self._texts = {k.removeprefix(prefix): v for k, v in raw.items() if k.startswith(prefix)}
+        self._texts[UNIT_KEY] = self.hass.config.units.temperature_unit
 
     # Listeners (entities).
 
