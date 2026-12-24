@@ -7,6 +7,7 @@ from datetime import datetime, time
 from typing import Any
 
 from .message import number
+from .units import fill
 
 DAY_COLD = "cold"
 DAY_COOL = "cool"
@@ -155,9 +156,9 @@ def _text(texts: dict[str, str], key: str, **values: object) -> str:
     """A briefing text from the translations (common.*), the English one when missing or broken."""
     template = texts.get(key) or FALLBACK[key]
     try:
-        return template.format(**values)
+        return fill(texts, key, template, values)
     except (KeyError, IndexError, ValueError):
-        return FALLBACK[key].format(**values)
+        return fill(texts, key, FALLBACK[key], values)
 
 
 def action_text(texts: dict[str, str], action: Action) -> str:

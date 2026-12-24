@@ -82,7 +82,7 @@ export class SmartComfortPanelRooms {
         const txt = this._el("span", "rtxt");
         txt.append(this._el("span", "rname", room.name || "—"));
         const values = [
-          typeof s?.temperature === "number" ? `${this._format(s.temperature)} °C` : typeof s?.humidity === "number" ? `${this._format(s.humidity, 0)} %` : "",
+          typeof s?.temperature === "number" ? this._degrees(s.temperature) : typeof s?.humidity === "number" ? `${this._format(s.humidity, 0)} %` : "",
           (s?.alerts || []).length ? s.alerts.map((k) => this._kindName(k)).join(", ") : "",
         ].filter(Boolean);
         if (values.length) txt.append(this._el("span", "rdet", values.join(" · ")));

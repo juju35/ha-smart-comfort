@@ -53,8 +53,8 @@ export class SmartComfortPanelClimate {
     return rooms.reduce((best, r) => (weight(r) > weight(best) ? r : best), rooms[0]);
   }
 
-  _clDegrees(value, digits = 1) {
-    return `${this._format(value, digits)} °C`;
+  _clDegrees(value, digits = 1, difference = false) {
+    return this._degrees(value, digits, difference);
   }
 
   /** A measure of a room: its text, a line under it, its tone and how full its bar is (0 to 100). */
@@ -91,7 +91,7 @@ export class SmartComfortPanelClimate {
   _clCondensation(r) {
     if (typeof r.dew_margin !== "number") return { text: "–", sub: "", tone: "idle", fill: 0 };
     const tone = r.dew_margin <= 0 ? "bad" : r.dew_margin < this._clRisk(r) ? "warn" : "good";
-    const text = r.dew_margin <= 0 ? this._t("cl_condenses") : this._t("cl_margin", { t: this._clDegrees(r.dew_margin) });
+    const text = r.dew_margin <= 0 ? this._t("cl_condenses") : this._t("cl_margin", { t: this._clDegrees(r.dew_margin, 1, true) });
     const sub = r.surface_measured ? this._t("cl_surface", { t: this._clDegrees(r.surface) }) : this._t("cl_dew", { t: this._clDegrees(r.dew_point) });
     return { text, sub, tone, fill: Math.min(100, Math.max(4, (r.dew_margin / CL_MARGIN_FULL) * 100)) };
   }
@@ -99,7 +99,7 @@ export class SmartComfortPanelClimate {
   _clInsulation(r) {
     // Learnt in a room whose heater or air conditioner tells when it rests
     if (!r.insulation) return { text: this._t(r.learns ? "cl_learning" : "cl_unknown"), sub: this._t(r.learns ? "cl_learning_sub" : "cl_no_heater"), tone: "idle", fill: 0 };
-    const sub = typeof r.loss_now === "number" ? this._t("cl_loses", { t: `${this._format(r.loss_now, 2)} °C/h` }) : "";
+    const sub = typeof r.loss_now === "number" ? this._t("cl_loses", { t: `${this._clDegrees(r.loss_now, 2, true)}/h` }) : "";
     const tone = { good: "good", average: "plain", poor: "bad" }[r.insulation];
     // The loss at which the bar is empty: twice the limit of « average » (0.04 an hour).
     return { text: this._t(`cl_ins_${r.insulation}`), sub, tone, fill: Math.max(6, 100 - (r.loss / 0.08) * 100) };
@@ -109,7 +109,7 @@ export class SmartComfortPanelClimate {
     if (!r.sun_known) return { text: "–", sub: this._t("cl_no_facade"), tone: "idle", fill: 0 };
     const now = r.sunlit ? this._t("cl_sun_now") : r.sun_minutes ? this._ovDuration(r.sun_minutes) : this._t("cl_sun_none");
     if (typeof r.sun_gain !== "number") return { text: r.sunlit || r.sun_minutes ? this._t("cl_sun_unknown") : "–", sub: now, tone: "idle", fill: 0 };
-    return { text: `+${this._clDegrees(r.sun_gain)}`, sub: now, tone: r.sun_gain >= 0.5 ? "sun" : "idle", fill: Math.min(100, (r.sun_gain / 2) * 100) };
+    return { text: `+${this._clDegrees(r.sun_gain, 1, true)}`, sub: now, tone: r.sun_gain >= 0.5 ? "sun" : "idle", fill: Math.min(100, (r.sun_gain / 2) * 100) };
   }
 
   /** What to do for a room, in a sentence. */
@@ -372,7 +372,7 @@ export class SmartComfortPanelClimate {
       kept = entry;
       this._clHistory.set(entity, kept);
     }
-    const points = await kept.points;
+    const points = (await kept.points).map(([t, v]) => [t, this._inShownUnit(v)]);
     if (points.length < 2) {
       box.textContent = this._t("cl_no_history");
       return;

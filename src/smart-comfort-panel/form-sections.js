@@ -4,6 +4,7 @@
 import { DOMAIN } from "./constants.js";
 import { diff, merged } from "./configuration.js";
 import { schemaKeys } from "./form.js";
+import { formInUnit } from "./units.js";
 
 export class SmartComfortPanelSections {
 
@@ -39,6 +40,7 @@ export class SmartComfortPanelSections {
   /** A schema as rows, as in House Rules' settings: each field a row with its selector, the fields of a grid one row
    *  each; an expandable a folded group of rows, its values under its name unless `flatten` (as in ha-form). */
   _rows(schema, data, onChange, label, helper) {
+    [schema, data, onChange] = formInUnit(this._hass, schema, data, onChange);
     const box = this._el("div", "srows");
     const scope = schemaKeys(schema)[0] || "";
     let state = JSON.parse(JSON.stringify(data || {}));

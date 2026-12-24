@@ -53,6 +53,9 @@ rooms:
 
 Everything is optional apart from the rooms themselves: every option you leave out uses its default.
 
+> [!NOTE]
+> Temperatures in the file are always in °C, even when Home Assistant and the panel are in °F: `cool_above: 26` is shown as 78.8 °F.
+
 ## Settings at three levels
 
 Most settings exist at three levels; the most specific wins:

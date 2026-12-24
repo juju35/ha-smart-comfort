@@ -14,9 +14,10 @@ export function languageOf(strings) {
     return full === "pt" ? "pt-PT" : full;
   };
   // A text in that language, else in English, else its key; {name} placeholders filled from `values`.
-  const translate = (language, key, values = {}) => {
+  // `prepare`: the text first (its unit).
+  const translate = (language, key, values = {}, prepare = (text) => text) => {
     const text = strings[resolve(language)][key] ?? strings.en[key] ?? key;
-    return text.replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
+    return prepare(text).replace(/\{(\w+)\}/g, (_, k) => values[k] ?? "");
   };
   return { resolve, stringsFor: (language) => strings[resolve(language)], intlLocale, translate };
 }

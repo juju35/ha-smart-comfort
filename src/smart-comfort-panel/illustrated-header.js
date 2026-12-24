@@ -58,7 +58,7 @@ export function scbView(panel, s, tone, extra) {
     minute: m * 6,
     time: `${h}:${String(m).padStart(2, "0")}`,
   };
-  const degrees = (v) => (typeof v === "number" ? `${Math.round(v)}°` : "");
+  const degrees = (v) => (typeof v === "number" ? `${Math.round(panel._inShownUnit(v))}°` : "");
   const living = (s?.rooms || []).filter((r) => !r.is_annex);
   if (panel._tab === "climate_tab") {
     const fills = { good: "#a9d8ad", warn: "#fbd48c", bad: "#f5a59c" };
@@ -101,7 +101,7 @@ export function scbBanner(panel, tab = panel._tab, opts = {}) {
     tone = c.tone;
     title = c.points ? panel._t(c.points === 1 ? "sc_point" : "sc_points", { n: c.points }) : panel._t("sc_all_good");
     pill = `${label.charAt(0).toUpperCase()}${label.slice(1)} ${c.score} / 100`;
-    sub = [`${panel._t("outdoor")} ${panel._format(s.outdoor_temperature)} °C`, ...(s.night ? [panel._t("quiet_night")] : [])].join(" · ");
+    sub = [`${panel._t("outdoor")} ${panel._degrees(s.outdoor_temperature)}`, ...(s.night ? [panel._t("quiet_night")] : [])].join(" · ");
     const tones = (s.rooms || []).filter((r) => !r.is_annex).map(scbRoomTone);
     const worst = (list) => (list.includes("bad") ? "bad" : list.includes("warn") ? "warn" : "good");
     extra = { score: c.score, lines: [worst(tones.slice(0, 2)), worst(tones.slice(2, 4)), worst(tones.slice(4))], mood: scbMood(s.alerts || [], s.rooms || []) };

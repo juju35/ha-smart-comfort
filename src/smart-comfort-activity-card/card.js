@@ -88,7 +88,7 @@ export class SmartComfortActivityCard extends HTMLElement {
   }
 
   _t(key, values = {}) {
-    return translate(this._hass?.language, key, values);
+    return translate(this._hass?.language, key, values, (text) => translateDegrees(this._hass, text, values, (n) => new Intl.NumberFormat(intlLocale(this._hass), { maximumFractionDigits: 1 }).format(n)));
   }
 
   /** One subscription at a time: `_subscription` is set from the request on, not only once it is ready. */
@@ -200,7 +200,7 @@ export class SmartComfortActivityCard extends HTMLElement {
   /** The target of a command: a device's, a presence light's, an indicator's or the brightness of a light. */
   _target(target) {
     const [key, setpoint] = targetParts(target);
-    if (`t_${key}` in STRINGS.en) return this._t(`t_${key}`) + (setpoint ? ` · ${setpoint} °C` : "");
+    if (`t_${key}` in STRINGS.en) return this._t(`t_${key}`) + (setpoint ? ` · ${shownTemperature(this._hass, setpoint)} ${isFahrenheit(this._hass) ? "°F" : "°C"}` : "");
     if (target === "presence") return this._t("presence_on");
     if (target === "display_off" || target === "display_on") return this._t(target);
     return `${this._t("lighting")} · ${target}`;

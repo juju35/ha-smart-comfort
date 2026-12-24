@@ -141,7 +141,7 @@ export class SmartComfortPanelOutdoors {
     for (const d of s.forecast || []) {
       const day = this._el("div", `od-day ${["hot", "very_hot"].includes(d.type) ? "warn" : ["cold", "cool"].includes(d.type) ? "info" : "good"}`);
       const date = d.date ? new Date(d.date).toLocaleDateString(this._hass?.locale?.language || this._hass?.language, { weekday: "short" }) : "";
-      day.append(this._el("b", "", date), this._el("span", "od-high", `${this._format(d.high, 0)}°`), this._el("small", "", d.low != null ? `${this._format(d.low, 0)}°` : ""));
+      day.append(this._el("b", "", date), this._el("span", "od-high", `${this._format(this._inShownUnit(d.high), 0)}°`), this._el("small", "", d.low != null ? `${this._format(this._inShownUnit(d.low), 0)}°` : ""));
       if (d.type) day.append(this._el("span", "od-type", this._t(`od_${d.type}`)));
       list.append(day);
     }

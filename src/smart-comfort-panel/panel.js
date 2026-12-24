@@ -10,6 +10,7 @@ import { SCB_ICONS, scbBanner } from "./illustrated-header.js";
 import { STYLE } from "./styles.js";
 import { SMART_COMFORT_PHONE_CSS } from "./phone.js";
 import { STRINGS } from "./i18n/strings.js";
+import { fillFahrenheit, formInUnit, isFahrenheit, toFahrenheit } from "./units.js";
 
 // Contrast (ha-* charter: soft-shadowed cards): the cards stand out from the page and their rows from the cards, in a
 // light theme (deeper soft shadow, rows tinted from the text colour) as in a dark one (cards raised a step with a thin
@@ -191,22 +192,41 @@ export class SmartComfortPanel extends HTMLElement {
 
   _t(key, values = {}) {
     let s = stringsFor(this._hass?.language)[key] ?? STRINGS.en[key] ?? key;
+    if (isFahrenheit(this._hass)) s = fillFahrenheit(key, s, values, this._mark());
     for (const [k, v] of Object.entries(values)) s = s.replace(`{${k}}`, v);
     return s;
+  }
+
+  /** The decimal mark of the numbers shown. */
+  _mark() {
+    return (1.5).toLocaleString(intlLocale(this._hass)).charAt(1);
+  }
+
+  /** A temperature in °C as the number shown, in Home Assistant's unit; `difference`: a gap, not a temperature. */
+  _inShownUnit(value, difference = false) {
+    return typeof value === "number" && isFahrenheit(this._hass) ? toFahrenheit(value, difference) : value;
+  }
+
+  /** A temperature in °C in words, in Home Assistant's unit. */
+  _degrees(value, digits = 1, difference = false) {
+    return `${this._format(this._inShownUnit(value, difference), digits)} ${isFahrenheit(this._hass) ? "°F" : "°C"}`;
+  }
+
+  /** A label or a help of the settings, in Home Assistant's unit (the day types' list keeps °C: so do its values). */
+  _inUnit(name, text) {
+    return text && name !== "day_cutoffs" && isFahrenheit(this._hass) ? fillFahrenheit(name, text, {}, this._mark()) : text;
   }
 
   _label(step, name, section) {
     const base = `component.${DOMAIN}.options.step.${step}`;
     const r = this._labels || {};
-    return (
-      (section && r[`${base}.sections.${section}.data.${name}`]) || r[`${base}.data.${name}`] || name
-    );
+    return this._inUnit(name, (section && r[`${base}.sections.${section}.data.${name}`]) || r[`${base}.data.${name}`] || name);
   }
 
   _helper(step, name, section) {
     const base = `component.${DOMAIN}.options.step.${step}`;
     const r = this._labels || {};
-    return (section && r[`${base}.sections.${section}.data_description.${name}`]) || r[`${base}.data_description.${name}`];
+    return this._inUnit(name, (section && r[`${base}.sections.${section}.data_description.${name}`]) || r[`${base}.data_description.${name}`]);
   }
 
   /** A device target in words: "heat:eco:17" -> "Heating: eco · 17 °C", "cool:eco:27" -> "Cooling: eco · 27 °C",
@@ -217,7 +237,7 @@ export class SmartComfortPanel extends HTMLElement {
     const key = set ? `a_t_${prefix}_${mode}` : `a_t_${target}`;
     const text = this._t(key);
     if (text === key) return null;
-    return set && setpoint ? `${text} · ${setpoint} °C` : text;
+    return set && setpoint ? `${text} · ${this._degrees(Number(setpoint))}` : text;
   }
 
   _kindName(kind) {
@@ -517,7 +537,7 @@ export class SmartComfortPanel extends HTMLElement {
     for (const [key, value, unit, digits] of items) {
       if (typeof value !== "number") continue;
       const k = this._el("div", "act-kpi");
-      k.append(this._el("b", "", `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
+      k.append(this._el("b", "", unit === " °C" ? this._degrees(value, digits) : `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
       kpis.append(k);
     }
     return kpis;
@@ -539,6 +559,7 @@ export class SmartComfortPanel extends HTMLElement {
   }
 
   _form(schema, data, onChange, label, helper) {
+    [schema, data, onChange] = formInUnit(this._hass, schema, data, onChange);
     const form = document.createElement("ha-form");
     form.hass = this._hass;
     form.schema = schema;
