@@ -216,7 +216,7 @@ export class SmartComfortActivityCard extends HTMLElement {
   /** What the lines depend on besides the entries: the language, the names shown, today's date, the header's picture. */
   _signature() {
     const names = this._loaded ? this._visible().map((e) => (e.entity_id ? this._name(e.entity_id) : "")) : [];
-    return JSON.stringify([this._hass?.language, new Date().toDateString(), names, this._illustrated() ? [this._mood(), this._night()] : null]);
+    return JSON.stringify([this._hass?.language, new Date().toDateString(), !!this._hass?.panels?.["smart-comfort"], names, this._illustrated() ? [this._mood(), this._night()] : null]);
   }
 
   // The illustrated header is on unless `illustration: false`; never in the panel (no header there).
@@ -246,11 +246,13 @@ export class SmartComfortActivityCard extends HTMLElement {
     const root = this.shadowRoot;
     // Rendered again on each new entry: the line or filter that has the focus gets it back.
     const focusKey = root.activeElement?.dataset?.key;
+    const focusOpen = root.activeElement?.className === "open-panel";
     root.innerHTML = `<style>${STYLE}</style>`;
     const card = document.createElement(this._config.panel ? "div" : "ha-card");
     root.append(card);
     const title = this._config.title ?? this._t("title");
     if (!this._config.panel && title) card.append(this._header(title));
+    if (focusOpen) root.querySelector(".open-panel")?.focus({ preventScroll: true });
     if (this._illustrated()) this._watchPill();
     const body = document.createElement("div");
     body.className = this._config.panel ? "body flat" : "body";

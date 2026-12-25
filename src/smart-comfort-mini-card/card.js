@@ -271,7 +271,7 @@ export class SmartComfortMiniCard extends HTMLElement {
     this._shown = this._signature();
     const root = this.shadowRoot;
     const kept = keepsFocus(this, root.activeElement);
-    const focusZoom = kept && root.activeElement?.classList?.contains("zoom");
+    const focusHead = kept && ["open-panel", "zoom"].find((name) => root.activeElement?.classList?.contains(name));
     const focusSwitch = kept && root.activeElement?.dataset?.key;
     if (!this._card) {
       root.innerHTML = `<style>${STYLE}</style>`;
@@ -315,7 +315,7 @@ export class SmartComfortMiniCard extends HTMLElement {
     if (this._menu && this._state(found.switches.control)) children.push(this._deviceMenu(found));
     place(this._header(alerts), children);
     this._showActivity(this._zoomed && this._config.activity > 0);
-    if (focusZoom) root.querySelector(".zoom")?.focus({ preventScroll: true });
+    if (focusHead) root.querySelector(`.${focusHead}`)?.focus({ preventScroll: true });
     else if (focusSwitch) root.querySelector(`[data-key="${focusSwitch}"]`)?.focus({ preventScroll: true });
   }
 

@@ -281,5 +281,6 @@ export const BANNER_STYLE = `
   @container (max-width: 220px) {
     .banner .scene { display: none; }
     .banner .head { right: 0; padding-right: 34px; }
+    .banner:has(> .open-panel + .zoom) .head { padding-right: 62px; }
   }
 `;
