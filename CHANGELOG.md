@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.12.1 - 2026-12-25
+
+### Fixes
+- **Country house**: the chimney goes down into the roof, it no longer floats above the slope, and no sky shows between the tiles and the beam.
+
 ## 4.12.0 - 2026-12-25
 
 ### Features
