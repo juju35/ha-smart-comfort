@@ -18,6 +18,8 @@ subtitle: The Smart Comfort cards and how to add them to a dashboard.
 
 To add one: edit a dashboard → **Add card** → search for *Smart Comfort*. The visual editor offers the main options.
 
+The round button at the top right of the header opens the panel: on **Overview**, or on **Activity** for the activity card (administrators, like the panel).
+
 ## Mini card
 
 The alerts to deal with, the outdoor temperature, and the notifications / devices / lighting buttons. Notifications and lighting toggle with a tap; **Devices** opens its menu. The button at the top right opens the full card; a click elsewhere brings it back.

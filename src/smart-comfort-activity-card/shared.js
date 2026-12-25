@@ -39,6 +39,23 @@ export function findEntities(hass) {
   return found;
 }
 
+/**
+ * The header's round button that opens the panel on `tab`, or nothing without the panel: Home Assistant leaves out of
+ * `hass.panels` the ones the user cannot open (this one is for administrators).
+ */
+export function openPanel(hass, tab, label) {
+  if (!hass?.panels?.["smart-comfort"]) return null;
+  const link = document.createElement("a");
+  link.className = "open-panel";
+  link.href = `/smart-comfort/${tab}`;
+  link.title = label;
+  link.setAttribute("aria-label", label);
+  const icon = document.createElement("ha-icon");
+  icon.icon = "mdi:open-in-new";
+  link.append(icon);
+  return link;
+}
+
 // Device targets that mean the room is being cooled: an air conditioner cooling, a fan blowing.
 export const COOLING_TARGETS = new Set(["cool", "cool_night", "on", "on_night"]);
 // Alert kinds drawn as a cold room.
@@ -219,6 +236,19 @@ export const BANNER_STYLE = `
   .banner .zoom:hover { background: rgba(255,255,255,.75); color: #33506b; }
   .banner.night .zoom { color: #ffffff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
   .banner.night .zoom:hover { background: rgba(255,255,255,.22); color: #ffffff; }
+  /* The button that opens the panel: the same round button, at the left of the expand / collapse one. */
+  .open-panel { flex: none; align-self: flex-start; margin: -2px -4px 0 auto; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+                color: var(--secondary-text-color); --mdc-icon-size: 16px; }
+  .open-panel + .zoom { margin-left: 0; }
+  .open-panel:hover { background: color-mix(in srgb, var(--secondary-text-color) 16%, transparent); color: var(--primary-text-color); }
+  .open-panel:focus-visible { outline: 2px solid var(--primary-color, #03a9f4); outline-offset: 1px; }
+  .banner .open-panel { position: absolute; z-index: 2; top: 5px; right: 5px; margin: 0; color: #33506b;
+                        background: rgba(255,255,255,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7);
+                        -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .banner .open-panel:has(+ .zoom) { right: 33px; }
+  .banner .open-panel:hover { background: rgba(255,255,255,.75); color: #33506b; }
+  .banner.night .open-panel { color: #ffffff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .banner.night .open-panel:hover { background: rgba(255,255,255,.22); color: #ffffff; }
   /* The status pill on the sky: a frosted glass under the tint. */
   .banner .pill { background: color-mix(in srgb, var(--c) 18%, rgba(255,255,255,.78)); color: color-mix(in srgb, var(--c) 45%, #0d2a45); }
   .banner.night .pill { background: color-mix(in srgb, var(--c) 30%, rgba(8,18,38,.55)); color: color-mix(in srgb, var(--c) 35%, #ffffff); }
@@ -251,5 +281,6 @@ export const BANNER_STYLE = `
   @container (max-width: 220px) {
     .banner .scene { display: none; }
     .banner .head { right: 0; padding-right: 34px; }
+    .banner:has(> .open-panel + .zoom) .head { padding-right: 62px; }
   }
 `;

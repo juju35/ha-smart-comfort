@@ -11,4 +11,4 @@ import "./styles.js";
 import "./register.js";
 export { languageOf, el } from "./helpers.js";
 export { isFahrenheit, shownTemperature, translateDegrees } from "./units.js";
-export { HEADER_STYLE, DOMAIN, SWITCHES, FAMILIES, findEntities, comfortMood, comfortScene, fitPill, statusPill, TITLE_STYLE, BANNER_STYLE } from "./shared.js";
+export { HEADER_STYLE, DOMAIN, SWITCHES, FAMILIES, findEntities, comfortMood, comfortScene, fitPill, openPanel, statusPill, TITLE_STYLE, BANNER_STYLE } from "./shared.js";

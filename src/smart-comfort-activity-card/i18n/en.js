@@ -1,5 +1,6 @@
 // STRINGS — "en" (the source every other language follows).
 export default {
+  open_panel: "Open the panel",
   title: "Smart Comfort activity",
   empty: "Nothing yet.",
   not_loaded: "Smart Comfort is not loaded.",

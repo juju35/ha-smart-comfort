@@ -1,5 +1,6 @@
 // STRINGS — "lv"; a missing key falls back to English.
 export default {
+  open_panel: "Atvērt paneli",
   title: "Smart Comfort",
   not_loaded: "Smart Comfort nav ielādēts.",
   all_good: "Viss kārtībā",

@@ -1,5 +1,6 @@
 // STRINGS — "hu"; a missing key falls back to English.
 export default {
+  open_panel: "Panel megnyitása",
   title: "Smart Comfort tevékenység",
   empty: "Még semmi.",
   not_loaded: "A Smart Comfort nincs betöltve.",

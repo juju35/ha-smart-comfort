@@ -11,7 +11,7 @@
  */
 import { el, intlLocale, stringsFor, translate } from "./helpers.js";
 import { DEVICE_ICONS, DRY_TARGETS, GROUPS, CENTRAL_ICON, HEAT_ICON, ICONS, KIND_OPTIONS, entryKey, groupOf, matches, targetParts } from "./entries.js";
-import { comfortMood, comfortScene, findEntities, fitPill, statusPill } from "./shared.js";
+import { comfortMood, comfortScene, findEntities, fitPill, openPanel, statusPill } from "./shared.js";
 import { STYLE } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -216,7 +216,7 @@ export class SmartComfortActivityCard extends HTMLElement {
   /** What the lines depend on besides the entries: the language, the names shown, today's date, the header's picture. */
   _signature() {
     const names = this._loaded ? this._visible().map((e) => (e.entity_id ? this._name(e.entity_id) : "")) : [];
-    return JSON.stringify([this._hass?.language, new Date().toDateString(), names, this._illustrated() ? [this._mood(), this._night()] : null]);
+    return JSON.stringify([this._hass?.language, new Date().toDateString(), !!this._hass?.panels?.["smart-comfort"], names, this._illustrated() ? [this._mood(), this._night()] : null]);
   }
 
   // The illustrated header is on unless `illustration: false`; never in the panel (no header there).
@@ -246,11 +246,13 @@ export class SmartComfortActivityCard extends HTMLElement {
     const root = this.shadowRoot;
     // Rendered again on each new entry: the line or filter that has the focus gets it back.
     const focusKey = root.activeElement?.dataset?.key;
+    const focusOpen = root.activeElement?.className === "open-panel";
     root.innerHTML = `<style>${STYLE}</style>`;
     const card = document.createElement(this._config.panel ? "div" : "ha-card");
     root.append(card);
     const title = this._config.title ?? this._t("title");
     if (!this._config.panel && title) card.append(this._header(title));
+    if (focusOpen) root.querySelector(".open-panel")?.focus({ preventScroll: true });
     if (this._illustrated()) this._watchPill();
     const body = document.createElement("div");
     body.className = this._config.panel ? "body flat" : "body";
@@ -287,13 +289,14 @@ export class SmartComfortActivityCard extends HTMLElement {
   _header(title) {
     const icon = document.createElement("ha-icon");
     icon.icon = "mdi:history";
+    const open = openPanel(this._hass, "activity", this._t("open_panel"));
     if (!this._illustrated()) {
       const header = this._el("div", "header");
       const badge = this._el("span", "hbadge");
       badge.append(icon);
       const titles = this._el("div", "titles");
       titles.append(this._el("div", "hname", title));
-      header.append(badge, titles);
+      header.append(badge, titles, ...(open ? [open] : []));
       return header;
     }
     const mood = this._mood();
@@ -320,7 +323,7 @@ export class SmartComfortActivityCard extends HTMLElement {
     scene.innerHTML = comfortScene(mood.scene, mood.level, night);
     const head = this._el("div", "head");
     head.append(badge, titles);
-    header.append(scene, this._el("div", "ground"), head);
+    header.append(scene, this._el("div", "ground"), head, ...(open ? [open] : []));
     return header;
   }
 

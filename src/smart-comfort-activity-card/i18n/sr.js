@@ -1,5 +1,6 @@
 // STRINGS — "sr"; a missing key falls back to English.
 export default {
+  open_panel: "Отвори панел",
   title: "Smart Comfort активност",
   empty: "Још ништа.",
   not_loaded: "Smart Comfort није учитан.",
