@@ -1,5 +1,6 @@
 // STRINGS — "cs"; a missing key falls back to English.
 export default {
+  open_panel: "Otevřít panel",
   title: "Aktivita Smart Comfort",
   empty: "Zatím nic.",
   not_loaded: "Smart Comfort není načten.",

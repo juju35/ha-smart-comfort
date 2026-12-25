@@ -1,5 +1,6 @@
 // STRINGS — "it"; a missing key falls back to English.
 export default {
+  open_panel: "Apri il pannello",
   title: "Attività Smart Comfort",
   empty: "Ancora niente.",
   not_loaded: "Smart Comfort non è caricato.",

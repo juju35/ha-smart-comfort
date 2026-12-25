@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- **Cards**: a round button at the top right of the header opens the panel: on Overview, or on Activity for the activity card. Only the administrators see it, like the panel.
+
 ## 4.11.0 - 2026-12-24
 
 ### Features

@@ -13,7 +13,7 @@
  * zoom: false               # optional: no full card button
  * hold_duration: 60         # minutes of the alert buttons' boost and the device menu's pause and boost
  */
-import { DOMAIN, SWITCHES, comfortMood, comfortScene, el, findEntities, fitPill, intlLocale, resolvedLanguage, statusPill, stringsFor, translate } from "./shared.js";
+import { DOMAIN, SWITCHES, comfortMood, comfortScene, el, findEntities, fitPill, intlLocale, resolvedLanguage, openPanel, statusPill, stringsFor, translate } from "./shared.js";
 import { BOOST_ACTIONS, HOLD_CHOICES, KIND_ICONS, NBSP, holdUnderPress, keepsFocus, roomName, watchOutside } from "./helpers.js";
 import { STYLE } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
@@ -233,7 +233,7 @@ export class SmartComfortMiniCard extends HTMLElement {
     });
     // The minute too while something is on hold: its time left shows.
     const minute = this._holds().length ? Math.floor(Date.now() / 60000) : 0;
-    return JSON.stringify([this._hass?.language, this._hass?.user?.is_admin, this._zoomed, this._menu, ids, states, this._night(), minute]);
+    return JSON.stringify([this._hass?.language, this._hass?.user?.is_admin, !!this._hass?.panels?.["smart-comfort"], this._zoomed, this._menu, ids, states, this._night(), minute]);
   }
 
   /** Whether the header has the illustration (`illustration: false`: the classic header). */
@@ -372,9 +372,10 @@ export class SmartComfortMiniCard extends HTMLElement {
       }
     }
     const zoom = !this.constructor.FULL && this._config.zoom !== false ? this._zoomButton() : null;
+    const buttons = [openPanel(this._hass, "overview", this._t("open_panel")), zoom].filter(Boolean);
     if (!this._illustrated()) {
       const header = this._el("div", "header");
-      header.append(badge, titles, ...(zoom ? [zoom] : []));
+      header.append(badge, titles, ...buttons);
       return header;
     }
     const header = this._el("div", `header banner ${mood.scene}${this._night() ? " night" : ""}`);
@@ -382,7 +383,7 @@ export class SmartComfortMiniCard extends HTMLElement {
     scene.innerHTML = comfortScene(mood.scene, mood.level, this._night());
     const head = this._el("div", "head");
     head.append(badge, titles);
-    header.append(scene, this._el("div", "ground"), head, ...(zoom ? [zoom] : []));
+    header.append(scene, this._el("div", "ground"), head, ...buttons);
     return header;
   }
 

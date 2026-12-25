@@ -1,5 +1,6 @@
 // STRINGS — "en" (the source every other language follows).
 export default {
+  open_panel: "Open the panel",
   title: "Smart Comfort",
   not_loaded: "Smart Comfort is not loaded.",
   all_good: "All good",

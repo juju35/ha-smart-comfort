@@ -718,6 +718,8 @@ Since 2.0, [House Rules](https://github.com/juju35/ha-house-rules) turns lights 
 
 The integration registers its cards itself (no resource to add): the **card**, the **mini card** and the **activity card**.
 
+The round button at the top right of the header opens the panel: on **Overview**, or on **Activity** for the activity card (administrators, like the panel).
+
 #### Card (`custom:smart-comfort-card`)
 
 Every alert with its state, a tile per room with its main reading and problem, the notifications / device control / lighting / simulation switches, and the latest activity. A tap on an alert or a room opens its comfort sensor.

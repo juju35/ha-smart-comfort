@@ -1,5 +1,6 @@
 // STRINGS — "ro"; a missing key falls back to English.
 export default {
+  open_panel: "Deschide panoul",
   title: "Activitate Smart Comfort",
   empty: "Încă nimic.",
   not_loaded: "Smart Comfort nu este încărcat.",

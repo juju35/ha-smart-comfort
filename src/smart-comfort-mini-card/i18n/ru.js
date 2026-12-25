@@ -1,5 +1,6 @@
 // STRINGS — "ru"; a missing key falls back to English.
 export default {
+  open_panel: "Открыть панель",
   title: "Smart Comfort",
   not_loaded: "Smart Comfort не загружен.",
   all_good: "Всё в порядке",

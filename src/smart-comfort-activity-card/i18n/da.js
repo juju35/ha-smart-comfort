@@ -1,5 +1,6 @@
 // STRINGS — "da"; a missing key falls back to English.
 export default {
+  open_panel: "Åbn panelet",
   title: "Smart Comfort-aktivitet",
   empty: "Intet endnu.",
   not_loaded: "Smart Comfort er ikke indlæst.",

@@ -1,5 +1,6 @@
 // STRINGS — "el"; a missing key falls back to English.
 export default {
+  open_panel: "Άνοιγμα πίνακα",
   title: "Smart Comfort",
   not_loaded: "Το Smart Comfort δεν έχει φορτωθεί.",
   all_good: "Όλα καλά",

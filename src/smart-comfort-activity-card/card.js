@@ -11,7 +11,7 @@
  */
 import { el, intlLocale, stringsFor, translate } from "./helpers.js";
 import { DEVICE_ICONS, DRY_TARGETS, GROUPS, CENTRAL_ICON, HEAT_ICON, ICONS, KIND_OPTIONS, entryKey, groupOf, matches, targetParts } from "./entries.js";
-import { comfortMood, comfortScene, findEntities, fitPill, statusPill } from "./shared.js";
+import { comfortMood, comfortScene, findEntities, fitPill, openPanel, statusPill } from "./shared.js";
 import { STYLE } from "./styles.js";
 import { STRINGS } from "./i18n/strings.js";
 
@@ -287,13 +287,14 @@ export class SmartComfortActivityCard extends HTMLElement {
   _header(title) {
     const icon = document.createElement("ha-icon");
     icon.icon = "mdi:history";
+    const open = openPanel(this._hass, "activity", this._t("open_panel"));
     if (!this._illustrated()) {
       const header = this._el("div", "header");
       const badge = this._el("span", "hbadge");
       badge.append(icon);
       const titles = this._el("div", "titles");
       titles.append(this._el("div", "hname", title));
-      header.append(badge, titles);
+      header.append(badge, titles, ...(open ? [open] : []));
       return header;
     }
     const mood = this._mood();
@@ -320,7 +321,7 @@ export class SmartComfortActivityCard extends HTMLElement {
     scene.innerHTML = comfortScene(mood.scene, mood.level, night);
     const head = this._el("div", "head");
     head.append(badge, titles);
-    header.append(scene, this._el("div", "ground"), head);
+    header.append(scene, this._el("div", "ground"), head, ...(open ? [open] : []));
     return header;
   }
 
