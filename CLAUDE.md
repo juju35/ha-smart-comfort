@@ -89,9 +89,9 @@ This is a **standalone integration** (its own integration, with its own card) �
 
 ## User manual — keep it up to date in every PR
 - `docs/content/*.md` (front matter: `title`, `order`, `icon`, `subtitle`) is the user manual, built with Astro
-  (`cd docs && npm ci && npm run build`, into `docs/dist/`, not committed) and published on GitHub Pages by `pages.yml`
+  (`cd docs && npm ci && npm run build`, into `docs/dist/`, not committed) to check it; `pages.yml` publishes the old addresses, which lead there,
   at each merge on `main` that touches `docs/` and at each release (`release.yml` calls it):
-  https://juju35.github.io/ha-smart-comfort/. Same look as the
+  https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/. Same look as the
   showcase site, and the same layout as every ha-* user guide (`docs/src/`, shared: change only
   `docs/guide.config.mjs` and `docs/content/` here; see `docs/README.md`).
 - **Any PR that changes what a user sees or does updates the manual in the same PR** — never in a follow-up.
