@@ -226,3 +226,11 @@ test("a floor with many rooms: every one is drawn, on rows of four at most", () 
   const rows = drawn.map((b) => b.style.top).reduce((n, top) => ({ ...n, [top]: (n[top] || 0) + 1 }), {});
   assert.deepEqual(Object.values(rows), [4, 4]);
 });
+
+test("with a dark theme, the whole house is darkened, not only its sky", () => {
+  const draw = (style, night) => hmHouseSvg({ floors: [{ rooms: [{ type: "living", on: true }] }], style, night, u: "t", label: "" }).svg;
+  for (const style of ["chalet", "coastal", "country", "modern", "apartment", "cabin"]) {
+    assert.match(draw(style, true), /^<svg [^>]*style="filter:brightness/, style);
+    assert.doesNotMatch(draw(style, false), /filter:/, style);
+  }
+});
