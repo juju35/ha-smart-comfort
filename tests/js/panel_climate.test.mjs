@@ -226,3 +226,15 @@ test("a floor with many rooms: every one is drawn, on rows of four at most", () 
   const rows = drawn.map((b) => b.style.top).reduce((n, top) => ({ ...n, [top]: (n[top] || 0) + 1 }), {});
   assert.deepEqual(Object.values(rows), [4, 4]);
 });
+
+test("at night, the walls and the rooms without light are dark, the lit windows are not", () => {
+  const floors = [{ under: false, rooms: [{ type: "bedroom", on: false }, { type: "living", on: true }] }];
+  const draw = (style, night) => hmHouseSvg({ floors, style, night, lived: night, u: "t", label: "" }).svg;
+  for (const style of ["chalet", "coastal", "country", "modern", "apartment", "cabin"]) {
+    assert.equal(draw(style, true).split('fill="#101a3a" opacity=".55"').length, 2, `${style}: one dark room`);
+    assert.doesNotMatch(draw(style, false), /#101a3a/, `${style}: day`);
+  }
+  assert.match(draw("apartment", false), /#e4d5b8/);
+  assert.doesNotMatch(draw("apartment", true), /#e4d5b8/, "the stone");
+  assert.match(draw("apartment", true), /#ffe2a0/, "a lit window");
+});
