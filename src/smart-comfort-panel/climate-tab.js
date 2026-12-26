@@ -18,7 +18,7 @@ const CL_HISTORY_MS = 10 * 60000;
 // A failed history, or the houses' file, is asked again after this long.
 const CL_RETRY_MS = 60000;
 // Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
-const CL_LEVELS = { bedroom: 1, kids: 1, bathroom: 1, toilet: 1, cellar: -1 };
+const CL_LEVELS = { bedroom: 1, baby: 1, kids: 1, teen: 1, guest: 1, bathroom: 1, toilet: 1, attic: 2, cellar: -1 };
 const HM_ROOMS_A_LEVEL = 4;
 /** A crowded level spread over rows of at most four rooms, in their order: every room is drawn, wide enough for its label. */
 const hmRows = (floor) => {
@@ -165,7 +165,7 @@ export class SmartComfortPanelClimate {
     return levels.sort((a, b) => b.level - a.level).map((f) => ({ under: f.level <= -0.5, rooms: f.rooms }));
   }
 
-  /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab is first opened, next
+  /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab, or the settings, is first opened, next
    *  to the panel's and with its version. Until then an empty frame; the list of the rooms when it can't be had. */
   _clLoad() {
     if (this._clDraw || this._clLoading) return;
@@ -175,10 +175,13 @@ export class SmartComfortPanelClimate {
     const url = panel.replace("smart-comfort-panel.js", "smart-comfort-houses.js") + (tries ? `${panel.includes("?") ? "&" : "?"}retry=${tries}` : "");
     const drawn = () => {
       if (this._tab === "climate_tab") this._renderTab();
+      // The settings keep their forms as they are: only the pictures come in
+      else if (this._tab === "settings") this._ilPaint(this.shadowRoot);
     };
     import(url).then(
       (houses) => {
         this._clDraw = houses.hmHouseSvg;
+        this._clDrawRoom = houses.hmRoomSvg;
         drawn();
       },
       () => {
@@ -225,15 +228,27 @@ export class SmartComfortPanelClimate {
     const floors = this._clFloors(rooms).flatMap(hmRows);
     if (water && !floors.some((f) => f.rooms.some((r) => r.kind === "cellar"))) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
     const lit = (r) => Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
-    const drawn = this._clDraw({
-      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ ...r, type: r.kind, on: r.water || lit(r), heat: r.water ? null : !!r.heating_now })) })),
-      style: this._config.options.house || "country",
+    const look = this._config.options.house || "juju35";
+    const spec = {
+      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ type: r.kind, on: Boolean(r.water || lit(r)), heat: !r.water && !!r.heating_now })) })),
+      style: look,
+      // Wide enough for four rooms; an apartment block has neighbours, no garden
+      ...(look === "apartment" ? { x0: 70, x1: 970 } : { x0: 112, x1: 928 }),
+      rh: 156,
       night: Boolean(this._hass.themes?.darkMode),
-      water: true,
       u: "cl",
-      label: this._t("cl_house"),
-    });
-    box.innerHTML = drawn.svg;
+      label: this._t("cl_house").replace(/[&<>"]/g, ""),
+    };
+    // The same house keeps its element from one status to the next: parsed again only when it changes
+    const key = JSON.stringify(spec);
+    if (this._clArt?.key !== key) this._clArt = { key, ...this._clDraw(spec) };
+    const drawn = this._clArt;
+    if (drawn.node) box.append(drawn.node);
+    else {
+      box.innerHTML = drawn.svg;
+      drawn.node = box.firstElementChild;
+    }
+    const all = floors.flatMap((f) => f.rooms);
     box.style.aspectRatio = String(drawn.ratio);
     const at = (el, p) => {
       for (const side of ["left", "top", "width", "height"]) el.style[side] = `${p[side]}%`;
@@ -245,10 +260,10 @@ export class SmartComfortPanelClimate {
       box.append(out);
     }
     let tank = null;
-    for (const p of drawn.places) {
-      if (p.room.type === "cellar") tank ??= p;
-      if (p.room.water) continue;
-      const r = p.room;
+    for (const [i, p] of drawn.places.entries()) {
+      const r = all[i];
+      if (p.tank) tank ??= p;
+      if (r.water) continue;
       const m = this._clOf(r, this._clMeasure);
       const b = at(this._el("button", `clim-room t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}`), p);
       b.type = "button";
@@ -262,7 +277,14 @@ export class SmartComfortPanelClimate {
       b.addEventListener("click", () => this._clPick(r.room_id));
       box.append(b);
     }
-    if (water && tank) box.append(at(this._clWater(water, "clim-water"), { left: tank.left + tank.width * 0.69, top: tank.top + 1, width: tank.width * 0.3, height: tank.height - 2 }));
+    if (water && tank) box.append(at(this._clWater(water, "clim-water"), this._clTank(tank)));
+  }
+
+  /** The water heater's button, over the tank of its cellar and wide enough for its label, inside the room. */
+  _clTank(p) {
+    const width = Math.max(p.tank.width, 0.3);
+    const left = Math.min(1 - width, Math.max(0, p.tank.left + (p.tank.width - width) / 2));
+    return { left: p.left + p.width * left, top: p.top + 1, width: p.width * width, height: p.height - 2 };
   }
 
   /** A room's name and temperature on a line: the name is what gives way when it is short. */

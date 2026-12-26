@@ -159,8 +159,13 @@ def test_facades_of_a_room():
 
 
 def test_options():
-    OPTIONS({"house": "chalet", "water_heater": "sensor.tank"})
-    for bad in ({"house": "castle"}, {"water_heater": "switch.boiler"}, {"rooms": [{"name": "A", "facing": "up"}]}):
+    OPTIONS({"house": "chalet", "water_heater": "sensor.tank", "rooms": [{"name": "A", "illustration": "guest"}]})
+    for bad in (
+        {"house": "castle"},
+        {"water_heater": "switch.boiler"},
+        {"rooms": [{"name": "A", "facing": "up"}]},
+        {"rooms": [{"name": "A", "illustration": "castle"}]},
+    ):
         with pytest.raises(vol.Invalid):
             OPTIONS(bad)
 

@@ -303,6 +303,8 @@ ROOM = vol.Schema(
         vol.Optional(k.CONF_TYPE): vol.In(k.ROOM_TYPES),
         # Home Assistant area the room was discovered from (re-running the discovery updates it).
         vol.Optional(k.CONF_AREA): cv.string,
+        # What the Climate tab draws it as, instead of what its name tells.
+        vol.Optional(k.CONF_ILLUSTRATION): vol.In(k.ILLUSTRATIONS),
         # Who the room belongs to: its heating goes away while none of them is home.
         vol.Optional(k.CONF_PERSONS): vol.Any(None, cv.entity_id, [cv.entity_id]),
         # One sensor, or several averaged.

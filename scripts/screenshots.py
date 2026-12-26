@@ -90,6 +90,9 @@ COMMON = {
 
 # Material Design Icons paths used by the panel, the form fields and the sidebar (from @mdi/js 7.4.47).
 ICONS = {
+    "account-check-outline": "M21.1,12.5L22.5,13.91L15.97,20.5L12.5,17L13.9,15.59L15.97,17.67L21.1,12.5M11,4A4,4 0 0,1 15,8A4,4 0 0,1 11,12A4,4 0 0,1 7,8A4,4 0 0,1 11,4M11,6A2,2 0 0,0 9,8A2,2 0 0,0 11,10A2,2 0 0,0 13,8A2,2 0 0,0 11,6M11,13C11.68,13 12.5,13.09 13.41,13.26L11.74,14.93L11,14.9C8.03,14.9 4.9,16.36 4.9,17V18.1H11.1L13,20H3V17C3,14.34 8.33,13 11,13Z",
+    "auto-fix": "M7.5,5.6L5,7L6.4,4.5L5,2L7.5,3.4L10,2L8.6,4.5L10,7L7.5,5.6M19.5,15.4L22,14L20.6,16.5L22,19L19.5,17.6L17,19L18.4,16.5L17,14L19.5,15.4M22,2L20.6,4.5L22,7L19.5,5.6L17,7L18.4,4.5L17,2L19.5,3.4L22,2M13.34,12.78L15.78,10.34L13.66,8.22L11.22,10.66L13.34,12.78M14.37,7.29L16.71,9.63C17.1,10 17.1,10.65 16.71,11.04L5.04,22.71C4.65,23.1 4,23.1 3.63,22.71L1.29,20.37C0.9,20 0.9,19.35 1.29,18.96L12.96,7.29C13.35,6.9 14,6.9 14.37,7.29Z",
+    "restore": "M13,3A9,9 0 0,0 4,12H1L4.89,15.89L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z",
     "help-circle-outline": "M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z",
     "file-document-edit-outline": "M8,12H16V14H8V12M10,20H6V4H13V9H18V12.1L20,10.1V8L14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H10V20M8,18H12.1L13,17.1V16H8V18M20.2,13C20.3,13 20.5,13.1 20.6,13.2L21.9,14.5C22.1,14.7 22.1,15.1 21.9,15.3L20.9,16.3L18.8,14.2L19.8,13.2C19.9,13.1 20,13 20.2,13M20.2,16.9L14.1,23H12V20.9L18.1,14.8L20.2,16.9Z",
     "file-tree-outline": "M12 13H7V18H12V20H5V10H7V11H12V13M8 4V6H4V4H8M10 2H2V8H10V2M20 11V13H16V11H20M22 9H14V15H22V9M20 18V20H16V18H20M22 16H14V22H22V16Z",
@@ -585,6 +588,10 @@ CLIMATE_SAVED = {
     "rooms": rooms(["Living Room", "Kitchen", "Bedroom", "Office", "Bathroom", "Entrance"]),
     "water_heater": "water_heater.tank",
 }
+ILLUSTRATED = {
+    **CLIMATE_SAVED,
+    "rooms": [{**r, "illustration": "guest"} if r["name"] == "Bedroom" else r for r in CLIMATE_SAVED["rooms"]],
+}
 DISCOVERED = {"rooms": rooms(["Bathroom", "Bedroom", "Living Room", "Office"]), "outdoors": [GARDEN]}
 REPORT = {
     "added": ["Bathroom", "Bedroom", "Living Room", "Office"],
@@ -994,7 +1001,7 @@ def config(options):
                 "critical_volume": const.DEFAULT_CRITICAL_VOLUME,
                 "tag": const.DEFAULT_TAG,
                 "hide_header": "off",
-                "house": "country",
+                "house": "juju35",
                 "flood_guard_count": const.DEFAULT_FLOOD_COUNT,
                 "flood_guard_minutes": const.DEFAULT_FLOOD_MINUTES,
                 "household_min_rooms": const.DEFAULT_HOUSEHOLD_ROOMS,
@@ -1301,6 +1308,24 @@ SHOTS = [
         "height": 640,
         "config": {"yaml": False, "file": FILE},
     },
+    # Settings: the rooms and their pictures (one picked by hand), and the window to pick another one.
+    {
+        "file": "panel-settings-rooms",
+        "options": ILLUSTRATED,
+        "status": CLIMATE_STATUS,
+        "tab": "settings",
+        "scroll": (".httl", "Rooms and illustrations"),
+        "height": 620,
+    },
+    {
+        "file": "panel-settings-room-picker",
+        "options": ILLUSTRATED,
+        "status": CLIMATE_STATUS,
+        "tab": "settings",
+        "scroll": (".httl", "Rooms and illustrations"),
+        "clicks": [(".il-pick", "Guest room")],
+        "height": 860,
+    },
     {
         "file": "panel-lighting",
         "options": SAVED,
@@ -1585,6 +1610,8 @@ def open_panel(browser, name, theme, height, options, status, tab, sidebar=False
     page.evaluate(MOUNT, [data, tab, theme == "dark"])
     if tab.startswith("climate"):
         page.wait_for_selector(".clim-cut svg", state="attached")
+    if tab == "settings":
+        page.wait_for_selector(".il-pic[src]", state="attached")
     return context, page
 
 

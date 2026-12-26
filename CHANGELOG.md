@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.13.0 - 2026-12-26
+
+### Features
+- **Climate**: every room of the house is drawn anew, by day and by night, with 28 pictures instead of 10. New: lounge, dining room, games room, home cinema, gym, baby's, teenager's and guest rooms, laundry room, corridor, workshop, attic, house front, garden, pool, terrace, balcony and conservatory.
+- **House in the Climate tab**: a new house, the **juju35 house**, with its attic open under the roof. It is now the default; pick **Country house** in **Settings** → **Climate** to get the previous one back. **Cabin** is now called **Mobile home**.
+- **Settings → Rooms and illustrations**: the picture of each room, floor by floor, with how it was recognised, and a window to pick another one (`rooms[].illustration` in YAML).
+
+### Fixes
+- **Climate**: a room is recognised by its name in all the languages of the panel, before its area's icon.
+
 ## 4.12.3 - 2026-12-26
 
 ### Fixes

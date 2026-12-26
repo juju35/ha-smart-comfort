@@ -17,11 +17,21 @@ class El {
     this.listeners = {};
     this.className = "";
     this._text = "";
-    this.classList = { add: (c) => (this.className = `${this.className} ${c}`.trim()) };
+    this.classList = {
+      add: (c) => (this.className = `${this.className} ${c}`.trim()),
+      toggle: (c, on) => (this.className = [...this.className.split(" ").filter((x) => x && x !== c), ...(on ? [c] : [])].join(" ")),
+    };
     this.style = {};
   }
   append(...nodes) {
-    for (const n of nodes) this.children.push(typeof n === "string" ? new Text(n) : n);
+    for (const n of nodes) {
+      const child = typeof n === "string" ? new Text(n) : n;
+      child.parent = this;
+      this.children.push(child);
+    }
+  }
+  remove() {
+    this.parent.children.splice(this.parent.children.indexOf(this), 1);
   }
   setAttribute(k, v) {
     this.attrs[k] = String(v);
@@ -55,11 +65,11 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-const ctx = vm.runInContext(`${source}\n;({ SmartComfortPanel, hsScene, TABS, HOUSE_STYLES })`, context);
+const ctx = vm.runInContext(`${source}\n;({ SmartComfortPanel, hsScene, TABS, HOUSE_STYLES, IL_GROUPS, roomTold, STRINGS })`, context);
 const { SmartComfortPanel } = ctx;
 // The houses, the module the panel imports when the tab is opened
 const houses = readFileSync(new URL("../../custom_components/smart_comfort/frontend/smart-comfort-houses.js", import.meta.url), "utf8");
-const { hmHouseSvg } = await import(`data:text/javascript,${encodeURIComponent(houses)}`);
+const { hmHouseSvg, hmRoomSvg } = await import(`data:text/javascript,${encodeURIComponent(houses)}`);
 
 const HOUSES = /HOUSES: Final = \(([^)]*)\)/;
 
@@ -227,12 +237,68 @@ test("a floor with many rooms: every one is drawn, on rows of four at most", () 
   assert.deepEqual(Object.values(rows), [4, 4]);
 });
 
-test("with a dark theme, the whole house is darkened, not only its sky", () => {
-  const draw = (style, night) => hmHouseSvg({ floors: [{ rooms: [{ type: "living", on: true }] }], style, night, u: "t", label: "" }).svg;
-  for (const style of ["chalet", "coastal", "country", "modern", "apartment", "cabin"]) {
-    assert.match(draw(style, true), /^<svg [^>]*style="filter:brightness/, style);
-    assert.doesNotMatch(draw(style, false), /filter:/, style);
+test("with a dark theme, the house has its night colours; the radiators steam only in a room that heats", () => {
+  const draw = (style, night, heat = false) => hmHouseSvg({ floors: [{ rooms: [{ type: "bedroom", on: true, heat }] }], style, night, u: "t", label: "" }).svg;
+  for (const style of ctx.HOUSE_STYLES) assert.notEqual(draw(style, true), draw(style, false), style);
+  assert.ok(draw("juju35", false, true).length > draw("juju35", false).length);
+});
+
+test("each illustration is drawn, as a picture of its own; the panel offers those the integration accepts", () => {
+  const python = readFileSync(new URL("../../custom_components/smart_comfort/const.py", import.meta.url), "utf8").match(/ILLUSTRATIONS: Final = \(([^)]*)\)/)[1];
+  const kinds = [...python.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  assert.equal(JSON.stringify(Object.values(ctx.IL_GROUPS).flat()), JSON.stringify(kinds));
+  const pictures = kinds.map((type) => hmRoomSvg({ type, on: true, w: 260, h: 156, u: "t" }));
+  assert.equal(new Set(pictures).size, kinds.length);
+  for (const [i, svg] of pictures.entries()) {
+    assert.doesNotMatch(svg, /undefined|NaN/, kinds[i]);
+    // Shown as an image: an attribute written twice would leave it blank
+    for (const [tag] of svg.matchAll(/<\w[^>]*>/g)) {
+      const names = [...tag.matchAll(/\s([\w:-]+)="/g)].map((m) => m[1]);
+      assert.equal(new Set(names).size, names.length, tag);
+    }
   }
+});
+
+test("the name of an illustration, in every language, tells that illustration", () => {
+  // The same word for two rooms in a language, or for a room of another language
+  const shared = ["workshop office", "laundry office", "attic null", "lounge living"];
+  const wrong = [];
+  for (const [language, texts] of Object.entries(ctx.STRINGS))
+    for (const kind of Object.values(ctx.IL_GROUPS).flat()) {
+      const told = ctx.roomTold(texts[`il_${kind}`]);
+      if (told !== kind && !shared.includes(`${kind} ${told}`)) wrong.push(`${language} ${texts[`il_${kind}`]}: ${told}`);
+    }
+  assert.deepEqual(wrong, []);
+});
+
+test("what is done in a room before where it is, its name before its icon", () => {
+  const told = { "Salle de bain combles": "bathroom", "Chambre rue": "bedroom", "Bureau combles": "office", "Salon de jardin": "garden", Soveværelse: "bedroom", "Bad/WC": "bathroom", Suite: null };
+  for (const [name, kind] of Object.entries(told)) assert.equal(ctx.roomTold(name), kind, name);
+  assert.equal(ctx.roomTold("Blue", "mdi:bed"), "bedroom");
+  assert.equal(ctx.roomTold("Chambre", "mdi:teddy-bear"), "kids");
+  assert.equal(ctx.roomTold("Office", "mdi:bed"), "office");
+});
+
+test("settings: a room's illustration is picked, drawn in the house, then set back to automatic", () => {
+  const { p } = climate([room("Suite"), room("Office")]);
+  p._draft = structuredClone(p._config.options);
+  p._changed = () => {};
+  p._clLoad = () => {};
+  const card = p._ilCard();
+  const state = () => card.all((e) => e.className.startsWith("il-state")).map((e) => e.className.split(" ")[1]).join();
+  assert.equal(state(), "unknown,auto");
+  const suite = p._draft.rooms[0];
+  p._ilOpen(card, suite);
+  const click = (test) => card.all(test).at(-1).listeners.click();
+  click((e) => e.dataset.kind === "guest" && e.tagName === "BUTTON");
+  assert.equal(suite.illustration, undefined);
+  click((e) => e.className === "btn primary");
+  assert.equal(suite.illustration, "guest");
+  assert.equal(state(), "chosen,auto");
+  p._config.options = p._draft;
+  assert.equal(p._clFloors(p._status.rooms).flatMap((f) => f.rooms).find((r) => r.name === "Suite").kind, "guest");
+  p._ilSet(card, p._draft.rooms, "");
+  assert.equal("illustration" in suite, false);
 });
 
 test("the toilet has its own picture, a bathroom with its toilet stays a bathroom", () => {

@@ -68,4 +68,17 @@ Choose it in **Settings** → **Climate** → **Water heater**: a water heater e
 
 ## Choose your house
 
-**Settings** → **Climate** → **House in the Climate tab**: *Country house*, *Chalet*, *Seaside house*, *Modern house*, *Apartment* or *Cabin*. Only the drawing changes.
+**Settings** → **Climate** → **House in the Climate tab**: *juju35 house* (the default), *Country house*, *Chalet*, *Seaside house*, *Modern house*, *Apartment* or *Mobile home*. Only the drawing changes.
+
+## Correct the picture of a room
+
+Each room is drawn as what its name tells: a bed in *Bedroom*, a bath in *Bathroom*. When the name says nothing, its area's icon does, then its type. A room nothing tells is drawn as a living room.
+
+**Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture and how it was found: *Automatic*, *Not recognised* or *Chosen by you*. Pick the button of a room, choose another picture, **Apply**, then **Save**. The arrow beside a room goes back to automatic.
+
+![Rooms and illustrations](shot:panel-settings-rooms|700)
+
+![Pick an illustration](shot:panel-settings-room-picker|700)
+
+> [!EXAMPLE]
+> Your *Suite* is drawn as a living room. In **Rooms and illustrations**, pick its button, choose *Guest room*, **Apply**, then **Save**: the Climate tab shows a bed.

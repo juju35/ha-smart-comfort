@@ -62,6 +62,7 @@ CONF_TAG: Final = "tag"
 CONF_HIDE_HEADER: Final = "hide_header"
 CONF_PHONE_HEADER: Final = "phone_header"
 CONF_HOUSE: Final = "house"
+CONF_ILLUSTRATION: Final = "illustration"
 CONF_WATER_HEATER: Final = "water_heater"
 # smart_comfort.yaml (yaml_file.py): apply its changes / write the panel's changes into it (both on by default).
 CONF_FILE_WATCH: Final = "file_watch"
@@ -416,7 +417,38 @@ HIDE_HEADER_MODES: Final = ("off", "everyone", "non_admins")
 # The panel's header on phones: "normal" (90 px) or "tall" (118 px, the scene under the title)
 PHONE_HEADERS: Final = ("normal", "tall")
 # The home drawn in the panel's Climate tab.
-HOUSES: Final = ("country", "chalet", "coastal", "modern", "apartment", "cabin")
+HOUSES: Final = ("juju35", "country", "chalet", "coastal", "modern", "apartment", "cabin")
+# What a room is drawn as there, when picked rather than told by its name (rooms[].illustration).
+ILLUSTRATIONS: Final = (
+    "living",
+    "lounge",
+    "kitchen",
+    "dining",
+    "office",
+    "games",
+    "cinema",
+    "gym",
+    "bedroom",
+    "baby",
+    "kids",
+    "teen",
+    "guest",
+    "bathroom",
+    "toilet",
+    "laundry",
+    "hall",
+    "corridor",
+    "garage",
+    "workshop",
+    "cellar",
+    "attic",
+    "facade",
+    "garden",
+    "pool",
+    "terrace",
+    "balcony",
+    "veranda",
+)
 
 # Defaults. Durations are minutes.
 DEFAULT_DIGEST_WINDOW: Final = 5

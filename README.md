@@ -145,6 +145,14 @@ Names are recognised in English, French, German, Spanish, Italian, Dutch, Portug
 <details>
 <summary>More screenshots</summary>
 
+| Settings: the rooms and their illustrations | Dark mode |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-rooms.png" alt="Settings: the rooms and their illustrations" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-rooms-dark.png" alt="Settings: the rooms and their illustrations, dark mode" width="700"> |
+
+| Settings: picking the illustration of a room | Dark mode |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-room-picker.png" alt="Settings: picking the illustration of a room" width="700"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/panel-settings-room-picker-dark.png" alt="Settings: picking the illustration of a room, dark mode" width="700"> |
+
 | The Climate tab on a phone | Dark mode |
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-climate.png" alt="Climate tab on a phone" width="320"> | <img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/screenshots/phone-climate-dark.png" alt="Climate tab on a phone, dark mode" width="320"> |
@@ -310,7 +318,7 @@ Thresholds and setpoints are in °C (sensors in °F or K are converted). When Ho
 | `guests` | none | A boolean, calendar, schedule or binary sensor on means guests (household mode on `auto`), even while everyone is away or on vacation: no heating or air conditioner goes away, notifications and the morning briefing go out as at home, and `guest_margin` applies ([#195](https://github.com/juju35/ha-smart-comfort/issues/195)) |
 | `guest_margin` | 1 °C | Household mode `guests`: too hot and too cold come this much sooner in the living spaces |
 | `water_heater` | none | A `water_heater` entity, or the temperature sensor of the tank: shown in the Climate tab, never driven |
-| `house` | `country` | How the Climate tab draws the home: `country`, `chalet`, `coastal`, `modern`, `apartment` or `cabin` |
+| `house` | `juju35` | How the Climate tab draws the home: `juju35`, `country`, `chalet`, `coastal`, `modern`, `apartment` or `cabin` (a mobile home) |
 | `clear_when_resolved` | `true` | Remove the notification once every problem is over |
 | `critical_volume` | 0.5 | Volume of the iOS critical sound, 0 to 1 |
 | `url` | none | Opened when the notification is tapped |
@@ -330,7 +338,7 @@ The **Climate** tab works out, for each room:
 - **insulation** — learnt from how fast the room cools with its heating off, its openings closed, the sun down and at least 5 °C of difference with outdoors: good up to 2 % of that difference lost an hour, average up to 4 %, poor above. A room without `openings` counts as closed
 - **sun** — the degrees it brought today, measured with the heating off while it is on the room's facade and the `forecast` weather entity, if any, doesn't report clouds or rain
 
-The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors. A reversible air conditioner in heat mode counts as a heater.
+The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors, each drawn as what its name tells (in the panel's languages), else its area's icon, else its type; a living room when nothing does. `rooms[].illustration` picks another picture: `living`, `lounge`, `kitchen`, `dining`, `office`, `games`, `cinema`, `gym`, `bedroom`, `baby`, `kids`, `teen`, `guest`, `bathroom`, `toilet`, `laundry`, `hall`, `corridor`, `garage`, `workshop`, `cellar`, `attic`, `facade`, `garden`, `pool`, `terrace`, `balcony` or `veranda` (Settings → Rooms and illustrations). A reversible air conditioner in heat mode counts as a heater.
 
 ```yaml
 water_heater: water_heater.tank
@@ -339,6 +347,8 @@ rooms:
   - name: Living room
     temperature: sensor.living_room_temperature
     facing: south
+  - name: Suite
+    illustration: guest
 ```
 
 </details>
