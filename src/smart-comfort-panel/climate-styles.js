@@ -18,6 +18,9 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-room:hover { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--clt) 60%, transparent); }
   .clim-room.on { box-shadow: inset 0 0 0 3px var(--clt); }
   .clim :is(.clim-room, .clim-water, .clim-line):focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
+  .clim-room.loft, .clim-room.loft:hover, .clim-room.loft.on { background: none; box-shadow: none; } .loft > .clim-tag { position: relative; }
+  .roof { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .roof path { fill: color-mix(in srgb, var(--clt) 24%, transparent); stroke: transparent; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .loft.t-idle path { fill: transparent; } .loft:hover path { stroke: color-mix(in srgb, var(--clt) 60%, transparent); } .loft.on path { stroke: var(--clt); }
   .clim-tag { max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: 2px 8px 3px; border-radius: 9px; text-align: center;
     background: var(--card-background-color, #fff); color: var(--primary-text-color); box-shadow: 0 1px 4px rgba(0, 0, 0, .22); font-size: 12px; line-height: 15px; }
   .clim-tag > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

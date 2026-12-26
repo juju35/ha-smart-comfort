@@ -210,6 +210,22 @@ test("floors without a level keep apart, in the order their rooms suggest; a roo
   assert.equal(JSON.stringify(p._clFloors(rooms).map((f) => f.rooms.map((r) => r.name))), JSON.stringify([["Bedroom", "Bathroom"], ["Living", "Kitchen"]]));
 });
 
+test("an attic is over every floor, whatever its own; under the roof of a house open there, else a room", () => {
+  const rooms = [room("Living"), room("Attic"), room("Bedroom", { type: "bedroom" })];
+  const names = (p) => JSON.stringify(p._clFloors(rooms).map((f) => f.rooms.map((r) => r.name)));
+  const top = JSON.stringify([["Attic"], ["Bedroom"], ["Living"]]);
+  assert.equal(names(climate(rooms).p), top);
+  const hass = { areas: { living: { floor_id: "a" }, bedroom: { floor_id: "b" }, attic: { floor_id: "a" } }, floors: { a: { floor_id: "a", level: 0 }, b: { floor_id: "b", level: 1 } } };
+  assert.equal(names(climate(rooms, { hass }).p), top);
+  for (const [house, loft] of Object.entries({ juju35: true, country: true, chalet: true, coastal: false, modern: false, apartment: false, cabin: false })) {
+    const drawn = climate(rooms, { options: { house } }).content.all((e) => /\bclim-room\b/.test(e.className));
+    assert.equal(drawn.length, 3, house);
+    assert.deepEqual(drawn.map((e) => /\bloft\b/.test(e.className)), [loft, false, false], house);
+  }
+  // Alone, it is the house
+  assert.equal(climate([room("Attic")]).content.all((e) => /\bloft\b/.test(e.className)).length, 0);
+});
+
 test("a history that failed is asked again a minute later", async () => {
   const { p } = climate([room("Living")]);
   let asked = 0;

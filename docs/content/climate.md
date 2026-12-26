@@ -68,7 +68,7 @@ Choose it in **Settings** → **Climate** → **Water heater**: a water heater e
 
 ## Choose your house
 
-**Settings** → **Climate** → **House in the Climate tab**: *juju35 house* (the default), *Country house*, *Chalet*, *Seaside house*, *Modern house*, *Apartment* or *Mobile home*. Only the drawing changes.
+**Settings** → **Climate** → **House in the Climate tab**: *juju35 house* (the default), *Country house*, *Chalet*, *Seaside house*, *Modern house*, *Apartment* or *Mobile home*. Only the drawing changes. An attic is drawn under the roof in the juju35 house, the country house and the chalet, and as a room over every floor in the others, whatever its floor.
 
 ## Correct the picture of a room
 

@@ -18,7 +18,9 @@ const CL_HISTORY_MS = 10 * 60000;
 // A failed history, or the houses' file, is asked again after this long.
 const CL_RETRY_MS = 60000;
 // Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
-const CL_LEVELS = { bedroom: 1, baby: 1, kids: 1, teen: 1, guest: 1, bathroom: 1, toilet: 1, attic: 2, cellar: -1 };
+const CL_LEVELS = { bedroom: 1, baby: 1, kids: 1, teen: 1, guest: 1, bathroom: 1, toilet: 1, attic: 1, cellar: -1 };
+// The shape of a room under the roof.
+const CL_ROOF = '<svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L100 100H0Z"/></svg>';
 const HM_ROOMS_A_LEVEL = 4;
 /** A crowded level spread over rows of at most four rooms, in their order: every room is drawn, wide enough for its label. */
 const hmRows = (floor) => {
@@ -143,8 +145,11 @@ export class SmartComfortPanelClimate {
     const guess = (r) => CL_LEVELS[r.kind] ?? 0;
     const floors = new Map();
     const loose = [];
-    for (const room of rooms) {
-      const r = { ...room, kind: roomKind(this, room) };
+    const all = rooms.map((room) => ({ ...room, kind: roomKind(this, room) }));
+    // An attic is over every floor; the houses open under their roof draw it there
+    const attic = all.length > 1 && all.find((r) => r.kind === "attic");
+    for (const r of all) {
+      if (r === attic) continue;
       const floor = this._hass.floors?.[this._hass.areas?.[conf.find((c) => c.name === r.name)?.area]?.floor_id];
       if (!floor) loose.push(r);
       else if (floors.has(floor.floor_id)) floors.get(floor.floor_id).rooms.push(r);
@@ -162,6 +167,7 @@ export class SmartComfortPanelClimate {
     }
     // Everything upstairs: that is the ground floor.
     if (!known && !levels.some((f) => f.level === 0)) for (const f of levels) if (f.level === 1) f.level = 0;
+    if (attic) levels.push({ level: Number.MAX_VALUE, rooms: [attic] });
     return levels.sort((a, b) => b.level - a.level).map((f) => ({ under: f.level <= -0.5, rooms: f.rooms }));
   }
 
@@ -265,10 +271,12 @@ export class SmartComfortPanelClimate {
       if (p.tank) tank ??= p;
       if (r.water) continue;
       const m = this._clOf(r, this._clMeasure);
-      const b = at(this._el("button", `clim-room t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}`), p);
+      const b = at(this._el("button", `clim-room t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}${p.loft ? " loft" : ""}`), p);
+      if (p.loft) b.innerHTML = CL_ROOF;
       b.type = "button";
       b.setAttribute("aria-pressed", String(r.room_id === this._clRoom));
       const tag = this._el("span", "clim-tag");
+      if (p.loft) tag.style.top = `${p.loft * 100}%`;
       const temperature = typeof r.temperature === "number" ? this._clDegrees(r.temperature) : "";
       tag.append(this._clName(r.name, temperature), this._el("span", "clim-value", m.text));
       b.title = [`${r.name} ${temperature}`.trim(), m.text].join(" · ");
