@@ -18,7 +18,7 @@ const CL_HISTORY_MS = 10 * 60000;
 // A failed history, or the houses' file, is asked again after this long.
 const CL_RETRY_MS = 60000;
 // Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
-const CL_LEVELS = { bedroom: 1, kids: 1, bathroom: 1, cellar: -1 };
+const CL_LEVELS = { bedroom: 1, kids: 1, bathroom: 1, toilet: 1, cellar: -1 };
 const HM_ROOMS_A_LEVEL = 4;
 /** A crowded level spread over rows of at most four rooms, in their order: every room is drawn, wide enough for its label. */
 const hmRows = (floor) => {

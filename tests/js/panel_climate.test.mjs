@@ -234,3 +234,14 @@ test("with a dark theme, the whole house is darkened, not only its sky", () => {
     assert.doesNotMatch(draw(style, false), /filter:/, style);
   }
 });
+
+test("the toilet has its own picture, a bathroom with its toilet stays a bathroom", () => {
+  const areas = { t: { floor_id: "g", icon: "mdi:toilet" } };
+  const options = { rooms: [{ name: "Toilettes", area: "t" }, { name: "WC" }, { name: "Salle de bain / WC" }] };
+  const { p } = climate([room("Toilettes", { type: "bathroom" }), room("WC", { type: "bathroom" }), room("Salle de bain / WC", { type: "bathroom" })], { hass: { areas }, options });
+  const kinds = Object.fromEntries(p._clFloors(p._status.rooms).flatMap((f) => f.rooms.map((r) => [r.name, r.kind])));
+  assert.equal(JSON.stringify(kinds), JSON.stringify({ Toilettes: "toilet", WC: "toilet", "Salle de bain / WC": "bathroom" }));
+  const drawn = (type) => hmHouseSvg({ floors: [{ rooms: [{ type }] }], style: "apartment", u: "t", label: "x" }).svg;
+  assert.notEqual(drawn("toilet"), drawn("living"));
+  assert.notEqual(drawn("toilet"), drawn("bathroom"));
+});
