@@ -7,6 +7,7 @@ import { DOMAIN } from "./constants.js";
 import { asList } from "./configuration.js";
 import { intlLocale } from "./language.js";
 import { roomKind } from "./room-kinds.js";
+import { clPlace } from "./room-places.js";
 
 const CL_MEASURES = ["heating", "airing", "condensation", "insulation", "sun"];
 const CL_ICONS = { heating: "mdi:radiator", airing: "mdi:window-open-variant", condensation: "mdi:water-percent", insulation: "mdi:home-thermometer-outline", sun: "mdi:white-balance-sunny" };
@@ -18,7 +19,7 @@ const CL_HISTORY_MS = 10 * 60000;
 // A failed history, or the houses' file, is asked again after this long.
 const CL_RETRY_MS = 60000;
 // Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
-const CL_LEVELS = { bedroom: 1, baby: 1, kids: 1, teen: 1, guest: 1, bathroom: 1, toilet: 1, attic: 1, cellar: -1 };
+const CL_LEVELS = { bedroom: 1, baby: 1, kids: 1, teen: 1, guest: 1, bathroom: 1, toilet: 1, cellar: -1 };
 // The shape of a room under the roof.
 const CL_ROOF = '<svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L100 100H0Z"/></svg>';
 const HM_ROOMS_A_LEVEL = 4;
@@ -139,21 +140,17 @@ export class SmartComfortPanelClimate {
   // The house.
 
   /** The levels, from top to bottom: Home Assistant's floors, by their level (optional there: else by what their rooms
-   *  are). Without floors, the bedrooms and bathrooms upstairs, the annexes that are cellars under the ground. */
-  _clFloors(rooms) {
-    const conf = this._config.options.rooms || [];
+   *  are). Without floors, the bedrooms and bathrooms upstairs, the annexes that are cellars under the ground.
+   *  `rooms`: { name, area, kind, basement }, in the order of the settings. */
+  _clLevels(rooms) {
     const guess = (r) => CL_LEVELS[r.kind] ?? 0;
     const floors = new Map();
     const loose = [];
-    const all = rooms.map((room) => ({ ...room, kind: roomKind(this, room) }));
-    // An attic is over every floor; the houses open under their roof draw it there
-    const attic = all.length > 1 && all.find((r) => r.kind === "attic");
-    for (const r of all) {
-      if (r === attic) continue;
-      const floor = this._hass.floors?.[this._hass.areas?.[conf.find((c) => c.name === r.name)?.area]?.floor_id];
+    for (const r of rooms) {
+      const floor = this._hass.floors?.[this._hass.areas?.[r.area]?.floor_id];
       if (!floor) loose.push(r);
       else if (floors.has(floor.floor_id)) floors.get(floor.floor_id).rooms.push(r);
-      else floors.set(floor.floor_id, { level: floor.level, rooms: [r] });
+      else floors.set(floor.floor_id, { name: floor.name || "", level: floor.level, rooms: [r] });
     }
     const levels = [...floors.values()];
     for (const f of levels) f.level ??= f.rooms.reduce((sum, r) => sum + guess(r), 0) / f.rooms.length;
@@ -163,12 +160,26 @@ export class SmartComfortPanelClimate {
       let f = levels.find((x) => Math.round(x.level) === guess(r));
       if (!f && known) f = levels.reduce((a, b) => (Math.abs(b.level) < Math.abs(a.level) ? b : a));
       if (f) f.rooms.push(r);
-      else levels.push({ level: guess(r), rooms: [r] });
+      else levels.push({ name: "", level: guess(r), rooms: [r] });
     }
     // Everything upstairs: that is the ground floor.
     if (!known && !levels.some((f) => f.level === 0)) for (const f of levels) if (f.level === 1) f.level = 0;
-    if (attic) levels.push({ level: Number.MAX_VALUE, rooms: [attic] });
-    return levels.sort((a, b) => b.level - a.level).map((f) => ({ under: f.level <= -0.5, rooms: f.rooms }));
+    return clPlace(
+      levels.sort((a, b) => b.level - a.level).map((f) => ({ name: f.name, under: f.level <= -0.5, rooms: f.rooms })),
+      rooms.map((r) => r.name),
+      (r) => ({ id: r.name, kind: r.kind, loose: loose.includes(r), basement: r.basement })
+    );
+  }
+
+  /** The levels of the house: the rooms of the status but those left out of it. */
+  _clFloors(rooms) {
+    const conf = this._config.options.rooms || [];
+    const at = (r) => conf.findIndex((c) => c.name === r.name);
+    const shown = rooms
+      .map((room) => ({ ...room, kind: roomKind(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden }))
+      .filter((r) => !r.hidden)
+      .sort((a, b) => at(a) - at(b));
+    return this._clLevels(shown).levels.map(({ under, rooms: own }) => ({ under, rooms: own }));
   }
 
   /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab, or the settings,
@@ -223,8 +234,9 @@ export class SmartComfortPanelClimate {
     card.append(picks);
 
     const box = this._el("div", "clim-cut");
+    card.append(box);
     if (this._clDraw) this._clRooms(box, s, rooms);
-    card.append(box, this._clList(s, rooms));
+    card.append(this._clList(s, rooms));
     return card;
   }
 
@@ -233,6 +245,11 @@ export class SmartComfortPanelClimate {
     const water = s.water_heater;
     const floors = this._clFloors(rooms).flatMap(hmRows);
     if (water && !floors.some((f) => f.rooms.some((r) => r.kind === "cellar"))) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
+    // Every room left out: the list alone
+    if (!floors.length) {
+      box.remove?.();
+      return;
+    }
     const lit = (r) => Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
     const look = this._config.options.house || "juju35";
     const spec = {

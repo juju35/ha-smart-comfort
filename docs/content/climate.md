@@ -74,7 +74,11 @@ Choose it in **Settings** → **Climate** → **Water heater**: a water heater e
 
 Each room is drawn as what its name tells: a bed in *Bedroom*, a bath in *Bathroom*. When the name says nothing, its area's icon does, then its type. A room nothing tells is drawn as a living room.
 
-**Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture and how it was found: *Automatic*, *Not recognised* or *Chosen by you*. Pick the button of a room, choose another picture, **Apply**, then **Save**. The arrow beside a room goes back to automatic.
+**Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture and how it was found: *Automatic*, *Not recognised* or *Chosen by you*. Pick the button of a room, choose another picture, **Apply**, then **Save**. To go back, choose *Automatic* there.
+
+In the same window, **In the basement** draws the room under the ground. A cellar on no floor in Home Assistant is there by itself.
+
+Under each room, the arrows move it left or right on its floor. It moves in your list of rooms too. The eye leaves the room out of the house: it stays in the list of the Climate tab, watched and heated as before.
 
 ![Rooms and illustrations](shot:panel-settings-rooms|700)
 

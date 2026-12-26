@@ -79,7 +79,9 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .il-pick, .il-tile, .il-auto { font: inherit; cursor: pointer; text-align: start; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; min-width: 0; }
   .il-pick { flex: none; width: 150px; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 14px; font-size: 13px; line-height: 17px; --mdc-icon-size: 20px; }
   .il-pick span { flex: 1; min-width: 0; overflow-wrap: anywhere; } :is(.il-pick, .il-tile, .il-auto):hover { border-color: var(--primary-color); }
-  .il-row > .icon-btn, .il-none { width: 40px; flex: none; box-sizing: border-box; }
+  .il-row.out > :is(.il-pic, .il-text) { opacity: .45; } .il-do { flex: none; width: 150px; display: grid; gap: 6px; } .il-row .il-do .il-pick { width: 100%; box-sizing: border-box; }
+  .il-tools { display: flex; gap: 6px; } .il-tools .icon-btn { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0; width: auto; min-width: 0; height: 34px; box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 17px; --mdc-icon-size: 18px; } .il-tools .icon-btn[disabled] { opacity: .35; cursor: default; }
+  .il-under { display: flex; align-items: center; gap: 10px; margin: 0 18px 12px; font-size: 14px; cursor: pointer; } .il-under input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--primary-color); }
   .il-layer { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(0, 0, 0, .45); }
   .il-box { width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
     background: var(--card-background-color); color: var(--primary-text-color); box-shadow: 0 18px 50px rgba(5, 12, 28, .5); outline: none; }
@@ -95,7 +97,7 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   :is(.il-pick, .il-tile, .il-auto):focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
   .il-acts { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--divider-color); }
   @media (max-width: 600px) {
-    .il-row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 40px; gap: 6px 12px; } .il-row .il-pic { width: 104px; grid-row: 1 / 3; } .il-row .il-text { grid-column: 2 / 4; } .il-row .il-pick { width: auto; }
+    .il-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 12px; } .il-row .il-pic { width: 104px; grid-row: 1 / 3; } .il-do { width: auto; }
     .il-grid { gap: 14px; } .il-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 `;

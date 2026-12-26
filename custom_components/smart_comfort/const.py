@@ -63,6 +63,8 @@ CONF_HIDE_HEADER: Final = "hide_header"
 CONF_PHONE_HEADER: Final = "phone_header"
 CONF_HOUSE: Final = "house"
 CONF_ILLUSTRATION: Final = "illustration"
+CONF_BASEMENT: Final = "basement"
+CONF_HIDDEN: Final = "hidden"
 CONF_WATER_HEATER: Final = "water_heater"
 # smart_comfort.yaml (yaml_file.py): apply its changes / write the panel's changes into it (both on by default).
 CONF_FILE_WATCH: Final = "file_watch"

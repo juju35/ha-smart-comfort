@@ -7,6 +7,7 @@
 - **House in the Climate tab**: a new house, the **juju35 house**, with its attic open under the roof. It is now the default; pick **Country house** in **Settings** → **Climate** to get the previous one back. **Cabin** is now called **Mobile home**.
 - **Attic**: the area of an attic is drawn under the roof of the juju35 house, the country house and the chalet, with its label and its state, and as a room over every floor in the other houses, whatever its floor in Home Assistant.
 - **Settings → Rooms and illustrations**: the picture of each room, floor by floor, with how it was recognised, and a window to pick another one (`rooms[].illustration` in YAML).
+- **Basement, order, rooms left out**: for each room, whether it is drawn **in the basement**, its place on its floor with the arrows, and whether it is in the house at all; one left out stays watched (`rooms[].basement`, `rooms[].hidden` and the order of `rooms` in YAML). A cellar on no floor in Home Assistant is drawn under the ground by itself.
 
 ### Fixes
 - **Climate**: a room is recognised by its name in all the languages of the panel, before its area's icon.

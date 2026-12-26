@@ -25,6 +25,7 @@ import "./scenery.js";
 import "./house-furniture.js";
 import "./room-names.js";
 import "./room-kinds.js";
+import "./room-places.js";
 import "./climate-tab.js";
 import "./climate-styles.js";
 import "./header-scenes.js";

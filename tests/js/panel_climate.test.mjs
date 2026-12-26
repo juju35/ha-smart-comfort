@@ -330,6 +330,38 @@ test("settings: a room's illustration is picked, drawn in the house, then set ba
   assert.equal("illustration" in suite, false);
 });
 
+test("a cellar on no floor is in the basement; a room is put there or out of it, ordered and left out", () => {
+  const names = ["Kitchen", "Living", "Cellar"];
+  const hass = { floors: { g: { floor_id: "g", level: 0 } }, areas: { k: { floor_id: "g" }, l: { floor_id: "g" } } };
+  const options = { rooms: [{ name: "Kitchen", area: "k" }, { name: "Living", area: "l" }, { name: "Cellar" }] };
+  const { p } = climate(names.map((n) => room(n)), { hass, options });
+  const drawn = () => p._clFloors(p._status.rooms).map((f) => `${f.under ? "_" : ""}${f.rooms.map((r) => r.name).join(" ")}`).join(" / ");
+  assert.equal(drawn(), "Kitchen Living / _Cellar");
+  p._draft = p._config.options;
+  p._changed = () => {};
+  p._clLoad = () => {};
+  const card = p._ilCard();
+  const button = (cls, name) => card.all((e) => e.className === "il-row" || e.className === "il-row out").find((r) => r.dataset.room === name).all((e) => new RegExp(`\\b${cls}\\b`).test(e.className))[0];
+  const [kitchen, living, cellar] = p._draft.rooms;
+  Object.assign(p, { _openSections: new Set(["0:devices"]), _shown: new Set() });
+  assert.equal(button("il-left", "Kitchen").disabled, true);
+  p._ilSwap(card, kitchen, living, true);
+  assert.equal(drawn(), "Living Kitchen / _Cellar");
+  assert.equal([...p._openSections].join(), "1:devices");
+  p._ilSet(card, [cellar], "", false);
+  assert.equal(cellar.basement, false);
+  assert.equal(drawn(), "Living Kitchen Cellar");
+  p._ilSet(card, [cellar], "", true);
+  assert.equal("basement" in cellar, false, "what goes by itself is not written");
+  p._ilSet(card, [kitchen], "", true);
+  assert.equal(drawn(), "Living / _Kitchen Cellar");
+  living.hidden = true;
+  assert.equal(drawn(), "_Kitchen Cellar");
+  for (const r of p._draft.rooms) r.hidden = true;
+  assert.equal(drawn(), "");
+  assert.doesNotThrow(() => p._clHouse(p._status, p._status.rooms));
+});
+
 test("the toilet has its own picture, a bathroom with its toilet stays a bathroom", () => {
   const areas = { t: { floor_id: "g", icon: "mdi:toilet" } };
   const options = { rooms: [{ name: "Toilettes", area: "t" }, { name: "WC" }, { name: "Salle de bain / WC" }] };
