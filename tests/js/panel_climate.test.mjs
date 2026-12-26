@@ -263,9 +263,18 @@ test("each illustration is drawn, as a picture of its own; the panel offers thos
   }
 });
 
+test("a room shows the whole of its picture, narrow or wide: no piece of furniture is cut", () => {
+  // The lounge is 548 wide and needs 260 of height, the bedroom 628 and 284
+  for (const [type, wide, high] of [["lounge", 548, 260], ["bedroom", 628, 284]])
+    for (const w of [120, 182, 260, 400, 804]) {
+      const scale = Number(hmRoomSvg({ type, on: true, w, h: 146, u: "t" }).match(/scale\(([\d.]+)\) translate/)[1]);
+      assert.ok(Math.abs(scale - Math.min(146 / high, w / wide)) < 0.001, `${type} ${w}: ${scale}`);
+    }
+});
+
 test("the name of an illustration, in every language, tells that illustration", () => {
   // The same word for two rooms in a language, or for a room of another language
-  const shared = ["workshop office", "laundry office", "attic null", "lounge living"];
+  const shared = ["workshop office", "lounge living"];
   const wrong = [];
   for (const [language, texts] of Object.entries(ctx.STRINGS))
     for (const kind of Object.values(ctx.IL_GROUPS).flat()) {
