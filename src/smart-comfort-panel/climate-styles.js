@@ -79,7 +79,7 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .il-row > .icon-btn, .il-none { width: 40px; flex: none; box-sizing: border-box; }
   .il-layer { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(0, 0, 0, .45); }
   .il-box { width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
-    background: var(--card-background-color); color: var(--primary-text-color); box-shadow: 0 18px 50px rgba(5, 12, 28, .5); }
+    background: var(--card-background-color); color: var(--primary-text-color); box-shadow: 0 18px 50px rgba(5, 12, 28, .5); outline: none; }
   .il-head { display: flex; align-items: center; gap: 12px; padding: 14px 12px 10px 18px; } .il-head h2 { flex: 1; margin: 0; font-size: 18px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
   .il-search { font: inherit; font-size: 14px; min-height: 44px; margin: 0 18px 12px; padding: 0 16px; box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 22px; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); color: inherit; }
   .il-list { overflow: auto; min-height: 0; padding: 2px 18px 16px; }

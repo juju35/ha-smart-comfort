@@ -240,6 +240,10 @@ test("a floor with many rooms: every one is drawn, on rows of four at most", () 
 test("with a dark theme, the house has its night colours; the radiators steam only in a room that heats", () => {
   const draw = (style, night, heat = false) => hmHouseSvg({ floors: [{ rooms: [{ type: "bedroom", on: true, heat }] }], style, night, u: "t", label: "" }).svg;
   for (const style of ctx.HOUSE_STYLES) assert.notEqual(draw(style, true), draw(style, false), style);
+  // The walls and the roof of a house of the day are darkened too: no light wall left outside the rooms
+  assert.match(draw("country", false), /#fff"|#ffffff"/);
+  const outside = draw("apartment", true).replace(/<defs>.*?<\/defs>/gs, "").replace(/<svg x=.*<\/svg>(?=.*<\/svg>)/s, "");
+  assert.doesNotMatch(outside, /#(?:f[0-9a-f]){3}"/i);
   assert.ok(draw("juju35", false, true).length > draw("juju35", false).length);
 });
 

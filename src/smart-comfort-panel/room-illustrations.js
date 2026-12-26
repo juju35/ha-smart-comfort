@@ -128,6 +128,8 @@ export class SmartComfortPanelIllustrations {
     const layer = this._el("div", "il-layer");
     const box = this._el("div", "il-box");
     const title = this._t("il_pick", { name: room.name });
+    // A click between its buttons keeps the keyboard in it
+    box.tabIndex = -1;
     box.setAttribute("role", "dialog");
     box.setAttribute("aria-modal", "true");
     box.setAttribute("aria-label", title);

@@ -165,8 +165,8 @@ export class SmartComfortPanelClimate {
     return levels.sort((a, b) => b.level - a.level).map((f) => ({ under: f.level <= -0.5, rooms: f.rooms }));
   }
 
-  /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab, or the settings, is first opened, next
-   *  to the panel's and with its version. Until then an empty frame; the list of the rooms when it can't be had. */
+  /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab, or the settings,
+   *  is first opened, next to the panel's and with its version. Until then an empty frame; the list of the rooms when it can't be had. */
   _clLoad() {
     if (this._clDraw || this._clLoading) return;
     this._clLoading = true;
