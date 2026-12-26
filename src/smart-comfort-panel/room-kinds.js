@@ -3,7 +3,8 @@
 const ROOM_KINDS = [
   [/baby|cradle|teddy|bunk/, "kids"],
   [/bed/, "bedroom"],
-  [/shower|bath|toilet|paper-roll/, "bathroom"],
+  [/toilet|paper-roll/, "toilet"],
+  [/shower|bath/, "bathroom"],
   [/sofa|television|fireplace|table-chair|seat/, "living"],
   [/silverware|fridge|stove|countertop|chef|food|pot/, "kitchen"],
   [/desk|laptop|monitor|briefcase|book/, "office"],

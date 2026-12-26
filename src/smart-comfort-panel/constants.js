@@ -31,7 +31,7 @@ export const KIND_ICONS = {
 // Icon of a room by its name when its area has none (several languages, accents removed).
 export const ROOM_ICONS = [
   [["salle de bain", "bath", "bad", "bano", "douche", "shower"], "mdi:shower"],
-  [["toilet", "wc"], "mdi:toilet"],
+  [["toilet", "wc", "toalet", "gabinetto", "tualet", "stranisce", "тоалет", "туалет", "τουαλετ"], "mdi:toilet"],
   [["salle a manger", "dining", "essz", "comedor"], "mdi:table-chair"],
   [["chambre", "bedroom", "schlafzimmer", "kinderzimmer", "dormitorio", "habitacion", "nursery"], "mdi:bed"],
   [["salon", "sejour", "living", "wohnzimmer", "lounge"], "mdi:sofa"],
