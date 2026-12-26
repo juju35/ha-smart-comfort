@@ -171,15 +171,16 @@ export class SmartComfortPanelClimate {
     );
   }
 
-  /** The levels of the house: the rooms of the status but those left out of it. */
+  /** The levels of the house: the rooms of the status, those left out of it once placed (a floor stays where it is). */
   _clFloors(rooms) {
     const conf = this._config.options.rooms || [];
     const at = (r) => conf.findIndex((c) => c.name === r.name);
-    const shown = rooms
+    const placed = rooms
       .map((room) => ({ ...room, kind: roomKind(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden }))
-      .filter((r) => !r.hidden)
       .sort((a, b) => at(a) - at(b));
-    return this._clLevels(shown).levels.map(({ under, rooms: own }) => ({ under, rooms: own }));
+    return this._clLevels(placed)
+      .levels.map(({ under, rooms: own }) => ({ under, rooms: own.filter((r) => !r.hidden) }))
+      .filter((f) => f.rooms.length);
   }
 
   /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab, or the settings,
@@ -244,7 +245,8 @@ export class SmartComfortPanelClimate {
   _clRooms(box, s, rooms) {
     const water = s.water_heater;
     const floors = this._clFloors(rooms).flatMap(hmRows);
-    if (water && !floors.some((f) => f.rooms.some((r) => r.kind === "cellar"))) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
+    // A cellar left out of the house does not come back for its tank
+    if (water && !rooms.some((r) => roomKind(this, r) === "cellar")) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
     // Every room left out: the list alone
     if (!floors.length) {
       box.remove?.();

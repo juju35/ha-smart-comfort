@@ -357,9 +357,27 @@ test("a cellar on no floor is in the basement; a room is put there or out of it,
   assert.equal(drawn(), "Living / _Kitchen Cellar");
   living.hidden = true;
   assert.equal(drawn(), "_Kitchen Cellar");
+  // Left out, the cellar does not come back for the water heater
+  Object.assign(living, { hidden: false });
+  cellar.hidden = true;
+  const box = new El("div");
+  p._clRooms(box, { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
+  assert.equal(p._clArt.places.length, 2);
   for (const r of p._draft.rooms) r.hidden = true;
   assert.equal(drawn(), "");
   assert.doesNotThrow(() => p._clHouse(p._status, p._status.rooms));
+});
+
+test("a floor without a level stays where it is when some of its rooms are left out", () => {
+  const names = ["Kitchen", "Laundry", "Living"];
+  const hass = { floors: { g: { floor_id: "g", level: null } }, areas: { a: { floor_id: "g" } } };
+  const under = (...hidden) => {
+    const options = { rooms: names.map((name) => ({ name, area: "a", illustration: name === "Laundry" ? "cellar" : undefined, hidden: hidden.includes(name) })) };
+    const { p } = climate(names.map((n) => room(n)), { hass, options });
+    return p._clFloors(p._status.rooms).map((f) => f.under).join();
+  };
+  assert.equal(under(), "false");
+  assert.equal(under("Kitchen", "Living"), "false");
 });
 
 test("the toilet has its own picture, a bathroom with its toilet stays a bathroom", () => {
