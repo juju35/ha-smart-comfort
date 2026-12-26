@@ -112,6 +112,19 @@ export class SmartComfortPanelRooms {
     body.append(list);
   }
 
+  /** Two rooms trade places in the list, with what is open or shown of each. */
+  _swapRooms(rooms, a, b) {
+    [rooms[a], rooms[b]] = [rooms[b], rooms[a]];
+    const swap = (k) => {
+      const [i, ...rest] = k.split(":");
+      if (!/^\d+$/.test(i)) return k;
+      const n = Number(i);
+      return n === a ? `${b}:${rest.join(":")}` : n === b ? `${a}:${rest.join(":")}` : k;
+    };
+    this._openSections = new Set([...this._openSections].map(swap));
+    this._shown = new Set([...this._shown].map(swap));
+  }
+
   /** A room's sheet: its name, type and actions, its readings (and the airing advice), then one sub-tab at a time. */
   _roomSheet(room, index, rooms, s) {
     const sheet = this._el("div", "room-sheet");
@@ -122,15 +135,7 @@ export class SmartComfortPanelRooms {
     header.append(title, this._roomSummary(room));
     const tools = this._el("div", "row-actions");
     const move = (to) => {
-      [rooms[index], rooms[to]] = [rooms[to], rooms[index]];
-      const swap = (key) => (k) => {
-        const [i, ...rest] = k.split(":");
-        if (!/^\d+$/.test(i)) return k;
-        const n = Number(i);
-        return n === index ? `${to}:${rest.join(":")}` : n === to ? `${index}:${rest.join(":")}` : k;
-      };
-      this._openSections = new Set([...this._openSections].map(swap()));
-      this._shown = new Set([...this._shown].map(swap()));
+      this._swapRooms(rooms, index, to);
       this._roomSel = to;
       this._changed();
       this._renderTab();

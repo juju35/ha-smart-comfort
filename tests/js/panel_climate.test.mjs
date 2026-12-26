@@ -17,11 +17,21 @@ class El {
     this.listeners = {};
     this.className = "";
     this._text = "";
-    this.classList = { add: (c) => (this.className = `${this.className} ${c}`.trim()) };
+    this.classList = {
+      add: (c) => (this.className = `${this.className} ${c}`.trim()),
+      toggle: (c, on) => (this.className = [...this.className.split(" ").filter((x) => x && x !== c), ...(on ? [c] : [])].join(" ")),
+    };
     this.style = {};
   }
   append(...nodes) {
-    for (const n of nodes) this.children.push(typeof n === "string" ? new Text(n) : n);
+    for (const n of nodes) {
+      const child = typeof n === "string" ? new Text(n) : n;
+      child.parent = this;
+      this.children.push(child);
+    }
+  }
+  remove() {
+    this.parent.children.splice(this.parent.children.indexOf(this), 1);
   }
   setAttribute(k, v) {
     this.attrs[k] = String(v);
@@ -55,11 +65,11 @@ const context = {
   clearTimeout() {},
 };
 vm.createContext(context);
-const ctx = vm.runInContext(`${source}\n;({ SmartComfortPanel, hsScene, TABS, HOUSE_STYLES })`, context);
+const ctx = vm.runInContext(`${source}\n;({ SmartComfortPanel, hsScene, TABS, HOUSE_STYLES, IL_GROUPS, roomTold, STRINGS })`, context);
 const { SmartComfortPanel } = ctx;
 // The houses, the module the panel imports when the tab is opened
 const houses = readFileSync(new URL("../../custom_components/smart_comfort/frontend/smart-comfort-houses.js", import.meta.url), "utf8");
-const { hmHouseSvg } = await import(`data:text/javascript,${encodeURIComponent(houses)}`);
+const { hmHouseSvg, hmRoomSvg } = await import(`data:text/javascript,${encodeURIComponent(houses)}`);
 
 const HOUSES = /HOUSES: Final = \(([^)]*)\)/;
 
@@ -200,6 +210,22 @@ test("floors without a level keep apart, in the order their rooms suggest; a roo
   assert.equal(JSON.stringify(p._clFloors(rooms).map((f) => f.rooms.map((r) => r.name))), JSON.stringify([["Bedroom", "Bathroom"], ["Living", "Kitchen"]]));
 });
 
+test("an attic is over every floor, whatever its own; under the roof of a house open there, else a room", () => {
+  const rooms = [room("Living"), room("Attic"), room("Bedroom", { type: "bedroom" })];
+  const names = (p) => JSON.stringify(p._clFloors(rooms).map((f) => f.rooms.map((r) => r.name)));
+  const top = JSON.stringify([["Attic"], ["Bedroom"], ["Living"]]);
+  assert.equal(names(climate(rooms).p), top);
+  const hass = { areas: { living: { floor_id: "a" }, bedroom: { floor_id: "b" }, attic: { floor_id: "a" } }, floors: { a: { floor_id: "a", level: 0 }, b: { floor_id: "b", level: 1 } } };
+  assert.equal(names(climate(rooms, { hass }).p), top);
+  for (const [house, loft] of Object.entries({ juju35: true, country: true, chalet: true, coastal: false, modern: false, apartment: false, cabin: false })) {
+    const drawn = climate(rooms, { options: { house } }).content.all((e) => /\bclim-room\b/.test(e.className));
+    assert.equal(drawn.length, 3, house);
+    assert.deepEqual(drawn.map((e) => /\bloft\b/.test(e.className)), [loft, false, false], house);
+  }
+  // Alone, it is the house
+  assert.equal(climate([room("Attic")]).content.all((e) => /\bloft\b/.test(e.className)).length, 0);
+});
+
 test("a history that failed is asked again a minute later", async () => {
   const { p } = climate([room("Living")]);
   let asked = 0;
@@ -227,12 +253,137 @@ test("a floor with many rooms: every one is drawn, on rows of four at most", () 
   assert.deepEqual(Object.values(rows), [4, 4]);
 });
 
-test("with a dark theme, the whole house is darkened, not only its sky", () => {
-  const draw = (style, night) => hmHouseSvg({ floors: [{ rooms: [{ type: "living", on: true }] }], style, night, u: "t", label: "" }).svg;
-  for (const style of ["chalet", "coastal", "country", "modern", "apartment", "cabin"]) {
-    assert.match(draw(style, true), /^<svg [^>]*style="filter:brightness/, style);
-    assert.doesNotMatch(draw(style, false), /filter:/, style);
+test("with a dark theme, the house has its night colours; the radiators steam only in a room that heats", () => {
+  const draw = (style, night, heat = false) => hmHouseSvg({ floors: [{ rooms: [{ type: "bedroom", on: true, heat }] }], style, night, u: "t", label: "" }).svg;
+  for (const style of ctx.HOUSE_STYLES) assert.notEqual(draw(style, true), draw(style, false), style);
+  // The walls and the roof of a house of the day are darkened too: no light wall left outside the rooms
+  assert.match(draw("country", false), /#fff"|#ffffff"/);
+  const outside = draw("apartment", true).replace(/<defs>.*?<\/defs>/gs, "").replace(/<svg x=.*<\/svg>(?=.*<\/svg>)/s, "");
+  assert.doesNotMatch(outside, /#(?:f[0-9a-f]){3}"/i);
+  assert.ok(draw("juju35", false, true).length > draw("juju35", false).length);
+});
+
+test("each illustration is drawn, as a picture of its own; the panel offers those the integration accepts", () => {
+  const python = readFileSync(new URL("../../custom_components/smart_comfort/const.py", import.meta.url), "utf8").match(/ILLUSTRATIONS: Final = \(([^)]*)\)/)[1];
+  const kinds = [...python.matchAll(/"(\w+)"/g)].map((m) => m[1]);
+  assert.equal(JSON.stringify(Object.values(ctx.IL_GROUPS).flat()), JSON.stringify(kinds));
+  const pictures = kinds.map((type) => hmRoomSvg({ type, on: true, w: 260, h: 156, u: "t" }));
+  assert.equal(new Set(pictures).size, kinds.length);
+  for (const [i, svg] of pictures.entries()) {
+    assert.doesNotMatch(svg, /undefined|NaN/, kinds[i]);
+    // Shown as an image: an attribute written twice would leave it blank
+    for (const [tag] of svg.matchAll(/<\w[^>]*>/g)) {
+      const names = [...tag.matchAll(/\s([\w:-]+)="/g)].map((m) => m[1]);
+      assert.equal(new Set(names).size, names.length, tag);
+    }
   }
+});
+
+test("a room shows the whole of its picture, narrow or wide: no piece of furniture is cut", () => {
+  // The lounge is 548 wide and needs 260 of height, the bedroom 628 and 284
+  for (const [type, wide, high] of [["lounge", 548, 260], ["bedroom", 628, 284]])
+    for (const w of [120, 182, 260, 400, 804]) {
+      const scale = Number(hmRoomSvg({ type, on: true, w, h: 146, u: "t" }).match(/scale\(([\d.]+)\) translate/)[1]);
+      assert.ok(Math.abs(scale - Math.min(146 / high, w / wide)) < 0.001, `${type} ${w}: ${scale}`);
+    }
+});
+
+test("the name of an illustration, in every language, tells that illustration", () => {
+  // The same word for two rooms in a language, or for a room of another language
+  const shared = ["lounge living"];
+  const wrong = [];
+  for (const [language, texts] of Object.entries(ctx.STRINGS))
+    for (const kind of Object.values(ctx.IL_GROUPS).flat()) {
+      const told = ctx.roomTold(texts[`il_${kind}`], null, language);
+      if (told !== kind && !shared.includes(`${kind} ${told}`)) wrong.push(`${language} ${texts[`il_${kind}`]}: ${told}`);
+    }
+  assert.deepEqual(wrong, []);
+});
+
+test("what is done in a room before where it is, its name before its icon", () => {
+  const told = { "Salle de bain combles": "bathroom", "Chambre rue": "bedroom", "Bureau combles": "office", "Salon de jardin": "garden", Soveværelse: "bedroom", "Bad/WC": "bathroom", Suite: null };
+  for (const [name, kind] of Object.entries(told)) assert.equal(ctx.roomTold(name), kind, name);
+  assert.equal(ctx.roomTold("Blue", "mdi:bed"), "bedroom");
+  assert.equal(ctx.roomTold("Chambre", "mdi:teddy-bear"), "kids");
+  assert.equal(ctx.roomTold("Office", "mdi:bed"), "office");
+});
+
+test("settings: a room's illustration is picked, drawn in the house, then set back to automatic", () => {
+  const { p } = climate([room("Suite"), room("Office")]);
+  p._draft = structuredClone(p._config.options);
+  p._changed = () => {};
+  p._clLoad = () => {};
+  const card = p._ilCard();
+  const state = () => card.all((e) => e.className.startsWith("il-state")).map((e) => e.className.split(" ")[1]).join();
+  assert.equal(state(), "unknown,auto");
+  const suite = p._draft.rooms[0];
+  p._ilOpen(card, suite);
+  const click = (test) => card.all(test).at(-1).listeners.click();
+  click((e) => e.dataset.kind === "guest" && e.tagName === "BUTTON");
+  assert.equal(suite.illustration, undefined);
+  click((e) => e.className === "btn primary");
+  assert.equal(suite.illustration, "guest");
+  assert.equal(state(), "chosen,auto");
+  p._config.options = p._draft;
+  assert.equal(p._clFloors(p._status.rooms).flatMap((f) => f.rooms).find((r) => r.name === "Suite").kind, "guest");
+  p._ilSet(card, p._draft.rooms, "");
+  assert.equal("illustration" in suite, false);
+});
+
+test("a cellar on no floor is in the basement; a room is put there or out of it, ordered and left out", () => {
+  const names = ["Kitchen", "Living", "Cellar"];
+  const hass = { floors: { g: { floor_id: "g", level: 0 } }, areas: { k: { floor_id: "g" }, l: { floor_id: "g" } } };
+  const options = { rooms: [{ name: "Kitchen", area: "k" }, { name: "Living", area: "l" }, { name: "Cellar" }] };
+  const { p } = climate(names.map((n) => room(n)), { hass, options });
+  const drawn = () => p._clFloors(p._status.rooms).map((f) => `${f.under ? "_" : ""}${f.rooms.map((r) => r.name).join(" ")}`).join(" / ");
+  assert.equal(drawn(), "Kitchen Living / _Cellar");
+  p._draft = p._config.options;
+  p._changed = () => {};
+  p._clLoad = () => {};
+  const card = p._ilCard();
+  const button = (cls, name) => card.all((e) => e.className === "il-row" || e.className === "il-row out").find((r) => r.dataset.room === name).all((e) => new RegExp(`\\b${cls}\\b`).test(e.className))[0];
+  const [kitchen, living, cellar] = p._draft.rooms;
+  Object.assign(p, { _openSections: new Set(["0:devices"]), _shown: new Set() });
+  assert.equal(button("il-left", "Kitchen").disabled, true);
+  p._ilSwap(card, kitchen, living, true);
+  assert.equal(drawn(), "Living Kitchen / _Cellar");
+  assert.equal([...p._openSections].join(), "1:devices");
+  p._ilSet(card, [cellar], "", false);
+  assert.equal(cellar.basement, false);
+  assert.equal(drawn(), "Living Kitchen Cellar");
+  p._ilSet(card, [cellar], "", true);
+  assert.equal("basement" in cellar, false, "what goes by itself is not written");
+  p._ilSet(card, [kitchen], "", true);
+  assert.equal(drawn(), "Living / _Kitchen Cellar");
+  living.hidden = true;
+  assert.equal(drawn(), "_Kitchen Cellar");
+  // With no cellar, the tank's goes beside what is in the basement
+  p._status.rooms = p._status.rooms.filter((r) => r.name !== "Cellar");
+  Object.assign(living, { hidden: false });
+  p._clRooms(new El("div"), { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
+  assert.equal(JSON.stringify(JSON.parse(p._clArt.key).floors.map((f) => f.rooms.map((r) => r.type))), '[["living"],["kitchen","cellar"]]');
+  p._status.rooms.push(room("Cellar"));
+  // Left out, the cellar does not come back for the water heater
+  Object.assign(living, { hidden: false });
+  cellar.hidden = true;
+  const box = new El("div");
+  p._clRooms(box, { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
+  assert.equal(p._clArt.places.length, 2);
+  for (const r of p._draft.rooms) r.hidden = true;
+  assert.equal(drawn(), "");
+  assert.doesNotThrow(() => p._clHouse(p._status, p._status.rooms));
+});
+
+test("a floor without a level stays where it is when some of its rooms are left out", () => {
+  const names = ["Kitchen", "Laundry", "Living"];
+  const hass = { floors: { g: { floor_id: "g", level: null } }, areas: { a: { floor_id: "g" } } };
+  const under = (...hidden) => {
+    const options = { rooms: names.map((name) => ({ name, area: "a", illustration: name === "Laundry" ? "cellar" : undefined, hidden: hidden.includes(name) })) };
+    const { p } = climate(names.map((n) => room(n)), { hass, options });
+    return p._clFloors(p._status.rooms).map((f) => f.under).join();
+  };
+  assert.equal(under(), "false");
+  assert.equal(under("Kitchen", "Living"), "false");
 });
 
 test("the toilet has its own picture, a bathroom with its toilet stays a bathroom", () => {

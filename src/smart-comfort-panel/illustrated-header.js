@@ -5,6 +5,12 @@
 import { HS_WALLS, hsScene } from "./header-scenes.js";
 import { roomKind } from "./room-kinds.js";
 import { intlLocale } from "./language.js";
+// The rooms the top bar has a picture of, for each illustration
+const SCB_ROOMS = {
+  kitchen: "kitchen", office: "office", bathroom: "bathroom", toilet: "toilet", garage: "garage",
+  bedroom: "bedroom", teen: "bedroom", guest: "bedroom", baby: "kids", kids: "kids", hall: "hall", corridor: "hall",
+  cellar: "cellar", laundry: "cellar", workshop: "cellar", attic: "cellar",
+};
 
 export const SCB_TONES = { good: "#43a047", warn: "#f5b400", bad: "#e5484d", info: "#2f80ed", idle: "#8a96a6" };
 export const SCB_ICONS = {
@@ -73,7 +79,7 @@ export function scbView(panel, s, tone, extra) {
     out.rooms = [...living]
       .sort((a, b) => rank[scbRoomTone(a)] - rank[scbRoomTone(b)])
       .slice(0, 3)
-      .map((r) => [roomKind(panel, r), scbRoomTone(r), !!r.heating_now]);
+      .map((r) => [SCB_ROOMS[roomKind(panel, r)] || "living", scbRoomTone(r), !!r.heating_now]);
   } else if (panel._tab === "outdoors") {
     out.air = typeof s?.outdoor_air === "number" ? Math.round(s.outdoor_air) : null;
   } else if (panel._tab === "alerts") {

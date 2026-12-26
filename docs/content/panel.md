@@ -164,7 +164,7 @@ With `smart_comfort:` in `configuration.yaml`, the document is read only: copy i
 
 ## Settings
 
-One card per subject, each setting on a row: what it does on the left, its value on the right. The **configuration source** (the `smart_comfort.yaml` file, its path, when it changed and **Reload**, see [YAML](yaml.md)), notifications (where, presence, grouping, reminders), the morning briefing and tariff, the **Climate** tab (its water heater, how its house is drawn), the default behaviour of each device family (one folded group per family, and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting and the dashboards.
+One card per subject, each setting on a row: what it does on the left, its value on the right. The **configuration source** (the `smart_comfort.yaml` file, its path, when it changed and **Reload**, see [YAML](yaml.md)), notifications (where, presence, grouping, reminders), the morning briefing and tariff, the **Climate** tab (its water heater, how its house is drawn), the **Rooms and illustrations** (the picture of each room there, see [the climate of each room](climate.md)), the default behaviour of each device family (one folded group per family, and the **Central heating** switch, see [Devices](devices.md)), adaptive lighting and the dashboards.
 
 > [!EXAMPLE]
 > To be told sooner of alerts that come in a burst, find **Digest window** in **Notifications** and lower it to 2: one grouped notification after 2 minutes instead of 5.

@@ -84,6 +84,7 @@ export class SmartComfortPanel extends HTMLElement {
       this._renderTab();
       return;
     }
+    if (this._tab === "settings") this._ilPaint(this.shadowRoot);
     this._renderHead();
     const night = Boolean(this._hass.themes?.darkMode);
     for (const banner of this.shadowRoot.querySelectorAll(".content .shbanner")) banner.classList.toggle("night", night);

@@ -14,6 +14,7 @@ import { SmartComfortPanelOutdoors } from "./outdoors-tab.js";
 import { SmartComfortPanelAlerts } from "./alerts-tab.js";
 import { SmartComfortPanelSchedule } from "./schedule-tab.js";
 import { SmartComfortPanelSettings } from "./settings-tab.js";
+import { SmartComfortPanelIllustrations } from "./room-illustrations.js";
 
 for (const part of [
   SmartComfortPanelSections,
@@ -27,6 +28,7 @@ for (const part of [
   SmartComfortPanelAlerts,
   SmartComfortPanelSchedule,
   SmartComfortPanelSettings,
+  SmartComfortPanelIllustrations,
 ]) {
   for (const key of Object.getOwnPropertyNames(part.prototype)) {
     if (key === "constructor") continue;

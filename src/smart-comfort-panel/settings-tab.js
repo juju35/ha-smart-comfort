@@ -4,7 +4,7 @@
 import { LEVEL_KEYS, bool, entity, grid, humidity, lightingLevels, minutes, num, percent, pick, text, time } from "./form.js";
 
 // How the Climate tab draws the house (HOUSES of const.py; a test keeps them the same).
-const HOUSE_STYLES = ["country", "chalet", "coastal", "modern", "apartment", "cabin"];
+const HOUSE_STYLES = ["juju35", "country", "chalet", "coastal", "modern", "apartment", "cabin"];
 
 // Where the device control labels live: the step's own, then each device section's.
 const CONTROL_SECTIONS = [null, "climate", "fans", "purifiers", "dehumidifiers", "heating", "central_heating", "covers"];
@@ -94,7 +94,7 @@ export class SmartComfortPanelSettings {
         true
       )
     );
-    content.append(climate);
+    content.append(climate, this._ilCard());
 
     const control = this._hcard(this._t("control"), "mdi:air-conditioner");
     control.append(
