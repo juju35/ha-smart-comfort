@@ -246,7 +246,13 @@ export class SmartComfortPanelClimate {
     const water = s.water_heater;
     const floors = this._clFloors(rooms).flatMap(hmRows);
     // A cellar left out of the house does not come back for its tank
-    if (water && !rooms.some((r) => roomKind(this, r) === "cellar")) floors.push({ under: true, rooms: [{ kind: "cellar", water: true }] });
+    if (water && !rooms.some((r) => roomKind(this, r) === "cellar")) {
+      // Beside what is in the basement already, where a place is left
+      const tank = { kind: "cellar", water: true };
+      const low = floors.findLast((f) => f.under && f.rooms.length < HM_ROOMS_A_LEVEL);
+      if (low) low.rooms.push(tank);
+      else floors.push({ under: true, rooms: [tank] });
+    }
     // Every room left out: the list alone
     if (!floors.length) {
       box.remove?.();

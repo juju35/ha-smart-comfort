@@ -4,7 +4,7 @@ import { roomTold } from "./room-names.js";
 
 /** What the room is without a choice; null when nothing tells it. */
 export function roomGuess(panel, conf, type) {
-  const told = roomTold(conf.name, panel._hass.areas?.[conf.area]?.icon);
+  const told = roomTold(conf.name, panel._hass.areas?.[conf.area]?.icon, panel._hass.language);
   if (told) return told;
   if (type === "bedroom" || type === "bathroom") return type;
   return conf.type === "annex" ? "cellar" : null;

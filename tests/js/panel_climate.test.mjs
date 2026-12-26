@@ -290,11 +290,11 @@ test("a room shows the whole of its picture, narrow or wide: no piece of furnitu
 
 test("the name of an illustration, in every language, tells that illustration", () => {
   // The same word for two rooms in a language, or for a room of another language
-  const shared = ["workshop office", "lounge living"];
+  const shared = ["lounge living"];
   const wrong = [];
   for (const [language, texts] of Object.entries(ctx.STRINGS))
     for (const kind of Object.values(ctx.IL_GROUPS).flat()) {
-      const told = ctx.roomTold(texts[`il_${kind}`]);
+      const told = ctx.roomTold(texts[`il_${kind}`], null, language);
       if (told !== kind && !shared.includes(`${kind} ${told}`)) wrong.push(`${language} ${texts[`il_${kind}`]}: ${told}`);
     }
   assert.deepEqual(wrong, []);
@@ -357,6 +357,12 @@ test("a cellar on no floor is in the basement; a room is put there or out of it,
   assert.equal(drawn(), "Living / _Kitchen Cellar");
   living.hidden = true;
   assert.equal(drawn(), "_Kitchen Cellar");
+  // With no cellar, the tank's goes beside what is in the basement
+  p._status.rooms = p._status.rooms.filter((r) => r.name !== "Cellar");
+  Object.assign(living, { hidden: false });
+  p._clRooms(new El("div"), { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
+  assert.equal(JSON.stringify(JSON.parse(p._clArt.key).floors.map((f) => f.rooms.map((r) => r.type))), '[["living"],["kitchen","cellar"]]');
+  p._status.rooms.push(room("Cellar"));
   // Left out, the cellar does not come back for the water heater
   Object.assign(living, { hidden: false });
   cellar.hidden = true;
