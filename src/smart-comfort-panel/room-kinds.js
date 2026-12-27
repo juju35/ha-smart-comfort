@@ -10,7 +10,10 @@ export function roomGuess(panel, conf, type) {
   return conf.type === "annex" ? "cellar" : null;
 }
 
-export function roomKind(panel, room) {
+/** What a room is, picked or told; null when nothing tells it. */
+export function roomKnown(panel, room) {
   const conf = (panel._config?.options?.rooms || []).find((r) => r.name === room.name) || { name: room.name, type: room.is_annex ? "annex" : undefined };
-  return conf.illustration || roomGuess(panel, conf, room.type) || "living";
+  return conf.illustration || roomGuess(panel, conf, room.type);
 }
+
+export const roomKind = (panel, room) => roomKnown(panel, room) || "living";

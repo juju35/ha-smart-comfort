@@ -31,7 +31,8 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-value { color: color-mix(in srgb, var(--clt, currentColor) 62%, var(--primary-text-color)); font-weight: 500; }
   .t-idle .clim-value, .clim-value.t-idle { color: var(--secondary-text-color); font-weight: 400; }
   .clim-list { display: none; }
-  .no-art .clim-cut { display: none; } .no-art .clim-list { display: flex; flex-direction: column; gap: 8px; }
+  .clim-outside { max-width: 860px; margin: 14px auto 8px; font-size: 14px; line-height: 20px; font-weight: 600; }
+  .no-art :is(.clim-cut, .clim-outside) { display: none; } .no-art .clim-list { display: flex; flex-direction: column; gap: 8px; }
   .clim-line { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 10px; cursor: pointer;
     background: color-mix(in srgb, var(--clt, #9aa4b0) 12%, transparent); border-left: 4px solid var(--clt, #9aa4b0); }
   .clim-line.on { box-shadow: inset 0 0 0 1px var(--clt); }
@@ -66,22 +67,23 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .clim-link { all: unset; cursor: pointer; }
   .clim-link:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
   @media (max-width: 1000px) { .clim { grid-template-columns: minmax(0, 1fr); } }
-  @media (max-width: 600px) { .clim-sheet { scroll-margin-top: calc(122px + var(--ph-t, 0px)); } .clim-cut, .clim-table { display: none; } .clim-list { display: flex; flex-direction: column; gap: 8px; } }
+  @media (max-width: 600px) { .clim-sheet { scroll-margin-top: calc(122px + var(--ph-t, 0px)); } .clim-cut, .clim-outside, .clim-table { display: none; } .clim-list { display: flex; flex-direction: column; gap: 8px; } }
   /* Settings: the rooms and their pictures, and the window to pick another one */
   .il-pic { display: block; width: 128px; aspect-ratio: 5 / 3; object-fit: cover; border-radius: 10px; flex: none; background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
   .il-pic:not([src]) { visibility: hidden; }
   .il-floor { margin: 16px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--secondary-text-color); }
-  .il-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); gap: 10px 20px; }
-  .il-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .il-text { flex: 1; min-width: 0; } .il-text b { display: block; font-size: 14px; line-height: 19px; font-weight: 600; overflow-wrap: anywhere; }
-  .il-state { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; --mdc-icon-size: 15px; color: var(--secondary-text-color); }
-  .il-state.chosen { color: color-mix(in srgb, var(--primary-color) 60%, var(--primary-text-color)); } .il-state.unknown { color: color-mix(in srgb, #f5a623 50%, var(--primary-text-color)); }
-  .il-pick, .il-tile, .il-auto { font: inherit; cursor: pointer; text-align: start; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; min-width: 0; }
-  .il-pick { flex: none; width: 150px; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 14px; font-size: 13px; line-height: 17px; --mdc-icon-size: 20px; }
-  .il-pick span { flex: 1; min-width: 0; overflow-wrap: anywhere; } :is(.il-pick, .il-tile, .il-auto):hover { border-color: var(--primary-color); }
-  .il-row.out > :is(.il-pic, .il-text) { opacity: .45; } .il-do { flex: none; width: 150px; display: grid; gap: 6px; } .il-row .il-do .il-pick { width: 100%; box-sizing: border-box; }
-  .il-tools { display: flex; gap: 6px; } .il-tools .icon-btn { flex: 1; display: flex; align-items: center; justify-content: center; padding: 0; width: auto; min-width: 0; height: 34px; box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 17px; --mdc-icon-size: 18px; } .il-tools .icon-btn[disabled] { opacity: .35; cursor: default; }
-  .il-under { display: flex; align-items: center; gap: 10px; margin: 0 18px 12px; font-size: 14px; cursor: pointer; } .il-under input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--primary-color); }
+  .il-grid { display: grid; gap: 6px; }
+  .il-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; padding: 8px 10px; border-radius: 12px; background: var(--secondary-background-color); } .il-row .il-pic { width: 96px; }
+  .il-text { flex: 1 1 130px; min-width: 0; } .il-text b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
+  .il-state { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 10px; font-size: 12px; line-height: 16px; color: color-mix(in srgb, #f5a623 45%, var(--primary-text-color)); background: color-mix(in srgb, #f5a623 18%, transparent); }
+  .il-pick { all: unset; cursor: pointer; font-size: 13px; line-height: 18px; color: var(--secondary-text-color); text-decoration: underline; text-underline-offset: 3px; }
+  .il-tile, .il-auto { font: inherit; cursor: pointer; text-align: start; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; min-width: 0; }
+  :is(.il-tile, .il-auto):hover { border-color: var(--primary-color); }
+  .il-row.out .il-pic { filter: grayscale(1); opacity: .55; } .il-row.out b { color: var(--secondary-text-color); }
+  .il-tools { flex: 0 1 auto; margin-inline-start: auto; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; } .il-ud { display: flex; } .il-tools .icon-btn { display: flex; align-items: center; justify-content: center; flex: none; padding: 0; width: 38px; height: 38px; box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 50%; background: var(--card-background-color); --mdc-icon-size: 20px; } .il-tools .icon-btn[disabled] { opacity: .3; cursor: default; }
+  .il-place { flex: 1 1 auto; display: flex; box-sizing: border-box; overflow: hidden; border: 1px solid var(--divider-color); border-radius: 19px; }
+  .il-place button { font: inherit; font-size: 13px; font-weight: 500; line-height: 16px; flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 4px 12px; overflow-wrap: anywhere; cursor: pointer; border: 0; background: none; color: var(--secondary-text-color); }
+  .il-place button[aria-pressed=true] { background: color-mix(in srgb, var(--primary-color) 16%, transparent); color: var(--primary-text-color); } .il-place button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -3px; border-radius: 18px; }
   .il-layer { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: rgba(0, 0, 0, .45); }
   .il-box { width: min(900px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
     background: var(--card-background-color); color: var(--primary-text-color); box-shadow: 0 18px 50px rgba(5, 12, 28, .5); outline: none; }
@@ -97,7 +99,7 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   :is(.il-pick, .il-tile, .il-auto):focus-visible { outline: 2px solid var(--primary-color); outline-offset: 1px; }
   .il-acts { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--divider-color); }
   @media (max-width: 600px) {
-    .il-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 6px 12px; } .il-row .il-pic { width: 104px; grid-row: 1 / 3; } .il-do { width: auto; }
-    .il-grid { gap: 14px; } .il-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .il-tools { flex: 1 1 100%; flex-wrap: wrap; } .il-place { flex-basis: 100%; } .il-place button { padding: 4px 6px; }
+    .il-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 `;
