@@ -69,13 +69,14 @@ export class SmartComfortPanelIllustrations {
     card.append(this._el("p", "shelp", this._t(rooms.length ? "il_help" : "no_rooms")));
     // As they are drawn: by floor, from top to bottom, from left to right, then outside, and those left out
     const placed = this._ilLevels();
+    const autos = this._ilLevels(true);
     const title = (l) => l.name || this._t(l.under ? "il_basement" : l.attic ? "il_attic" : "il_inside");
     const every = [...placed.levels.map((l) => ({ name: title(l), place: l.under ? "basement" : "inside", rooms: l.rooms })), { name: this._t("il_out"), place: "outside", rooms: placed.outside }].map((l) => ({ ...l, rooms: l.rooms.map((r) => r.room) }));
     const groups = [...every.map((l) => ({ ...l, rooms: l.rooms.filter((r) => !r.hidden) })), { name: this._t("il_left_out"), rooms: every.flatMap((l) => l.rooms).filter((r) => r.hidden) }];
     for (const { name, place, rooms: own } of groups) {
       if (!own.length) continue;
       const grid = this._el("div", "il-grid");
-      for (const [n, room] of own.entries()) grid.append(this._ilRow(card, room, own[n - 1], own[n + 1], place));
+      for (const [n, room] of own.entries()) grid.append(this._ilRow(card, room, own[n - 1], own[n + 1], place, autos));
       card.append(this._el("h3", "il-floor", name), grid);
     }
     if (rooms.some((r) => r.illustration || r.basement !== undefined)) {
@@ -85,11 +86,11 @@ export class SmartComfortPanelIllustrations {
     }
   }
 
-  /** The rooms being edited, where they are drawn. */
-  _ilLevels(free) {
+  /** The rooms being edited, where they are drawn; `auto`: where they go by themselves. */
+  _ilLevels(auto = false) {
     return this._clLevels((this._draft.rooms || []).map((room) => {
       const known = room.illustration || this._ilGuess(room);
-      return { room, name: room.name, area: room.area, basement: room === free ? undefined : room.basement, known, kind: known || "living" };
+      return { room, name: room.name, area: room.area, basement: auto ? undefined : room.basement, known, kind: known || "living" };
     }));
   }
 
@@ -109,7 +110,7 @@ export class SmartComfortPanelIllustrations {
 
   /** A room in a line: its picture, its name, the drawing to change, then its place among those it can have (`place`: where it is now, one of
    *  CL_PLACES), its order and the eye; with no place, a room left out, to show again. */
-  _ilRow(card, room, before, after, place) {
+  _ilRow(card, room, before, after, place, autos) {
     const told = this._ilGuess(room);
     const kind = room.illustration || told || "living";
     const row = this._el("div", `il-row${place ? "" : " out"}`);
@@ -124,7 +125,7 @@ export class SmartComfortPanelIllustrations {
     text.append(this._el("b", "", room.name), pick);
     if (!room.illustration && !told) text.append(this._el("span", "il-state", this._t("il_unknown")));
     const tools = this._el("div", "il-tools");
-    tools.append(...(place ? this._ilTools(card, room, before, after, place) : [this._ilShow(card, room)]));
+    tools.append(...(place ? this._ilTools(card, room, before, after, place, autos) : [this._ilShow(card, room)]));
     row.append(this._ilPicture(kind), text, tools);
     return row;
   }
@@ -142,8 +143,8 @@ export class SmartComfortPanelIllustrations {
     return b;
   }
 
-  /** The place of a room, its arrows and its eye. */
-  _ilTools(card, room, before, after, place) {
+  /** The place of a room, its arrows and its eye; `autos`: where the rooms go by themselves. */
+  _ilTools(card, room, before, after, place, autos) {
     const tool = (cls, icon, label, act, on = true) => {
       const b = this._iconButton(icon, this._t(label, { name: room.name }), act);
       b.classList.add(cls);
@@ -154,7 +155,7 @@ export class SmartComfortPanelIllustrations {
     where.setAttribute("role", "group");
     where.setAttribute("aria-label", this._t("il_place", { name: room.name }));
     const labels = { inside: "il_inside", basement: "il_basement", outside: "il_out" };
-    const choices = clChoices(room.illustration || this._ilGuess(room), this._ilWhere(room, true));
+    const choices = clChoices(room.illustration || this._ilGuess(room), this._ilWhere(room, autos));
     for (const to of choices) {
       const b = this._el("button", "", this._t(labels[to]));
       b.type = "button";
@@ -184,9 +185,8 @@ export class SmartComfortPanelIllustrations {
     this._ilSet(card, rooms, "");
   }
 
-  /** Where a room is drawn, one of CL_PLACES; `auto`: when nothing is said of it. */
-  _ilWhere(room, auto = false) {
-    const { levels, outside } = this._ilLevels(auto && room);
+  /** Where a room is drawn, one of CL_PLACES. */
+  _ilWhere(room, { levels, outside } = this._ilLevels()) {
     if (outside.some((r) => r.room === room)) return "outside";
     return levels.some((l) => l.under && l.rooms.some((r) => r.room === room)) ? "basement" : "inside";
   }

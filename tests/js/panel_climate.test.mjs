@@ -412,3 +412,55 @@ test("the toilet has its own picture, a bathroom with its toilet stays a bathroo
   assert.notEqual(drawn("toilet"), drawn("living"));
   assert.notEqual(drawn("toilet"), drawn("bathroom"));
 });
+
+// Where each kind of room can really be, on every floor and with every setting, against the table written out here
+const TABLE = {
+  "living lounge dining baby hall attic balcony veranda": ["inside"],
+  "bedroom kids teen games cinema bathroom laundry corridor cellar": ["inside", "basement"],
+  kitchen: ["inside", "outside"],
+  "office guest gym toilet garage workshop pool": ["inside", "basement", "outside"],
+  "facade garden terrace": ["outside"],
+  // A room nothing tells
+  "": ["inside", "basement", "outside"],
+};
+const SAYS = { inside: false, basement: true, outside: "outside" };
+/** Runs `check` for each case: the levels of the floors, the one the room is on (null: none), its kind, what the settings say, where it can be. */
+const everyPlace = (check) => {
+  let n = 0;
+  for (const levels of [[], [0], [1, 0], [0, -1], [-1]])
+    for (const on of [...levels.keys(), null])
+      for (const [kinds, can] of Object.entries(TABLE))
+        for (const kind of kinds.split(" "))
+          for (const said of [undefined, false, true, "outside"]) {
+            const at = `floors ${levels}, on ${on}, ${kind || "unknown"}, said ${said}`;
+            check({ levels, on, kind, said, at, can, told: can.find((to) => SAYS[to] === said) });
+            n++;
+          }
+  assert.equal(n, 1276);
+};
+/** The places offered: those of the table and the one it goes to by itself, no choice with a single one. */
+const offered = (can, auto) => {
+  const all = Object.keys(SAYS).filter((to) => can.includes(to) || to === auto);
+  return all.length > 1 ? all : [];
+};
+
+test("a room goes only where such a room can be, whatever its floor and the settings", () => {
+  const { p } = climate([room("Zorg"), room("Living")]);
+  Object.assign(p, { _changed() {}, _clLoad() {}, _ilDone() {} });
+  everyPlace(({ levels, on, kind, said, at, can, told }) => {
+    Object.assign(p._hass, { floors: Object.fromEntries(levels.map((level, i) => [`f${i}`, { floor_id: `f${i}`, name: `F${i}`, level }])), areas: { x: { floor_id: on === null ? null : `f${on}` }, o: { floor_id: levels.length ? "f0" : null } } });
+    const own = { name: "Zorg", area: "x", ...(kind && { illustration: kind }), ...(said !== undefined && { basement: said }) };
+    p._draft = p._config.options = { rooms: [own, { name: "Living", area: "o" }] };
+    const autos = p._ilLevels(true);
+    const auto = p._ilWhere(own, autos);
+    const now = p._ilWhere(own);
+    assert.equal(now, told || auto, at);
+    assert.equal(p._clPlaced(p._status.rooms).outside.some((r) => r.name === "Zorg"), now === "outside", at);
+    const [where] = p._ilTools(null, own, null, null, now, autos);
+    assert.equal(where.className === "il-place" ? where.children.length : 0, offered(can, auto).length, at);
+    for (const to of offered(can, auto)) {
+      p._ilPut(null, own, to);
+      assert.equal(p._ilWhere(own), to, at);
+    }
+  });
+});
