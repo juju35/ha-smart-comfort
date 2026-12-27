@@ -428,9 +428,9 @@ test("illustrated header: the scene and the icon colour follow the state, night 
   assert.ok(badge(card).classList.contains("ok"));
 });
 
-// ── The status pill's place, decided by measurement (_fitPill), on a stand-in layout ──
+// ── The status pill's place, decided by measurement (_measurePill), on a stand-in layout ──
 // A title block (.titles > .trow > .name + .chip, then .sub) in a banner `bannerH` px high (null: a classic header),
-// whose boxes follow the classes _fitPill sets: the parts stacked and centred above the 10 px ground strip.
+// whose boxes follow the classes _measurePill sets: the parts stacked and centred above the 10 px ground strip.
 function block({ rowW, titleW, chipW, nameH = 20, subH = 17, bannerH = 90 }) {
   const classes = new Set(["titles"]);
   const classList = {
@@ -459,7 +459,7 @@ function block({ rowW, titleW, chipW, nameH = 20, subH = 17, bannerH = 90 }) {
   return { titles, classes };
 }
 
-const fit = (b) => Mini.prototype._fitPill.call({ shadowRoot: { querySelectorAll: () => [b.titles] } });
+const fit = (b) => Mini.prototype._measurePill.call({ shadowRoot: { querySelectorAll: () => [b.titles] } });
 
 test("the pill stays on the title row when the whole title and its whole label fit", () => {
   const b = block({ rowW: 300, titleW: 120, chipW: 70 });

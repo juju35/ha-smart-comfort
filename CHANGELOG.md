@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.15.1 - 2026-12-27
+
+### Fixes
+- With the classic header (`illustration: false`), a page scrolled to its end no longer moves up when the card is drawn again.
+- When a value changes, only the parts of the card that show it are written again: the picture, hover, focus and animations of the others are kept.
+
 ## 4.15.0 - 2026-12-27
 
 ### Features
