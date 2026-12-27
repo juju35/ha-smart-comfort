@@ -3,6 +3,14 @@
 export const CL_PLACES = { inside: false, basement: true, outside: "outside" };
 // Drawn as one of these, a room is outside by itself
 const CL_OPEN_AIR = ["facade", "garden", "pool", "terrace"];
+// Where a room can really be, by what it is drawn as: these are never inside, those can be under the ground, or out of the house
+const CL_NEVER_IN = ["facade", "garden", "terrace"];
+const CL_UNDER = ["bedroom", "kids", "teen", "guest", "games", "cinema", "gym", "office", "bathroom", "toilet", "laundry", "corridor", "garage", "workshop", "cellar", "pool"];
+const CL_OUT = ["facade", "garden", "terrace", "pool", "kitchen", "office", "guest", "gym", "toilet", "garage", "workshop"];
+/** The places of a room that can be chosen, all of them when nothing tells what it is (no `kind`); `now`: where it goes by itself, always one of them. */
+export const clChoices = (kind, now) => Object.keys(CL_PLACES).filter((to) => !kind || to === now || (to === "inside" ? !CL_NEVER_IN.includes(kind) : (to === "basement" ? CL_UNDER : CL_OUT).includes(kind)));
+/** What the settings say of the place of a room (`said`), unless it can't be there: it then goes by itself. */
+export const clSaid = (kind, said) => (clChoices(kind).some((to) => CL_PLACES[to] === said) ? said : undefined);
 /**
  * Where the rooms are drawn: `levels`, from top to bottom ({ name, under, rooms }), and those `outside`, with what the
  * settings say. `of(room)` gives its { id, kind, loose (on no floor), basement (one of CL_PLACES) }; `order`: the ids, the

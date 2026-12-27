@@ -76,10 +76,10 @@ Each room is drawn as what its name tells: a bed in *Bedroom*, a bath in *Bathro
 
 **Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture; *Not recognised* marks one whose name and icon say nothing. Pick **change** under the name of a room, choose another picture, **Apply**, then **Save**. To go back, choose *Automatic* there.
 
-On the line of each room, **House**, **Basement** and **Outdoors** say where it is. A room outdoors is drawn on the grass under the house, still watched and heated. Until you choose, or once you pick that place again, a room goes by its floor in Home Assistant; a cellar on no floor is in the basement, a garden, a pool or a terrace is outside.
+On the line of each room, **House**, **Basement** and **Outdoors** say where it is. Only the places such a room can have are there: a bedroom goes in the basement, a garage anywhere; a living room or a garden has no choice to make. A room outdoors is drawn on the grass under the house, still watched and heated. Until you choose, or once you pick that place again, a room goes by its floor in Home Assistant; a cellar on no floor is in the basement, a garden, a pool or a terrace is outside.
 
 > [!EXAMPLE]
-> Your *Pool house* is drawn between the kitchen and the hall. Choose **Outdoors** on its line, then **Save**: it goes on the grass.
+> Your *Guest room* is drawn between the kitchen and the hall. Choose **Outdoors** on its line, then **Save**: it goes on the grass.
 
 The arrows move the room on its floor: up is one place to the left in the house, down one to the right. It moves in your list of rooms too. The eye leaves the room out of the house: it stays in the list of the Climate tab, watched and heated as before.
 

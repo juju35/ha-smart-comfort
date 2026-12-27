@@ -6,8 +6,8 @@
 import { DOMAIN } from "./constants.js";
 import { asList } from "./configuration.js";
 import { intlLocale } from "./language.js";
-import { roomKind } from "./room-kinds.js";
-import { clPlace } from "./room-places.js";
+import { roomKind, roomKnown } from "./room-kinds.js";
+import { clPlace, clSaid } from "./room-places.js";
 
 const CL_MEASURES = ["heating", "airing", "condensation", "insulation", "sun"];
 const CL_ICONS = { heating: "mdi:radiator", airing: "mdi:window-open-variant", condensation: "mdi:water-percent", insulation: "mdi:home-thermometer-outline", sun: "mdi:white-balance-sunny" };
@@ -141,7 +141,7 @@ export class SmartComfortPanelClimate {
 
   /** The levels, from top to bottom: Home Assistant's floors, by their level (optional there: else by what their rooms
    *  are). Without floors, the bedrooms and bathrooms upstairs, the annexes that are cellars under the ground.
-   *  `rooms`: { name, area, kind, basement }, in the order of the settings. */
+   *  `rooms`: { name, area, kind, known (is it told, or picked), basement }, in the order of the settings. */
   _clLevels(rooms) {
     const guess = (r) => CL_LEVELS[r.kind] ?? 0;
     const floors = new Map();
@@ -167,7 +167,7 @@ export class SmartComfortPanelClimate {
     return clPlace(
       levels.sort((a, b) => b.level - a.level).map((f) => ({ name: f.name, under: f.level <= -0.5, rooms: f.rooms })),
       rooms.map((r) => r.name),
-      (r) => ({ id: r.name, kind: r.kind, loose: loose.includes(r), basement: r.basement })
+      (r) => ({ id: r.name, kind: r.kind, loose: loose.includes(r), basement: clSaid(r.known && r.kind, r.basement) })
     );
   }
 
@@ -176,7 +176,7 @@ export class SmartComfortPanelClimate {
     const conf = this._config.options.rooms || [];
     const at = (r) => conf.findIndex((c) => c.name === r.name);
     const placed = rooms
-      .map((room) => ({ ...room, kind: roomKind(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden }))
+      .map((room) => ({ ...room, kind: roomKind(this, room), known: roomKnown(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden }))
       .sort((a, b) => at(a) - at(b));
     const { levels, outside } = this._clLevels(placed);
     const shown = (own) => own.filter((r) => !r.hidden);
@@ -251,10 +251,9 @@ export class SmartComfortPanelClimate {
   /** The house in its frame, a button over each room, the water heater in its cellar. */
   _clRooms(box, s, rooms) {
     const water = s.water_heater;
-    const placed = this._clPlaced(rooms);
-    const floors = placed.floors.flatMap(hmRows);
-    // A cellar left out of the house does not come back for its tank; one put outdoors leaves it there
-    if (water && !rooms.some((r) => roomKind(this, r) === "cellar" && !placed.outside.some((o) => o.room_id === r.room_id))) {
+    const floors = this._clPlaced(rooms).floors.flatMap(hmRows);
+    // A cellar left out of the house does not come back for its tank
+    if (water && !rooms.some((r) => roomKind(this, r) === "cellar")) {
       // Beside what is in the basement already, where a place is left
       const tank = { kind: "cellar", water: true };
       const low = floors.findLast((f) => f.under && f.rooms.length < HM_ROOMS_A_LEVEL);

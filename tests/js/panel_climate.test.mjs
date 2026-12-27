@@ -361,10 +361,15 @@ test("a cellar on no floor is in the basement; a room is put there or out of it,
   const yard = p._clHouse(p._status, p._status.rooms).all((e) => /\bclim-yard\b/.test(e.className))[0];
   assert.match(yard.all((e) => e.className === "clim-name").map((e) => e.textContent).join(), /^Kitchen/);
   assert.equal(button("il-left", "Kitchen").disabled, true, "still in the list of the settings");
-  p._ilPut(card, kitchen, "basement");
-  p._ilSet(card, [kitchen], "lounge");
+  // Only the places such a room can have, no buttons with a single one; a choice it can't have is ignored
+  const places = (name) => (button("il-place", name)?.all((e) => e.tagName === "BUTTON" || e.localName === "button") || []).map((b) => b.textContent).join();
+  assert.deepEqual(["Kitchen", "Living", "Cellar"].map(places), ["House,Outdoors", "", "House,Basement"]);
+  kitchen.basement = true;
+  assert.equal(drawn(), "Living Kitchen / _Cellar");
+  kitchen.illustration = "office";
+  assert.equal(drawn(), "Living / _Kitchen Cellar");
+  p._ilSet(card, [kitchen], "gym");
   assert.equal(kitchen.basement, true, "another picture keeps the place");
-  delete kitchen.illustration;
   assert.equal(drawn(), "Living / _Kitchen Cellar");
   living.hidden = true;
   assert.equal(drawn(), "_Kitchen Cellar");
@@ -372,14 +377,8 @@ test("a cellar on no floor is in the basement; a room is put there or out of it,
   p._status.rooms = p._status.rooms.filter((r) => r.name !== "Cellar");
   Object.assign(living, { hidden: false });
   p._clRooms(new El("div"), { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
-  assert.equal(JSON.stringify(JSON.parse(p._clArt.key).floors.map((f) => f.rooms.map((r) => r.type))), '[["living"],["kitchen","cellar"]]');
+  assert.equal(JSON.stringify(JSON.parse(p._clArt.key).floors.map((f) => f.rooms.map((r) => r.type))), '[["living"],["gym","cellar"]]');
   p._status.rooms.push(room("Cellar"));
-  // Outdoors, it leaves the tank in the basement
-  cellar.basement = "outside";
-  const kept = new El("div");
-  p._clRooms(kept, { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
-  assert.equal(kept.all((e) => e.className === "clim-water").length, 1);
-  delete cellar.basement;
   // Left out, the cellar does not come back for the water heater
   Object.assign(living, { hidden: false });
   cellar.hidden = true;

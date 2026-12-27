@@ -3,7 +3,7 @@
 // and a window to pick another picture. A choice is the room's `illustration`,
 // saved with the other settings. Methods of SmartComfortPanel, copied onto its prototype at registration.
 import { roomGuess } from "./room-kinds.js";
-import { CL_PLACES } from "./room-places.js";
+import { CL_PLACES, clChoices } from "./room-places.js";
 
 // The families of the window and their pictures: ILLUSTRATIONS of const.py, a test keeps them the same.
 const IL_GROUPS = {
@@ -86,8 +86,11 @@ export class SmartComfortPanelIllustrations {
   }
 
   /** The rooms being edited, where they are drawn. */
-  _ilLevels() {
-    return this._clLevels((this._draft.rooms || []).map((room) => ({ room, name: room.name, area: room.area, basement: room.basement, kind: room.illustration || this._ilGuess(room) || "living" })));
+  _ilLevels(free) {
+    return this._clLevels((this._draft.rooms || []).map((room) => {
+      const known = room.illustration || this._ilGuess(room);
+      return { room, name: room.name, area: room.area, basement: room === free ? undefined : room.basement, known, kind: known || "living" };
+    }));
   }
 
   /** The room trades places with its neighbour, in the list of the rooms as well: it is its order everywhere. */
@@ -104,7 +107,7 @@ export class SmartComfortPanelIllustrations {
     (row?.querySelector(`${button}:not([disabled])`) || row?.querySelector(".il-pick"))?.focus({ preventScroll: true });
   }
 
-  /** A room in a line: its picture, its name, the drawing to change, then its place (`place`: where it is now, one of
+  /** A room in a line: its picture, its name, the drawing to change, then its place among those it can have (`place`: where it is now, one of
    *  CL_PLACES), its order and the eye; with no place, a room left out, to show again. */
   _ilRow(card, room, before, after, place) {
     const told = this._ilGuess(room);
@@ -150,8 +153,10 @@ export class SmartComfortPanelIllustrations {
     const where = this._el("div", "il-place");
     where.setAttribute("role", "group");
     where.setAttribute("aria-label", this._t("il_place", { name: room.name }));
-    for (const [to, label] of Object.entries({ inside: "il_inside", basement: "il_basement", outside: "il_out" })) {
-      const b = this._el("button", "", this._t(label));
+    const labels = { inside: "il_inside", basement: "il_basement", outside: "il_out" };
+    const choices = clChoices(room.illustration || this._ilGuess(room), this._ilWhere(room, true));
+    for (const to of choices) {
+      const b = this._el("button", "", this._t(labels[to]));
       b.type = "button";
       b.setAttribute("aria-pressed", String(to === place));
       b.addEventListener("click", () => this._ilPut(card, room, to));
@@ -159,7 +164,7 @@ export class SmartComfortPanelIllustrations {
     }
     const moves = this._el("span", "il-ud");
     moves.append(tool("il-left", "mdi:chevron-up", "il_left", () => this._ilSwap(card, room, before), !!before), tool("il-right", "mdi:chevron-down", "il_right", () => this._ilSwap(card, room, after, true), !!after));
-    return [where, moves, tool("il-eye", "mdi:eye-off-outline", "il_shown", () => this._ilHide(card, room, true))];
+    return [...(choices.length > 1 ? [where] : []), moves, tool("il-eye", "mdi:eye-off-outline", "il_shown", () => this._ilHide(card, room, true))];
   }
 
   /** The illustration of these rooms ("": automatic), then the keyboard back on the room. */
@@ -179,9 +184,9 @@ export class SmartComfortPanelIllustrations {
     this._ilSet(card, rooms, "");
   }
 
-  /** Where a room is drawn, one of CL_PLACES. */
-  _ilWhere(room) {
-    const { levels, outside } = this._ilLevels();
+  /** Where a room is drawn, one of CL_PLACES; `auto`: when nothing is said of it. */
+  _ilWhere(room, auto = false) {
+    const { levels, outside } = this._ilLevels(auto && room);
     if (outside.some((r) => r.room === room)) return "outside";
     return levels.some((l) => l.under && l.rooms.some((r) => r.room === room)) ? "basement" : "inside";
   }
