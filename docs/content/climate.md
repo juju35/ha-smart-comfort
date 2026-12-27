@@ -76,9 +76,12 @@ Each room is drawn as what its name tells: a bed in *Bedroom*, a bath in *Bathro
 
 **Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture and how it was found: *Automatic*, *Not recognised* or *Chosen by you*. Pick the button of a room, choose another picture, **Apply**, then **Save**. To go back, choose *Automatic* there.
 
-In the same window, **In the basement** draws the room under the ground. A cellar on no floor in Home Assistant is there by itself.
+On the line of each room, **House**, **Basement** and **Outdoors** say where it is. A room outdoors is drawn on the grass under the house, still watched and heated. Until you choose, a room goes by its floor in Home Assistant; a cellar on no floor is in the basement, a garden, a pool or a terrace is outside.
 
-Under each room, the arrows move it left or right on its floor. It moves in your list of rooms too. The eye leaves the room out of the house: it stays in the list of the Climate tab, watched and heated as before.
+> [!EXAMPLE]
+> Your *Pool house* is drawn between the kitchen and the hall. Choose **Outdoors** on its line, then **Save**: it goes on the grass.
+
+The arrows move the room on its floor: up is one place to the left in the house, down one to the right. It moves in your list of rooms too. The eye leaves the room out of the house: it stays in the list of the Climate tab, watched and heated as before.
 
 ![Rooms and illustrations](shot:panel-settings-rooms|700)
 

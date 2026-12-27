@@ -171,16 +171,16 @@ export class SmartComfortPanelClimate {
     );
   }
 
-  /** The levels of the house: the rooms of the status, those left out of it once placed (a floor stays where it is). */
-  _clFloors(rooms) {
+  /** The rooms of the status in the house, by level, and outside; those left out go once placed (a floor stays where it is). */
+  _clPlaced(rooms) {
     const conf = this._config.options.rooms || [];
     const at = (r) => conf.findIndex((c) => c.name === r.name);
     const placed = rooms
       .map((room) => ({ ...room, kind: roomKind(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden }))
       .sort((a, b) => at(a) - at(b));
-    return this._clLevels(placed)
-      .levels.map(({ under, rooms: own }) => ({ under, rooms: own.filter((r) => !r.hidden) }))
-      .filter((f) => f.rooms.length);
+    const { levels, outside } = this._clLevels(placed);
+    const shown = (own) => own.filter((r) => !r.hidden);
+    return { floors: levels.map(({ under, rooms: own }) => ({ under, rooms: shown(own) })).filter((f) => f.rooms.length), outside: shown(outside) };
   }
 
   /** The houses' drawings, a file of their own (src/smart-comfort-houses): fetched when the tab, or the settings,
@@ -200,6 +200,7 @@ export class SmartComfortPanelClimate {
       (houses) => {
         this._clDraw = houses.hmHouseSvg;
         this._clDrawRoom = houses.hmRoomSvg;
+        this._clDrawYard = houses.hmYardSvg;
         drawn();
       },
       () => {
@@ -237,6 +238,12 @@ export class SmartComfortPanelClimate {
     const box = this._el("div", "clim-cut");
     card.append(box);
     if (this._clDraw) this._clRooms(box, s, rooms);
+    const { outside } = this._clPlaced(rooms);
+    if (outside.length && this._clDrawYard) {
+      const yard = this._el("div", "clim-cut clim-yard");
+      this._clYard(yard, outside);
+      card.append(this._el("h3", "clim-outside", this._t("il_out")), yard);
+    }
     card.append(this._clList(s, rooms));
     return card;
   }
@@ -244,7 +251,7 @@ export class SmartComfortPanelClimate {
   /** The house in its frame, a button over each room, the water heater in its cellar. */
   _clRooms(box, s, rooms) {
     const water = s.water_heater;
-    const floors = this._clFloors(rooms).flatMap(hmRows);
+    const floors = this._clPlaced(rooms).floors.flatMap(hmRows);
     // A cellar left out of the house does not come back for its tank
     if (water && !rooms.some((r) => roomKind(this, r) === "cellar")) {
       // Beside what is in the basement already, where a place is left
@@ -258,10 +265,9 @@ export class SmartComfortPanelClimate {
       box.remove?.();
       return;
     }
-    const lit = (r) => Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
     const look = this._config.options.house || "juju35";
     const spec = {
-      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ type: r.kind, on: Boolean(r.water || lit(r)), heat: !r.water && !!r.heating_now })) })),
+      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ type: r.kind, on: Boolean(r.water || this._clLit(r)), heat: !r.water && !!r.heating_now })) })),
       style: look,
       // Wide enough for four rooms; an apartment block has neighbours, no garden
       ...(look === "apartment" ? { x0: 70, x1: 970 } : { x0: 112, x1: 928 }),
@@ -270,21 +276,9 @@ export class SmartComfortPanelClimate {
       u: "cl",
       label: this._t("cl_house").replace(/[&<>"]/g, ""),
     };
-    // The same house keeps its element from one status to the next: parsed again only when it changes
-    const key = JSON.stringify(spec);
-    if (this._clArt?.key !== key) this._clArt = { key, ...this._clDraw(spec) };
+    this._clArt = this._clPut(box, this._clArt, spec, this._clDraw);
     const drawn = this._clArt;
-    if (drawn.node) box.append(drawn.node);
-    else {
-      box.innerHTML = drawn.svg;
-      drawn.node = box.firstElementChild;
-    }
     const all = floors.flatMap((f) => f.rooms);
-    box.style.aspectRatio = String(drawn.ratio);
-    const at = (el, p) => {
-      for (const side of ["left", "top", "width", "height"]) el.style[side] = `${p[side]}%`;
-      return el;
-    };
     if (typeof s.outdoor_temperature === "number") {
       const out = this._el("div", "clim-tag clim-out");
       out.append(this._el("small", "", this._t("outdoor")), this._el("b", "", this._clDegrees(s.outdoor_temperature)));
@@ -295,22 +289,56 @@ export class SmartComfortPanelClimate {
       const r = all[i];
       if (p.tank) tank ??= p;
       if (r.water) continue;
-      const m = this._clOf(r, this._clMeasure);
-      const b = at(this._el("button", `clim-room t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}${p.loft ? " loft" : ""}`), p);
-      if (p.loft) b.innerHTML = CL_ROOF;
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(r.room_id === this._clRoom));
-      const tag = this._el("span", "clim-tag");
-      if (p.loft) tag.style.top = `${p.loft * 100}%`;
-      const temperature = typeof r.temperature === "number" ? this._clDegrees(r.temperature) : "";
-      tag.append(this._clName(r.name, temperature), this._el("span", "clim-value", m.text));
-      b.title = [`${r.name} ${temperature}`.trim(), m.text].join(" · ");
-      b.dataset.focus = `room-${r.room_id}`;
-      b.append(tag);
-      b.addEventListener("click", () => this._clPick(r.room_id));
-      box.append(b);
+      box.append(this._clSpot(r, p));
     }
-    if (water && tank) box.append(at(this._clWater(water, "clim-water"), this._clTank(tank)));
+    if (water && tank) box.append(this._clAt(this._clWater(water, "clim-water"), this._clTank(tank)));
+  }
+
+  _clLit(r) {
+    return Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
+  }
+
+  /** A drawing in its frame. The same one keeps its element from one status to the next: parsed again only when it changes. */
+  _clPut(box, last, spec, draw) {
+    const key = JSON.stringify(spec);
+    const art = last?.key === key ? last : { key, ...draw(spec) };
+    if (art.node) box.append(art.node);
+    else {
+      box.innerHTML = art.svg;
+      art.node = box.firstElementChild;
+    }
+    box.style.aspectRatio = String(art.ratio);
+    return art;
+  }
+
+  /** What is outside, on the grass under the house. */
+  _clYard(box, rooms) {
+    const spec = { rooms: rooms.map((r) => ({ type: r.kind, on: this._clLit(r), heat: !!r.heating_now })), night: Boolean(this._hass.themes?.darkMode), u: "cy", label: this._t("il_out").replace(/[&<>"]/g, "") };
+    this._clYardArt = this._clPut(box, this._clYardArt, spec, this._clDrawYard);
+    for (const [i, p] of this._clYardArt.places.entries()) box.append(this._clSpot(rooms[i], p));
+  }
+
+  _clAt(el, p) {
+    for (const side of ["left", "top", "width", "height"]) el.style[side] = `${p[side]}%`;
+    return el;
+  }
+
+  /** The button over a room of a drawing. */
+  _clSpot(r, p) {
+    const m = this._clOf(r, this._clMeasure);
+    const b = this._clAt(this._el("button", `clim-room t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}${p.loft ? " loft" : ""}`), p);
+    if (p.loft) b.innerHTML = CL_ROOF;
+    b.type = "button";
+    b.setAttribute("aria-pressed", String(r.room_id === this._clRoom));
+    const tag = this._el("span", "clim-tag");
+    if (p.loft) tag.style.top = `${p.loft * 100}%`;
+    const temperature = typeof r.temperature === "number" ? this._clDegrees(r.temperature) : "";
+    tag.append(this._clName(r.name, temperature), this._el("span", "clim-value", m.text));
+    b.title = [`${r.name} ${temperature}`.trim(), m.text].join(" · ");
+    b.dataset.focus = `room-${r.room_id}`;
+    b.append(tag);
+    b.addEventListener("click", () => this._clPick(r.room_id));
+    return b;
   }
 
   /** The water heater's button, over the tank of its cellar and wide enough for its label, inside the room. */
@@ -348,21 +376,24 @@ export class SmartComfortPanelClimate {
     return b;
   }
 
+  /** A room in a line, with the measure picked. */
+  _clLine(r) {
+    const m = this._clOf(r, this._clMeasure);
+    const b = this._el("button", `clim-line t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}`);
+    b.type = "button";
+    b.dataset.focus = `line-${r.room_id}`;
+    const text = this._el("span", "clim-line-text");
+    text.append(this._el("span", "clim-line-name", r.name), this._el("span", "clim-value", m.text));
+    b.append(text);
+    if (typeof r.temperature === "number") b.append(this._el("b", "", this._clDegrees(r.temperature)));
+    b.addEventListener("click", () => this._clPick(r.room_id));
+    return b;
+  }
+
   /** The phone's list: a line per room with the measure picked, then the water heater. */
   _clList(s, rooms) {
     const list = this._el("div", "clim-list");
-    for (const r of rooms) {
-      const m = this._clOf(r, this._clMeasure);
-      const b = this._el("button", `clim-line t-${m.tone}${r.room_id === this._clRoom ? " on" : ""}`);
-      b.type = "button";
-      b.dataset.focus = `line-${r.room_id}`;
-      const text = this._el("span", "clim-line-text");
-      text.append(this._el("span", "clim-line-name", r.name), this._el("span", "clim-value", m.text));
-      b.append(text);
-      if (typeof r.temperature === "number") b.append(this._el("b", "", this._clDegrees(r.temperature)));
-      b.addEventListener("click", () => this._clPick(r.room_id));
-      list.append(b);
-    }
+    list.append(...rooms.map((r) => this._clLine(r)));
     if (s.water_heater) list.append(this._clWater(s.water_heater, "clim-line"));
     return list;
   }

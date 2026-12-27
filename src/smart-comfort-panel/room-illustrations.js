@@ -3,6 +3,7 @@
 // type, not recognised, or picked here) and a window to pick another picture. A choice is the room's `illustration`,
 // saved with the other settings. Methods of SmartComfortPanel, copied onto its prototype at registration.
 import { roomGuess } from "./room-kinds.js";
+import { CL_PLACES } from "./room-places.js";
 
 // The families of the window and their pictures: ILLUSTRATIONS of const.py, a test keeps them the same.
 const IL_GROUPS = {
@@ -66,19 +67,20 @@ export class SmartComfortPanelIllustrations {
     const rooms = this._draft.rooms || [];
     while (card.children.length > 1) card.children[card.children.length - 1].remove();
     card.append(this._el("p", "shelp", this._t(rooms.length ? "il_help" : "no_rooms")));
-    // As they are drawn: by floor, from top to bottom, from left to right
-    const levels = this._ilLevels().levels;
-    for (const level of levels) {
-      const title = level.name || (level.under ? this._t("il_basement") : level.attic ? this._t("il_attic") : "");
-      if (levels.length > 1 && title) card.append(this._el("h3", "il-floor", title));
+    // As they are drawn: by floor, from top to bottom, from left to right, then outside, and those left out
+    const placed = this._ilLevels();
+    const title = (l) => l.name || this._t(l.under ? "il_basement" : l.attic ? "il_attic" : "il_inside");
+    const every = [...placed.levels.map((l) => ({ name: title(l), place: l.under ? "basement" : "inside", rooms: l.rooms })), { name: this._t("il_out"), place: "outside", rooms: placed.outside }].map((l) => ({ ...l, rooms: l.rooms.map((r) => r.room) }));
+    const groups = [...every.map((l) => ({ ...l, rooms: l.rooms.filter((r) => !r.hidden) })), { name: this._t("il_left_out"), rooms: every.flatMap((l) => l.rooms).filter((r) => r.hidden) }];
+    for (const { name, place, rooms: own } of groups) {
+      if (!own.length) continue;
       const grid = this._el("div", "il-grid");
-      const own = level.rooms.map((r) => r.room);
-      for (const [n, room] of own.entries()) grid.append(this._ilRow(card, room, own[n - 1], own[n + 1]));
-      card.append(grid);
+      for (const [n, room] of own.entries()) grid.append(this._ilRow(card, room, own[n - 1], own[n + 1], place));
+      card.append(this._el("h3", "il-floor", name), grid);
     }
     if (rooms.some((r) => r.illustration || r.basement !== undefined)) {
       const acts = this._el("div", "srow-acts");
-      acts.append(this._button(this._t("il_reset_all"), () => this._ilSet(card, rooms, "")));
+      acts.append(this._button(this._t("il_reset_all"), () => this._ilReset(card, rooms)));
       card.append(acts);
     }
   }
@@ -102,56 +104,85 @@ export class SmartComfortPanelIllustrations {
     (row?.querySelector(`${button}:not([disabled])`) || row?.querySelector(".il-pick"))?.focus({ preventScroll: true });
   }
 
-  _ilRow(card, room, before, after) {
+  /** A room in a line: its picture, its name, the drawing to change, then its place (`place`: where it is now, one of
+   *  CL_PLACES), its order and the eye; with no place, a room left out, to show again. */
+  _ilRow(card, room, before, after, place) {
     const told = this._ilGuess(room);
     const kind = room.illustration || told || "living";
-    const [icon, status] = room.illustration ? ["mdi:account-check-outline", "chosen"] : told ? ["mdi:auto-fix", "auto"] : ["mdi:alert-outline", "unknown"];
-    const row = this._el("div", "il-row");
+    const row = this._el("div", `il-row${place ? "" : " out"}`);
+    row.dataset.room = room.name;
     const text = this._el("div", "il-text");
-    const state = this._el("span", `il-state ${status}`);
-    state.append(this._ilIcon(icon), this._el("span", "", this._t(`il_${status}`)));
-    text.append(this._el("b", "", room.name), state);
-    const pick = this._el("button", "il-pick");
+    const pick = this._el("button", "il-pick", `${this._t(`il_${kind}`)} · ${this._t("il_change").toLocaleLowerCase(this._hass.language)}`);
     pick.type = "button";
     pick.dataset.room = room.name;
     pick.setAttribute("aria-haspopup", "dialog");
     pick.setAttribute("aria-label", `${this._t("il_pick", { name: room.name })} · ${this._t(`il_${kind}`)}`);
-    pick.append(this._el("span", "", this._t(`il_${kind}`)), this._ilIcon("mdi:chevron-down"));
     pick.addEventListener("click", () => this._ilOpen(card, room));
-    const tool = (cls, icon, text, act, on = true) => {
-      const b = this._iconButton(icon, this._t(text, { name: room.name }), act);
+    text.append(this._el("b", "", room.name), pick);
+    if (!room.illustration && !told) text.append(this._el("span", "il-state", this._t("il_unknown")));
+    const tools = this._el("div", "il-tools");
+    tools.append(...(place ? this._ilTools(card, room, before, after, place) : [this._ilShow(card, room)]));
+    row.append(this._ilPicture(kind), text, tools);
+    return row;
+  }
+
+  _ilHide(card, room, hidden) {
+    if (hidden) room.hidden = true;
+    else delete room.hidden;
+    this._ilDone(card, room, hidden ? ".il-show" : ".il-eye");
+  }
+
+  _ilShow(card, room) {
+    const b = this._button(this._t("il_show"), () => this._ilHide(card, room, false));
+    b.classList.add("il-show");
+    b.setAttribute("aria-label", `${this._t("il_show")} · ${room.name}`);
+    return b;
+  }
+
+  /** The place of a room, its arrows and its eye. */
+  _ilTools(card, room, before, after, place) {
+    const tool = (cls, icon, label, act, on = true) => {
+      const b = this._iconButton(icon, this._t(label, { name: room.name }), act);
       b.classList.add(cls);
       b.disabled = !on;
       return b;
     };
-    const eye = tool("il-eye", room.hidden ? "mdi:eye-off-outline" : "mdi:eye-outline", "il_shown", () => {
-      if (room.hidden) delete room.hidden;
-      else room.hidden = true;
-      this._ilDone(card, room, ".il-eye");
-    });
-    eye.setAttribute("aria-pressed", String(!room.hidden));
-    const tools = this._el("span", "il-tools");
-    tools.append(tool("il-left", "mdi:arrow-left", "il_left", () => this._ilSwap(card, room, before), !!before), tool("il-right", "mdi:arrow-right", "il_right", () => this._ilSwap(card, room, after, true), !!after), eye);
-    const acts = this._el("div", "il-do");
-    acts.append(pick, tools);
-    row.dataset.room = room.name;
-    if (room.hidden) row.classList.add("out");
-    row.append(this._ilPicture(kind), text, acts);
-    return row;
+    const where = this._el("div", "il-place");
+    where.setAttribute("role", "group");
+    where.setAttribute("aria-label", this._t("il_place", { name: room.name }));
+    for (const [to, label] of Object.entries({ inside: "il_inside", basement: "il_basement", outside: "il_out" })) {
+      const b = this._el("button", "", this._t(label));
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(to === place));
+      b.addEventListener("click", () => this._ilPut(card, room, to));
+      where.append(b);
+    }
+    const moves = this._el("span", "il-ud");
+    moves.append(tool("il-left", "mdi:chevron-up", "il_left", () => this._ilSwap(card, room, before), !!before), tool("il-right", "mdi:chevron-down", "il_right", () => this._ilSwap(card, room, after, true), !!after));
+    return [where, moves, tool("il-eye", "mdi:eye-off-outline", "il_shown", () => this._ilHide(card, room, true))];
   }
 
-  /** The illustration of these rooms ("": automatic), in the basement or not, then the keyboard back on the room. */
-  _ilSet(card, rooms, kind, under) {
+  /** The illustration of these rooms ("": automatic), then the keyboard back on the room. */
+  _ilSet(card, rooms, kind) {
     for (const room of rooms) {
       if (kind) room.illustration = kind;
       else delete room.illustration;
-      delete room.basement;
-      // Said only when it is not what goes by itself, with the picture just picked
-      if (under !== undefined && under !== this._ilLevels().auto.has(room.name)) room.basement = under;
     }
     this._changed();
     this._ilFill(card);
     this._ilFocus(card, rooms[0]);
+  }
+
+  /** Every room as it goes by itself: its picture and its place. */
+  _ilReset(card, rooms) {
+    for (const room of rooms) delete room.basement;
+    this._ilSet(card, rooms, "");
+  }
+
+  /** The room put at a place, one of CL_PLACES. */
+  _ilPut(card, room, place) {
+    room.basement = CL_PLACES[place];
+    this._ilDone(card, room, ".il-place [aria-pressed=true]");
   }
 
   _ilFocus(card, room) {
@@ -200,13 +231,6 @@ export class SmartComfortPanelIllustrations {
     search.placeholder = this._t("il_search");
     search.setAttribute("aria-label", this._t("il_search"));
 
-    const level = this._ilLevels().levels.find((l) => l.rooms.some((r) => r.room === room));
-    const basement = this._el("label", "il-under");
-    const under = this._el("input", "");
-    under.type = "checkbox";
-    under.checked = !!level?.under;
-    basement.append(under, this._el("span", "", this._t("il_basement")));
-
     const list = this._el("div", "il-list");
     const told = this._ilGuess(room);
     const auto = this._el("span", "");
@@ -241,10 +265,10 @@ export class SmartComfortPanelIllustrations {
     const acts = this._el("div", "il-acts");
     const apply = () => {
       layer.remove();
-      this._ilSet(card, [room], picked, under.checked);
+      this._ilSet(card, [room], picked);
     };
     acts.append(this._button(this._t("il_cancel"), close), this._button(this._t("il_apply"), apply, "primary"));
-    box.append(head, search, basement, list, acts);
+    box.append(head, search, list, acts);
     layer.append(box);
     layer.addEventListener("click", (ev) => {
       if (ev.target === layer) close();
