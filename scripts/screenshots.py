@@ -15,7 +15,10 @@ GIFs (header-<state>[-dark].gif): the animations are paused and stepped frame by
 import importlib.util
 import io
 import json
+import multiprocessing
 import os
+from concurrent.futures import ProcessPoolExecutor
+from itertools import islice
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1673,7 +1676,25 @@ def save_if_changed(path: Path, png: bytes) -> bool:
     return True
 
 
-def main():
+def captures():
+    """Every capture to render: a function and its arguments, after the browser."""
+    for shot in SHOTS:
+        for theme in THEMES:
+            yield render, (shot, theme)
+    for shot in CARD_SHOTS:
+        for theme in THEMES:
+            yield render_card, (shot, theme)
+    for scene, seconds in GIFS:
+        for theme in THEMES:
+            yield render_gif, (scene, seconds, theme)
+            yield render_panel_gif, (f"panel-header-{scene}", seconds, theme, header_status(scene))
+    for name, tab in TAB_GIFS.items():
+        for theme in THEMES:
+            yield render_panel_gif, (name, 4, theme, CLIMATE_STATUS, tab, CLIMATE_SAVED)
+
+
+def render_share(index: int, count: int) -> set[str]:
+    """Render one capture in `count`, starting with number `index`, in a browser of its own; the files produced."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
@@ -1681,20 +1702,17 @@ def main():
         browser = p.chromium.launch(
             executable_path=os.environ.get("CHROMIUM_PATH") or None, args=["--disable-partial-raster"]
         )
-        for shot in SHOTS:
-            for theme in THEMES:
-                render(browser, shot, theme)
-        for shot in CARD_SHOTS:
-            for theme in THEMES:
-                render_card(browser, shot, theme)
-        for scene, seconds in GIFS:
-            for theme in THEMES:
-                render_gif(browser, scene, seconds, theme)
-                render_panel_gif(browser, f"panel-header-{scene}", seconds, theme, header_status(scene))
-        for name, tab in TAB_GIFS.items():
-            for theme in THEMES:
-                render_panel_gif(browser, name, 4, theme, CLIMATE_STATUS, tab, CLIMATE_SAVED)
+        for function, args in islice(captures(), index, None, count):
+            function(browser, *args)
         browser.close()
+    return PRODUCED
+
+
+def main():
+    """One process and one browser per CPU, each with its share of the captures."""
+    count = os.cpu_count() or 1
+    with ProcessPoolExecutor(count, mp_context=multiprocessing.get_context("spawn")) as pool:
+        PRODUCED.update(*pool.map(render_share, range(count), [count] * count))
     remove_orphans()
 
 
