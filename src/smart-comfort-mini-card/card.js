@@ -287,8 +287,8 @@ export class SmartComfortMiniCard extends HTMLElement {
     // The illustrated header spans the card edge to edge, above the padded content; the classic one is in it.
     const banner = this._illustrated();
     const place = (header, content) => {
-      this._head.replaceChildren(...(banner ? [header] : []));
-      this._top.replaceChildren(...(banner ? [] : [header]), ...content);
+      this._place(this._head, banner ? [header] : []);
+      this._place(this._top, [...(banner ? [] : [header]), ...content]);
       this._fitPill();
     };
     if (this._hass && !found.alerts) {
@@ -317,6 +317,30 @@ export class SmartComfortMiniCard extends HTMLElement {
     this._showActivity(this._zoomed && this._config.activity > 0);
     if (focusHead) root.querySelector(`.${focusHead}`)?.focus({ preventScroll: true });
     else if (focusSwitch) root.querySelector(`[data-key="${focusSwitch}"]`)?.focus({ preventScroll: true });
+  }
+
+  /**
+   * The content of a box: a part that shows the same as before stays, with its focus and its running animations; only
+   * the others are replaced. The rooms and devices its buttons act on count too, as they are not all written in it.
+   */
+  _place(box, parts) {
+    if (!box.childNodes) {
+      box.replaceChildren(...parts);
+      return;
+    }
+    const { families } = findEntities(this._hass);
+    const acts = JSON.stringify([
+      this._holds().map((h) => [h.entity_id, h.room, h.family]),
+      this._alerts().map((a) => [a.room, a.kind]),
+      Object.values(families || {}).map((id) => this._state(id)?.state === "off"),
+    ]);
+    parts.forEach((part, i) => {
+      part.drawnAs = [acts, part.outerHTML, ...[...part.querySelectorAll("ha-icon")].map((icon) => icon.icon)].join("\n");
+      const old = box.childNodes[i];
+      if (!old) box.append(part);
+      else if (old.drawnAs !== part.drawnAs) old.replaceWith(part);
+    });
+    while (box.childNodes.length > parts.length) box.lastChild.remove();
   }
 
   /** The latest activity, in the full card: the activity card, kept across renders (one subscription). */
@@ -387,12 +411,23 @@ export class SmartComfortMiniCard extends HTMLElement {
     return header;
   }
 
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
+  _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
   // The status pill goes on the title row, right after the title, only when the whole title and the pill's whole
   // label fit there; otherwise it takes its own line under the subtitle (the subtitle then on one line). In the
   // banner, when title, subtitle and pill still do not fit above the ground strip (or the pill's label runs past the
   // text, over the picture), the pill keeps its dot only.
   // Measured after each render and on every new width (or once the web font is loaded), never by a fixed width.
-  _fitPill() {
+  _measurePill() {
     fitPill(this.shadowRoot);
   }
 
