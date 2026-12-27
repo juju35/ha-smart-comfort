@@ -74,9 +74,9 @@ Choose it in **Settings** → **Climate** → **Water heater**: a water heater e
 
 Each room is drawn as what its name tells: a bed in *Bedroom*, a bath in *Bathroom*. When the name says nothing, its area's icon does, then its type. A room nothing tells is drawn as a living room.
 
-**Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture and how it was found: *Automatic*, *Not recognised* or *Chosen by you*. Pick the button of a room, choose another picture, **Apply**, then **Save**. To go back, choose *Automatic* there.
+**Settings** → **Rooms and illustrations** lists your rooms floor by floor, each with its picture; *Not recognised* marks one whose name and icon say nothing. Pick **change** under the name of a room, choose another picture, **Apply**, then **Save**. To go back, choose *Automatic* there.
 
-On the line of each room, **House**, **Basement** and **Outdoors** say where it is. A room outdoors is drawn on the grass under the house, still watched and heated. Until you choose, a room goes by its floor in Home Assistant; a cellar on no floor is in the basement, a garden, a pool or a terrace is outside.
+On the line of each room, **House**, **Basement** and **Outdoors** say where it is. A room outdoors is drawn on the grass under the house, still watched and heated. Until you choose, or once you pick that place again, a room goes by its floor in Home Assistant; a cellar on no floor is in the basement, a garden, a pool or a terrace is outside.
 
 > [!EXAMPLE]
 > Your *Pool house* is drawn between the kitchen and the hall. Choose **Outdoors** on its line, then **Save**: it goes on the grass.
@@ -88,4 +88,4 @@ The arrows move the room on its floor: up is one place to the left in the house,
 ![Pick an illustration](shot:panel-settings-room-picker|700)
 
 > [!EXAMPLE]
-> Your *Suite* is drawn as a living room. In **Rooms and illustrations**, pick its button, choose *Guest room*, **Apply**, then **Save**: the Climate tab shows a bed.
+> Your *Suite* is drawn as a living room. In **Rooms and illustrations**, pick **change**, choose *Guest room*, **Apply**, then **Save**: the Climate tab shows a bed.

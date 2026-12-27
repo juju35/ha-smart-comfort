@@ -1,6 +1,6 @@
 // ── Rooms and illustrations (Settings tab) ──
-// What each room is drawn as in the Climate tab, floor by floor, with how it was found (told by its name, its icon or its
-// type, not recognised, or picked here) and a window to pick another picture. A choice is the room's `illustration`,
+// What each room is drawn as in the Climate tab, floor by floor, where it is (house, basement, outdoors)
+// and a window to pick another picture. A choice is the room's `illustration`,
 // saved with the other settings. Methods of SmartComfortPanel, copied onto its prototype at registration.
 import { roomGuess } from "./room-kinds.js";
 import { CL_PLACES } from "./room-places.js";
@@ -179,9 +179,20 @@ export class SmartComfortPanelIllustrations {
     this._ilSet(card, rooms, "");
   }
 
+  /** Where a room is drawn, one of CL_PLACES. */
+  _ilWhere(room) {
+    const { levels, outside } = this._ilLevels();
+    if (outside.some((r) => r.room === room)) return "outside";
+    return levels.some((l) => l.under && l.rooms.some((r) => r.room === room)) ? "basement" : "inside";
+  }
+
   /** The room put at a place, one of CL_PLACES. */
   _ilPut(card, room, place) {
-    room.basement = CL_PLACES[place];
+    if (place !== this._ilWhere(room)) {
+      // Nothing is kept of where it goes by itself
+      delete room.basement;
+      if (place !== this._ilWhere(room)) room.basement = CL_PLACES[place];
+    }
     this._ilDone(card, room, ".il-place [aria-pressed=true]");
   }
 

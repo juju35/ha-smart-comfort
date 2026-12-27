@@ -352,7 +352,7 @@ test("a cellar on no floor is in the basement; a room is put there or out of it,
   p._ilPut(card, cellar, "inside");
   assert.equal(cellar.basement, false);
   assert.equal(drawn(), "Living Kitchen Cellar");
-  p._ilReset(card, [cellar]);
+  p._ilPut(card, cellar, "basement");
   assert.equal("basement" in cellar, false, "what goes by itself is not written");
   p._ilPut(card, kitchen, "outside");
   assert.equal(kitchen.basement, "outside");
@@ -374,6 +374,12 @@ test("a cellar on no floor is in the basement; a room is put there or out of it,
   p._clRooms(new El("div"), { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
   assert.equal(JSON.stringify(JSON.parse(p._clArt.key).floors.map((f) => f.rooms.map((r) => r.type))), '[["living"],["kitchen","cellar"]]');
   p._status.rooms.push(room("Cellar"));
+  // Outdoors, it leaves the tank in the basement
+  cellar.basement = "outside";
+  const kept = new El("div");
+  p._clRooms(kept, { ...p._status, water_heater: { temperature: 55 } }, p._status.rooms);
+  assert.equal(kept.all((e) => e.className === "clim-water").length, 1);
+  delete cellar.basement;
   // Left out, the cellar does not come back for the water heater
   Object.assign(living, { hidden: false });
   cellar.hidden = true;
