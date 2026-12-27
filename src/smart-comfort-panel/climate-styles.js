@@ -73,6 +73,8 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .il-pic:not([src]) { visibility: hidden; }
   .il-floor { margin: 16px 0 8px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--secondary-text-color); }
   .il-grid { display: grid; gap: 6px; }
+  .rgrip { display:grid; place-items:center; flex:none; width:28px; height:44px; margin-inline:-6px -4px; color:var(--secondary-text-color); cursor:grab; touch-action:none; --mdc-icon-size:20px; }
+  .il-row.drag { position:relative; z-index:3; background:var(--card-background-color, #fff); box-shadow:0 0 0 2px var(--primary-color), 0 10px 24px rgb(10 20 50/.3); } .il-row.drag .rgrip { cursor:grabbing; }
   .il-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; padding: 8px 10px; border-radius: 12px; background: var(--secondary-background-color); } .il-row .il-pic { width: 96px; }
   .il-text { flex: 1 1 130px; min-width: 0; } .il-text b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; overflow-wrap: anywhere; }
   .il-state { display: inline-block; margin-inline-start: 8px; padding: 1px 8px; border-radius: 10px; font-size: 12px; line-height: 16px; color: color-mix(in srgb, #f5a623 45%, var(--primary-text-color)); background: color-mix(in srgb, #f5a623 18%, transparent); }

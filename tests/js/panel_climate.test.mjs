@@ -464,3 +464,20 @@ test("a room goes only where such a room can be, whatever its floor and the sett
     }
   });
 });
+
+test("a room dragged by its handle: its new order in the list of the rooms, its open sections with it", () => {
+  const names = ["Kitchen", "Living", "Garden", "Office"];
+  const { p } = climate(names.map((n) => room(n)));
+  let changed = 0;
+  Object.assign(p, { _draft: p._config.options, _changed: () => changed++, _clLoad() {}, _openSections: new Set(["0:devices", "3:more"]), _shown: new Set() });
+  const card = p._ilCard();
+  const rows = () => card.all((e) => e.className === "il-row");
+  assert.equal(rows().filter((r) => r.children[0].className === "rgrip").length, 4);
+  p._ilDrop(card, ["Kitchen", "Living", "Office"]);
+  assert.equal(changed, 0, "put back where it was");
+  p._ilDrop(card, ["Office", "Kitchen", "Living"]);
+  assert.equal(p._draft.rooms.map((r) => r.name).join(), "Office,Kitchen,Garden,Living");
+  assert.equal([...p._openSections].sort().join(), "0:more,1:devices");
+  assert.equal(changed, 1);
+  assert.equal(rows().map((r) => r.dataset.room).join(), "Office,Kitchen,Living,Garden");
+});
