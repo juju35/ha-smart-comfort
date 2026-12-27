@@ -254,7 +254,7 @@ test("a floor with many rooms: every one is drawn, on rows of four at most", () 
 });
 
 test("with a dark theme, the house has its night colours; the radiators steam only in a room that heats", () => {
-  const draw = (style, night, heat = false) => hmHouseSvg({ floors: [{ rooms: [{ type: "bedroom", on: true, heat }] }], style, night, u: "t", label: "" }).svg;
+  const draw = (style, night, heat = false) => hmHouseSvg({ floors: [{ rooms: [{ type: "kids", on: true, heat }] }], style, night, u: "t", label: "" }).svg;
   for (const style of ctx.HOUSE_STYLES) assert.notEqual(draw(style, true), draw(style, false), style);
   // The walls and the roof of a house of the day are darkened too: no light wall left outside the rooms
   assert.match(draw("country", false), /#fff"|#ffffff"/);
@@ -280,8 +280,8 @@ test("each illustration is drawn, as a picture of its own; the panel offers thos
 });
 
 test("a room shows the whole of its picture, narrow or wide: no piece of furniture is cut", () => {
-  // The lounge is 548 wide and needs 260 of height, the bedroom 628 and 284
-  for (const [type, wide, high] of [["lounge", 548, 260], ["bedroom", 628, 284]])
+  // The lounge is 548 wide and needs 260 of height, the bedroom 618 and 284
+  for (const [type, wide, high] of [["lounge", 548, 260], ["bedroom", 618, 284], ["kids", 628, 284]])
     for (const w of [120, 182, 260, 400, 804]) {
       const scale = Number(hmRoomSvg({ type, on: true, w, h: 146, u: "t" }).match(/scale\(([\d.]+)\) translate/)[1]);
       assert.ok(Math.abs(scale - Math.min(146 / high, w / wide)) < 0.001, `${type} ${w}: ${scale}`);

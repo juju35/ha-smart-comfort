@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.13.1 - 2026-12-27
+
+### Fixes
+- **Climate**: the bedroom has its double bed, with a table and a lamp on each side; it was drawn as a child's room. The child's room gets the bed with the bear, and its shelf of toys and its wardrobe where there is space.
+
 ## 4.13.0 - 2026-12-26
 
 ### Features
