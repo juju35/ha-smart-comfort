@@ -3,6 +3,7 @@
 // and a window to pick another picture. A choice is the room's `illustration`,
 // saved with the other settings. Methods of SmartComfortPanel, copied onto its prototype at registration.
 import { roomGuess } from "./room-kinds.js";
+import { clDeal, clDragRow } from "./room-drag.js";
 import { CL_PLACES, clChoices } from "./room-places.js";
 
 // The families of the window and their pictures: ILLUSTRATIONS of const.py, a test keeps them the same.
@@ -101,6 +102,20 @@ export class SmartComfortPanelIllustrations {
     this._ilDone(card, room, right ? ".il-right" : ".il-left");
   }
 
+  /** The rooms of a group in their new order (their names), in the list of the rooms as well: the others keep their place. */
+  _ilDrop(card, names) {
+    const { rooms } = this._draft;
+    const before = rooms.map((r) => r.name);
+    const order = clDeal(before, names);
+    if (order.join("\n") === before.join("\n")) return;
+    for (const [n, name] of order.entries()) {
+      const from = rooms.findIndex((r, i) => i >= n && r.name === name);
+      if (from !== n) this._swapRooms(rooms, n, from);
+    }
+    this._changed();
+    this._ilFill(card);
+  }
+
   _ilDone(card, room, button) {
     this._changed();
     this._ilFill(card);
@@ -109,7 +124,7 @@ export class SmartComfortPanelIllustrations {
   }
 
   /** A room in a line: its picture, its name, the drawing to change, then its place among those it can have (`place`: where it is now, one of
-   *  CL_PLACES), its order and the eye; with no place, a room left out, to show again. */
+   *  CL_PLACES), its order (the handle, the arrows) and the eye; with no place, a room left out, to show again. */
   _ilRow(card, room, before, after, place, autos) {
     const told = this._ilGuess(room);
     const kind = room.illustration || told || "living";
@@ -126,8 +141,18 @@ export class SmartComfortPanelIllustrations {
     if (!room.illustration && !told) text.append(this._el("span", "il-state", this._t("il_unknown")));
     const tools = this._el("div", "il-tools");
     tools.append(...(place ? this._ilTools(card, room, before, after, place, autos) : [this._ilShow(card, room)]));
+    if (place) row.append(this._ilGrip(card));
     row.append(this._ilPicture(kind), text, tools);
     return row;
+  }
+
+  /** The handle a row is dragged by. */
+  _ilGrip(card) {
+    const grip = this._el("span", "rgrip");
+    grip.setAttribute("aria-hidden", "true");
+    grip.append(this._ilIcon("mdi:drag-vertical"));
+    grip.addEventListener("pointerdown", (ev) => clDragRow(ev, ".il-row", (rows) => this._ilDrop(card, rows.map((r) => r.dataset.room))));
+    return grip;
   }
 
   _ilHide(card, room, hidden) {

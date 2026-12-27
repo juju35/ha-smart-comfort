@@ -81,7 +81,7 @@ On the line of each room, **House**, **Basement** and **Outdoors** say where it 
 > [!EXAMPLE]
 > Your *Guest room* is drawn between the kitchen and the hall. Choose **Outdoors** on its line, then **Save**: it goes on the grass.
 
-The arrows move the room on its floor: up is one place to the left in the house, down one to the right. It moves in your list of rooms too. The eye leaves the room out of the house: it stays in the list of the Climate tab, watched and heated as before.
+Drag a room by the handle on its left to put it elsewhere on its floor (Escape puts it back), or use the arrows: up is one place to the left in the house, down one to the right. It moves in your list of rooms too. The eye leaves the room out of the house: it stays in the list of the Climate tab, watched and heated as before.
 
 ![Rooms and illustrations](shot:panel-settings-rooms|700)
 

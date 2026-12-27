@@ -115,6 +115,9 @@ export class SmartComfortPanelRooms {
   /** Two rooms trade places in the list, with what is open or shown of each. */
   _swapRooms(rooms, a, b) {
     [rooms[a], rooms[b]] = [rooms[b], rooms[a]];
+    // The room open in the Rooms tab stays the same
+    if (this._roomSel === a) this._roomSel = b;
+    else if (this._roomSel === b) this._roomSel = a;
     const swap = (k) => {
       const [i, ...rest] = k.split(":");
       if (!/^\d+$/.test(i)) return k;
