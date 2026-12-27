@@ -70,6 +70,49 @@ def test_preventive_closing_before_the_sun_on_a_hot_day():
     assert _shade_after_delay(c2, room2, ctx(temp=22.0, outdoor=24.0, elevation=30.0, azimuth=100.0), opened()) == []
 
 
+def _closed_ahead(**cover):
+    """A cover closed ahead of the sun on a hot day, still cool outdoors: its controller and room."""
+    c, room = _setup(preventive=60, **cover)
+    early = ctx(temp=21.0, outdoor=17.0, elevation=30.0, azimuth=100.0, hot_day=True)
+    assert _shade_after_delay(c, room, early, opened()) == [(COVER, "cover.set_cover_position", {"position": 0})]
+    return c, room
+
+
+def _held(c, room, context):
+    """The commands sent to the closed cover once the delay has passed in this context."""
+    run(c, room, context, closed(), at=LATER + timedelta(minutes=60))
+    return run(c, room, context, closed(), at=LATER + timedelta(minutes=75))
+
+
+def test_preventive_closing_holds_once_the_sun_is_on_the_facade():
+    # 17 °C outdoors in the morning of a hot day: under close_above and open_below, the cover stays closed all the same.
+    c, room = _closed_ahead()
+    assert _held(c, room, ctx(temp=21.0, outdoor=17.0, elevation=40.0, azimuth=130.0, hot_day=True)) == []
+    # The sun gone from the facade: back to where it was.
+    c, room = _closed_ahead()
+    gone = ctx(temp=21.0, outdoor=17.0, elevation=40.0, azimuth=260.0, hot_day=True)
+    assert _held(c, room, gone) == [(COVER, "cover.set_cover_position", {"position": 100})]
+
+
+def test_preventive_closing_holds_while_the_sun_is_still_low():
+    # On the facade but under min_elevation in the morning: no opening in between. In the evening it opens as before.
+    c, room = _closed_ahead(azimuth=[110, 250])
+    assert _held(c, room, ctx(temp=21.0, outdoor=17.0, elevation=5.0, azimuth=115.0, hot_day=True)) == []
+    c, room = _closed_ahead(azimuth=[110, 250])
+    evening = ctx(temp=21.0, outdoor=17.0, elevation=5.0, azimuth=245.0, hot_day=True)
+    assert _held(c, room, evening) == [(COVER, "cover.set_cover_position", {"position": 100})]
+
+
+def test_preventive_closing_still_needs_the_sun_and_the_option():
+    # Cloudy: no shade to give, hot day or not.
+    c, room = _closed_ahead(solar="sensor.pv", min_solar=1500)
+    cloudy = ctx(temp=21.0, outdoor=17.0, elevation=40.0, azimuth=130.0, hot_day=True, values={"sensor.pv": "200"})
+    assert _held(c, room, cloudy) == [(COVER, "cover.set_cover_position", {"position": 100})]
+    # Without preventive closing, a hot day changes nothing: the thresholds decide.
+    c, room = _setup()
+    assert _shade_after_delay(c, room, ctx(temp=21.0, outdoor=17.0, azimuth=130.0, hot_day=True), opened()) == []
+
+
 def test_solar_production_tells_the_sunshine():
     c, room = _setup(solar="sensor.pv", min_solar=1500)
     cloudy = ctx(values={"sensor.pv": "300"})

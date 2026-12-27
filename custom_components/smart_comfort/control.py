@@ -2107,18 +2107,25 @@ class Controller:
     def _wants_shade(cls, dev: CoverDevice, ctx: RoomContext, shading: bool) -> bool | None:
         """The cover should shade: the sun on its facade, bright (illuminance or solar production sensor) and warm,
         outdoors from close_above or in the room from room_above; held until below open_below and room_above minus the
-        gap. On a hot day, `preventive` minutes before the sun reaches the facade too. None: not known."""
+        gap. On a hot day, a cover with `preventive` minutes shades from that long before the sun reaches the facade
+        until it leaves it, however cool it still is. None: not known."""
         elevation, azimuth = ctx.sun_elevation, ctx.sun_azimuth
         if elevation is None or (dev.azimuth is not None and azimuth is None):
             return None
-        if ctx.hot_day and elevation >= 0 and azimuth is not None and cls._approaching(dev, azimuth):
-            return True  # A hot day: closed before the sun gets there.
+        ahead = ctx.hot_day and dev.preventive > 0 and dev.azimuth is not None and azimuth is not None
+        if ahead and elevation >= 0:
+            if cls._approaching(dev, azimuth):
+                return True  # A hot day: closed before the sun gets there.
+            if shading and azimuth < 180 and elevation < dev.min_elevation and dev.faces(azimuth):
+                return True  # There, still low in the morning: no opening before it climbs.
         if elevation < dev.min_elevation - (ELEVATION_HYSTERESIS if shading else 0):
             return False
         if azimuth is not None and not dev.faces(azimuth):
             return False
         if not cls._bright(dev, ctx, shading):
             return False
+        if ahead:
+            return True  # The morning of a hot day is cool: the thresholds would open it in full sun.
         outdoor, room = ctx.outdoor, ctx.temperature
         hot = []
         if dev.close_above is not None and outdoor is not None:

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Covers**: a cover shut by **Preventive closing** on a hot day stays closed while the sun is on its facade. It opened again as soon as the sun got there when the morning was still cooler than **Close from (outdoors)** (#235).
+
 ## 4.15.1 - 2026-12-27
 
 ### Fixes

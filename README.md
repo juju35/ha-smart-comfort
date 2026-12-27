@@ -621,7 +621,7 @@ Solar protection: closed (or set to a position) while the sun is on their facade
 | `min_position` / `max_position` | none | Smart Comfort keeps it within these positions (%): plants on the sill, an airing gap. Not for the wind or a weather lock |
 | `glare` | none | YAML only: glare zones, a list of `azimuth: [from, to]`, `max_elevation` (30°) and `position` (20 %). While the sun is in one (and bright), the cover goes no higher than its position, hot or not |
 | `winter` / `frost_below` | `off` / 0 °C | Winter mode (`off`, `auto`, `on`; not for awnings): opened while the sun is on its facade (free heat), closed after sunset and, out of the sun, at or below `frost_below`; opened again in the morning; never closed on an open window. `auto`: the heating season of the seasonal targets, else a day whose forecast high (or the outdoor temperature) is below 12 °C |
-| `preventive` | 0 min | On a hot or very hot day (the forecast), closed this long before the sun reaches its facade (by the sun's mean course). 0: off |
+| `preventive` | 0 min | On a hot or very hot day (the forecast), closed this long before the sun reaches its facade (by the sun's mean course), then until the sun leaves it, even below `close_above`. 0: off |
 | `solar` / `min_solar` | none / 1000 W | A solar production sensor: below `min_solar` it isn't sunny enough to close (with or instead of `illuminance`) |
 | `lock` / `lock_position` | none | Weather warning entities: while one is `on` (or at an `orange` / `red` level), the cover goes to `lock_position` and stays there, even after a change by hand. No position: an awning retracted, another cover left where it is |
 

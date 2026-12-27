@@ -239,10 +239,13 @@ In winter, shutters can heat and insulate the home for free. Set **Winter mode**
 
 ### Preventive closing
 
-On a hot or very hot day (from the forecast, see the [morning briefing](alerts.md)), **Preventive closing** shuts a cover that many minutes before the sun reaches its facade, so the heat never gets in. It needs **Facing**.
+On a hot or very hot day (from the forecast, see the [morning briefing](alerts.md)), **Preventive closing** shuts a cover that many minutes before the sun reaches its facade, so the heat never gets in. It then stays closed until the sun leaves the facade, even if the morning is still cool outside. It needs **Facing**.
 
 > [!EXAMPLE]
 > Preventive closing 60 min on the west shutters: on a 33 °C day they close at about 13:00, an hour before the sun gets round.
+
+> [!EXAMPLE]
+> 40 °C is forecast and it is 19 °C at 8:00. The shutters facing east and south close ahead of the sun and stay closed, although it is far below the 24 °C of **Close from (outdoors)**.
 
 ### Sunshine from your solar panels
 
