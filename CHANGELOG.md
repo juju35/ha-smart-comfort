@@ -5,6 +5,9 @@
 ### Features
 - **Rooms and illustrations**: drag a room by its handle to put it elsewhere on its floor; the arrows are still there.
 
+### Fixes
+- **Rooms**: the room that was open stays open when the order changes in **Rooms and illustrations**; its neighbour took its place.
+
 ## 4.14.0 - 2026-12-27
 
 ### Features
