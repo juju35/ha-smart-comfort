@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **House**: the car of the garage is a new, more detailed green one.
+
 ## 4.15.0 - 2026-12-27
 
 ### Features
