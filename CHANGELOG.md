@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.18.0 - 2026-12-29
+
+### Features
+- **Climate**: the apartment building fits the screen: on a computer too low for the whole of it, it is drawn without the floors of its neighbours. The rooms keep their size, and the floors are back in a taller window.
+
 ## 4.17.0 - 2026-12-28
 
 ### Features
