@@ -561,3 +561,14 @@ test("a garage: the car chosen is drawn in it, any other room is left as it is",
   assert.match(draw(car("Garage")), /renault-espace\.svg/);
   assert.match(draw(undefined), /car-cut/);
 });
+
+test("settings: the car picker of a garage is kept while the rows are drawn again", () => {
+  const rooms = [{ name: "Garage" }, { name: "Kitchen" }, { name: "Office" }];
+  const { p } = climate(rooms.map((r) => room(r.name)), { options: { rooms }, tab: "settings" });
+  const card = p._ilCard();
+  const picker = () => card.all((e) => e.className === "il-car")[0];
+  const before = picker();
+  assert.ok(before);
+  p._ilSwap(card, p._draft.rooms[1], p._draft.rooms[2], true);
+  assert.equal(picker(), before);
+});

@@ -67,6 +67,8 @@ export class SmartComfortPanelIllustrations {
   /** The card's rooms, drawn again by themselves after a choice: the forms around keep what is being typed. */
   _ilFill(card) {
     const rooms = this._draft.rooms || [];
+    // Out of the page for an instant, the lists of the car pickers would go back to their start
+    const lists = [...(card.querySelectorAll?.(".il-car") || [])].flatMap((el) => [...(el.shadowRoot?.querySelectorAll(".grid, .brands, .row") || [])]).map((el) => [el, el.scrollLeft, el.scrollTop]);
     while (card.children.length > 1) card.children[card.children.length - 1].remove();
     card.append(this._el("p", "shelp", this._t(rooms.length ? "il_help" : "no_rooms")));
     // As they are drawn: by floor, from top to bottom, from left to right, then outside, and those left out
@@ -86,6 +88,7 @@ export class SmartComfortPanelIllustrations {
       acts.append(this._button(this._t("il_reset_all"), () => this._ilReset(card, rooms)));
       card.append(acts);
     }
+    for (const [el, scrollLeft, scrollTop] of lists) Object.assign(el, { scrollLeft, scrollTop });
   }
 
   /** The rooms being edited, where they are drawn; `auto`: where they go by themselves. */
@@ -148,11 +151,19 @@ export class SmartComfortPanelIllustrations {
     return row;
   }
 
-  /** The car in a garage: the one of the drawing, or one of the catalogue. */
+  /** The car in a garage: the one of the drawing, or one of the catalogue. Its picker is kept while the rows are drawn
+   *  again (another room moved or hidden): what is open or typed in it stays. */
   _ilCar(room) {
+    this._ilCars ??= new WeakMap();
+    const picker = this._ilCars.get(room) || this._ilNewCar(room);
+    picker.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass.language, value: ccCarOf(room) });
+    return picker;
+  }
+
+  _ilNewCar(room) {
     const picker = document.createElement("smart-comfort-car-picker");
     picker.className = "il-car";
-    picker.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass.language, value: ccCarOf(room) });
+    this._ilCars.set(room, picker);
     picker.addEventListener("car-changed", (ev) => {
       ev.stopPropagation();
       delete room.model;

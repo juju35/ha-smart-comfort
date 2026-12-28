@@ -213,6 +213,15 @@ def test_close_at_night_in_the_quiet_night_but_not_on_an_open_window_nor_after_m
     assert _go(c, room, _morning(9), closed(), 14) == TO_OPEN
 
 
+def test_a_shutter_closed_by_hand_is_not_raised_to_its_lowest_position_at_night():
+    for direction in ("both", "close", "open"):
+        c, room = _setup(close_at_night=True, min_position=20, direction=direction)
+        assert _go(c, room, _dusk(), closed()) == [], direction
+        assert c.targets[COVER] == "night_close"
+    c, room = _setup(close_at_night=True, min_position=20)
+    assert _go(c, room, _dusk(), opened()) == [(COVER, "cover.set_cover_position", {"position": 20})]
+
+
 def test_a_shutter_closed_at_night_then_shading_opens_once_the_sun_has_left():
     c, room = _setup(close_at_night=True)
     assert _go(c, room, _dusk(), opened()) == TO_CLOSED

@@ -2238,7 +2238,9 @@ class Controller:
         if not closed and any(e in ctx.open_entities for e in dev.openings or room.openings):
             return None
         self.before_boost.pop(dev.entity_id, None)  # The morning opens it: no position of the day to put back.
-        return self._cover_decision(dev.entity_id, TARGET_NIGHT_CLOSE, 0)
+        decision = self._cover_decision(dev.entity_id, TARGET_NIGHT_CLOSE, 0)
+        # Closed by hand below its lowest position: left closed, not raised to it.
+        return (*decision[:2], lambda _state: True) if closed else decision
 
     def _by_season(self, dev: CoverDevice, room: Room, ctx: RoomContext, state: DeviceState, driven: str | None) -> Any:
         """No sun to keep out: what the winter mode wants, else opened in the morning after a night closed."""
