@@ -484,9 +484,10 @@ test("a room dragged by its handle: its new order in the list of the rooms, its 
 });
 
 /** Rows laid out by hand (100 px and a gap of 6), to drag without a browser. */
-const dragged = (names, start, ROW) => {
+const dragged = (names, start, ROW, held = 0) => {
   let scroll = 0;
-  const list = { children: [], insertBefore(el, ref) {
+  const list = { children: [], moved: [], insertBefore(el, ref) {
+    this.moved.push(el);
     this.children = this.children.filter((x) => x !== el);
     this.children.splice(ref ? this.children.indexOf(ref) : this.children.length, 0, el);
   } };
@@ -502,19 +503,19 @@ const dragged = (names, start, ROW) => {
       } };
     list.children.push(el);
   }
-  const item = list.children[0];
+  const item = list.children[held];
   const grip = Object.assign(target(), { closest: (sel) => (sel === ROW ? item : grip) });
   const page = target();
   context.window = page;
   const got = [];
-  const took = start({ target: grip, button: 0, clientY: 20, pointerId: 1, preventDefault() {} }, (rows) => got.push(rows.map((r) => r.dataset?.room ?? r).join()));
+  const took = start({ target: grip, button: 0, clientY: 20 + held * 106, pointerId: 1, preventDefault() {} }, (rows) => got.push(rows.map((r) => r.dataset?.room ?? r).join()));
   const fire = (on, type, more) => on.dispatchEvent(Object.assign(new Event(type), more));
-  return { got, took, item, move: (clientY) => fire(grip, "pointermove", { clientY }), drop: () => fire(grip, "lostpointercapture"), cancel: () => fire(grip, "pointercancel"), key: (key) => fire(page, "keydown", { key }), scroll: (by) => { scroll += by; fire(page, "scroll"); } };
+  return { got, took, item, list, move: (clientY) => fire(grip, "pointermove", { clientY }), drop: () => fire(grip, "lostpointercapture"), cancel: () => fire(grip, "pointercancel"), key: (key) => fire(page, "keydown", { key }), scroll: (by) => { scroll += by; fire(page, "scroll"); } };
 };
 test("a room dragged: past every row it crosses, under the pointer when the page scrolls, Escape to give up", () => {
   const { window } = context;
   Object.assign(context, { AbortController });
-  const start = () => dragged(["a", "b", "c", "d"], (ev, done) => vm.runInContext("clDragRow", context)(ev, ".il-row", done), ".il-row");
+  const start = (held) => dragged(["a", "b", "c", "d"], (ev, done) => vm.runInContext("clDragRow", context)(ev, ".il-row", done), ".il-row", held);
   let d = start();
   assert.equal(d.took, true);
   d.move(330);
@@ -536,6 +537,16 @@ test("a room dragged: past every row it crosses, under the pointer when the page
     d[end]("Escape");
     assert.deepEqual(d.got, ["a,b,c,d"], "back where it was");
     assert.equal(d.item.style.transform, "");
+  }
+  // The row held is never moved in the page, or the browser takes the pointer from it: its neighbours are
+  for (const [held, y, wanted] of [[3, 20, "d,a,b,c"], [0, 330, "b,c,d,a"]]) {
+    for (const end of ["drop", "cancel"]) {
+      d = start(held);
+      d.move(y);
+      d[end]();
+      assert.deepEqual(d.got, [end === "drop" ? wanted : "a,b,c,d"]);
+      assert.ok(d.list.moved.length && !d.list.moved.includes(d.item));
+    }
   }
   context.window = window;
 });

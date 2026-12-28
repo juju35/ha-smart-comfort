@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.16.1 - 2026-12-28
+
+### Fixes
+- **Room illustrations**: a room moved up by its handle no longer stops at the first room it passes, and **Escape** puts it back where it was.
+
 ## 4.16.0 - 2026-12-28
 
 ### Features
