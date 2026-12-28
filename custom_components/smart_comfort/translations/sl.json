@@ -356,10 +356,11 @@
               "preheat": "Začne udobje prej, glede na naučeni čas ogrevanja prostora.",
               "tempo": "Senzor barve EDF Tempo: temperature znižane v rdečih (in belih) dneh, rahlo zvišane v nizki tarifi pred rdečim dnem.",
               "backup": "Ostane na eko, dokler peč na pelete greje in v rdečih dneh Tempo, razen če prostor pade pod udobje za rezervo.",
-              "fault_after": "Ogrevanje, ki toliko časa ne ogreje prostora, sproži opozorilo.",
+              "fault_after": "Ogrevanje, ki toliko časa ne ogreje prostora, sproži opozorilo. Povečajte za počasen prostor (uravnoteženi radiatorji, talno ogrevanje).",
               "hysteresis": "Grelec na pametni vtičnici: izklopi se pri nastavljeni vrednosti, znova vklopi, ko prostor pade toliko pod njo.",
               "power": "Grelec na pametni vtičnici: senzor moči pokaže, ali res greje.",
-              "away_after": "Ogrevanje po zadnjem odhodu toliko počaka, preden preide na temperaturo odsotnosti: kratek opravek ne spremeni ničesar. 0: takoj."
+              "away_after": "Ogrevanje po zadnjem odhodu toliko počaka, preden preide na temperaturo odsotnosti: kratek opravek ne spremeni ničesar. 0: takoj.",
+              "off_on_open": "Kako dolgo ostane okno prostora odprto, preden ogrevanje preide na zaščito pred zmrzaljo. Nadaljuje se takoj, ko je okno zaprto."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Vremenska zapora",
               "lock_position": "Položaj zapore (%)",
               "not_before": "Ne premikaj pred",
-              "not_after": "Ne premikaj po"
+              "not_after": "Ne premikaj po",
+              "close_at_night": "Zapri ponoči",
+              "direction": "Dovoljeni premiki"
             },
             "data_description": {
               "position": "0 % je spuščena. Prazno: spuščena, tenda razprta.",
@@ -422,7 +425,9 @@
               "min_solar": "Pod to sončno proizvodnjo ni dovolj sonca za zapiranje.",
               "lock": "Entitete vremenskih opozoril (vklopljene ali oranžna ali rdeča stopnja): senčilo gre v položaj zapore in tam ostane.",
               "lock_position": "Kam gre med vremenskim opozorilom. Prazno: tenda uvlečena, roleta ostane, kjer je.",
-              "not_before": "Zunaj teh ur senčilo ostane, kjer je, razen zaradi vetra in vremenskih opozoril. Prazno: kadar koli."
+              "not_before": "Zunaj teh ur senčilo ostane, kjer je, razen zaradi vetra in vremenskih opozoril. Prazno: kadar koli.",
+              "close_at_night": "Zaprta ob sončnem zahodu, odprta zjutraj, vse leto, tudi ko se je tiha noč že začela. Nikoli ob odprtem oknu.",
+              "direction": "Samo zapiranje: odprete jo sami. Samo odpiranje: Smart Comfort zjutraj odpre, kar ste zvečer zaprli, z možnostjo Zapri ponoči."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Spuščena proti bleščanju",
     "reason_winter_open": "Odprta za zimsko sonce",
     "reason_winter_close": "Zaprta za noč ali mraz",
+    "reason_night_close": "Zaprta za noč",
+    "reason_night_open": "Odprta za dan",
     "reason_lock": "Zaklenjena zaradi vremenskega opozorila",
     "reason_wind": "Uvlečena zaradi vetra",
     "reason_central_on": "Vklopljeno: prostor potrebuje toploto",

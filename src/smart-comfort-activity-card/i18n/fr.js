@@ -74,6 +74,8 @@ export default {
   t_glare: "Baissé contre l'éblouissement",
   t_winter_open: "Ouvert pour le soleil d'hiver",
   t_winter_close: "Fermé pour la nuit ou le froid",
+  t_night_close: "Fermé pour la nuit",
+  t_night_open: "Ouvert pour la journée",
   t_lock: "Bloqué pour une alerte météo",
   t_restore: "Revenu à sa position",
   t_wind: "Replié : vent",

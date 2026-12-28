@@ -74,6 +74,8 @@ export default {
   t_glare: "Sænket mod blænding",
   t_winter_open: "Åbnet for vintersolen",
   t_winter_close: "Lukket for natten eller kulden",
+  t_night_close: "Lukket for natten",
+  t_night_open: "Åbnet for dagen",
   t_lock: "Låst af en vejrvarsling",
   t_restore: "Tilbage på sin position",
   t_wind: "Trukket ind: vind",

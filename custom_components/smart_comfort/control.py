@@ -44,6 +44,8 @@ from .const import (
     CONF_HEATING,
     CONFIRM_AFTER,
     DEFAULT_CONTROL,
+    DIRECTION_CLOSE,
+    DIRECTION_OPEN,
     FAMILIES,
     HEAT_RATE_DEFAULT,
     HEAT_RATE_MAX,
@@ -102,6 +104,11 @@ TARGET_GLARE = "glare"
 TARGET_WINTER_OPEN = "winter_open"
 TARGET_WINTER_CLOSE = "winter_close"
 TARGET_LOCK = "lock"
+# Closed from sunset to the morning (close_at_night), then opened.
+TARGET_NIGHT_CLOSE = "night_close"
+TARGET_NIGHT_OPEN = "night_open"
+# What opens a shutter again: not sent to one that may only be closed.
+REOPENING = frozenset({TARGET_RESTORE, TARGET_WINTER_OPEN, TARGET_NIGHT_OPEN})
 RESTORED = SHADING | {TARGET_GLARE}
 # The sun's mean course (degrees of azimuth an hour), for the preventive closing before it reaches a facade.
 SUN_DEGREES_PER_HOUR = 15.0
@@ -686,7 +693,7 @@ class Controller:
         calm = _calm()
         if isinstance(dev, CoverDevice):
             # Closed for the sun: back to its position before. Retracted for the wind: left so.
-            if driven not in RESTORED or (state := states.get(dev.entity_id)) is None:
+            if driven not in RESTORED or (state := states.get(dev.entity_id)) is None or self._close_only(dev, state):
                 return None
             return self._cover_restore(dev, state)
         if isinstance(dev, DehumidifierDevice):
@@ -1195,7 +1202,7 @@ class Controller:
         if on.get("covers", True):
             napping = room.napping(ctx.local) if ctx.local is not None else False
             for cover in room.covers:
-                cmds += self._cover_device(now, cover, room, ctx, states, night or napping)
+                cmds += self._cover_device(now, cover, room, ctx, states, night, napping)
             ctx.covers_shading_at = self.covers_shading_at(room)
         warming = self.warming(room, ctx, states) if on.get("heating", True) else Warming(ctx.heating)
         climates = room.climate if on.get("climate", True) else ()
@@ -2036,12 +2043,22 @@ class Controller:
         return wait > 0 and ctx.covers_shading_at is not None and now < ctx.covers_shading_at + timedelta(minutes=wait)
 
     def _cover_device(
-        self, now: datetime, dev: CoverDevice, room: Room, ctx: RoomContext, states: dict[str, DeviceState], held: bool
+        self,
+        now: datetime,
+        dev: CoverDevice,
+        room: Room,
+        ctx: RoomContext,
+        states: dict[str, DeviceState],
+        night: bool,
+        napping: bool,
     ) -> list[Command]:
         state = states.get(dev.entity_id)
         if state is None or not state.available:
             return []
-        decision = self._cover(dev, room, ctx, now, state, held)
+        decision = self._cover(dev, room, ctx, now, state, night, napping)
+        if decision is not None and decision[0] in REOPENING and self._close_only(dev, state):
+            self._forget_cover(dev.entity_id)  # Opened by hand only: its protection is over all the same.
+            decision = None
         if decision is not None and decision[0] in (TARGET_WIND, TARGET_LOCK):
             # Retracted for the wind whatever was done by hand, before or during the wind: an awning out in a gust is
             # damaged. One deployed again since it was retracted gets the command again.
@@ -2051,8 +2068,24 @@ class Controller:
                 self.targets.pop(dev.entity_id, None)
         return self._device(now, dev.entity_id, states, decision)
 
+    @staticmethod
+    def _close_only(dev: CoverDevice, state: DeviceState) -> bool:
+        return dev.direction == DIRECTION_CLOSE and not state.awning
+
+    def _forget_cover(self, entity_id: str) -> None:
+        """The cover is no longer driven: nothing to put back, to confirm or to try again."""
+        for kept in (self.targets, self.retry, self.pending, self.before_boost):
+            kept.pop(entity_id, None)
+
     def _cover(
-        self, dev: CoverDevice, room: Room, ctx: RoomContext, now: datetime, state: DeviceState, held: bool
+        self,
+        dev: CoverDevice,
+        room: Room,
+        ctx: RoomContext,
+        now: datetime,
+        state: DeviceState,
+        night: bool,
+        napping: bool,
     ) -> Any:
         entity_id = dev.entity_id
         retry = self.retry.get(entity_id)
@@ -2076,25 +2109,32 @@ class Controller:
         # The quiet night, a nap, someone in the room, outside its hours: it doesn't move.
         if ctx.local is not None and dev.asleep(ctx.local.time(), (ctx.sun_elevation or 0) < 0):
             return None
-        if held or (dev.presence and ctx.values.get(dev.presence) in PRESENT_STATES):
+        if napping or (dev.presence and ctx.values.get(dev.presence) in PRESENT_STATES):
+            return None
+        # Closed for the night even in the quiet night: the summer sun sets after it starts.
+        if (closing := self._night_close(dev, room, ctx, state, driven)) is not None:
+            return closing
+        if night:
             return None
         heat = self._wants_shade(dev, ctx, shading)
         glare = None if state.awning else self._glare(dev, ctx, driven == TARGET_GLARE)
+        if dev.direction == DIRECTION_OPEN and not state.awning:
+            heat, glare = False, None  # Closed by hand only.
         want = True if glare is not None else heat
         if want is None:
-            return self._winter(dev, room, ctx, state, driven)
+            return self._by_season(dev, room, ctx, state, driven)
         mark = self.cover_want.get(entity_id)
         if mark is None or mark[0] != want:
             mark = self.cover_want[entity_id] = (want, now)
         saved = self.before_boost.get(entity_id) or {}
         if not want and not restored and not saved.get(RESTORE_PENDING):
             self.before_boost.pop(entity_id, None)  # A position kept from before a manual change: stale.
-            return self._winter(dev, room, ctx, state, driven)  # Nothing to put back: no delay to wait.
+            return self._by_season(dev, room, ctx, state, driven)  # Nothing to put back: no delay to wait.
         if now - mark[1] < timedelta(minutes=dev.delay):
             return None
         if not want:
             # Back to its position before; again when that command failed or could not be sent (its target lost).
-            if (winter := self._winter(dev, room, ctx, state, driven)) is not None:
+            if (winter := self._by_season(dev, room, ctx, state, driven)) is not None:
                 self.before_boost.pop(entity_id, None)
                 return winter  # The winter mode decides from here.
             return self._cover_restore(dev, state)
@@ -2117,8 +2157,12 @@ class Controller:
                 "position": state.position,
                 "state": state.cover_state,
             }
+            if driven == TARGET_NIGHT_CLOSE:
+                saved = {"position": 100, "state": "open"}  # Still closed for the night: open once the sun has left.
             self.before_boost[entity_id] = saved
         position = _no_higher(position, saved, state.awning)
+        if self._close_only(dev, state) and state.position is not None and dev.clamp(position) > state.position:
+            return None  # A window opened behind it, a zone of glare left: not raised.
         info = {"outdoor": round(ctx.outdoor, 1)} if ctx.outdoor is not None else None
         return self._cover_decision(entity_id, target, position, info=info)
 
@@ -2180,6 +2224,30 @@ class Controller:
             return None
         return min((g.position for g in dev.glare if g.reaches(azimuth, elevation)), default=None)
 
+    def _night_close(
+        self, dev: CoverDevice, room: Room, ctx: RoomContext, state: DeviceState, driven: str | None
+    ) -> Any:
+        """Closed from sunset (close_at_night, not for an awning), never on an open window: once it is closed. After
+        midnight, only one already closed: a shutter opened by hand before sunrise is left open."""
+        if not dev.close_at_night or state.awning or ctx.sun_elevation is None or ctx.sun_elevation >= 0:
+            return None
+        closed = _cover_at(0, state)
+        evening = ctx.local is None or ctx.local.hour >= 12
+        if not closed and (dev.direction == DIRECTION_OPEN or not (evening or driven == TARGET_NIGHT_CLOSE)):
+            return None
+        if not closed and any(e in ctx.open_entities for e in dev.openings or room.openings):
+            return None
+        self.before_boost.pop(dev.entity_id, None)  # The morning opens it: no position of the day to put back.
+        return self._cover_decision(dev.entity_id, TARGET_NIGHT_CLOSE, 0)
+
+    def _by_season(self, dev: CoverDevice, room: Room, ctx: RoomContext, state: DeviceState, driven: str | None) -> Any:
+        """No sun to keep out: what the winter mode wants, else opened in the morning after a night closed."""
+        if (winter := self._winter(dev, room, ctx, state, driven)) is not None:
+            return winter
+        if driven == TARGET_NIGHT_CLOSE and ctx.sun_elevation is not None and ctx.sun_elevation >= 0:
+            return self._cover_decision(dev.entity_id, TARGET_NIGHT_OPEN, 100)
+        return None
+
     def _winter(self, dev: CoverDevice, room: Room, ctx: RoomContext, state: DeviceState, driven: str | None) -> Any:
         """Winter mode (not for an awning): opened while the sun is on its facade (free heat), closed after sunset and
         in hard cold out of the sun (insulation), opened again in the morning. None: left as it is."""
@@ -2194,6 +2262,8 @@ class Controller:
         )
         frost = ctx.outdoor is not None and ctx.outdoor <= dev.frost_below
         if elevation < 0 or (frost and not sunny):
+            if dev.direction == DIRECTION_OPEN and not _cover_at(0, state):
+                return None
             if any(e in ctx.open_entities for e in dev.openings or room.openings):
                 return None  # Not closed on an open window.
             return self._cover_decision(dev.entity_id, TARGET_WINTER_CLOSE, 0)

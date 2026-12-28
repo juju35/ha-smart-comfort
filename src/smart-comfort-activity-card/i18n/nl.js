@@ -74,6 +74,8 @@ export default {
   t_glare: "Verlaagd tegen verblinding",
   t_winter_open: "Open voor de winterzon",
   t_winter_close: "Dicht voor de nacht of de kou",
+  t_night_close: "Dicht voor de nacht",
+  t_night_open: "Geopend voor de dag",
   t_lock: "Vergrendeld door een weerwaarschuwing",
   t_restore: "Terug naar zijn stand",
   t_wind: "Ingetrokken: wind",

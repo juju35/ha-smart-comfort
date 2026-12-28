@@ -356,10 +356,11 @@
               "preheat": "A komfortot korábban indítja, a helyiség megtanult felfűtési ideje alapján.",
               "tempo": "EDF Tempo színérzékelő: a hőmérsékletek piros (és fehér) napokon csökkentve, piros nap előtti völgyidőszakban kissé emelve.",
               "backup": "Eco-n marad, amíg pelletkályha fűt és piros Tempo napokon, kivéve ha a helyiség a ráhagyással a komfort alá esik.",
-              "fault_after": "Az a fűtés, amely ennyi ideig nem melegíti fel a helyiséget, riasztást ad.",
+              "fault_after": "Az a fűtés, amely ennyi ideig nem melegíti fel a helyiséget, riasztást ad. Növelje lassan melegedő helyiségnél (beszabályozott radiátorok, padlófűtés).",
               "hysteresis": "Okoskonnektorra kötött fűtőtest: a célértéken kikapcsol, újra bekapcsol, ha a szoba ennyivel alá hűl.",
               "power": "Okoskonnektorra kötött fűtőtest: a teljesítményérzékelő mutatja, hogy valóban fűt-e.",
-              "away_after": "A fűtés ennyit vár az utolsó távozás után, mielőtt a távolléti hőmérsékletre vált: egy rövid elintéznivaló nem változtat semmit. 0: azonnal."
+              "away_after": "A fűtés ennyit vár az utolsó távozás után, mielőtt a távolléti hőmérsékletre vált: egy rövid elintéznivaló nem változtat semmit. 0: azonnal.",
+              "off_on_open": "Mennyi ideig marad nyitva a helyiség ablaka, mielőtt a fűtés fagyvédelemre vált. Az ablak becsukásakor azonnal folytatódik."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Időjárási zár",
               "lock_position": "Zárási helyzet (%)",
               "not_before": "Ne mozogjon ez előtt",
-              "not_after": "Ne mozogjon ez után"
+              "not_after": "Ne mozogjon ez után",
+              "close_at_night": "Bezárás éjszakára",
+              "direction": "Engedélyezett mozgások"
             },
             "data_description": {
               "position": "0 % a leengedett. Üres: leengedve, napellenzőnél kiengedve.",
@@ -422,7 +425,9 @@
               "min_solar": "E termelés alatt nincs elég nap a záráshoz.",
               "lock": "Időjárási figyelmeztetés entitások (bekapcsolva, vagy narancs vagy piros szint): a redőny a zárási helyzetébe megy és ott marad.",
               "lock_position": "Hová megy időjárási figyelmeztetéskor. Üres: a napellenző behúzva, a redőny ott marad, ahol van.",
-              "not_before": "Ezeken az órákon kívül az árnyékoló a helyén marad, kivéve szél és időjárási riasztás esetén. Üres: bármikor."
+              "not_before": "Ezeken az órákon kívül az árnyékoló a helyén marad, kivéve szél és időjárási riasztás esetén. Üres: bármikor.",
+              "close_at_night": "Napnyugtakor bezárva, reggel kinyitva, egész évben, a csendes éjszaka kezdete után is. Nyitott ablaknál soha.",
+              "direction": "Csak zárás: Ön nyitja ki újra. Csak nyitás: a Smart Comfort reggel kinyitja, amit este bezárt, a Bezárás éjszakára beállítással."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Leengedve a vakítás ellen",
     "reason_winter_open": "Kinyitva a téli napnak",
     "reason_winter_close": "Becsukva éjszakára vagy a hideg miatt",
+    "reason_night_close": "Becsukva éjszakára",
+    "reason_night_open": "Nyitva nappalra",
     "reason_lock": "Zárolva időjárási figyelmeztetés miatt",
     "reason_wind": "Behúzva a szél miatt",
     "reason_central_on": "Be: egy helyiség hőt kér",

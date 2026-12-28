@@ -356,10 +356,11 @@
               "preheat": "Start comfort early, from the room's learnt warm-up time.",
               "tempo": "EDF Tempo colour sensor: setpoints lowered on red (and white) days, raised a little in the off-peak hours before a red day.",
               "backup": "Kept at eco while a pellet stove heats and on red Tempo days, unless the room falls below comfort by the margin.",
-              "fault_after": "Heating that doesn't warm the room for this long raises an alert.",
+              "fault_after": "Heating that doesn't warm the room for this long raises an alert. Raise it for a slow room (balanced radiators, underfloor heating).",
               "hysteresis": "Heater on a smart plug: turned off at the setpoint, back on once the room is this much below it.",
               "power": "Heater on a smart plug: its power sensor tells whether it really heats.",
-              "away_after": "The heating waits this long after the last departure before the away setpoint: a short errand changes nothing. 0: at once."
+              "away_after": "The heating waits this long after the last departure before the away setpoint: a short errand changes nothing. 0: at once.",
+              "off_on_open": "How long a window of the room stays open before the heating drops to frost protection. It resumes as soon as the window is closed."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Weather lock",
               "lock_position": "Lock position (%)",
               "not_before": "Don't move before",
-              "not_after": "Don't move after"
+              "not_after": "Don't move after",
+              "close_at_night": "Close at night",
+              "direction": "Moves allowed"
             },
             "data_description": {
               "position": "0 % is closed. Empty: closed, or deployed for an awning.",
@@ -422,7 +425,9 @@
               "min_solar": "Below this solar production it isn't sunny enough to close for the sun.",
               "lock": "Weather warning entities (on, or an orange or red level): the cover goes to its lock position and stays there.",
               "lock_position": "Where it goes during a weather warning. Empty: an awning retracted, a shutter left where it is.",
-              "not_before": "Outside these hours the cover stays where it is, but for the wind and weather warnings. Empty: any time."
+              "not_before": "Outside these hours the cover stays where it is, but for the wind and weather warnings. Empty: any time.",
+              "close_at_night": "Closed at sunset, opened in the morning, all year, even once the quiet night has started. Never on an open window.",
+              "direction": "Close only: you open it again yourself. Open only: Smart Comfort opens in the morning what you closed in the evening, with Close at night."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Lowered for the glare",
     "reason_winter_open": "Open for the winter sun",
     "reason_winter_close": "Closed for the night or the cold",
+    "reason_night_close": "Closed for the night",
+    "reason_night_open": "Open for the day",
     "reason_lock": "Held for a weather warning",
     "reason_wind": "Retracted for the wind",
     "reason_central_on": "On: a room calls for heat",

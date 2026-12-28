@@ -356,10 +356,11 @@
               "preheat": "Começa o conforto mais cedo, segundo o tempo de aquecimento aprendido do cômodo.",
               "tempo": "Sensor de cor EDF Tempo: temperaturas reduzidas nos dias vermelhos (e brancos), um pouco aumentadas no horário fora de ponta antes de um dia vermelho.",
               "backup": "Mantido em eco enquanto um fogão a pellets aquece e nos dias vermelhos Tempo, a menos que o cômodo caia abaixo do conforto pela margem.",
-              "fault_after": "Um aquecimento que não aquece o cômodo durante este tempo gera um alerta.",
+              "fault_after": "Um aquecimento que não aquece o cômodo durante este tempo gera um alerta. Aumente para um cômodo lento (radiadores balanceados, piso aquecido).",
               "hysteresis": "Aquecedor em uma tomada inteligente: desliga no ponto de ajuste e volta a ligar quando o cômodo cai essa diferença abaixo.",
               "power": "Aquecedor em uma tomada inteligente: o sensor de potência indica se ele realmente aquece.",
-              "away_after": "O aquecimento espera este tempo após a última saída antes de passar à temperatura de ausência: uma saída rápida não muda nada. 0: imediatamente."
+              "away_after": "O aquecimento espera este tempo após a última saída antes de passar à temperatura de ausência: uma saída rápida não muda nada. 0: imediatamente.",
+              "off_on_open": "Quanto tempo uma janela do cômodo fica aberta antes de o aquecimento passar para anticongelamento. Ele volta assim que a janela é fechada."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Bloqueio climático",
               "lock_position": "Posição de bloqueio (%)",
               "not_before": "Não mover antes das",
-              "not_after": "Não mover depois das"
+              "not_after": "Não mover depois das",
+              "close_at_night": "Fechar à noite",
+              "direction": "Movimentos permitidos"
             },
             "data_description": {
               "position": "0 % é fechada. Vazio: fechada, ou aberto para um toldo.",
@@ -422,7 +425,9 @@
               "min_solar": "Abaixo desta produção solar não há sol suficiente para fechar.",
               "lock": "Entidades de alerta climático (ligadas, ou nível laranja ou vermelho): a persiana vai para a posição de bloqueio e fica lá.",
               "lock_position": "Para onde vai durante um alerta climático. Vazio: um toldo recolhido, uma persiana deixada onde está.",
-              "not_before": "Fora destas horas a persiana fica onde está, exceto por vento e alertas meteorológicos. Vazio: a qualquer hora."
+              "not_before": "Fora destas horas a persiana fica onde está, exceto por vento e alertas meteorológicos. Vazio: a qualquer hora.",
+              "close_at_night": "Fechada ao pôr do sol, aberta de manhã, o ano todo, mesmo com a noite silenciosa já iniciada. Nunca com uma janela aberta.",
+              "direction": "Só fechar: você mesmo a abre de novo. Só abrir: o Smart Comfort abre de manhã o que você fechou à noite, com Fechar à noite."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Abaixada contra o ofuscamento",
     "reason_winter_open": "Aberta para o sol de inverno",
     "reason_winter_close": "Fechada para a noite ou o frio",
+    "reason_night_close": "Fechada para a noite",
+    "reason_night_open": "Aberta para o dia",
     "reason_lock": "Bloqueada por um alerta climático",
     "reason_wind": "Recolhido por causa do vento",
     "reason_central_on": "Ligado: um cômodo pede calor",

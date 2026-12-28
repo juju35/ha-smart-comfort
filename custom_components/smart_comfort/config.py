@@ -40,6 +40,7 @@ from .const import (
     CONF_CLEAR_WHEN_RESOLVED,
     CONF_CLIMATE,
     CONF_CLOSE_ABOVE,
+    CONF_CLOSE_AT_NIGHT,
     CONF_CLOSED_FOR,
     CONF_CLOSED_MODE,
     CONF_CLOSED_PRESET,
@@ -59,6 +60,7 @@ from .const import (
     CONF_DEHUMIDIFIERS,
     CONF_DELAY,
     CONF_DIGEST_WINDOW,
+    CONF_DIRECTION,
     CONF_DISPLAY,
     CONF_DISPLAY_OFF,
     CONF_DISPLAY_ON,
@@ -255,6 +257,7 @@ from .const import (
     DEFAULT_TARIFF_COOL,
     DEFAULT_TARIFF_EXPENSIVE,
     DEFAULT_TARIFF_REDUCE,
+    DIRECTION_BOTH,
     FACING_HALF_WIDTH,
     FACINGS,
     GAS_PPB,
@@ -563,6 +566,9 @@ class CoverDevice:
     # It moves in these hours only (None: any time), but for the wind and a weather lock.
     not_before: time | None = None
     not_after: time | None = None
+    # Closed from sunset to the morning, all year. The way it may be moved: both, close or open only (not an awning).
+    close_at_night: bool = False
+    direction: str = DIRECTION_BOTH
     # Sunshine from a solar production sensor (W): below min_solar it isn't sunny.
     solar: str | None = None
     min_solar: float = 1000.0
@@ -667,7 +673,7 @@ class HeatingDevice:
     pellets: str | None = None
     backup: bool = False
     backup_margin: float = 1.0
-    fault_after: int = 90
+    fault_after: int = 180
     # The away setpoint this many minutes after the last departure (0: at once).
     away_after: int = 0
     hysteresis: float = 0.5
@@ -1257,6 +1263,8 @@ def _room(
                 preventive=int(v[CONF_PREVENTIVE] or 0),
                 not_before=parse_time(v[CONF_NOT_BEFORE]),
                 not_after=parse_time(v[CONF_NOT_AFTER]),
+                close_at_night=bool(v[CONF_CLOSE_AT_NIGHT]),
+                direction=str(v[CONF_DIRECTION] or DIRECTION_BOTH),
                 solar=v[CONF_SOLAR] or None,
                 min_solar=float(v[CONF_MIN_SOLAR] or 0),
                 lock=_ids(v[CONF_LOCK]),

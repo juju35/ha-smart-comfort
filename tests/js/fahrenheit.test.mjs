@@ -109,3 +109,19 @@ test("the panel's own fields hide none of its unit methods", () => {
   const p = new SmartComfortPanel();
   for (const name of ["_inShownUnit", "_degrees", "_mark", "_inUnit"]) assert.equal(typeof p[name], "function", name);
 });
+
+test("a cover's night and direction, a heater's own delays are in their forms (not for an awning)", () => {
+  const p = panelIn("°C");
+  p._hass.states = { "cover.s": { attributes: {} }, "cover.a": { attributes: { device_class: "awning" } }, "climate.r": { attributes: {} } };
+  p._t = (key) => key;
+  const names = (schema) => schema.flatMap((f) => (f.schema ? names(f.schema) : [f.name]));
+  const shutter = names(p._coverSchema({ entity_id: "cover.s" }));
+  for (const name of ["close_at_night", "direction"]) {
+    assert.ok(shutter.includes(name), name);
+    assert.ok(!names(p._coverSchema({ entity_id: "cover.a" })).includes(name), `awning: ${name}`);
+  }
+  for (const entity_id of ["climate.r", "switch.plug"]) {
+    const heater = names(p._heaterSchema({ entity_id }));
+    for (const name of ["off_on_open", "fault_after"]) assert.ok(heater.includes(name), `${entity_id}: ${name}`);
+  }
+});

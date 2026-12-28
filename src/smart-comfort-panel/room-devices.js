@@ -241,6 +241,7 @@ export class SmartComfortPanelRoomDevices {
         pair([{ name: "wind", selector: pick("wind") }, { name: "max_wind", selector: num(this._unitOf(item?.wind) || "km/h", { step: 1, min: 0, max: 300 }) }]),
         { name: "presence", selector: pick("occupancy") },
         pair([{ name: "not_before", selector: time }, { name: "not_after", selector: time }]),
+        ...(awning ? [] : [{ name: "close_at_night", selector: bool }, { name: "direction", selector: this._directionChoice() }]),
         ...(awning ? [] : [pair([{ name: "min_position", selector: pct }, { name: "max_position", selector: pct }])]),
         ...(awning ? [] : [pair([{ name: "winter", selector: this._winterChoice() }, { name: "frost_below", selector: num("°C") }])]),
         { name: "preventive", selector: minutes() },
@@ -254,6 +255,11 @@ export class SmartComfortPanelRoomDevices {
   /** Winter mode of the covers: off, auto (the heating season or a cold day) or on. */
   _winterChoice() {
     return { select: { mode: "dropdown", options: ["off", "auto", "on"].map((value) => ({ value, label: this._t(`winter_${value}`) })) } };
+  }
+
+  /** Which way Smart Comfort may move a cover. */
+  _directionChoice() {
+    return { select: { mode: "dropdown", options: ["both", "close", "open"].map((value) => ({ value, label: this._t(`direction_${value}`) })) } };
   }
 
   _unitOf(entityId) {
@@ -452,13 +458,15 @@ export class SmartComfortPanelRoomDevices {
       { name: "schedule_off", selector: this._scheduleOff() },
     ];
     const backup = [{ name: "backup", selector: bool }, ...(item.backup ? [{ name: "backup_margin", selector: num("°C", { step: 0.5, min: 0, max: 10 }) }] : [])];
+    // A window open, a slow room: their own delays.
+    const delays = pair([{ name: "off_on_open", selector: minutes() }, { name: "fault_after", selector: minutes(10) }]);
     if (entityId?.startsWith("switch.")) {
       // A plain heater on a smart plug: on/off around the setpoint, no presets nor stove.
       return this._deviceSchema(
         pick("heater"),
         entityId,
         [setpoints, ...schedule, pair([{ name: "hysteresis", selector: num("°C", { step: 0.1, min: 0, max: 5 }) }, { name: "power", selector: pick("power") }])],
-        backup
+        [...backup, delays]
       );
     }
     const presets = this._attr(entityId, "preset_modes");
@@ -471,6 +479,7 @@ export class SmartComfortPanelRoomDevices {
           ? [{ type: "grid", name: "", column_min_width: "120px", schema: modes.map((m) => ({ name: `${m}_preset`, selector: this._choice(presets) })) }]
           : []),
         ...backup,
+        delays,
       ]
     );
   }

@@ -356,10 +356,11 @@
               "preheat": "Komfort früher starten, nach der gelernten Aufheizzeit des Raums.",
               "tempo": "EDF-Tempo-Farbsensor: Sollwerte an roten (und weißen) Tagen gesenkt, in der Nebentarifzeit vor einem roten Tag leicht angehoben.",
               "backup": "Bleibt auf Eco, solange ein Pelletofen heizt und an roten Tempo-Tagen, außer der Raum fällt um die Spanne unter Komfort.",
-              "fault_after": "Eine Heizung, die den Raum so lange nicht erwärmt, löst eine Warnung aus.",
+              "fault_after": "Eine Heizung, die den Raum so lange nicht erwärmt, löst eine Warnung aus. Für einen trägen Raum erhöhen (hydraulisch abgeglichene Heizkörper, Fußbodenheizung).",
               "hysteresis": "Heizgerät an einer smarten Steckdose: aus beim Sollwert, wieder an, sobald der Raum um so viel darunter liegt.",
               "power": "Heizgerät an einer smarten Steckdose: sein Leistungssensor zeigt, ob es wirklich heizt.",
-              "away_after": "Die Heizung wartet nach dem letzten Weggehen so lange bis zum Abwesenheits-Sollwert: Eine kurze Besorgung ändert nichts. 0: sofort."
+              "away_after": "Die Heizung wartet nach dem letzten Weggehen so lange bis zum Abwesenheits-Sollwert: Eine kurze Besorgung ändert nichts. 0: sofort.",
+              "off_on_open": "Wie lange ein Fenster des Raums offen bleibt, bevor die Heizung auf Frostschutz geht. Sie läuft weiter, sobald das Fenster geschlossen ist."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Wettersperre",
               "lock_position": "Sperrposition (%)",
               "not_before": "Nicht bewegen vor",
-              "not_after": "Nicht bewegen nach"
+              "not_after": "Nicht bewegen nach",
+              "close_at_night": "Nachts schließen",
+              "direction": "Erlaubte Bewegungen"
             },
             "data_description": {
               "position": "0 % ist geschlossen. Leer: geschlossen, bei einer Markise ausgefahren.",
@@ -422,7 +425,9 @@
               "min_solar": "Unter diesem Solarertrag ist es nicht sonnig genug, um für die Sonne zu schließen.",
               "lock": "Wetterwarnungs-Entitäten (an, oder Stufe Orange oder Rot): der Behang fährt in seine Sperrposition und bleibt dort.",
               "lock_position": "Wohin er bei einer Wetterwarnung fährt. Leer: eine Markise eingefahren, ein Rollladen bleibt, wo er ist.",
-              "not_before": "Außerhalb dieser Zeiten bleibt die Beschattung, wo sie ist, außer bei Wind und Wetterwarnungen. Leer: jederzeit."
+              "not_before": "Außerhalb dieser Zeiten bleibt die Beschattung, wo sie ist, außer bei Wind und Wetterwarnungen. Leer: jederzeit.",
+              "close_at_night": "Bei Sonnenuntergang geschlossen, morgens geöffnet, das ganze Jahr, auch wenn die ruhige Nacht schon begonnen hat. Nie bei offenem Fenster.",
+              "direction": "Nur schließen: Sie öffnen selbst wieder. Nur öffnen: Smart Comfort öffnet morgens, was Sie abends geschlossen haben, mit Nachts schließen."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Gegen Blendung gesenkt",
     "reason_winter_open": "Für die Wintersonne geöffnet",
     "reason_winter_close": "Für die Nacht oder die Kälte geschlossen",
+    "reason_night_close": "Für die Nacht geschlossen",
+    "reason_night_open": "Für den Tag geöffnet",
     "reason_lock": "Wegen einer Wetterwarnung gesperrt",
     "reason_wind": "Wegen Wind eingefahren",
     "reason_central_on": "An: ein Raum fordert Wärme an",

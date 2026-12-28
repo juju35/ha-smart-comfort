@@ -221,6 +221,8 @@ COVER = {
     vol.Optional(k.CONF_PREVENTIVE): MINUTES,
     vol.Optional(k.CONF_NOT_BEFORE): vol.Any(None, time_string),
     vol.Optional(k.CONF_NOT_AFTER): vol.Any(None, time_string),
+    vol.Optional(k.CONF_CLOSE_AT_NIGHT): cv.boolean,
+    vol.Optional(k.CONF_DIRECTION): vol.In(k.DIRECTIONS),
     vol.Optional(k.CONF_SOLAR): vol.Any(None, cv.entity_id),
     vol.Optional(k.CONF_MIN_SOLAR): vol.All(NUMBER, vol.Range(min=0)),
     vol.Optional(k.CONF_LOCK): vol.Any(None, cv.entity_ids),

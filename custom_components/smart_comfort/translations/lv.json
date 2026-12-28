@@ -356,10 +356,11 @@
               "preheat": "Sāk komfortu agrāk pēc telpas apgūtā uzsilšanas laika.",
               "tempo": "EDF Tempo krāsas sensors: temperatūras pazeminātas sarkanajās (un baltajās) dienās, nedaudz paaugstinātas zemā tarifa stundās pirms sarkanās dienas.",
               "backup": "Paliek eko režīmā, kamēr kurina granulu krāsns un sarkanajās Tempo dienās, ja vien telpa nenoslīd zem komforta par rezervi.",
-              "fault_after": "Apkure, kas tik ilgi nesilda telpu, rada brīdinājumu.",
+              "fault_after": "Apkure, kas tik ilgi nesilda telpu, rada brīdinājumu. Palieliniet lēnai telpai (balansēti radiatori, grīdas apkure).",
               "hysteresis": "Sildītājs viedajā kontaktligzdā: izslēdzas pie iestatījuma, atkal ieslēdzas, kad telpa atdziest par tik zem tā.",
               "power": "Sildītājs viedajā kontaktligzdā: jaudas sensors rāda, vai tas tiešām silda.",
-              "away_after": "Apkure tik ilgi gaida pēc pēdējā aiziešanas, pirms pāriet uz prombūtnes temperatūru: īsa iziešana neko nemaina. 0: uzreiz."
+              "away_after": "Apkure tik ilgi gaida pēc pēdējā aiziešanas, pirms pāriet uz prombūtnes temperatūru: īsa iziešana neko nemaina. 0: uzreiz.",
+              "off_on_open": "Cik ilgi telpas logs paliek atvērts, pirms apkure pāriet uz pretsasalšanu. Tā atsākas, tiklīdz logs ir aizvērts."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Laikapstākļu bloķēšana",
               "lock_position": "Bloķēšanas pozīcija (%)",
               "not_before": "Nekustināt pirms",
-              "not_after": "Nekustināt pēc"
+              "not_after": "Nekustināt pēc",
+              "close_at_night": "Aizvērt naktī",
+              "direction": "Atļautās kustības"
             },
             "data_description": {
               "position": "0 % ir aizvērts. Tukšs: aizvērts, markīze izvērsta.",
@@ -422,7 +425,9 @@
               "min_solar": "Zem šīs saules ražošanas nepietiek saules, lai aizvērtu.",
               "lock": "Laikapstākļu brīdinājumu entītijas (ieslēgtas vai oranžs vai sarkans līmenis): žalūzija dodas uz bloķēšanas pozīciju un paliek tur.",
               "lock_position": "Kur tā dodas laikapstākļu brīdinājuma laikā. Tukšs: markīze ievilkta, slēģis atstāts, kur ir.",
-              "not_before": "Ārpus šīm stundām aizsegs paliek, kur ir, izņemot vēju un laikapstākļu brīdinājumus. Tukšs: jebkurā laikā."
+              "not_before": "Ārpus šīm stundām aizsegs paliek, kur ir, izņemot vēju un laikapstākļu brīdinājumus. Tukšs: jebkurā laikā.",
+              "close_at_night": "Aizvērts saulrietā, atvērts no rīta, visu gadu, arī kad klusā nakts jau sākusies. Nekad pie atvērta loga.",
+              "direction": "Tikai aizvērt: atverat pats. Tikai atvērt: Smart Comfort no rīta atver to, ko aizvērāt vakarā, ar Aizvērt naktī."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Nolaists pret žilbināšanu",
     "reason_winter_open": "Atvērts ziemas saulei",
     "reason_winter_close": "Aizvērts naktij vai aukstumam",
+    "reason_night_close": "Aizvērts naktij",
+    "reason_night_open": "Atvērts dienai",
     "reason_lock": "Bloķēts laikapstākļu brīdinājuma dēļ",
     "reason_wind": "Ievilkts vēja dēļ",
     "reason_central_on": "Ieslēgts: telpa prasa siltumu",

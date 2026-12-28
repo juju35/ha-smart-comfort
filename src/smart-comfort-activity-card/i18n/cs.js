@@ -74,6 +74,8 @@ export default {
   t_glare: "Spuštěná proti oslnění",
   t_winter_open: "Otevřená pro zimní slunce",
   t_winter_close: "Zavřená na noc nebo kvůli chladu",
+  t_night_close: "Zavřená na noc",
+  t_night_open: "Otevřená na den",
   t_lock: "Zablokovaná výstrahou počasí",
   t_restore: "Zpět ve své poloze",
   t_wind: "Zasunutá: vítr",

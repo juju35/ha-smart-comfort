@@ -356,10 +356,11 @@
               "preheat": "Démarre le confort en avance, d'après le temps de chauffe appris de la pièce.",
               "tempo": "Capteur de couleur EDF Tempo : consignes baissées les jours rouges (et blancs), un peu relevées en heures creuses la veille d'un jour rouge.",
               "backup": "Maintenu en éco tant qu'un poêle à granulés chauffe et les jours rouges Tempo, sauf si la pièce descend sous le confort de la marge.",
-              "fault_after": "Un chauffage qui ne réchauffe pas la pièce pendant ce délai déclenche une alerte.",
+              "fault_after": "Un chauffage qui ne réchauffe pas la pièce pendant ce délai déclenche une alerte. À augmenter pour une pièce lente à chauffer (radiateurs équilibrés, plancher chauffant).",
               "hysteresis": "Radiateur sur prise connectée : coupé à la consigne, rallumé quand la pièce descend de cet écart en dessous.",
               "power": "Radiateur sur prise connectée : son capteur de puissance indique s'il chauffe vraiment.",
-              "away_after": "Le chauffage attend ce temps après le dernier départ avant de passer à la consigne d'absence : une course rapide ne change rien. 0 : tout de suite."
+              "away_after": "Le chauffage attend ce temps après le dernier départ avant de passer à la consigne d'absence : une course rapide ne change rien. 0 : tout de suite.",
+              "off_on_open": "Durée pendant laquelle une fenêtre de la pièce reste ouverte avant que le chauffage passe en hors-gel. Il reprend dès que la fenêtre est fermée."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Verrou météo",
               "lock_position": "Position de verrouillage (%)",
               "not_before": "Ne pas bouger avant",
-              "not_after": "Ne pas bouger après"
+              "not_after": "Ne pas bouger après",
+              "close_at_night": "Fermer la nuit",
+              "direction": "Mouvements autorisés"
             },
             "data_description": {
               "position": "0 % = fermé. Vide : fermé, ou déployé pour un store banne.",
@@ -422,7 +425,9 @@
               "min_solar": "Sous cette production solaire, pas assez de soleil pour fermer.",
               "lock": "Entités d'alerte météo (allumées, ou vigilance orange ou rouge) : le volet va à sa position de verrouillage et y reste.",
               "lock_position": "Où il va pendant une alerte météo. Vide : un store banne rentré, un volet laissé où il est.",
-              "not_before": "En dehors de ces heures, le volet reste où il est, sauf pour le vent et les alertes météo. Vide : à toute heure."
+              "not_before": "En dehors de ces heures, le volet reste où il est, sauf pour le vent et les alertes météo. Vide : à toute heure.",
+              "close_at_night": "Fermé au coucher du soleil, ouvert le matin, toute l'année, même une fois la nuit calme commencée. Jamais sur une fenêtre ouverte.",
+              "direction": "Fermer seulement : vous le rouvrez vous-même. Ouvrir seulement : Smart Comfort ouvre le matin ce que vous avez fermé le soir, avec Fermer la nuit."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Baissé contre l'éblouissement",
     "reason_winter_open": "Ouvert pour le soleil d'hiver",
     "reason_winter_close": "Fermé pour la nuit ou le froid",
+    "reason_night_close": "Fermé pour la nuit",
+    "reason_night_open": "Ouvert pour la journée",
     "reason_lock": "Bloqué pour une alerte météo",
     "reason_wind": "Rentré à cause du vent",
     "reason_central_on": "Allumé : une pièce demande de la chaleur",

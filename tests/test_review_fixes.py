@@ -47,7 +47,7 @@ async def test_ac_heating_a_room_without_heater(hass: HomeAssistant, freezer) ->
     eta = manager.controller.eta(office, 16.0, manager.device_states(office))
     assert eta is not None
     assert (eta["mode"], eta["target"]) == ("heat", 21)
-    freezer.tick(90 * 60)
+    freezer.tick(180 * 60)
     await manager.async_evaluate()
     assert manager.controller.faults == {"office": 21}
 

@@ -74,6 +74,8 @@ export default {
   t_glare: "Spuščena proti bleščanju",
   t_winter_open: "Odprta za zimsko sonce",
   t_winter_close: "Zaprta za noč ali mraz",
+  t_night_close: "Zaprta za noč",
+  t_night_open: "Odprta za dan",
   t_lock: "Zaklenjena zaradi vremenskega opozorila",
   t_restore: "Nazaj v svojem položaju",
   t_wind: "Zložena: veter",

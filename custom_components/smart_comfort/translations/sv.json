@@ -356,10 +356,11 @@
               "preheat": "Startar komfort tidigare utifrån rummets inlärda uppvärmningstid.",
               "tempo": "EDF Tempo-färgsensor: temperaturer sänkta på röda (och vita) dagar, något höjda under lågpristimmarna före en röd dag.",
               "backup": "Hålls på eko medan en pelletskamin värmer och på röda Tempo-dagar, om inte rummet sjunker marginalen under komfort.",
-              "fault_after": "En uppvärmning som inte värmer rummet så länge ger en varning.",
+              "fault_after": "En uppvärmning som inte värmer rummet så länge ger en varning. Höj den för ett trögt rum (injusterade radiatorer, golvvärme).",
               "hysteresis": "Element på ett smart uttag: stängs av vid börvärdet, slås på igen när rummet är så mycket under.",
               "power": "Element på ett smart uttag: effektsensorn visar om det verkligen värmer.",
-              "away_after": "Värmen väntar så länge efter att den sista gått innan den går till borta-temperaturen: ett kort ärende ändrar inget. 0: genast."
+              "away_after": "Värmen väntar så länge efter att den sista gått innan den går till borta-temperaturen: ett kort ärende ändrar inget. 0: genast.",
+              "off_on_open": "Hur länge ett fönster i rummet står öppet innan värmen går till frostskydd. Den återupptas så snart fönstret är stängt."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Väderlås",
               "lock_position": "Låsläge (%)",
               "not_before": "Rör inte före",
-              "not_after": "Rör inte efter"
+              "not_after": "Rör inte efter",
+              "close_at_night": "Stäng på natten",
+              "direction": "Tillåtna rörelser"
             },
             "data_description": {
               "position": "0 % är stängd. Tom: stängd, eller utfälld för en markis.",
@@ -422,7 +425,9 @@
               "min_solar": "Under denna solproduktion är det inte soligt nog för att stänga.",
               "lock": "Vädervarningsentiteter (på, eller orange eller röd nivå): solskyddet går till sitt låsläge och stannar där.",
               "lock_position": "Vart det går under en vädervarning. Tomt: en markis indragen, en rullgardin lämnad där den är.",
-              "not_before": "Utanför dessa timmar stannar solskyddet där det är, utom vid vind och vädervarningar. Tomt: när som helst."
+              "not_before": "Utanför dessa timmar stannar solskyddet där det är, utom vid vind och vädervarningar. Tomt: när som helst.",
+              "close_at_night": "Stängd vid solnedgången, öppnad på morgonen, året om, även när den tysta natten har börjat. Aldrig vid ett öppet fönster.",
+              "direction": "Endast stänga: du öppnar själv igen. Endast öppna: Smart Comfort öppnar på morgonen det du stängde på kvällen, med Stäng på natten."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Sänkt mot bländning",
     "reason_winter_open": "Öppnad för vintersolen",
     "reason_winter_close": "Stängd för natten eller kylan",
+    "reason_night_close": "Stängd för natten",
+    "reason_night_open": "Öppen för dagen",
     "reason_lock": "Låst av en vädervarning",
     "reason_wind": "Indragen på grund av vind",
     "reason_central_on": "På: ett rum behöver värme",

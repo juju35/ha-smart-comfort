@@ -592,14 +592,14 @@ A plain heater on a smart plug (a `switch` entity, no thermostat) follows the sa
 | `schedule` | none | `schedule` helper or any on/off entity: on = comfort. Unset: comfort (frost in an annex) |
 | `schedule_off` | `eco` | Mode outside the schedule: `eco` or `frost` (e.g. a guest room) |
 | `preheat` / `preheat_max` | `true` / 120 min | Start comfort early, from the room's learnt warm-up rate |
-| `off_on_open` | 5 min | Frost protection when a window stays open this long |
+| `off_on_open` | 5 min | Frost protection when a window stays open this long; heating resumes as soon as it is closed |
 | `max_outdoor` | 16 °C | Off while it is this warm outside. Empty: never |
 | `tempo` / `tempo_tomorrow` | none | EDF Tempo colour sensors of today and tomorrow |
 | `tempo_red` / `tempo_white` / `tempo_preheat` | 2 / 0 / 1 °C | Setpoints lowered on red / white days, raised in off-peak hours before a red day |
 | `offpeak` / `offpeak_start` / `offpeak_end` | none / 22:00 / 06:00 | Off-peak hours: an on/off entity, else these times |
 | `stove` / `pellets` | `false` / none | A pellet stove and its pellet level sensor |
 | `backup` / `backup_margin` | `false` / 1 °C | A backup heater, at eco while a stove heats, unless the room is this far below comfort |
-| `fault_after` | 90 min | Heating that doesn't warm the room this long: `heating_fault` |
+| `fault_after` | 180 min | Heating that doesn't warm the room this long: `heating_fault` ([#231](https://github.com/juju35/ha-smart-comfort/issues/231)). Raise it for a slow room (balanced radiators, underfloor heating) |
 | `hysteresis` | 0.5 °C | Heater on a smart plug: back on this far below the setpoint |
 | `power` | none | Heater on a smart plug, per device only: its power sensor (W or kW). Below 5 W, the plug is on but the heater doesn't heat (switched off on itself, unplugged): "too cold" is notified all the same |
 
@@ -617,7 +617,7 @@ control:
 <details>
 <summary>Covers (<code>covers.*</code>)</summary>
 
-Solar protection: closed (or set to a position) while the sun is on their facade and it is warm, then back to where they were. Never moved during the quiet night, a nap, or while someone is in the room; awnings retracted in the wind. Set each cover's `facing`.
+Solar protection: closed (or set to a position) while the sun is on their facade and it is warm, then back to where they were. Never moved during the quiet night (but to close with `close_at_night`), a nap, or while someone is in the room; awnings retracted in the wind. Set each cover's `facing`.
 
 | Option | Default | Description |
 |---|---|---|
@@ -633,6 +633,8 @@ Solar protection: closed (or set to a position) while the sun is on their facade
 | `wind` / `max_wind` | none / 40 | An awning is retracted from this wind speed |
 | `presence` | none | An occupancy sensor: no move while it is on |
 | `not_before` / `not_after` | none | Times (`"08:00"`) it may move between ([#235](https://github.com/juju35/ha-smart-comfort/issues/235)): outside them it stays where it is, but for the wind and a weather lock. With `not_after` alone, it stays until sunrise |
+| `close_at_night` | `false` | Closed at sunset, opened in the morning (sunrise, the end of the quiet night and `not_before`, whichever comes last), all year. It closes even once the quiet night has started, but not after `not_after`, nor on an open window: once that is closed, before midnight. Not for awnings |
+| `direction` | `both` | Which way Smart Comfort may move it: `both`, `close` (you open it again) or `open` (it never closes; with `close_at_night`, it opens in the morning what you closed in the evening). Not for the wind or a weather lock, nor for awnings |
 | `min_position` / `max_position` | none | Smart Comfort keeps it within these positions (%): plants on the sill, an airing gap. Not for the wind or a weather lock |
 | `glare` | none | YAML only: glare zones, a list of `azimuth: [from, to]`, `max_elevation` (30°) and `position` (20 %). While the sun is in one (and bright), the cover goes no higher than its position, hot or not |
 | `winter` / `frost_below` | `off` / 0 °C | Winter mode (`off`, `auto`, `on`; not for awnings): opened while the sun is on its facade (free heat), closed after sunset and, out of the sun, at or below `frost_below`; opened again in the morning; never closed on an open window. `auto`: the heating season of the seasonal targets, else a day whose forecast high (or the outdoor temperature) is below 12 °C |
