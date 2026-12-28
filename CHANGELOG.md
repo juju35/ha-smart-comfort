@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.16.0 - 2026-12-28
 
 ### Features
 - **Air conditioners**: cool on the solar surplus only (**Solar surplus**, a power sensor or an on/off entity). Cooling starts once enough has been left for a while, and stops once nothing has been left for as long (#234).
