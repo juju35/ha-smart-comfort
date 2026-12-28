@@ -563,8 +563,11 @@ test("a garage: the car chosen is drawn in it, any other room is left as it is",
 });
 
 test("settings: the car picker of a garage is kept while the rows are drawn again", () => {
-  const rooms = [{ name: "Garage" }, { name: "Kitchen" }, { name: "Office" }];
-  const { p } = climate(rooms.map((r) => room(r.name)), { options: { rooms }, tab: "settings" });
+  const { p } = climate([room("Garage"), room("Kitchen"), room("Office")]);
+  p._draft = structuredClone(p._config.options);
+  p._changed = () => {};
+  p._clLoad = () => {};
+  Object.assign(p, { _openSections: new Set(), _shown: new Set() });
   const card = p._ilCard();
   const picker = () => card.all((e) => e.className === "il-car")[0];
   const before = picker();
