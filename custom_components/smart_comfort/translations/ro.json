@@ -356,10 +356,11 @@
               "preheat": "Pornește confortul mai devreme, după timpul de încălzire învățat al camerei.",
               "tempo": "Senzor de culoare EDF Tempo: temperaturi scăzute în zilele roșii (și albe), puțin crescute în orele din afara vârfului dinaintea unei zile roșii.",
               "backup": "Ținut pe eco cât timp o sobă pe peleți încălzește și în zilele roșii Tempo, dacă temperatura camerei nu scade sub confort cu marja.",
-              "fault_after": "O încălzire care nu încălzește camera atâta timp generează o alertă.",
+              "fault_after": "O încălzire care nu încălzește camera atâta timp generează o alertă. Mărește valoarea pentru o cameră lentă (radiatoare echilibrate, încălzire în pardoseală).",
               "hysteresis": "Radiator pe o priză inteligentă: oprit la valoarea setată, repornit când camera scade cu atât sub ea.",
               "power": "Radiator pe o priză inteligentă: senzorul de putere arată dacă încălzește cu adevărat.",
-              "away_after": "Încălzirea așteaptă atât după ultima plecare înainte de temperatura de absență: o ieșire scurtă nu schimbă nimic. 0: imediat."
+              "away_after": "Încălzirea așteaptă atât după ultima plecare înainte de temperatura de absență: o ieșire scurtă nu schimbă nimic. 0: imediat.",
+              "off_on_open": "Cât timp rămâne deschisă o fereastră a camerei înainte ca încălzirea să treacă pe antiîngheț. Reia imediat ce fereastra este închisă."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Blocare meteo",
               "lock_position": "Poziție de blocare (%)",
               "not_before": "Nu mișca înainte de",
-              "not_after": "Nu mișca după"
+              "not_after": "Nu mișca după",
+              "close_at_night": "Închide noaptea",
+              "direction": "Mișcări permise"
             },
             "data_description": {
               "position": "0 % înseamnă închis. Gol: închis, sau desfășurat pentru o copertină.",
@@ -422,7 +425,9 @@
               "min_solar": "Sub această producție solară nu e destul soare pentru a închide.",
               "lock": "Entități de avertizare meteo (pornite, sau cod portocaliu ori roșu): jaluzeaua merge în poziția de blocare și rămâne acolo.",
               "lock_position": "Unde merge în timpul unei avertizări meteo. Gol: o copertină retrasă, o jaluzea lăsată unde este.",
-              "not_before": "În afara acestor ore, ruloul rămâne unde este, în afară de vânt și avertizări meteo. Gol: la orice oră."
+              "not_before": "În afara acestor ore, ruloul rămâne unde este, în afară de vânt și avertizări meteo. Gol: la orice oră.",
+              "close_at_night": "Închisă la apus, deschisă dimineața, tot anul, chiar dacă noaptea liniștită a început. Niciodată cu o fereastră deschisă.",
+              "direction": "Doar închidere: o redeschizi tu. Doar deschidere: Smart Comfort deschide dimineața ce ai închis seara, cu Închide noaptea."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Coborâtă contra orbirii",
     "reason_winter_open": "Deschisă pentru soarele de iarnă",
     "reason_winter_close": "Închisă pentru noapte sau frig",
+    "reason_night_close": "Închisă pentru noapte",
+    "reason_night_open": "Deschisă pentru zi",
     "reason_lock": "Blocată de o avertizare meteo",
     "reason_wind": "Retrasă din cauza vântului",
     "reason_central_on": "Pornit: o cameră cere căldură",

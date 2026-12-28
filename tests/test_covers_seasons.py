@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import time, timedelta
 
-from custom_components.smart_comfort.control import Controller
+from custom_components.smart_comfort.control import Controller, DeviceState
 from tests.test_covers import COVER, T0, closed, ctx, opened, run, settings
 
 LATER = T0 + timedelta(minutes=11)
@@ -164,3 +164,130 @@ def test_hours_past_midnight_and_an_end_alone():
     assert not dev.asleep(time(8), False) and not dev.asleep(time(18), True)
     dev = _setup()[1].covers[0]
     assert not dev.asleep(time(3), True)
+
+
+DAY = time(12)
+QUIET = time(23)
+
+
+def _dusk(hour=21, **extra):
+    return _local(hour, temp=22.0, outdoor=18.0, elevation=-3.0, azimuth=300.0, **extra)
+
+
+def _morning(hour=8, **extra):
+    return _local(hour, temp=20.0, outdoor=15.0, elevation=8.0, azimuth=80.0, **extra)
+
+
+def _go(c, room, context, states, hours=0.0, local=DAY):
+    return run(c, room, context, states, at=T0 + timedelta(hours=hours), local=local)
+
+
+TO_OPEN = [(COVER, "cover.set_cover_position", {"position": 100})]
+TO_CLOSED = [(COVER, "cover.set_cover_position", {"position": 0})]
+
+
+def test_close_at_night_closes_at_sunset_and_opens_in_the_morning():
+    """#235: some shutters closed at night, the others left open."""
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(), opened()) == TO_CLOSED
+    assert c.targets[COVER] == "night_close"
+    assert _go(c, room, _dusk(5), closed(), 8) == []
+    assert _go(c, room, _morning(6), closed(), 9, local=time(6)) == [], "not before the end of the quiet night"
+    assert _go(c, room, _morning(), closed(), 11) == TO_OPEN
+    c, room = _setup()
+    assert _go(c, room, _dusk(), opened()) == []
+
+
+def test_close_at_night_in_the_quiet_night_but_not_on_an_open_window_nor_after_midnight():
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(22), opened(), local=QUIET) == TO_CLOSED, "the summer sun sets late"
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(opened=["binary_sensor.w"]), opened()) == []
+    assert _go(c, room, _dusk(22), opened(), 1) == TO_CLOSED
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(6), opened()) == [], "opened by hand before sunrise: left open"
+    c, room = _setup(close_at_night=True, not_before="09:00", not_after="21:00")
+    assert _go(c, room, _dusk(21), opened()) == []
+    assert _go(c, room, _dusk(20), opened(), 1) == TO_CLOSED
+    assert _go(c, room, _morning(8), closed(), 13) == []
+    assert _go(c, room, _morning(9), closed(), 14) == TO_OPEN
+
+
+def test_a_shutter_closed_by_hand_is_not_raised_to_its_lowest_position_at_night():
+    for direction in ("both", "close", "open"):
+        c, room = _setup(close_at_night=True, min_position=20, direction=direction)
+        assert _go(c, room, _dusk(), closed()) == [], direction
+        assert c.targets[COVER] == "night_close"
+    c, room = _setup(close_at_night=True, min_position=20)
+    assert _go(c, room, _dusk(), opened()) == [(COVER, "cover.set_cover_position", {"position": 20})]
+
+
+def test_a_shutter_closed_at_night_then_shading_opens_once_the_sun_has_left():
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(), opened()) == TO_CLOSED
+    sun = _local(9)
+    assert _go(c, room, sun, closed(), 12) == []
+    assert _go(c, room, sun, closed(), 12.5) == [], "already closed"
+    assert c.targets[COVER] == "shade"
+    gone = _local(19, temp=22.0, outdoor=20.0, elevation=20.0, azimuth=280.0)
+    assert _go(c, room, gone, closed(), 22) == []
+    assert _go(c, room, gone, closed(), 22.5) == TO_OPEN
+
+
+def test_close_only_leaves_the_opening_to_you():
+    c, room = _setup(close_at_night=True, direction="close")
+    assert _go(c, room, _dusk(), opened()) == TO_CLOSED
+    assert _go(c, room, _morning(), closed(), 11) == []
+    assert COVER not in c.targets
+    c, room = _setup(direction="close")
+    assert _shade_after_delay(c, room, ctx(), opened()) == TO_CLOSED
+    # A window opened behind it, then the sun gone: neither raises it.
+    assert _go(c, room, ctx(opened=["binary_sensor.w"]), closed(), 1) == []
+    gone = ctx(temp=20.0, outdoor=15.0, elevation=20.0, azimuth=280.0)
+    assert _go(c, room, gone, closed(), 2) == []
+    assert _go(c, room, gone, closed(), 3) == []
+    assert COVER not in c.targets and COVER not in c.before_boost
+    # Nor turning the covers family off.
+    c, room = _setup(direction="close")
+    _shade_after_delay(c, room, ctx(), opened())
+    assert c.rest(LATER, room, "covers", closed()) == []
+
+
+def test_open_only_opens_in_the_morning_what_was_closed_by_hand():
+    c, room = _setup(close_at_night=True, direction="open")
+    assert _go(c, room, _dusk(), opened()) == []
+    assert COVER not in c.targets
+    assert _go(c, room, _dusk(23), closed(), 2, local=QUIET) == []
+    assert _go(c, room, _morning(), closed(), 11) == TO_OPEN
+    c, room = _setup(direction="open", winter="on")
+    assert _shade_after_delay(c, room, ctx(), opened()) == [], "never closed for the sun"
+    assert _go(c, room, _dusk(), opened(), 9) == [], "nor for the winter night"
+
+
+def test_the_direction_still_lets_the_weather_lock_move_it():
+    c, room = _setup(direction="open", lock=["binary_sensor.hail"], lock_position=0)
+    assert run(c, room, ctx(values={"binary_sensor.hail": "on"}), opened()) == TO_CLOSED
+
+
+def test_a_shutter_opened_by_hand_before_sunrise_stays_open_after_the_override():
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(), opened()) == TO_CLOSED
+    c.manual_change(COVER, T0 + timedelta(hours=8))
+    for minutes in range(0, 121, 1):
+        assert _go(c, room, _dusk(5), opened(), 8 + minutes / 60, local=time(5)) == []
+    # Opened in the evening: the manual override, then closed for the night.
+    c, room = _setup(close_at_night=True)
+    _go(c, room, _dusk(), opened())
+    c.manual_change(COVER, T0 + timedelta(hours=1))
+    assert _go(c, room, _dusk(22), opened(), 1.5) == []
+    assert _go(c, room, _dusk(23), opened(), 2.1) == TO_CLOSED
+
+
+def test_close_only_never_opens_a_shutter_that_tells_no_position():
+    c, room = _setup(direction="close")
+    simple = {"supports_position": False}
+    up = opened(None, **simple)
+    down = {COVER: DeviceState(on=False, position=None, cover_state="closed", **simple)}
+    assert _shade_after_delay(c, room, ctx(), up) == [(COVER, "cover.close_cover", {})]
+    assert _go(c, room, ctx(opened=["binary_sensor.w"]), down, 1) == []
+    assert _go(c, room, ctx(opened=["binary_sensor.w"]), down, 2) == []

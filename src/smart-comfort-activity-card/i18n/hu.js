@@ -74,6 +74,8 @@ export default {
   t_glare: "Leengedve a vakítás ellen",
   t_winter_open: "Kinyitva a téli napnak",
   t_winter_close: "Becsukva éjszakára vagy a hideg miatt",
+  t_night_close: "Becsukva éjszakára",
+  t_night_open: "Kinyitva nappalra",
   t_lock: "Zárolva időjárási figyelmeztetés miatt",
   t_restore: "Vissza a helyzetébe",
   t_wind: "Behúzva: szél",

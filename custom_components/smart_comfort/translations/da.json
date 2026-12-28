@@ -356,10 +356,11 @@
               "preheat": "Starter komfort tidligere ud fra rummets indlærte opvarmningstid.",
               "tempo": "EDF Tempo-farvesensor: temperaturer sænket på røde (og hvide) dage, hævet lidt i lavlasttimerne før en rød dag.",
               "backup": "Holdes på øko, mens en pillebrændeovn varmer og på røde Tempo-dage, medmindre rummet falder margenen under komfort.",
-              "fault_after": "En opvarmning, der ikke varmer rummet op så længe, giver en advarsel.",
+              "fault_after": "En opvarmning, der ikke varmer rummet op så længe, giver en advarsel. Hæv den for et langsomt rum (indregulerede radiatorer, gulvvarme).",
               "hysteresis": "Varmeapparat på et smart stik: slukkes ved setpunktet, tændes igen når rummet er så meget under.",
               "power": "Varmeapparat på et smart stik: effektsensoren viser, om det faktisk varmer.",
-              "away_after": "Varmen venter så længe efter den sidste er gået, før den går til ude-temperaturen: et kort ærinde ændrer intet. 0: straks."
+              "away_after": "Varmen venter så længe efter den sidste er gået, før den går til ude-temperaturen: et kort ærinde ændrer intet. 0: straks.",
+              "off_on_open": "Hvor længe et vindue i rummet er åbent, før varmen går til frostsikring. Den fortsætter, så snart vinduet er lukket."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Vejrlås",
               "lock_position": "Låseposition (%)",
               "not_before": "Flyt ikke før",
-              "not_after": "Flyt ikke efter"
+              "not_after": "Flyt ikke efter",
+              "close_at_night": "Luk om natten",
+              "direction": "Tilladte bevægelser"
             },
             "data_description": {
               "position": "0 % er lukket. Tom: lukket, eller rullet ud for en markise.",
@@ -422,7 +425,9 @@
               "min_solar": "Under denne solproduktion er der ikke sol nok til at lukke.",
               "lock": "Vejrvarslingsenheder (tændt eller orange eller rødt niveau): solafskærmningen kører til sin låseposition og bliver der.",
               "lock_position": "Hvor den kører hen under en vejrvarsling. Tom: en markise trukket ind, et rullegardin efterladt hvor det er.",
-              "not_before": "Uden for disse timer bliver afskærmningen, hvor den er, undtagen ved vind og vejrvarsler. Tom: når som helst."
+              "not_before": "Uden for disse timer bliver afskærmningen, hvor den er, undtagen ved vind og vejrvarsler. Tom: når som helst.",
+              "close_at_night": "Lukket ved solnedgang, åbnet om morgenen, hele året, også når den stille nat er begyndt. Aldrig ved et åbent vindue.",
+              "direction": "Kun lukke: du åbner selv igen. Kun åbne: Smart Comfort åbner om morgenen det, du lukkede om aftenen, med Luk om natten."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Sænket mod blænding",
     "reason_winter_open": "Åbnet for vintersolen",
     "reason_winter_close": "Lukket for natten eller kulden",
+    "reason_night_close": "Lukket for natten",
+    "reason_night_open": "Åben for dagen",
     "reason_lock": "Låst af en vejrvarsling",
     "reason_wind": "Trukket ind på grund af vind",
     "reason_central_on": "Tændt: et rum kalder på varme",

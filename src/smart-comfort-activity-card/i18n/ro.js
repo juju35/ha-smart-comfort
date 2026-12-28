@@ -74,6 +74,8 @@ export default {
   t_glare: "Coborâtă contra orbirii",
   t_winter_open: "Deschisă pentru soarele de iarnă",
   t_winter_close: "Închisă pentru noapte sau frig",
+  t_night_close: "Închisă pentru noapte",
+  t_night_open: "Deschisă pentru zi",
   t_lock: "Blocată de o avertizare meteo",
   t_restore: "Înapoi la poziția sa",
   t_wind: "Retras: vânt",

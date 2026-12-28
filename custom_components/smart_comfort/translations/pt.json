@@ -356,10 +356,11 @@
               "preheat": "Começa o conforto mais cedo, segundo o tempo de aquecimento aprendido da divisão.",
               "tempo": "Sensor de cor EDF Tempo: temperaturas baixadas nos dias vermelhos (e brancos), um pouco subidas nas horas de vazio antes de um dia vermelho.",
               "backup": "Mantido em eco enquanto uma salamandra a pellets aquece e nos dias vermelhos Tempo, salvo se a divisão descer abaixo do conforto pela margem.",
-              "fault_after": "Um aquecimento que não aquece a divisão durante este tempo gera um alerta.",
+              "fault_after": "Um aquecimento que não aquece a divisão durante este tempo gera um alerta. Aumente-o para uma divisão lenta (radiadores equilibrados, piso radiante).",
               "hysteresis": "Aquecedor numa tomada inteligente: desliga no ponto de ajuste, volta a ligar quando a divisão desce esta diferença abaixo.",
               "power": "Aquecedor numa tomada inteligente: o sensor de potência indica se aquece mesmo.",
-              "away_after": "O aquecimento espera este tempo após a última saída antes de passar à temperatura de ausência: uma saída rápida não muda nada. 0: de imediato."
+              "away_after": "O aquecimento espera este tempo após a última saída antes de passar à temperatura de ausência: uma saída rápida não muda nada. 0: de imediato.",
+              "off_on_open": "Quanto tempo uma janela da divisão fica aberta antes de o aquecimento passar a anticongelamento. Retoma assim que a janela é fechada."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Bloqueio meteorológico",
               "lock_position": "Posição de bloqueio (%)",
               "not_before": "Não mover antes das",
-              "not_after": "Não mover depois das"
+              "not_after": "Não mover depois das",
+              "close_at_night": "Fechar à noite",
+              "direction": "Movimentos permitidos"
             },
             "data_description": {
               "position": "0 % é fechado. Vazio: fechado, ou aberto para um toldo.",
@@ -422,7 +425,9 @@
               "min_solar": "Abaixo desta produção solar não há sol suficiente para fechar.",
               "lock": "Entidades de aviso meteorológico (ligadas, ou nível laranja ou vermelho): o estore vai para a posição de bloqueio e fica lá.",
               "lock_position": "Para onde vai durante um aviso meteorológico. Vazio: um toldo recolhido, um estore deixado onde está.",
-              "not_before": "Fora destas horas o estore fica onde está, exceto por vento e avisos meteorológicos. Vazio: a qualquer hora."
+              "not_before": "Fora destas horas o estore fica onde está, exceto por vento e avisos meteorológicos. Vazio: a qualquer hora.",
+              "close_at_night": "Fechado ao pôr do sol, aberto de manhã, todo o ano, mesmo com a noite silenciosa já iniciada. Nunca com uma janela aberta.",
+              "direction": "Só fechar: volta a abri-lo você mesmo. Só abrir: o Smart Comfort abre de manhã o que fechou à noite, com Fechar à noite."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Baixado contra o encandeamento",
     "reason_winter_open": "Aberto para o sol de inverno",
     "reason_winter_close": "Fechado para a noite ou o frio",
+    "reason_night_close": "Fechado para a noite",
+    "reason_night_open": "Aberto para o dia",
     "reason_lock": "Bloqueado por um aviso meteorológico",
     "reason_wind": "Recolhido por causa do vento",
     "reason_central_on": "Ligado: uma divisão pede calor",

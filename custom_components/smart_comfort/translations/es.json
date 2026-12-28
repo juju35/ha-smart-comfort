@@ -356,10 +356,11 @@
               "preheat": "Empieza el confort antes, según el tiempo de calentamiento aprendido de la habitación.",
               "tempo": "Sensor de color EDF Tempo: consignas bajadas los días rojos (y blancos), algo subidas en horas valle antes de un día rojo.",
               "backup": "Se mantiene en eco mientras una estufa de pellets calienta y los días rojos Tempo, salvo si la habitación baja del confort en el margen.",
-              "fault_after": "Una calefacción que no calienta la habitación durante este tiempo genera una alerta.",
+              "fault_after": "Una calefacción que no calienta la habitación durante este tiempo genera una alerta. Auméntelo para una habitación lenta (radiadores equilibrados, suelo radiante).",
               "hysteresis": "Calefactor en un enchufe inteligente: se apaga en la consigna y vuelve a encenderse cuando la estancia baja esta diferencia por debajo.",
               "power": "Calefactor en un enchufe inteligente: su sensor de potencia indica si calienta de verdad.",
-              "away_after": "La calefacción espera este tiempo tras la última salida antes de pasar a la consigna de ausencia: un recado corto no cambia nada. 0: enseguida."
+              "away_after": "La calefacción espera este tiempo tras la última salida antes de pasar a la consigna de ausencia: un recado corto no cambia nada. 0: enseguida.",
+              "off_on_open": "Cuánto tiempo sigue abierta una ventana de la habitación antes de que la calefacción pase a antiheladas. Se reanuda en cuanto se cierra la ventana."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Bloqueo meteorológico",
               "lock_position": "Posición de bloqueo (%)",
               "not_before": "No mover antes de",
-              "not_after": "No mover después de"
+              "not_after": "No mover después de",
+              "close_at_night": "Cerrar por la noche",
+              "direction": "Movimientos permitidos"
             },
             "data_description": {
               "position": "0 % es cerrada. Vacío: cerrada, o desplegado para un toldo.",
@@ -422,7 +425,9 @@
               "min_solar": "Por debajo de esta producción solar no hay sol suficiente para cerrar.",
               "lock": "Entidades de aviso meteorológico (encendidas, o nivel naranja o rojo): la persiana va a su posición de bloqueo y se queda allí.",
               "lock_position": "Adónde va durante un aviso meteorológico. Vacío: un toldo recogido, una persiana donde está.",
-              "not_before": "Fuera de estas horas la persiana se queda donde está, salvo por el viento y los avisos meteorológicos. Vacío: a cualquier hora."
+              "not_before": "Fuera de estas horas la persiana se queda donde está, salvo por el viento y los avisos meteorológicos. Vacío: a cualquier hora.",
+              "close_at_night": "Cerrada al ponerse el sol, abierta por la mañana, todo el año, incluso con la noche tranquila ya empezada. Nunca con una ventana abierta.",
+              "direction": "Solo cerrar: usted la vuelve a abrir. Solo abrir: Smart Comfort abre por la mañana lo que usted cerró por la noche, con Cerrar por la noche."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Bajada por el deslumbramiento",
     "reason_winter_open": "Abierta para el sol de invierno",
     "reason_winter_close": "Cerrada por la noche o el frío",
+    "reason_night_close": "Cerrada por la noche",
+    "reason_night_open": "Abierta para el día",
     "reason_lock": "Bloqueada por un aviso meteorológico",
     "reason_wind": "Recogido por el viento",
     "reason_central_on": "Encendido: una estancia pide calor",

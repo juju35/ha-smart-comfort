@@ -74,6 +74,8 @@ export default {
   t_glare: "Bajada por el deslumbramiento",
   t_winter_open: "Abierta para el sol de invierno",
   t_winter_close: "Cerrada por la noche o el frío",
+  t_night_close: "Cerrada por la noche",
+  t_night_open: "Abierta para el día",
   t_lock: "Bloqueada por un aviso meteorológico",
   t_restore: "De vuelta a su posición",
   t_wind: "Recogido: viento",

@@ -6,6 +6,7 @@
 [![Validate](https://github.com/juju35/ha-smart-comfort/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-smart-comfort/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-smart-comfort/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-smart-comfort/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-smart-comfort)](https://github.com/juju35/ha-smart-comfort/releases/latest)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/vehicle-images/badge)](https://www.jsdelivr.com/package/gh/juju35/vehicle-images)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-smart-comfort/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
@@ -338,7 +339,7 @@ The **Climate** tab works out, for each room:
 - **insulation** — learnt from how fast the room cools with its heating off, its openings closed, the sun down and at least 5 °C of difference with outdoors: good up to 2 % of that difference lost an hour, average up to 4 %, poor above. A room without `openings` counts as closed
 - **sun** — the degrees it brought today, measured with the heating off while it is on the room's facade and the `forecast` weather entity, if any, doesn't report clouds or rain
 
-The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors, each drawn as what its name tells (in the panel's languages), else its area's icon, else its type; a living room when nothing does. `rooms[].illustration` picks another picture: `living`, `lounge`, `kitchen`, `dining`, `office`, `games`, `cinema`, `gym`, `bedroom`, `baby`, `kids`, `teen`, `guest`, `bathroom`, `toilet`, `laundry`, `hall`, `corridor`, `garage`, `workshop`, `cellar`, `attic`, `facade`, `garden`, `pool`, `terrace`, `balcony` or `veranda` (Settings → Rooms and illustrations). On a floor, the rooms are drawn from the left in the order of `rooms`. `rooms[].basement` puts a room in the basement (`true`), inside (`false`) or outside, under the house (`outside`); without it, a room of a floor under the ground is in the basement, and a cellar on no floor; one drawn as a garden, a pool, a terrace or a house front is outside. A place such a room can't have is ignored: a living room stays in the house, a garden outside, a garage goes anywhere. `rooms[].hidden: true` leaves a room out of the house: it is still in the list, watched and heated. A reversible air conditioner in heat mode counts as a heater. An attic is drawn under the roof in the juju35 house, the country house and the chalet, and as a room over every floor in the others, whatever its floor.
+The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors, each drawn as what its name tells (in the panel's languages), else its area's icon, else its type; a living room when nothing does. `rooms[].illustration` picks another picture: `living`, `lounge`, `kitchen`, `dining`, `office`, `games`, `cinema`, `gym`, `bedroom`, `baby`, `kids`, `teen`, `guest`, `bathroom`, `toilet`, `laundry`, `hall`, `corridor`, `garage`, `workshop`, `cellar`, `attic`, `facade`, `garden`, `pool`, `terrace`, `balcony` or `veranda` (Settings → Rooms and illustrations). On a floor, the rooms are drawn from the left in the order of `rooms`. In a garage, `rooms[].model` and `rooms[].paint` draw your own car: an id of the [catalogue](https://juju35.github.io/vehicle-images/) (456 cars, loaded from [jsDelivr](https://www.jsdelivr.com) only when one is chosen) and a hex colour. `rooms[].basement` puts a room in the basement (`true`), inside (`false`) or outside, under the house (`outside`); without it, a room of a floor under the ground is in the basement, and a cellar on no floor; one drawn as a garden, a pool, a terrace or a house front is outside. A place such a room can't have is ignored: a living room stays in the house, a garden outside, a garage goes anywhere. `rooms[].hidden: true` leaves a room out of the house: it is still in the list, watched and heated. A reversible air conditioner in heat mode counts as a heater. An attic is drawn under the roof in the juju35 house, the country house and the chalet, and as a room over every floor in the others, whatever its floor.
 
 ```yaml
 water_heater: water_heater.tank
@@ -349,7 +350,12 @@ rooms:
     facing: south
   - name: Suite
     illustration: guest
+  - name: Garage
+    model: renault-espace   # your own car, from the catalogue
+    paint: "#335688"        # optional: the drawing's own paint by default
 ```
+
+Keep the quotes around `paint`: without them, YAML reads `#335688` as a comment and `003000` as a number, and the configuration is refused.
 
 </details>
 
@@ -588,14 +594,14 @@ A plain heater on a smart plug (a `switch` entity, no thermostat) follows the sa
 | `schedule` | none | `schedule` helper or any on/off entity: on = comfort. Unset: comfort (frost in an annex) |
 | `schedule_off` | `eco` | Mode outside the schedule: `eco` or `frost` (e.g. a guest room) |
 | `preheat` / `preheat_max` | `true` / 120 min | Start comfort early, from the room's learnt warm-up rate |
-| `off_on_open` | 5 min | Frost protection when a window stays open this long |
+| `off_on_open` | 5 min | Frost protection when a window stays open this long; heating resumes as soon as it is closed |
 | `max_outdoor` | 16 °C | Off while it is this warm outside. Empty: never |
 | `tempo` / `tempo_tomorrow` | none | EDF Tempo colour sensors of today and tomorrow |
 | `tempo_red` / `tempo_white` / `tempo_preheat` | 2 / 0 / 1 °C | Setpoints lowered on red / white days, raised in off-peak hours before a red day |
 | `offpeak` / `offpeak_start` / `offpeak_end` | none / 22:00 / 06:00 | Off-peak hours: an on/off entity, else these times |
 | `stove` / `pellets` | `false` / none | A pellet stove and its pellet level sensor |
 | `backup` / `backup_margin` | `false` / 1 °C | A backup heater, at eco while a stove heats, unless the room is this far below comfort |
-| `fault_after` | 90 min | Heating that doesn't warm the room this long: `heating_fault` |
+| `fault_after` | 180 min | Heating that doesn't warm the room this long: `heating_fault` ([#231](https://github.com/juju35/ha-smart-comfort/issues/231)). Raise it for a slow room (balanced radiators, underfloor heating) |
 | `hysteresis` | 0.5 °C | Heater on a smart plug: back on this far below the setpoint |
 | `power` | none | Heater on a smart plug, per device only: its power sensor (W or kW). Below 5 W, the plug is on but the heater doesn't heat (switched off on itself, unplugged): "too cold" is notified all the same |
 
@@ -613,7 +619,7 @@ control:
 <details>
 <summary>Covers (<code>covers.*</code>)</summary>
 
-Solar protection: closed (or set to a position) while the sun is on their facade and it is warm, then back to where they were. Never moved during the quiet night, a nap, or while someone is in the room; awnings retracted in the wind. Set each cover's `facing`.
+Solar protection: closed (or set to a position) while the sun is on their facade and it is warm, then back to where they were. Never moved during the quiet night (but to close with `close_at_night`), a nap, or while someone is in the room; awnings retracted in the wind. Set each cover's `facing`.
 
 | Option | Default | Description |
 |---|---|---|
@@ -629,6 +635,8 @@ Solar protection: closed (or set to a position) while the sun is on their facade
 | `wind` / `max_wind` | none / 40 | An awning is retracted from this wind speed |
 | `presence` | none | An occupancy sensor: no move while it is on |
 | `not_before` / `not_after` | none | Times (`"08:00"`) it may move between ([#235](https://github.com/juju35/ha-smart-comfort/issues/235)): outside them it stays where it is, but for the wind and a weather lock. With `not_after` alone, it stays until sunrise |
+| `close_at_night` | `false` | Closed at sunset, opened in the morning (sunrise, the end of the quiet night and `not_before`, whichever comes last), all year. It closes even once the quiet night has started, but not after `not_after`, nor on an open window: once that is closed, before midnight. Not for awnings |
+| `direction` | `both` | Which way Smart Comfort may move it: `both`, `close` (you open it again) or `open` (it never closes; with `close_at_night`, it opens in the morning what you closed in the evening). Not for the wind or a weather lock, nor for awnings |
 | `min_position` / `max_position` | none | Smart Comfort keeps it within these positions (%): plants on the sill, an airing gap. Not for the wind or a weather lock |
 | `glare` | none | YAML only: glare zones, a list of `azimuth: [from, to]`, `max_elevation` (30°) and `position` (20 %). While the sun is in one (and bright), the cover goes no higher than its position, hot or not |
 | `winter` / `frost_below` | `off` / 0 °C | Winter mode (`off`, `auto`, `on`; not for awnings): opened while the sun is on its facade (free heat), closed after sunset and, out of the sun, at or below `frost_below`; opened again in the morning; never closed on an open window. `auto`: the heating season of the seasonal targets, else a day whose forecast high (or the outdoor temperature) is below 12 °C |

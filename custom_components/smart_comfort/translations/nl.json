@@ -356,10 +356,11 @@
               "preheat": "Start comfort eerder, op basis van de aangeleerde opwarmtijd van de ruimte.",
               "tempo": "EDF Tempo-kleursensor: instelwaarden verlaagd op rode (en witte) dagen, iets verhoogd in de daluren voor een rode dag.",
               "backup": "Blijft op eco zolang een pelletkachel verwarmt en op rode Tempo-dagen, tenzij de ruimte de marge onder comfort zakt.",
-              "fault_after": "Een verwarming die de ruimte zo lang niet opwarmt, geeft een melding.",
+              "fault_after": "Een verwarming die de ruimte zo lang niet opwarmt, geeft een melding. Verhoog dit voor een trage ruimte (ingeregelde radiatoren, vloerverwarming).",
               "hysteresis": "Kachel op een slimme stekker: uit bij het setpoint, weer aan zodra de ruimte zoveel eronder zakt.",
               "power": "Kachel op een slimme stekker: de vermogenssensor geeft aan of hij echt verwarmt.",
-              "away_after": "De verwarming wacht zo lang na het laatste vertrek met de afwezigheidstemperatuur: een korte boodschap verandert niets. 0: meteen."
+              "away_after": "De verwarming wacht zo lang na het laatste vertrek met de afwezigheidstemperatuur: een korte boodschap verandert niets. 0: meteen.",
+              "off_on_open": "Hoelang een raam van de ruimte openstaat voordat de verwarming naar vorstbeveiliging gaat. Ze gaat verder zodra het raam dicht is."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Weervergrendeling",
               "lock_position": "Vergrendelstand (%)",
               "not_before": "Niet bewegen voor",
-              "not_after": "Niet bewegen na"
+              "not_after": "Niet bewegen na",
+              "close_at_night": "'s Nachts sluiten",
+              "direction": "Toegestane bewegingen"
             },
             "data_description": {
               "position": "0 % is dicht. Leeg: dicht, of uitgerold voor een zonnescherm.",
@@ -422,7 +425,9 @@
               "min_solar": "Onder deze zonne-opbrengst is het niet zonnig genoeg om te sluiten.",
               "lock": "Weerwaarschuwingsentiteiten (aan, of code oranje of rood): de zonwering gaat naar haar vergrendelstand en blijft daar.",
               "lock_position": "Waar hij heen gaat bij een weerwaarschuwing. Leeg: een zonnescherm ingetrokken, een rolluik blijft waar het is.",
-              "not_before": "Buiten deze uren blijft de zonwering waar die is, behalve bij wind en weerwaarschuwingen. Leeg: altijd."
+              "not_before": "Buiten deze uren blijft de zonwering waar die is, behalve bij wind en weerwaarschuwingen. Leeg: altijd.",
+              "close_at_night": "Dicht bij zonsondergang, 's ochtends open, het hele jaar, ook als de stille nacht al begonnen is. Nooit bij een open raam.",
+              "direction": "Alleen sluiten: u opent zelf weer. Alleen openen: Smart Comfort opent 's ochtends wat u 's avonds sloot, met 's Nachts sluiten."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Verlaagd tegen verblinding",
     "reason_winter_open": "Open voor de winterzon",
     "reason_winter_close": "Dicht voor de nacht of de kou",
+    "reason_night_close": "Dicht voor de nacht",
+    "reason_night_open": "Open voor de dag",
     "reason_lock": "Vergrendeld door een weerwaarschuwing",
     "reason_wind": "Ingetrokken door de wind",
     "reason_central_on": "Aan: een ruimte vraagt warmte",

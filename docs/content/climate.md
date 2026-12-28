@@ -87,5 +87,7 @@ Drag a room by the handle on its left to put it elsewhere on its floor (Escape p
 
 ![Pick an illustration](shot:panel-settings-room-picker|700)
 
+In a garage, the car can be yours. Under its line, **Change** opens the catalogue: search a model or pick a brand, then a factory paint or any other colour, and **Save**. **Default** gives the green car back. The drawing comes from the internet (jsDelivr), only once a car is chosen; without a connection, the garage keeps the green one. In YAML, keep the quotes around the paint: `paint: "#335688"`.
+
 > [!EXAMPLE]
 > Your *Suite* is drawn as a living room. In **Rooms and illustrations**, pick **change**, choose *Guest room*, **Apply**, then **Save**: the Climate tab shows a bed.

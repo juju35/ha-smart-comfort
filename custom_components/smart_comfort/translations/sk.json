@@ -356,10 +356,11 @@
               "preheat": "Spúšťa komfort skôr podľa naučeného času vykurovania miestnosti.",
               "tempo": "Snímač farby EDF Tempo: teploty znížené v červené (a biele) dni, mierne zvýšené v nízkej tarife pred červeným dňom.",
               "backup": "Zostáva na eko, kým kúri peletová pec a v červené dni Tempo, pokiaľ miestnosť neklesne pod komfort o rezervu.",
-              "fault_after": "Kúrenie, ktoré tak dlho neohreje miestnosť, vyvolá upozornenie.",
+              "fault_after": "Kúrenie, ktoré tak dlho neohreje miestnosť, vyvolá upozornenie. Zvýšte pre pomalú miestnosť (vyvážené radiátory, podlahové kúrenie).",
               "hysteresis": "Ohrievač na smart zásuvke: vypne sa pri nastavenej hodnote, znova zapne, keď miestnosť klesne o toľko pod ňu.",
               "power": "Ohrievač na smart zásuvke: snímač výkonu ukazuje, či naozaj kúri.",
-              "away_after": "Kúrenie po poslednom odchode čaká tak dlho, kým prejde na teplotu neprítomnosti: krátka pochôdzka nič nezmení. 0: hneď."
+              "away_after": "Kúrenie po poslednom odchode čaká tak dlho, kým prejde na teplotu neprítomnosti: krátka pochôdzka nič nezmení. 0: hneď.",
+              "off_on_open": "Ako dlho zostane okno miestnosti otvorené, kým kúrenie prejde na ochranu pred mrazom. Obnoví sa hneď po zatvorení okna."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Poveternostný zámok",
               "lock_position": "Poloha zámku (%)",
               "not_before": "Nehýbať pred",
-              "not_after": "Nehýbať po"
+              "not_after": "Nehýbať po",
+              "close_at_night": "Zatvárať na noc",
+              "direction": "Povolené pohyby"
             },
             "data_description": {
               "position": "0 % je zatiahnutá. Prázdne: zatiahnutá, markíza vysunutá.",
@@ -422,7 +425,9 @@
               "min_solar": "Pod touto solárnou výrobou nie je dosť slnka na zatvorenie.",
               "lock": "Entity výstrah počasia (zapnuté alebo oranžový či červený stupeň): roleta ide do polohy zámku a zostane tam.",
               "lock_position": "Kam ide počas výstrahy počasia. Prázdne: markíza zatiahnutá, roleta ponechaná, kde je.",
-              "not_before": "Mimo týchto hodín tienenie zostáva, kde je, okrem vetra a výstrah počasia. Prázdne: kedykoľvek."
+              "not_before": "Mimo týchto hodín tienenie zostáva, kde je, okrem vetra a výstrah počasia. Prázdne: kedykoľvek.",
+              "close_at_night": "Zatvorená pri západe slnka, otvorená ráno, celý rok, aj keď už začala tichá noc. Nikdy pri otvorenom okne.",
+              "direction": "Len zatvárať: otvoríte ju sami. Len otvárať: Smart Comfort ráno otvorí, čo ste večer zatvorili, s voľbou Zatvárať na noc."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Spustená proti oslneniu",
     "reason_winter_open": "Otvorená pre zimné slnko",
     "reason_winter_close": "Zatvorená na noc alebo pre chlad",
+    "reason_night_close": "Zatvorená na noc",
+    "reason_night_open": "Otvorená na deň",
     "reason_lock": "Zablokovaná výstrahou počasia",
     "reason_wind": "Zatiahnutá kvôli vetru",
     "reason_central_on": "Zapnuté: miestnosť žiada teplo",

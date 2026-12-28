@@ -1,4 +1,5 @@
 // ── Panel ──
+import { ccWatchCars } from "./catalogue.js";
 import { DOMAIN, ROOM_ICONS, SCORE_FACTOR } from "./constants.js";
 import { intlLocale, stringsFor } from "./language.js";
 import { OLD_TABS, TABS } from "./tabs.js";
@@ -51,6 +52,9 @@ export class SmartComfortPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    // A car of the catalogue came, or could not: the same function every time, drawn again once
+    this._carDrawn = () => this._tab === "climate_tab" && this._renderTab();
+    ccWatchCars(this.shadowRoot, this._carDrawn);
     this._tab = "overview";
     this._config = null; // smart_comfort/config result
     this._draft = null; // options being edited
@@ -402,6 +406,12 @@ export class SmartComfortPanel extends HTMLElement {
 
   _render() {
     const root = this.shadowRoot;
+    // The same tab again (saved, discarded, changed elsewhere): the page keeps its height while it is empty, or it would
+    // scroll back to its top. Another tab opens at its top.
+    const again = this._drawnTab === this._tab;
+    this._drawnTab = this._tab;
+    if (!again) this._ilCars = null;
+    if (again && this.offsetHeight) this.style.minHeight = `${this.offsetHeight}px`;
     // The top bar is the living room across the page (as on the ENT ONE panel); the tabs under it. The unsaved
     // changes get a bar of their own under the content, sticky at the bottom so it stays in reach (as on System Hub).
     root.innerHTML = `<style>${STYLE}${SMART_COMFORT_CLIMATE_CSS}${SMART_COMFORT_PHONE_CSS}</style>
@@ -423,10 +433,12 @@ export class SmartComfortPanel extends HTMLElement {
       b.addEventListener("click", () => this._goTab(tab));
       tabs.append(b);
     }
-    this._renderHead();
+    // With the settings there, the tab draws the top bar itself.
+    if (!this._config) this._renderHead();
     this._renderToolbar();
     this._renderTab();
     this._attachFold();
+    if (again && this.style) this.style.minHeight = "";
   }
 
   /** Whether the panel's top bar is hidden for this user: the dashboards' "Hide the top bar" option applies here too. */

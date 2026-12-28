@@ -252,6 +252,18 @@ def test_heating_rate_and_fault():
     assert restored.heat_rates == {"cave": 2.0}
 
 
+def test_a_slow_room_is_no_fault_before_three_hours():
+    """#231: balanced radiators warm the room slowly."""
+    s = settings(heating=["climate.r"])
+    c, room = Controller(s), s.rooms[0]
+    heat = {"climate.r": DeviceState(on=True, hvac_mode="heat", setpoint=20.0)}
+    for minutes in range(0, 180, 10):
+        c.evaluate(T0 + timedelta(minutes=minutes), NOON, room, ctx(temp=17.0), heat)
+    assert c.faults == {}
+    c.evaluate(T0 + timedelta(minutes=180), NOON, room, ctx(temp=17.0), heat)
+    assert c.faults == {"cave": 20.0}
+
+
 def test_rest_puts_heaters_back_to_comfort_and_dehumidifiers_off():
     s = settings(heating=["climate.r"], dehumidifiers=["switch.plug"])
     c, room = Controller(s), s.rooms[0]

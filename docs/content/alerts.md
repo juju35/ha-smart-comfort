@@ -40,7 +40,7 @@ That's the whole idea: **one problem, one notification**, again only if it gets 
 | Condensation risk | The coldest wall is close to the dew point: risk of mould | A bedroom in winter, damp, with cold outer walls |
 | Open the windows (drier outside) | The outdoor air would dry a damp room | A damp laundry room on a dry, sunny day |
 | Tank full | A dehumidifier needs emptying | Its tank sensor turns on |
-| Heating fault | A heater heats but the room doesn't warm up | The radiator heats for 90 minutes, the room stays cold |
+| Heating fault | A heater heats but the room doesn't warm up | The radiator heats for 3 hours, the room stays cold |
 | Low pellets | A pellet stove is running low | Its pellet level below 20 % |
 | Noisy room | The sound level is too high | The living room above 60 dB |
 | Close the windows (noisy / poor air outside) | A window is open while it's noisy or polluted outside | Roadworks in the street, the bedroom window open |

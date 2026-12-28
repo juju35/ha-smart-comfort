@@ -74,6 +74,8 @@ export default {
   t_glare: "Nolaists pret žilbināšanu",
   t_winter_open: "Atvērts ziemas saulei",
   t_winter_close: "Aizvērts naktij vai aukstumam",
+  t_night_close: "Aizvērts naktij",
+  t_night_open: "Atvērts dienai",
   t_lock: "Bloķēts laikapstākļu brīdinājuma dēļ",
   t_restore: "Atpakaļ savā pozīcijā",
   t_wind: "Ievilkta: vējš",

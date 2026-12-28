@@ -63,6 +63,9 @@ CONF_HIDE_HEADER: Final = "hide_header"
 CONF_PHONE_HEADER: Final = "phone_header"
 CONF_HOUSE: Final = "house"
 CONF_ILLUSTRATION: Final = "illustration"
+# The car drawn in a garage: its id in the catalogue (juju35/vehicle-images) and its paint
+CONF_MODEL: Final = "model"
+CONF_PAINT: Final = "paint"
 CONF_BASEMENT: Final = "basement"
 CONF_HIDDEN: Final = "hidden"
 CONF_WATER_HEATER: Final = "water_heater"
@@ -329,6 +332,13 @@ CONF_PREVENTIVE: Final = "preventive"
 # The hours a cover may move in (#235).
 CONF_NOT_BEFORE: Final = "not_before"
 CONF_NOT_AFTER: Final = "not_after"
+# Closed at sunset and opened in the morning, all year; which way Smart Comfort may move it (#235).
+CONF_CLOSE_AT_NIGHT: Final = "close_at_night"
+CONF_DIRECTION: Final = "direction"
+DIRECTION_BOTH: Final = "both"
+DIRECTION_CLOSE: Final = "close"
+DIRECTION_OPEN: Final = "open"
+DIRECTIONS: Final = (DIRECTION_BOTH, DIRECTION_CLOSE, DIRECTION_OPEN)
 CONF_SOLAR: Final = "solar"
 CONF_MIN_SOLAR: Final = "min_solar"
 CONF_LOCK: Final = "lock"
@@ -854,7 +864,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_PELLETS: None,
         CONF_BACKUP: False,
         CONF_BACKUP_MARGIN: 1.0,
-        CONF_FAULT_AFTER: 90,
+        # Slow rooms (balanced radiators, underfloor heating) take hours: 90 minutes was a false alert (#231).
+        CONF_FAULT_AFTER: 180,
         CONF_AWAY_AFTER: 0,
         # Heaters on a smart plug only (their power sensor is a per-device option).
         CONF_HYSTERESIS: 0.5,
@@ -886,6 +897,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_PREVENTIVE: 0,
         CONF_NOT_BEFORE: None,
         CONF_NOT_AFTER: None,
+        CONF_CLOSE_AT_NIGHT: False,
+        CONF_DIRECTION: DIRECTION_BOTH,
         CONF_SOLAR: None,
         CONF_MIN_SOLAR: 1000.0,
         CONF_LOCK: None,

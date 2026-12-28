@@ -312,6 +312,8 @@ export class SmartComfortPanelSettings {
           { name: "not_before", selector: time },
           { name: "not_after", selector: time },
         ]),
+        { name: "close_at_night", selector: bool },
+        { name: "direction", selector: this._directionChoice() },
         grid([
           { name: "min_position", selector: percent },
           { name: "max_position", selector: percent },

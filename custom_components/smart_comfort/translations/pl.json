@@ -356,10 +356,11 @@
               "preheat": "Rozpoczyna komfort wcześniej, według wyuczonego czasu nagrzewania pomieszczenia.",
               "tempo": "Czujnik koloru EDF Tempo: temperatury obniżone w czerwone (i białe) dni, nieco podwyższone w godzinach pozaszczytowych przed czerwonym dniem.",
               "backup": "Utrzymywane na eko, gdy grzeje piec na pellet i w czerwone dni Tempo, chyba że pomieszczenie spadnie poniżej komfortu o margines.",
-              "fault_after": "Ogrzewanie, które tak długo nie nagrzewa pomieszczenia, wywołuje alert.",
+              "fault_after": "Ogrzewanie, które tak długo nie nagrzewa pomieszczenia, wywołuje alert. Zwiększ dla wolno nagrzewającego się pomieszczenia (zrównoważone grzejniki, ogrzewanie podłogowe).",
               "hysteresis": "Grzejnik na inteligentnym gniazdku: wyłączany przy nastawie, włączany ponownie, gdy pomieszczenie spadnie o tyle poniżej.",
               "power": "Grzejnik na inteligentnym gniazdku: czujnik mocy pokazuje, czy naprawdę grzeje.",
-              "away_after": "Ogrzewanie czeka tyle po ostatnim wyjściu, zanim przejdzie na temperaturę nieobecności: krótkie wyjście niczego nie zmienia. 0: od razu."
+              "away_after": "Ogrzewanie czeka tyle po ostatnim wyjściu, zanim przejdzie na temperaturę nieobecności: krótkie wyjście niczego nie zmienia. 0: od razu.",
+              "off_on_open": "Jak długo okno w pomieszczeniu pozostaje otwarte, zanim ogrzewanie przejdzie na ochronę przed mrozem. Wznawia się zaraz po zamknięciu okna."
             }
           },
           "central_heating": {
@@ -402,7 +403,9 @@
               "lock": "Blokada pogodowa",
               "lock_position": "Położenie blokady (%)",
               "not_before": "Nie ruszaj przed",
-              "not_after": "Nie ruszaj po"
+              "not_after": "Nie ruszaj po",
+              "close_at_night": "Zamykaj na noc",
+              "direction": "Dozwolone ruchy"
             },
             "data_description": {
               "position": "0 % to zamknięta. Puste: zamknięta, a markiza rozwinięta.",
@@ -422,7 +425,9 @@
               "min_solar": "Poniżej tej produkcji solarnej nie ma dość słońca, by zamknąć.",
               "lock": "Encje ostrzeżeń pogodowych (włączone lub poziom pomarańczowy albo czerwony): roleta przechodzi do położenia blokady i tam zostaje.",
               "lock_position": "Dokąd jedzie podczas ostrzeżenia pogodowego. Puste: markiza zwinięta, roleta zostaje, gdzie jest.",
-              "not_before": "Poza tymi godzinami osłona zostaje na miejscu, z wyjątkiem wiatru i ostrzeżeń pogodowych. Puste: o każdej porze."
+              "not_before": "Poza tymi godzinami osłona zostaje na miejscu, z wyjątkiem wiatru i ostrzeżeń pogodowych. Puste: o każdej porze.",
+              "close_at_night": "Zamykana o zachodzie słońca, otwierana rano, przez cały rok, także po rozpoczęciu cichej nocy. Nigdy przy otwartym oknie.",
+              "direction": "Tylko zamykanie: otwierasz samodzielnie. Tylko otwieranie: Smart Comfort otwiera rano to, co zamknięto wieczorem, z opcją Zamykaj na noc."
             }
           }
         }
@@ -1021,6 +1026,8 @@
     "reason_glare": "Opuszczona przed oślepianiem",
     "reason_winter_open": "Otwarta dla zimowego słońca",
     "reason_winter_close": "Zamknięta na noc lub mróz",
+    "reason_night_close": "Zamknięta na noc",
+    "reason_night_open": "Otwarta na dzień",
     "reason_lock": "Zablokowana przez ostrzeżenie pogodowe",
     "reason_wind": "Zwinięta z powodu wiatru",
     "reason_central_on": "Włączone: pomieszczenie potrzebuje ciepła",

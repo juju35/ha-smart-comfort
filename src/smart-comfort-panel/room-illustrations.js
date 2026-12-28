@@ -2,6 +2,7 @@
 // What each room is drawn as in the Climate tab, floor by floor, where it is (house, basement, outdoors)
 // and a window to pick another picture. A choice is the room's `illustration`,
 // saved with the other settings. Methods of SmartComfortPanel, copied onto its prototype at registration.
+import { ccCarOf, ccWritten } from "./catalogue.js";
 import { roomGuess } from "./room-kinds.js";
 import { clDeal, clDragRow } from "./room-drag.js";
 import { CL_PLACES, clChoices } from "./room-places.js";
@@ -66,6 +67,8 @@ export class SmartComfortPanelIllustrations {
   /** The card's rooms, drawn again by themselves after a choice: the forms around keep what is being typed. */
   _ilFill(card) {
     const rooms = this._draft.rooms || [];
+    // Out of the page for an instant, the lists of the car pickers would go back to their start
+    const lists = [...(card.querySelectorAll?.(".il-car") || [])].flatMap((el) => [...(el.shadowRoot?.querySelectorAll(".grid, .brands, .row") || [])]).map((el) => [el, el.scrollLeft, el.scrollTop]);
     while (card.children.length > 1) card.children[card.children.length - 1].remove();
     card.append(this._el("p", "shelp", this._t(rooms.length ? "il_help" : "no_rooms")));
     // As they are drawn: by floor, from top to bottom, from left to right, then outside, and those left out
@@ -85,6 +88,7 @@ export class SmartComfortPanelIllustrations {
       acts.append(this._button(this._t("il_reset_all"), () => this._ilReset(card, rooms)));
       card.append(acts);
     }
+    for (const [el, scrollLeft, scrollTop] of lists) Object.assign(el, { scrollLeft, scrollTop });
   }
 
   /** The rooms being edited, where they are drawn; `auto`: where they go by themselves. */
@@ -143,7 +147,32 @@ export class SmartComfortPanelIllustrations {
     tools.append(...(place ? this._ilTools(card, room, before, after, place, autos) : [this._ilShow(card, room)]));
     if (place) row.append(this._ilGrip(card));
     row.append(this._ilPicture(kind), text, tools);
+    if (place && kind === "garage") row.append(this._ilCar(room));
     return row;
+  }
+
+  /** The car in a garage: the one of the drawing, or one of the catalogue. The same picker each time the rooms are drawn
+   *  again (another one moved, the settings saved): its catalogue stays open, with its search. */
+  _ilCar(room) {
+    this._ilCars ??= new Map();
+    let picker = this._ilCars.get(room.name);
+    if (!picker) {
+      picker = document.createElement("smart-comfort-car-picker");
+      picker.className = "il-car";
+      picker.addEventListener("car-changed", (ev) => {
+        ev.stopPropagation();
+        const { room: own } = picker;
+        delete own.model;
+        delete own.paint;
+        Object.assign(own, ccWritten(ev.detail.value));
+        this._changed();
+      });
+      this._ilCars.set(room.name, picker);
+    }
+    // The options are copied when saved or discarded: always the room being edited
+    picker.room = room;
+    picker.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass.language, value: ccCarOf(room) });
+    return picker;
   }
 
   /** The handle a row is dragged by. */

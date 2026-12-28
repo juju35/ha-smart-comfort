@@ -74,6 +74,8 @@ export default {
   t_glare: "Lowered for the glare",
   t_winter_open: "Opened for the winter sun",
   t_winter_close: "Closed for the night or the cold",
+  t_night_close: "Closed for the night",
+  t_night_open: "Opened for the day",
   t_lock: "Held for a weather warning",
   t_restore: "Back to its position",
   t_wind: "Retracted: wind",

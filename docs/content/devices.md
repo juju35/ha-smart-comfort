@@ -176,6 +176,20 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 > [!NOTE]
 > A guest room heated only when you have guests: give its heater an `input_boolean` as schedule (on when guests are here), and *frost* outside the schedule.
 
+### When a window is open
+
+**Frost protection when open for (min)** (**Settings → Device control → Heating → Windows and safety**, 5 minutes by default) is how long a window of the room stays open before its heating drops to frost protection. The heating resumes as soon as the window is closed. One radiator needs another delay? Set it in **Rooms → the room → the radiator → Advanced**.
+
+> [!EXAMPLE]
+> You air the bedroom for 3 minutes: the radiator carries on. You forget the window: after 5 minutes it goes to 7 °C, and back to 20 °C when you close it.
+
+### A room that warms up slowly
+
+A *Heating fault* alert means that a heater was on, the windows closed and the room at least 1 °C below its setpoint, without warming by 0.3 °C for **Fault after (min)** (same block, 180 minutes by default). Balanced radiators and underfloor heating can need longer: raise it for every room, or for one heater only under its *Advanced* settings. To do without the alert, turn **Heating fault** off in the **Alerts** tab.
+
+> [!EXAMPLE]
+> The underfloor heating of the living room takes 4 hours to be felt: with *Fault after* at 300 on its heater, no more alert each time it starts, and the other rooms keep 180.
+
 ### Not for a short errand
 
 **Away after** (**Settings → Device control → Heating → Setpoints**, 0 by default) keeps the heating as usual for that long after the last person has left. Back in the meantime, nothing has changed. The vacation entity and a household mode you pick yourself don't wait.
@@ -232,7 +246,7 @@ The Overview shows it as a pill: amber with the number of rooms calling for heat
 
 - Tell each cover which way it faces (**Facing**: south, west…), so it only closes when the sun is on its side.
 - With a window open behind, it only closes partway.
-- Never moved during the quiet night, a nap, or while someone is in the room (with a presence sensor).
+- Never moved during the quiet night (except to [close for the night](#closed-at-night-open-in-the-morning), if you ask for it), a nap, or while someone is in the room (with a presence sensor).
 - An optional light sensor avoids closing under a cloudy sky.
 - Awnings are retracted when the wind gets strong.
 
@@ -266,6 +280,23 @@ In winter, shutters can heat and insulate the home for free. Set **Winter mode**
 
 > [!EXAMPLE]
 > The bedroom shutter: *Don't move before* 09:00. On a hot day it closes for the sun at 09:00 at the earliest, even if the sun is on it from 08:00.
+
+### Closed at night, open in the morning
+
+Turn on **Close at night** for the shutters you want closed at night (each cover, under *Advanced*); the others stay open. They close at sunset, all year, even in summer when the quiet night has already started, and open in the morning: after sunrise, once the quiet night is over, and not before **Don't move before**. A shutter never closes on an open window: it waits until you close it, or stays open after midnight. With a **Don't move after** earlier than sunset, it doesn't close that evening.
+
+> [!EXAMPLE]
+> The bedroom shutter has *Close at night* and *Don't move before* 09:00; the living room's doesn't. In July the bedroom's closes at 21:50, after sunset, and opens at 09:00. The living room's stays open.
+
+### Only closing, only opening
+
+**Moves allowed** says which way Smart Comfort may move a cover: *Open and close* (the default), *Close only* or *Open only*. The wind and the weather warnings still move it. Awnings don't have this setting.
+
+- **Close only**: it closes for the sun or the night, and you open it again yourself.
+- **Open only**: it never closes. With **Close at night**, it opens in the morning the shutter you closed in the evening.
+
+> [!EXAMPLE]
+> The kids' shutter on *Close only*, with *Close at night*: it closes at sunset, and stays closed in the morning until you open it.
 
 ### Preventive closing
 
