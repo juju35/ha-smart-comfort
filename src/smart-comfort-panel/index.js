@@ -20,6 +20,8 @@ import "./outdoors-tab.js";
 import "./alerts-tab.js";
 import "./schedule-tab.js";
 import "./settings-tab.js";
+import "./catalogue.js";
+import "./car-picker.js";
 import "./room-illustrations.js";
 import "./scenery.js";
 import "./house-furniture.js";

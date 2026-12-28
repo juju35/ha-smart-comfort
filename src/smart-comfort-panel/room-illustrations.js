@@ -2,6 +2,7 @@
 // What each room is drawn as in the Climate tab, floor by floor, where it is (house, basement, outdoors)
 // and a window to pick another picture. A choice is the room's `illustration`,
 // saved with the other settings. Methods of SmartComfortPanel, copied onto its prototype at registration.
+import { ccCarOf, ccWritten } from "./catalogue.js";
 import { roomGuess } from "./room-kinds.js";
 import { clDeal, clDragRow } from "./room-drag.js";
 import { CL_PLACES, clChoices } from "./room-places.js";
@@ -143,7 +144,23 @@ export class SmartComfortPanelIllustrations {
     tools.append(...(place ? this._ilTools(card, room, before, after, place, autos) : [this._ilShow(card, room)]));
     if (place) row.append(this._ilGrip(card));
     row.append(this._ilPicture(kind), text, tools);
+    if (place && kind === "garage") row.append(this._ilCar(room));
     return row;
+  }
+
+  /** The car in a garage: the one of the drawing, or one of the catalogue. */
+  _ilCar(room) {
+    const picker = document.createElement("smart-comfort-car-picker");
+    picker.className = "il-car";
+    picker.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass.language, value: ccCarOf(room) });
+    picker.addEventListener("car-changed", (ev) => {
+      ev.stopPropagation();
+      delete room.model;
+      delete room.paint;
+      Object.assign(room, ccWritten(ev.detail.value));
+      this._changed();
+    });
+    return picker;
   }
 
   /** The handle a row is dragged by. */

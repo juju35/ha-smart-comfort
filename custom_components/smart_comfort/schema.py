@@ -312,6 +312,9 @@ ROOM = vol.Schema(
         vol.Optional(k.CONF_AREA): cv.string,
         # What the Climate tab draws it as, instead of what its name tells.
         vol.Optional(k.CONF_ILLUSTRATION): vol.In(k.ILLUSTRATIONS),
+        # The car drawn in it when it is a garage: an id of the catalogue, and a paint (six hex digits).
+        vol.Optional(k.CONF_MODEL): vol.All(cv.string, vol.Length(max=80), vol.Match(r"[a-z0-9]+(-[a-z0-9]+)*\Z")),
+        vol.Optional(k.CONF_PAINT): vol.All(cv.string, vol.Match(r"#?[0-9a-fA-F]{6}\Z")),
         # Where it is drawn, against what goes by itself: true in the basement, false inside, or outside;
         # left out of the house, still watched.
         vol.Optional(k.CONF_BASEMENT): vol.Any("outside", cv.boolean),

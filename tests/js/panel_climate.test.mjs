@@ -539,3 +539,14 @@ test("a room dragged: past every row it crosses, under the pointer when the page
   }
   context.window = window;
 });
+
+test("a garage: the car chosen is drawn in it, any other room is left as it is", () => {
+  const rooms = [{ name: "Garage", model: "renault-espace" }, { name: "Kitchen", model: "renault-espace" }];
+  const { p } = climate(rooms.map((r) => room(r.name)), { options: { rooms } });
+  const car = (name) => p._clPlaced(p._status.rooms).floors.flatMap((f) => f.rooms).find((r) => r.name === name).car;
+  assert.match(car("Garage"), /<image[^>]*renault-espace\.svg/);
+  assert.equal(car("Kitchen"), undefined);
+  const draw = (own) => hmHouseSvg({ floors: [{ rooms: [{ type: "garage", car: own }] }], u: "t", label: "x" }).svg;
+  assert.match(draw(car("Garage")), /renault-espace\.svg/);
+  assert.match(draw(undefined), /car-cut/);
+});

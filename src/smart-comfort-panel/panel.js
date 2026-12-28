@@ -1,4 +1,5 @@
 // ── Panel ──
+import { ccWatchCars } from "./catalogue.js";
 import { DOMAIN, ROOM_ICONS, SCORE_FACTOR } from "./constants.js";
 import { intlLocale, stringsFor } from "./language.js";
 import { OLD_TABS, TABS } from "./tabs.js";
@@ -51,6 +52,9 @@ export class SmartComfortPanel extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    // A car of the catalogue came, or could not: the same function every time, drawn again once
+    this._carDrawn = () => this._tab === "climate_tab" && this._renderTab();
+    ccWatchCars(this.shadowRoot, this._carDrawn);
     this._tab = "overview";
     this._config = null; // smart_comfort/config result
     this._draft = null; // options being edited

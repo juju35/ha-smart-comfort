@@ -81,6 +81,7 @@ export const SMART_COMFORT_CLIMATE_CSS = `
   .il-pick { all: unset; cursor: pointer; font-size: 13px; line-height: 18px; color: var(--secondary-text-color); text-decoration: underline; text-underline-offset: 3px; }
   .il-tile, .il-auto { font: inherit; cursor: pointer; text-align: start; color: var(--primary-text-color); background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 12px; min-width: 0; }
   :is(.il-tile, .il-auto):hover { border-color: var(--primary-color); }
+  .il-row .il-car { flex: 1 1 100%; min-width: 0; margin: 0; }
   .il-row.out .il-pic { filter: grayscale(1); opacity: .55; } .il-row.out b { color: var(--secondary-text-color); }
   .il-tools { flex: 0 1 auto; margin-inline-start: auto; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; } .il-ud { display: flex; } .il-tools .icon-btn { display: flex; align-items: center; justify-content: center; flex: none; padding: 0; width: 38px; height: 38px; box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 50%; background: var(--card-background-color); --mdc-icon-size: 20px; } .il-tools .icon-btn[disabled] { opacity: .3; cursor: default; }
   .il-place { flex: 1 1 auto; display: flex; box-sizing: border-box; overflow: hidden; border: 1px solid var(--divider-color); border-radius: 19px; }
