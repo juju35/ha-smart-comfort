@@ -575,3 +575,41 @@ test("settings: the car picker of a garage is kept while the rows are drawn agai
   p._ilSwap(card, p._draft.rooms[1], p._draft.rooms[2], true);
   assert.equal(picker(), before);
 });
+
+test("the page keeps its height while the same tab is drawn again, not when another one opens", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  const seen = [];
+  let heads = 0;
+  const root = { innerHTML: "", querySelector: () => new El("div") };
+  Object.defineProperty(p, "shadowRoot", { value: root });
+  Object.assign(p, { style: { minHeight: "" }, offsetHeight: 3000, _tab: "settings", _config: {}, _hass: { language: "en" }, _attachFold() {}, _renderToolbar() {}, _renderHead: () => heads++ });
+  p._renderTab = () => {
+    p._renderHead();
+    seen.push(p.style.minHeight);
+  };
+  p._render();
+  p._render();
+  p._tab = "alerts";
+  p._render();
+  assert.deepEqual(seen, ["", "3000px", ""]);
+  assert.equal(p.style.minHeight, "");
+  assert.equal(heads, 3, "the top bar once each time");
+  p._config = null;
+  p._renderTab = () => {};
+  p._render();
+  assert.equal(heads, 4, "and while the settings load");
+});
+
+test("a garage keeps its car picker when the rooms are drawn again, for the room being edited", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  let changed = 0;
+  Object.assign(p, { _hass: { language: "en" }, _changed: () => changed++ });
+  const before = { name: "Garage" };
+  const after = { name: "Garage", model: "renault-espace", paint: "#335688" };
+  const picker = p._ilCar(before);
+  assert.equal(p._ilCar(after), picker);
+  assert.notEqual(p._ilCar({ name: "Carport" }), picker);
+  picker.listeners["car-changed"]({ stopPropagation() {}, detail: { value: { car: "renault-clio" } } });
+  assert.deepEqual([before, after], [{ name: "Garage" }, { name: "Garage", model: "renault-clio" }]);
+  assert.equal(changed, 1);
+});

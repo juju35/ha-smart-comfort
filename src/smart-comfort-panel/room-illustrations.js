@@ -151,26 +151,27 @@ export class SmartComfortPanelIllustrations {
     return row;
   }
 
-  /** The car in a garage: the one of the drawing, or one of the catalogue. Its picker is kept while the rows are drawn
-   *  again (another room moved or hidden): what is open or typed in it stays. */
+  /** The car in a garage: the one of the drawing, or one of the catalogue. The same picker each time the rooms are drawn
+   *  again (another one moved, the settings saved): its catalogue stays open, with its search. */
   _ilCar(room) {
-    this._ilCars ??= new WeakMap();
-    const picker = this._ilCars.get(room) || this._ilNewCar(room);
+    this._ilCars ??= new Map();
+    let picker = this._ilCars.get(room.name);
+    if (!picker) {
+      picker = document.createElement("smart-comfort-car-picker");
+      picker.className = "il-car";
+      picker.addEventListener("car-changed", (ev) => {
+        ev.stopPropagation();
+        const { room: own } = picker;
+        delete own.model;
+        delete own.paint;
+        Object.assign(own, ccWritten(ev.detail.value));
+        this._changed();
+      });
+      this._ilCars.set(room.name, picker);
+    }
+    // The options are copied when saved or discarded: always the room being edited
+    picker.room = room;
     picker.setup?.({ t: (key, vars) => this._t(key, vars), lang: this._hass.language, value: ccCarOf(room) });
-    return picker;
-  }
-
-  _ilNewCar(room) {
-    const picker = document.createElement("smart-comfort-car-picker");
-    picker.className = "il-car";
-    this._ilCars.set(room, picker);
-    picker.addEventListener("car-changed", (ev) => {
-      ev.stopPropagation();
-      delete room.model;
-      delete room.paint;
-      Object.assign(room, ccWritten(ev.detail.value));
-      this._changed();
-    });
     return picker;
   }
 

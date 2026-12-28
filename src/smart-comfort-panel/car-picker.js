@@ -105,8 +105,12 @@ export class CcCarPicker extends HTMLElement {
     this._render();
   }
 
+  // Put back on the page, a list has lost its scrolling.
   connectedCallback() {
+    const at = this._at || 0;
     this._render();
+    const grid = this.shadowRoot?.querySelector(".grid");
+    if (grid && at) grid.scrollTop = at;
   }
 
   _set(value) {
@@ -137,6 +141,9 @@ export class CcCarPicker extends HTMLElement {
       const root = this.attachShadow({ mode: "open" });
       root.innerHTML = `<style>${CC_PICKER_STYLE}</style><div class="box"><div class="head"></div><div class="body"></div></div>`;
       root.addEventListener("click", (ev) => this._click(ev));
+      root.addEventListener("scroll", (ev) => {
+        if (this.isConnected && ev.target.className === "grid") this._at = ev.target.scrollTop;
+      }, true);
       root.addEventListener("input", (ev) => this._input(ev));
       root.addEventListener("change", (ev) => {
         if (ev.target.type === "color") this._paint(ccPaint(ev.target.value));

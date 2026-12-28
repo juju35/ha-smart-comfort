@@ -2161,7 +2161,10 @@ class Controller:
                 saved = {"position": 100, "state": "open"}  # Still closed for the night: open once the sun has left.
             self.before_boost[entity_id] = saved
         position = _no_higher(position, saved, state.awning)
-        if self._close_only(dev, state) and state.position is not None and dev.clamp(position) > state.position:
+        at = state.position if state.supports_position else None
+        if at is None:
+            at = 0 if state.cover_state == "closed" else 100
+        if self._close_only(dev, state) and dev.clamp(position) > at:
             return None  # A window opened behind it, a zone of glare left: not raised.
         info = {"outdoor": round(ctx.outdoor, 1)} if ctx.outdoor is not None else None
         return self._cover_decision(entity_id, target, position, info=info)
@@ -2233,7 +2236,9 @@ class Controller:
             return None
         closed = _cover_at(0, state)
         evening = ctx.local is None or ctx.local.hour >= 12
-        if not closed and (dev.direction == DIRECTION_OPEN or not (evening or driven == TARGET_NIGHT_CLOSE)):
+        # Moved by hand since: no longer its closing to finish, not even once the manual override is over.
+        closing = driven == TARGET_NIGHT_CLOSE and dev.entity_id not in self.overrides
+        if not closed and (dev.direction == DIRECTION_OPEN or not (evening or closing)):
             return None
         if not closed and any(e in ctx.open_entities for e in dev.openings or room.openings):
             return None

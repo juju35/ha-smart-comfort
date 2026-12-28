@@ -8,6 +8,7 @@
 - **Covers**: **Moves allowed**, for each shutter: open and close, close only, or open only (#235).
 
 ### Fixes
+- **Panel**: saving, discarding or a change made elsewhere (the YAML, another window) no longer sends the page back to its top.
 - **Heating fault**: the alert waits for 3 hours without warming instead of 90 minutes, too short for balanced radiators or underfloor heating. A **Fault after** you set yourself is kept (#231).
 - **Heating**: the delay before frost protection when a window is open is easier to find: the **Safety** block is now **Windows and safety**, and the setting is explained. Both delays can also be set for one heater, under its **Advanced** settings (#231, #232).
 

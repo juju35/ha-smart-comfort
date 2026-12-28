@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import time, timedelta
 
-from custom_components.smart_comfort.control import Controller
+from custom_components.smart_comfort.control import Controller, DeviceState
 from tests.test_covers import COVER, T0, closed, ctx, opened, run, settings
 
 LATER = T0 + timedelta(minutes=11)
@@ -267,3 +267,27 @@ def test_open_only_opens_in_the_morning_what_was_closed_by_hand():
 def test_the_direction_still_lets_the_weather_lock_move_it():
     c, room = _setup(direction="open", lock=["binary_sensor.hail"], lock_position=0)
     assert run(c, room, ctx(values={"binary_sensor.hail": "on"}), opened()) == TO_CLOSED
+
+
+def test_a_shutter_opened_by_hand_before_sunrise_stays_open_after_the_override():
+    c, room = _setup(close_at_night=True)
+    assert _go(c, room, _dusk(), opened()) == TO_CLOSED
+    c.manual_change(COVER, T0 + timedelta(hours=8))
+    for minutes in range(0, 121, 1):
+        assert _go(c, room, _dusk(5), opened(), 8 + minutes / 60, local=time(5)) == []
+    # Opened in the evening: the manual override, then closed for the night.
+    c, room = _setup(close_at_night=True)
+    _go(c, room, _dusk(), opened())
+    c.manual_change(COVER, T0 + timedelta(hours=1))
+    assert _go(c, room, _dusk(22), opened(), 1.5) == []
+    assert _go(c, room, _dusk(23), opened(), 2.1) == TO_CLOSED
+
+
+def test_close_only_never_opens_a_shutter_that_tells_no_position():
+    c, room = _setup(direction="close")
+    simple = {"supports_position": False}
+    up = opened(None, **simple)
+    down = {COVER: DeviceState(on=False, position=None, cover_state="closed", **simple)}
+    assert _shade_after_delay(c, room, ctx(), up) == [(COVER, "cover.close_cover", {})]
+    assert _go(c, room, ctx(opened=["binary_sensor.w"]), down, 1) == []
+    assert _go(c, room, ctx(opened=["binary_sensor.w"]), down, 2) == []

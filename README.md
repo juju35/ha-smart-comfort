@@ -355,6 +355,8 @@ rooms:
     paint: "#335688"        # optional: the drawing's own paint by default
 ```
 
+Keep the quotes around `paint`: without them, YAML reads `#335688` as a comment and `003000` as a number, and the configuration is refused.
+
 </details>
 
 <details>
