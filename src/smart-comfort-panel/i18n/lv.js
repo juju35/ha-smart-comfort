@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Temperatūras",
   heat_schedule: "Grafiks un iepriekšēja sildīšana",
   ac_program: "Programma: grafiks, eko un klātbūtne",
+  ac_solar: "Saules pārpalikums un prognoze",
   heat_tempo: "EDF Tempo",
   heat_safety: "Drošība",
   alerts_help: "Noklusējumi visām telpām; katra telpa var pielāgot savus.",

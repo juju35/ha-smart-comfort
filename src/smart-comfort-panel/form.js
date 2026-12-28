@@ -55,6 +55,8 @@ export const PICK = {
   // A heater: a climate entity, or a plain heater on a smart plug (switch).
   heater: [{ domain: "climate" }, { domain: "switch" }],
   power: [sensor("power")],
+  // What is left of the solar production, or an inverter's on/off signal.
+  surplus: [sensor("power"), { domain: "binary_sensor" }, ...ON_OFF],
   // COVER_CLASSES of const.py: no garage door, gate, door, window nor damper.
   cover: [{ domain: "cover", device_class: ["shutter", "blind", "curtain", "shade", "awning"] }],
   illuminance: [sensor("illuminance")],

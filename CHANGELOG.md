@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.16.0 - 2026-12-28
+
+### Features
+- **Air conditioners**: cool on the solar surplus only (**Solar surplus**, a power sensor or an on/off entity). Cooling starts once enough has been left for a while, and stops once nothing has been left for as long (#234).
+- **Air conditioners**: **Forecast high from**, to cool only on the days forecast to be hot enough (#234).
+- **Heating**: **Away after**, to wait after the last departure before the away setpoint (#233).
+- **Covers**: **Don't move before** and **Don't move after**, the hours each cover may move in (#235).
+
+### Fixes
+- **Covers**: a cover shut by **Preventive closing** on a hot day stays closed while the sun is on its facade. It opened again as soon as the sun got there when the morning was still cooler than **Close from (outdoors)** (#235).
+
 ## 4.15.1 - 2026-12-27
 
 ### Fixes

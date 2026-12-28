@@ -221,7 +221,11 @@
               "away": "Neviena nav mājās",
               "presence": "Klātbūtnes sensors",
               "vacant_after": "Telpa tukša (min)",
-              "max_outdoor": "Bez apsildes no (ārā)"
+              "max_outdoor": "Bez apsildes no (ārā)",
+              "surplus": "Saules pārpalikums",
+              "min_surplus": "Dzesēt no (W)",
+              "surplus_for": "Pārpalikums ilgst (min)",
+              "min_forecast": "Prognozētais maksimums no"
             },
             "data_description": {
               "min_outdoor": "Bez dzesēšanas, kamēr ārā ir vēsāks: labāk atveriet logus. Tukšs: vienmēr.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Dzesēšanas iestatījums eko režīmā (ārpus grafika, neviena nav mājās, tukša telpa): ieslēgšanas un izslēgšanas sliekšņi pārvietojas līdzi.",
               "away": "Kamēr neviena nav mājās. Tukšs: kā parasti.",
               "vacant_after": "Eko, tiklīdz klātbūtnes sensors tik ilgi nevienu nav redzējis. 0: nekad.",
-              "max_outdoor": "Bez apsildes, kamēr ārā ir vismaz tik silts. Tukšs: nekad."
+              "max_outdoor": "Bez apsildes, kamēr ārā ir vismaz tik silts. Tukšs: nekad.",
+              "surplus": "Tas, kas paliek pāri no saules ražošanas (jaudas sensors), vai ieslēgts/izslēgts entītija: bez tā nedzesē. Sākas no jaudas zemāk un turpinās, kamēr kaut kas paliek. Tukšs: netiek lietots.",
+              "surplus_for": "Cik ilgi pārpalikumam jāturas pirms dzesēšanas sākuma un jātrūkst pirms apstāšanās.",
+              "min_forecast": "Dzesēšana sākas tikai dienās, kad prognozētais maksimums sasniedz šo vērtību. Tukšs: katru dienu."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Papildu zem komforta par",
               "fault_after": "Kļūme pēc (min)",
               "hysteresis": "Histerēze (viedā kontaktligzda)",
-              "power": "Jaudas sensors (viedā kontaktligzda)"
+              "power": "Jaudas sensors (viedā kontaktligzda)",
+              "away_after": "Prombūtne pēc (min)"
             },
             "data_description": {
               "schedule": "Grafika palīgs vai ieslēgšanas/izslēgšanas entītija: ieslēgts = komforts, izslēgts = eko. Tukšs: komforts (pretsasalšana palīgtelpā).",
@@ -350,7 +358,8 @@
               "backup": "Paliek eko režīmā, kamēr kurina granulu krāsns un sarkanajās Tempo dienās, ja vien telpa nenoslīd zem komforta par rezervi.",
               "fault_after": "Apkure, kas tik ilgi nesilda telpu, rada brīdinājumu.",
               "hysteresis": "Sildītājs viedajā kontaktligzdā: izslēdzas pie iestatījuma, atkal ieslēdzas, kad telpa atdziest par tik zem tā.",
-              "power": "Sildītājs viedajā kontaktligzdā: jaudas sensors rāda, vai tas tiešām silda."
+              "power": "Sildītājs viedajā kontaktligzdā: jaudas sensors rāda, vai tas tiešām silda.",
+              "away_after": "Apkure tik ilgi gaida pēc pēdējā aiziešanas, pirms pāriet uz prombūtnes temperatūru: īsa iziešana neko nemaina. 0: uzreiz."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Saules ražošana",
               "min_solar": "Saulains no (W)",
               "lock": "Laikapstākļu bloķēšana",
-              "lock_position": "Bloķēšanas pozīcija (%)"
+              "lock_position": "Bloķēšanas pozīcija (%)",
+              "not_before": "Nekustināt pirms",
+              "not_after": "Nekustināt pēc"
             },
             "data_description": {
               "position": "0 % ir aizvērts. Tukšs: aizvērts, markīze izvērsta.",
@@ -410,7 +421,8 @@
               "solar": "Saules jaudas sensors (W), kas rāda, vai spīd saule, apgaismojuma vietā vai kopā ar to.",
               "min_solar": "Zem šīs saules ražošanas nepietiek saules, lai aizvērtu.",
               "lock": "Laikapstākļu brīdinājumu entītijas (ieslēgtas vai oranžs vai sarkans līmenis): žalūzija dodas uz bloķēšanas pozīciju un paliek tur.",
-              "lock_position": "Kur tā dodas laikapstākļu brīdinājuma laikā. Tukšs: markīze ievilkta, slēģis atstāts, kur ir."
+              "lock_position": "Kur tā dodas laikapstākļu brīdinājuma laikā. Tukšs: markīze ievilkta, slēģis atstāts, kur ir.",
+              "not_before": "Ārpus šīm stundām aizsegs paliek, kur ir, izņemot vēju un laikapstākļu brīdinājumus. Tukšs: jebkurā laikā."
             }
           }
         }

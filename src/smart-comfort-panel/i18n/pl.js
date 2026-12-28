@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Temperatury",
   heat_schedule: "Harmonogram i wyprzedzanie",
   ac_program: "Program: harmonogram, eko i obecność",
+  ac_solar: "Nadwyżka solarna i prognoza",
   heat_tempo: "EDF Tempo",
   heat_safety: "Bezpieczeństwo",
   alerts_help: "Wartości domyślne dla każdego pomieszczenia; każde pomieszczenie może dostosować własne.",

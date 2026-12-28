@@ -486,6 +486,15 @@ Cools above a temperature once the windows have been closed a while, off below a
 | `min_outdoor` | 18 °C | No cooling while it is cooler than this outside. Empty: no limit |
 | `wait_covers` | 15 min | Wait this long for the covers closed for the sun before cooling. 0: don't wait |
 
+**Solar surplus and forecast** ([#234](https://github.com/juju35/ha-smart-comfort/issues/234)): cool on what the solar panels leave over, on the days worth it. Nothing changes without them. In the panel: the **Solar surplus and forecast** block. They hold back cooling only, not heating; a change by hand or a boost is left alone.
+
+| Option | Default | Description |
+|---|---|---|
+| `surplus` | none | What is left of the solar production once the home is served: a power sensor (W or kW, positive while there is some left), or an on/off entity (an inverter's signal). No cooling without it, at night included; unavailable counts as none |
+| `min_surplus` | 1500 W | Cooling starts from this surplus. It then goes on while anything is left (above 0): what the air conditioner draws comes off the surplus |
+| `surplus_for` | 10 min | The surplus lasts this long before cooling starts, and has been gone this long before it stops |
+| `min_forecast` | none | Cooling starts only on days whose forecast high reaches this (°C). Empty, or a forecast unknown: every day |
+
 **Program** ([#190](https://github.com/juju35/ha-smart-comfort/issues/190)): by time slots and by presence, cooling or heating (a reversible unit). Without one, it cools as above all the time. In the panel: the **Program** block of the device (and of **Settings → Device control → Air conditioners** for every one).
 
 | Option | Default | Description |
@@ -574,6 +583,7 @@ A plain heater on a smart plug (a `switch` entity, no thermostat) follows the sa
 | Option | Default | Description |
 |---|---|---|
 | `comfort` / `eco` / `frost` / `away` | 20 / 17 / 7 / 16 °C | Setpoints of the modes |
+| `away_after` | 0 min | The away setpoint this long after the last departure ([#233](https://github.com/juju35/ha-smart-comfort/issues/233)): a short errand changes nothing. Vacation or a household mode set by hand doesn't wait. 0: at once |
 | `comfort_preset` / `eco_preset` / `frost_preset` / `away_preset` | none | Pilot wire radiators: presets instead of setpoints (Discover picks them) |
 | `schedule` | none | `schedule` helper or any on/off entity: on = comfort. Unset: comfort (frost in an annex) |
 | `schedule_off` | `eco` | Mode outside the schedule: `eco` or `frost` (e.g. a guest room) |
@@ -618,10 +628,11 @@ Solar protection: closed (or set to a position) while the sun is on their facade
 | `illuminance` / `min_illuminance` | none / 20000 lx | Close only while it is this bright (real sun, not clouds) |
 | `wind` / `max_wind` | none / 40 | An awning is retracted from this wind speed |
 | `presence` | none | An occupancy sensor: no move while it is on |
+| `not_before` / `not_after` | none | Times (`"08:00"`) it may move between ([#235](https://github.com/juju35/ha-smart-comfort/issues/235)): outside them it stays where it is, but for the wind and a weather lock. With `not_after` alone, it stays until sunrise |
 | `min_position` / `max_position` | none | Smart Comfort keeps it within these positions (%): plants on the sill, an airing gap. Not for the wind or a weather lock |
 | `glare` | none | YAML only: glare zones, a list of `azimuth: [from, to]`, `max_elevation` (30°) and `position` (20 %). While the sun is in one (and bright), the cover goes no higher than its position, hot or not |
 | `winter` / `frost_below` | `off` / 0 °C | Winter mode (`off`, `auto`, `on`; not for awnings): opened while the sun is on its facade (free heat), closed after sunset and, out of the sun, at or below `frost_below`; opened again in the morning; never closed on an open window. `auto`: the heating season of the seasonal targets, else a day whose forecast high (or the outdoor temperature) is below 12 °C |
-| `preventive` | 0 min | On a hot or very hot day (the forecast), closed this long before the sun reaches its facade (by the sun's mean course). 0: off |
+| `preventive` | 0 min | On a hot or very hot day (the forecast), closed this long before the sun reaches its facade (by the sun's mean course), then until the sun leaves it, even below `close_above`. 0: off |
 | `solar` / `min_solar` | none / 1000 W | A solar production sensor: below `min_solar` it isn't sunny enough to close (with or instead of `illuminance`) |
 | `lock` / `lock_position` | none | Weather warning entities: while one is `on` (or at an `orange` / `red` level), the cover goes to `lock_position` and stays there, even after a change by hand. No position: an awning retracted, another cover left where it is |
 

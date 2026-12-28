@@ -2,7 +2,7 @@
 // The devices of a room: its air conditioners, fans, air purifiers, dehumidifiers, heaters, covers and lights. Each device shows
 // its few essential settings, the rest under Advanced, in a tile of its own; an empty field shows the default it falls
 // back to (greyed), an unset switch its default state. Methods of SmartComfortPanel, copied onto its prototype at registration.
-import { EQUIPMENT, bool, entity, humidity, lightingLevels, minutes, num, pick } from "./form.js";
+import { EQUIPMENT, bool, entity, humidity, lightingLevels, minutes, num, pick, time } from "./form.js";
 
 // A percentage typed in a box, so that an empty one can show its default (a slider can't).
 const pct = { number: { mode: "box", step: 1, min: 0, max: 100, unit_of_measurement: "%" } };
@@ -240,6 +240,7 @@ export class SmartComfortPanelRoomDevices {
         pair([{ name: "illuminance", selector: pick("illuminance") }, { name: "min_illuminance", selector: num("lx", { step: 1000, min: 0, max: 200000 }) }]),
         pair([{ name: "wind", selector: pick("wind") }, { name: "max_wind", selector: num(this._unitOf(item?.wind) || "km/h", { step: 1, min: 0, max: 300 }) }]),
         { name: "presence", selector: pick("occupancy") },
+        pair([{ name: "not_before", selector: time }, { name: "not_after", selector: time }]),
         ...(awning ? [] : [pair([{ name: "min_position", selector: pct }, { name: "max_position", selector: pct }])]),
         ...(awning ? [] : [pair([{ name: "winter", selector: this._winterChoice() }, { name: "frost_below", selector: num("°C") }])]),
         { name: "preventive", selector: minutes() },
@@ -316,7 +317,19 @@ export class SmartComfortPanelRoomDevices {
         ...(heats ? [{ name: "max_outdoor", selector: num("°C") }] : []),
       ],
     };
-    return [pair([{ name: "cool_above", selector: num("°C") }, { name: "off_below", selector: num("°C") }]), { name: "setpoint", selector: sp }, program];
+    const solar = {
+      type: "expandable",
+      name: "",
+      flatten: true,
+      title: this._t("ac_solar"),
+      icon: "mdi:solar-power-variant",
+      schema: [
+        { name: "surplus", selector: pick("surplus") },
+        pair([{ name: "min_surplus", selector: num("W", { step: 100, min: 0, max: 100000 }) }, { name: "surplus_for", selector: minutes() }]),
+        { name: "min_forecast", selector: num("°C") },
+      ],
+    };
+    return [pair([{ name: "cool_above", selector: num("°C") }, { name: "off_below", selector: num("°C") }]), { name: "setpoint", selector: sp }, program, solar];
   }
 
   _climateSchema(entityId, value = {}) {

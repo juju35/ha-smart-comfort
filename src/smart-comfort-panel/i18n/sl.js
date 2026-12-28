@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Nastavljene temperature",
   heat_schedule: "Urnik in predogrevanje",
   ac_program: "Program: urnik, eko in prisotnost",
+  ac_solar: "Sončni presežek in napoved",
   heat_tempo: "EDF Tempo",
   heat_safety: "Varnost",
   alerts_help: "Privzete vrednosti za vse prostore; vsak prostor lahko prilagodi svoje.",

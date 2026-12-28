@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Θερμοκρασίες",
   heat_schedule: "Πρόγραμμα και πρόβλεψη",
   ac_program: "Πρόγραμμα: ωράριο, eco και παρουσία",
+  ac_solar: "Ηλιακό πλεόνασμα και πρόγνωση",
   heat_tempo: "EDF Tempo",
   heat_safety: "Ασφάλεια",
   alerts_help: "Προεπιλογές για όλα τα δωμάτια· κάθε δωμάτιο μπορεί να προσαρμόσει τις δικές του.",

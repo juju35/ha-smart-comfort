@@ -256,6 +256,12 @@ CONF_ECO_SETPOINT: Final = "eco_setpoint"
 CONF_HEAT_COMFORT: Final = "heat_comfort"
 CONF_HEAT_ECO: Final = "heat_eco"
 CONF_VACANT_AFTER: Final = "vacant_after"
+# Cooling on the solar surplus (#234): its entity (W, or on / off), from how much, for how long, and the forecast high
+# of the days it starts on.
+CONF_SURPLUS: Final = "surplus"
+CONF_MIN_SURPLUS: Final = "min_surplus"
+CONF_SURPLUS_FOR: Final = "surplus_for"
+CONF_MIN_FORECAST: Final = "min_forecast"
 AC_MODE_COOL: Final = "cool"
 AC_MODE_HEAT: Final = "heat"
 AC_MODE_BOTH: Final = "both"
@@ -287,6 +293,8 @@ CONF_BACKUP: Final = "backup"
 CONF_BACKUP_MARGIN: Final = "backup_margin"
 # Heating that doesn't warm the room for fault_after minutes: a fault alert.
 CONF_FAULT_AFTER: Final = "fault_after"
+# The away setpoint this many minutes after the last departure (#233).
+CONF_AWAY_AFTER: Final = "away_after"
 # A heater on a smart plug: turned off at the setpoint, back on below it minus the hysteresis; its power sensor tells
 # whether it really heats (above SWITCH_HEATER_POWER watts).
 CONF_POWER: Final = "power"
@@ -318,6 +326,9 @@ CONF_MAX_ELEVATION: Final = "max_elevation"
 CONF_WINTER: Final = "winter"
 CONF_FROST_BELOW: Final = "frost_below"
 CONF_PREVENTIVE: Final = "preventive"
+# The hours a cover may move in (#235).
+CONF_NOT_BEFORE: Final = "not_before"
+CONF_NOT_AFTER: Final = "not_after"
 CONF_SOLAR: Final = "solar"
 CONF_MIN_SOLAR: Final = "min_solar"
 CONF_LOCK: Final = "lock"
@@ -744,6 +755,11 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_AWAY: None,
         CONF_PRESENCE: None,
         CONF_VACANT_AFTER: 30,
+        # Cools whatever the solar surplus and the forecast, unless set.
+        CONF_SURPLUS: None,
+        CONF_MIN_SURPLUS: 1500.0,
+        CONF_SURPLUS_FOR: 10,
+        CONF_MIN_FORECAST: None,
         # No heating while it is at least this warm outdoors (heat and both): None, never.
         CONF_MAX_OUTDOOR: 16.0,
     },
@@ -839,6 +855,7 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_BACKUP: False,
         CONF_BACKUP_MARGIN: 1.0,
         CONF_FAULT_AFTER: 90,
+        CONF_AWAY_AFTER: 0,
         # Heaters on a smart plug only (their power sensor is a per-device option).
         CONF_HYSTERESIS: 0.5,
         CONF_DISPLAY: None,
@@ -867,6 +884,8 @@ DEFAULT_CONTROL: Final[dict] = {
         CONF_WINTER: WINTER_OFF,
         CONF_FROST_BELOW: 0.0,
         CONF_PREVENTIVE: 0,
+        CONF_NOT_BEFORE: None,
+        CONF_NOT_AFTER: None,
         CONF_SOLAR: None,
         CONF_MIN_SOLAR: 1000.0,
         CONF_LOCK: None,

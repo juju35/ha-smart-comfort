@@ -221,7 +221,11 @@
               "away": "Niemand zu Hause",
               "presence": "Anwesenheitssensor",
               "vacant_after": "Raum leer seit (min)",
-              "max_outdoor": "Kein Heizen ab (außen)"
+              "max_outdoor": "Kein Heizen ab (außen)",
+              "surplus": "Solarüberschuss",
+              "min_surplus": "Kühlen ab (W)",
+              "surplus_for": "Überschuss seit (min)",
+              "min_forecast": "Vorhergesagtes Maximum ab"
             },
             "data_description": {
               "min_outdoor": "Keine Kühlung, solange es draußen kühler ist: lieber die Fenster öffnen. Leer: immer.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Der Kühl-Sollwert bei Eco (außerhalb des Zeitplans, niemand zu Hause, leerer Raum): die Start- und Stoppschwellen verschieben sich mit.",
               "away": "Solange niemand zu Hause ist. Leer: wie sonst.",
               "vacant_after": "Eco, sobald der Anwesenheitssensor so lange niemanden gesehen hat. 0: nie.",
-              "max_outdoor": "Kein Heizen, solange es draußen mindestens so warm ist. Leer: nie."
+              "max_outdoor": "Kein Heizen, solange es draußen mindestens so warm ist. Leer: nie.",
+              "surplus": "Was von der Solarproduktion übrig bleibt (ein Leistungssensor) oder eine Ein/Aus-Entität: Ohne Überschuss wird nicht gekühlt. Startet ab der Leistung unten und läuft, bis nichts mehr übrig ist. Leer: nicht verwendet.",
+              "surplus_for": "Wie lange der Überschuss anhalten muss, bevor die Kühlung startet, und fehlen muss, bevor sie stoppt.",
+              "min_forecast": "Die Kühlung startet nur an Tagen, deren vorhergesagtes Maximum diesen Wert erreicht. Leer: jeden Tag."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Zusatz unter Komfort um",
               "fault_after": "Störung nach (min)",
               "hysteresis": "Hysterese (Steckdose)",
-              "power": "Leistungssensor (Steckdose)"
+              "power": "Leistungssensor (Steckdose)",
+              "away_after": "Abwesend nach (min)"
             },
             "data_description": {
               "schedule": "Zeitplan-Helfer oder Ein/Aus-Entität: ein = Komfort, aus = Eco. Leer: Komfort (Frostschutz in einem Nebenraum).",
@@ -350,7 +358,8 @@
               "backup": "Bleibt auf Eco, solange ein Pelletofen heizt und an roten Tempo-Tagen, außer der Raum fällt um die Spanne unter Komfort.",
               "fault_after": "Eine Heizung, die den Raum so lange nicht erwärmt, löst eine Warnung aus.",
               "hysteresis": "Heizgerät an einer smarten Steckdose: aus beim Sollwert, wieder an, sobald der Raum um so viel darunter liegt.",
-              "power": "Heizgerät an einer smarten Steckdose: sein Leistungssensor zeigt, ob es wirklich heizt."
+              "power": "Heizgerät an einer smarten Steckdose: sein Leistungssensor zeigt, ob es wirklich heizt.",
+              "away_after": "Die Heizung wartet nach dem letzten Weggehen so lange bis zum Abwesenheits-Sollwert: Eine kurze Besorgung ändert nichts. 0: sofort."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Solarertrag",
               "min_solar": "Sonnig ab (W)",
               "lock": "Wettersperre",
-              "lock_position": "Sperrposition (%)"
+              "lock_position": "Sperrposition (%)",
+              "not_before": "Nicht bewegen vor",
+              "not_after": "Nicht bewegen nach"
             },
             "data_description": {
               "position": "0 % ist geschlossen. Leer: geschlossen, bei einer Markise ausgefahren.",
@@ -410,7 +421,8 @@
               "solar": "Ein Solarleistungssensor (W), der sagt, ob die Sonne scheint, statt oder zusätzlich zur Helligkeit.",
               "min_solar": "Unter diesem Solarertrag ist es nicht sonnig genug, um für die Sonne zu schließen.",
               "lock": "Wetterwarnungs-Entitäten (an, oder Stufe Orange oder Rot): der Behang fährt in seine Sperrposition und bleibt dort.",
-              "lock_position": "Wohin er bei einer Wetterwarnung fährt. Leer: eine Markise eingefahren, ein Rollladen bleibt, wo er ist."
+              "lock_position": "Wohin er bei einer Wetterwarnung fährt. Leer: eine Markise eingefahren, ein Rollladen bleibt, wo er ist.",
+              "not_before": "Außerhalb dieser Zeiten bleibt die Beschattung, wo sie ist, außer bei Wind und Wetterwarnungen. Leer: jederzeit."
             }
           }
         }

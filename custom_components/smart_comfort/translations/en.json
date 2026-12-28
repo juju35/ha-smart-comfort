@@ -221,7 +221,11 @@
               "away": "Nobody home",
               "presence": "Presence sensor",
               "vacant_after": "Room empty for (min)",
-              "max_outdoor": "No heating from (outdoors)"
+              "max_outdoor": "No heating from (outdoors)",
+              "surplus": "Solar surplus",
+              "min_surplus": "Cool from (W)",
+              "surplus_for": "Surplus for (min)",
+              "min_forecast": "Forecast high from"
             },
             "data_description": {
               "min_outdoor": "No cooling while it is cooler than this outdoors: open the windows instead. Empty: always.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "The cooling setpoint at eco (outside the schedule, nobody home, an empty room): the start and stop thresholds move with it.",
               "away": "While nobody is home. Empty: as usual.",
               "vacant_after": "Eco once the presence sensor has seen nobody for this long. 0: never.",
-              "max_outdoor": "No heating while it is at least this warm outdoors. Empty: never."
+              "max_outdoor": "No heating while it is at least this warm outdoors. Empty: never.",
+              "surplus": "What is left of the solar production (a power sensor) or an on/off entity: no cooling without it. It starts from the power below and goes on until nothing is left. Empty: not used.",
+              "surplus_for": "How long the surplus must last before cooling starts, and be gone before it stops.",
+              "min_forecast": "Cooling starts only on days whose forecast high reaches this. Empty: every day."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Backup below comfort by",
               "fault_after": "Fault after (min)",
               "hysteresis": "Hysteresis (smart plug)",
-              "power": "Power sensor (smart plug)"
+              "power": "Power sensor (smart plug)",
+              "away_after": "Away after (min)"
             },
             "data_description": {
               "schedule": "Schedule helper or on/off entity: on = comfort, off = eco. Empty: comfort (frost protection in an annex).",
@@ -350,7 +358,8 @@
               "backup": "Kept at eco while a pellet stove heats and on red Tempo days, unless the room falls below comfort by the margin.",
               "fault_after": "Heating that doesn't warm the room for this long raises an alert.",
               "hysteresis": "Heater on a smart plug: turned off at the setpoint, back on once the room is this much below it.",
-              "power": "Heater on a smart plug: its power sensor tells whether it really heats."
+              "power": "Heater on a smart plug: its power sensor tells whether it really heats.",
+              "away_after": "The heating waits this long after the last departure before the away setpoint: a short errand changes nothing. 0: at once."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Solar production",
               "min_solar": "Sunny from (W)",
               "lock": "Weather lock",
-              "lock_position": "Lock position (%)"
+              "lock_position": "Lock position (%)",
+              "not_before": "Don't move before",
+              "not_after": "Don't move after"
             },
             "data_description": {
               "position": "0 % is closed. Empty: closed, or deployed for an awning.",
@@ -410,7 +421,8 @@
               "solar": "A solar power sensor (W) telling whether it's sunny, instead of or with the illuminance.",
               "min_solar": "Below this solar production it isn't sunny enough to close for the sun.",
               "lock": "Weather warning entities (on, or an orange or red level): the cover goes to its lock position and stays there.",
-              "lock_position": "Where it goes during a weather warning. Empty: an awning retracted, a shutter left where it is."
+              "lock_position": "Where it goes during a weather warning. Empty: an awning retracted, a shutter left where it is.",
+              "not_before": "Outside these hours the cover stays where it is, but for the wind and weather warnings. Empty: any time."
             }
           }
         }

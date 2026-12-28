@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Beállított hőmérsékletek",
   heat_schedule: "Ütemezés és előfűtés",
   ac_program: "Program: ütemezés, eco és jelenlét",
+  ac_solar: "Napenergia-többlet és előrejelzés",
   heat_tempo: "EDF Tempo",
   heat_safety: "Biztonság",
   alerts_help: "Alapértékek minden helyiségre; minden helyiség testre szabhatja a sajátjait.",

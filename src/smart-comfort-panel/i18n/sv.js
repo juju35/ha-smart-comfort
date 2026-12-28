@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Temperaturer",
   heat_schedule: "Schema och förvärmning",
   ac_program: "Program: schema, eco och närvaro",
+  ac_solar: "Solöverskott och prognos",
   heat_tempo: "EDF Tempo",
   heat_safety: "Säkerhet",
   alerts_help: "Standardvärden för alla rum; varje rum kan anpassa sina egna.",

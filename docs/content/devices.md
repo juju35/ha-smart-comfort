@@ -74,6 +74,22 @@ A large room can have several: add them one by one (Rooms → the room → **Dev
 > [!TIP]
 > Different temperatures at different times (24 °C in the evening, 26 °C in the afternoon)? One helper is enough: give each time block its own `temperature`.
 
+### On the solar surplus, on hot days
+
+**Cool with what your solar panels leave over.** Open the **Solar surplus and forecast** block of the air conditioner (or of **Settings → Device control → Air conditioners** for every one).
+
+- **Solar surplus**: a power sensor of what is left once the home is served (positive while there is some), or an on/off entity of your inverter. No cooling without it, so none at night.
+- **Cool from** (1500 W) and **Surplus for** (10 minutes): cooling starts once this much has been left for that long. It then goes on while anything is left, since the air conditioner uses part of the surplus itself, and stops once nothing has been left for 10 minutes.
+- **Forecast high from**: cooling starts only on days forecast to reach it. Empty: every day.
+
+A boost, or cooling you start yourself, doesn't wait for the sun.
+
+> [!EXAMPLE]
+> *Cool from* 1500 W, *Forecast high from* 28 °C. Today's high is 31 °C and the living room reaches 23 °C at 11:00, with 1800 W left since 10:45: it cools. The surplus drops to 600 W: it goes on. At 17:30 the home draws from the grid; at 17:40 the air conditioner stops.
+
+> [!WARNING]
+> Without surplus the room isn't cooled, however warm it gets. Leave the setting empty for a room that must stay cool.
+
 ## Fans
 
 **On when the room is warm, and full speed while a window is open** during the day (09:00–21:00), to bring the fresh air in.
@@ -160,6 +176,13 @@ A bathroom extractor can be boosted **after a shower**: Smart Comfort recognises
 > [!NOTE]
 > A guest room heated only when you have guests: give its heater an `input_boolean` as schedule (on when guests are here), and *frost* outside the schedule.
 
+### Not for a short errand
+
+**Away after** (**Settings → Device control → Heating → Setpoints**, 0 by default) keeps the heating as usual for that long after the last person has left. Back in the meantime, nothing has changed. The vacation entity and a household mode you pick yourself don't wait.
+
+> [!EXAMPLE]
+> *Away after* at 45 minutes: you go to the bakery for 20 minutes, the living room stays at 20 °C. You leave for work at 08:30: it goes to 16 °C at 09:15.
+
 ### Someone is away, not everybody
 
 Give a room its own **Persons** (Rooms → the room, under its name): its heating goes to the away setpoint as soon as none of them is home, while the other rooms carry on. The room's air conditioner follows too, when its program has an **Away** level. A person whose location is unknown counts as home.
@@ -237,12 +260,22 @@ In winter, shutters can heat and insulate the home for free. Set **Winter mode**
 > [!EXAMPLE]
 > January, 3 °C outside. The south shutters open at 10:00 when the sun reaches them, and the living room gains a degree by the afternoon. At 17:15, after sunset, they close for the night; at 08:30 they open again.
 
+### The hours they may move in
+
+**Don't move before** and **Don't move after** (each cover, under *Advanced*, or every cover in **Settings → Device control → Covers**) leave a cover where it is outside these hours. Only the wind and the weather warnings still move it. With an end and no start, it stays put until sunrise.
+
+> [!EXAMPLE]
+> The bedroom shutter: *Don't move before* 09:00. On a hot day it closes for the sun at 09:00 at the earliest, even if the sun is on it from 08:00.
+
 ### Preventive closing
 
-On a hot or very hot day (from the forecast, see the [morning briefing](alerts.md)), **Preventive closing** shuts a cover that many minutes before the sun reaches its facade, so the heat never gets in. It needs **Facing**.
+On a hot or very hot day (from the forecast, see the [morning briefing](alerts.md)), **Preventive closing** shuts a cover that many minutes before the sun reaches its facade, so the heat never gets in. It then stays closed until the sun leaves the facade, even if the morning is still cool outside. It needs **Facing**.
 
 > [!EXAMPLE]
 > Preventive closing 60 min on the west shutters: on a 33 °C day they close at about 13:00, an hour before the sun gets round.
+
+> [!EXAMPLE]
+> 40 °C is forecast and it is 19 °C at 8:00. The shutters facing east and south close ahead of the sun and stay closed, although it is far below the 24 °C of **Close from (outdoors)**.
 
 ### Sunshine from your solar panels
 

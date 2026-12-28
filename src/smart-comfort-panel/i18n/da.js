@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Temperaturer",
   heat_schedule: "Tidsplan og forvarmning",
   ac_program: "Program: tidsplan, eco og tilstedeværelse",
+  ac_solar: "Soloverskud og prognose",
   heat_tempo: "EDF Tempo",
   heat_safety: "Sikkerhed",
   alerts_help: "Standardværdier for alle rum; hvert rum kan tilpasse sine egne.",

@@ -2058,6 +2058,49 @@ async def test_ac_program_reads_the_slot_data_of_its_schedule(hass: HomeAssistan
     assert not calls["turn_off"]
 
 
+async def test_away_since_is_kept_and_a_surplus_in_kw(hass: HomeAssistant) -> None:
+    """The last departure is remembered across restarts, forgotten on the way back (#233); a surplus in kW reads in W,
+    and its changes start no evaluation (#234)."""
+    _states(hass)
+    hass.states.async_set("person.anna", "not_home")
+    hass.states.async_set("input_boolean.vacances", "off")
+    hass.states.async_set("sensor.surplus", "1.6", {"unit_of_measurement": "kW"})
+    hass.states.async_set("schedule.hall", "off", {"next_event": "2026-12-29T06:30:00+00:00"})
+    room = {
+        "name": "Hall",
+        "heating": [{"entity_id": "climate.hall", "schedule": "schedule.hall"}],
+        "climate": {"entity_id": "climate.ac", "surplus": "sensor.surplus"},
+    }
+    options = {**OPTIONS, "rooms": [room], "presence": ["person.anna"], "vacation": "input_boolean.vacances"}
+    entry = await _setup(hass, options)
+    manager = entry.runtime_data
+    await _evaluate(hass, entry)
+    hall = manager.settings.rooms[0]
+    states, next_on = manager.heating_states(hall)
+    assert float(states["sensor.surplus"]) == 1600 and next_on["schedule.hall"].hour == 6
+    since = manager.away_since[hall.id]
+    assert manager._data()["away_since"] == {hall.id: since.isoformat()}
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    manager = entry.runtime_data
+    hass.states.async_set("person.anna", "unavailable")
+    await _evaluate(hass, entry)
+    assert manager.away_since == {hall.id: since}, "location unknown: kept"
+    hass.states.async_set("person.anna", "home")
+    await _evaluate(hass, entry)
+    assert manager.away_since == {}
+    hass.states.async_set("person.anna", "not_home")
+    hass.states.async_set("input_boolean.vacances", "on")
+    await _evaluate(hass, entry)
+    assert manager.away_since == {}, "vacation: at once"
+    if manager._debounce:
+        manager._debounce()
+        manager._debounce = None
+    hass.states.async_set("sensor.surplus", "1.7", {"unit_of_measurement": "kW"})
+    await hass.async_block_till_done()
+    assert manager._debounce is None
+
+
 async def test_guests_entity_and_the_persons_of_a_room(hass: HomeAssistant) -> None:
     """A room of its own persons goes away with them, the others stay as usual (#194); guests at home, or a mode chosen,
     and every room is heated as usual (#195)."""

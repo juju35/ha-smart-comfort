@@ -138,6 +138,13 @@ BRIEFING_LATE = timedelta(hours=2)
 INTERRUPTION = {SEVERITY_INFO: "passive", SEVERITY_WARNING: "time-sensitive", SEVERITY_CRITICAL: "critical"}
 
 
+def _watts(state: State | None) -> float | None:
+    """A power sensor's reading, in W (None: unknown, or not a number)."""
+    if state is None or state.state in BAD_STATES or (value := _number(state.state)) is None:
+        return None
+    return value * (1000 if str(state.attributes.get("unit_of_measurement", "")).lower() == "kw" else 1)
+
+
 def _float(state: State | None) -> float | None:
     if state is None or state.state in BAD_STATES:
         return None
@@ -357,6 +364,8 @@ class SmartComfort:
         self._warned: set[str] = set()
         # Since when each room has an opening open, kept across restarts (an entity's last_changed is not).
         self.open_since: dict[str, datetime] = {}
+        # Since when nobody has been home, by room (its own persons, else the household's).
+        self.away_since: dict[str, datetime] = {}
         # Airing: when each room's openings were opened and its CO₂ then (kept across restarts), the advice of each room
         # with openings, and the unresponsive devices already logged.
         self.aired: dict[str, tuple[datetime, float | None]] = {}
@@ -395,11 +404,12 @@ class SmartComfort:
             str(k): float(v) for k, v in (data.get("daily_highs") or {}).items() if isinstance(v, (int, float))
         }
         self.briefing_sent = data.get("briefing_sent")
-        for room_id, since in (data.get("open_since") or {}).items():
-            try:
-                self.open_since[str(room_id)] = datetime.fromisoformat(since)
-            except (TypeError, ValueError):
-                continue
+        for key, times in (("open_since", self.open_since), ("away_since", self.away_since)):
+            for room_id, since in (data.get(key) or {}).items():
+                try:
+                    times[str(room_id)] = datetime.fromisoformat(since)
+                except (TypeError, ValueError):
+                    continue
         self.manual_log = {
             str(k): [str(t) for t in v] for k, v in (data.get("manual_log") or {}).items() if isinstance(v, list)
         }
@@ -453,6 +463,8 @@ class SmartComfort:
             | set(s.outdoor_humidity)
         )
         sensors.update(s.presence, *(r.persons for r in s.rooms), filter(None, (s.vacation, s.guests, s.water_heater)))
+        # A surplus in watts changes every few seconds: read at each evaluation, it starts none.
+        sensors -= {dev.surplus for r in s.rooms for dev in r.climate if (dev.surplus or "").startswith("sensor.")}
         devices = {e for r in s.rooms for e in r.devices} | {light.entity_id for r in s.rooms for light in r.lights}
         if s.central is not None:
             devices.add(s.central.entity_id)
@@ -523,6 +535,7 @@ class SmartComfort:
             "daily_highs": self.daily_highs,
             "briefing_sent": self.briefing_sent,
             "open_since": {k: v.isoformat() for k, v in self.open_since.items()},
+            "away_since": {k: v.isoformat() for k, v in self.away_since.items()},
             "aired": {k: [since.isoformat(), co2] for k, (since, co2) in self.aired.items()},
             "manual_log": self.manual_log,
             "dismissed": {k: v.isoformat() for k, v in self.dismissed.items()},
@@ -1005,8 +1018,8 @@ class SmartComfort:
         return False
 
     def heating_states(self, room: Room) -> tuple[dict[str, str | None], dict[str, datetime]]:
-        """States of the heaters' schedule, Tempo and off-peak entities, and of the air conditioners' schedules and
-        presence sensors; when each schedule turns on next."""
+        """States of the heaters' schedule, Tempo and off-peak entities, and of the air conditioners' schedules,
+        presence sensors and solar surplus (in W); when each schedule turns on next."""
         states: dict[str, str | None] = {}
         next_on: dict[str, datetime] = {}
         programs = [(heater.entities, heater.schedule) for heater in room.heating]
@@ -1020,6 +1033,9 @@ class SmartComfort:
                 when = raw if isinstance(raw, datetime) else dt_util.parse_datetime(str(raw)) if raw else None
                 if when is not None:
                     next_on[schedule] = dt_util.as_utc(when)
+        for dev in room.climate:
+            if dev.surplus and (watts := _watts(self.hass.states.get(dev.surplus))) is not None:
+                states[dev.surplus] = str(watts)
         return states, next_on
 
     def slot_data(self, room: Room) -> dict[str, dict[str, Any]]:
@@ -1263,9 +1279,7 @@ class SmartComfort:
         action = None
         if on:
             power = self.hass.states.get(heater.power) if heater.power else None
-            watts = _number(power.state) if power is not None and power.state not in BAD_STATES else None
-            if watts is not None and str(power.attributes.get("unit_of_measurement", "")).lower() == "kw":  # type: ignore[union-attr]
-                watts *= 1000
+            watts = _watts(power)
             action = "heating" if watts is None or watts > SWITCH_HEATER_POWER else "idle"
         return DeviceState(
             on=on,
@@ -1410,6 +1424,8 @@ class SmartComfort:
                     ]
                     ctx.airing_since = min(damp, default=None)
                 ctx.away, ctx.stove_heating, ctx.local = self.room_away(room), stove, dt_util.as_local(now)
+                ctx.away_since = self._track_away(room, ctx.away, now)
+                ctx.forecast_high = self.day.high if self.day is not None else None
                 ctx.cool_offset, ctx.heat_offset = cool_offset, heat_offset
                 ctx.winter, ctx.hot_day = winter, hot_day
                 ctx.heating_season = heating_season
@@ -1535,6 +1551,16 @@ class SmartComfort:
             "target": self._to_celsius(_number(state.attributes.get("temperature"))),
             "state": "off" if state.state == "off" else "away" if away else "on",
         }
+
+    def _track_away(self, room: Room, away: bool, now: datetime) -> datetime | None:
+        """Since when the room's heating could go away, across restarts too. None when somebody is home, or for a mode
+        chosen or the vacation entity: these don't wait."""
+        if away and self.household_mode == MODE_AUTO and self.mode() != MODE_VACATION:
+            return self.away_since.setdefault(room.id, now)
+        people = [self.hass.states.get(e) for e in (*self.settings.presence, *room.persons)]
+        if away or any(state is not None and state.state not in BAD_STATES for state in people) or not people:
+            self.away_since.pop(room.id, None)  # Not while everyone's location is unknown (starting).
+        return None
 
     def _track_open(self, readings: dict[str, RoomReading], contexts: dict[str, RoomContext]) -> None:
         """Since when each room has an opening open: kept while it stays open, across restarts too."""

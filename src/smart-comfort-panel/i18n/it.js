@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Temperature",
   heat_schedule: "Programma e anticipo",
   ac_program: "Programma: orario, eco e presenza",
+  ac_solar: "Surplus solare e previsioni",
   heat_tempo: "EDF Tempo",
   heat_safety: "Sicurezza",
   alerts_help: "Valori predefiniti per tutte le stanze; ogni stanza può personalizzare i propri.",

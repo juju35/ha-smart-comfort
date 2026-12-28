@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import time, timedelta
 
 from custom_components.smart_comfort.control import Controller
 from tests.test_covers import COVER, T0, closed, ctx, opened, run, settings
@@ -70,6 +70,49 @@ def test_preventive_closing_before_the_sun_on_a_hot_day():
     assert _shade_after_delay(c2, room2, ctx(temp=22.0, outdoor=24.0, elevation=30.0, azimuth=100.0), opened()) == []
 
 
+def _closed_ahead(**cover):
+    """A cover closed ahead of the sun on a hot day, still cool outdoors: its controller and room."""
+    c, room = _setup(preventive=60, **cover)
+    early = ctx(temp=21.0, outdoor=17.0, elevation=30.0, azimuth=100.0, hot_day=True)
+    assert _shade_after_delay(c, room, early, opened()) == [(COVER, "cover.set_cover_position", {"position": 0})]
+    return c, room
+
+
+def _held(c, room, context):
+    """The commands sent to the closed cover once the delay has passed in this context."""
+    run(c, room, context, closed(), at=LATER + timedelta(minutes=60))
+    return run(c, room, context, closed(), at=LATER + timedelta(minutes=75))
+
+
+def test_preventive_closing_holds_once_the_sun_is_on_the_facade():
+    # 17 °C outdoors in the morning of a hot day: under close_above and open_below, the cover stays closed all the same.
+    c, room = _closed_ahead()
+    assert _held(c, room, ctx(temp=21.0, outdoor=17.0, elevation=40.0, azimuth=130.0, hot_day=True)) == []
+    # The sun gone from the facade: back to where it was.
+    c, room = _closed_ahead()
+    gone = ctx(temp=21.0, outdoor=17.0, elevation=40.0, azimuth=260.0, hot_day=True)
+    assert _held(c, room, gone) == [(COVER, "cover.set_cover_position", {"position": 100})]
+
+
+def test_preventive_closing_holds_while_the_sun_is_still_low():
+    # On the facade but under min_elevation in the morning: no opening in between. In the evening it opens as before.
+    c, room = _closed_ahead(azimuth=[110, 250])
+    assert _held(c, room, ctx(temp=21.0, outdoor=17.0, elevation=5.0, azimuth=115.0, hot_day=True)) == []
+    c, room = _closed_ahead(azimuth=[110, 250])
+    evening = ctx(temp=21.0, outdoor=17.0, elevation=5.0, azimuth=245.0, hot_day=True)
+    assert _held(c, room, evening) == [(COVER, "cover.set_cover_position", {"position": 100})]
+
+
+def test_preventive_closing_still_needs_the_sun_and_the_option():
+    # Cloudy: no shade to give, hot day or not.
+    c, room = _closed_ahead(solar="sensor.pv", min_solar=1500)
+    cloudy = ctx(temp=21.0, outdoor=17.0, elevation=40.0, azimuth=130.0, hot_day=True, values={"sensor.pv": "200"})
+    assert _held(c, room, cloudy) == [(COVER, "cover.set_cover_position", {"position": 100})]
+    # Without preventive closing, a hot day changes nothing: the thresholds decide.
+    c, room = _setup()
+    assert _shade_after_delay(c, room, ctx(temp=21.0, outdoor=17.0, azimuth=130.0, hot_day=True), opened()) == []
+
+
 def test_solar_production_tells_the_sunshine():
     c, room = _setup(solar="sensor.pv", min_solar=1500)
     cloudy = ctx(values={"sensor.pv": "300"})
@@ -92,3 +135,32 @@ def test_weather_lock_moves_and_holds_the_cover():
     c2, room2 = _setup(lock=["sensor.vigilance"])
     assert run(c2, room2, ctx(values={"sensor.vigilance": "orange"}), opened()) == []
     assert run(c2, room2, ctx(values={"sensor.vigilance": "orange"}), opened(), at=LATER) == []
+
+
+def _local(hour, minute=0, **extra):
+    context = ctx(**extra)
+    context.local = T0.replace(hour=hour, minute=minute)
+    return context
+
+
+def test_not_before_and_not_after_keep_the_cover_where_it_is():
+    """#235: outside its hours it doesn't move; the wind and a weather lock still move it."""
+    c, room = _setup(not_before="09:00", not_after="20:00")
+    assert _shade_after_delay(c, room, _local(8, 59), opened()) == []
+    assert _shade_after_delay(c, room, _local(20), opened()) == []
+    assert _shade_after_delay(c, room, _local(9), opened()) == [(COVER, "cover.set_cover_position", {"position": 0})]
+    c, room = _setup(not_before="09:00", lock=["binary_sensor.storm"], lock_position=0)
+    storm = _local(7)
+    storm.values = {"binary_sensor.storm": "on"}
+    assert run(c, room, storm, opened()) == [(COVER, "cover.set_cover_position", {"position": 0})]
+
+
+def test_hours_past_midnight_and_an_end_alone():
+    dev = _setup(not_before="07:00", not_after="00:30")[1].covers[0]
+    asleep = {h: dev.asleep(time(h), False) for h in (0, 1, 6, 7, 23)}
+    assert asleep == {0: False, 1: True, 6: True, 7: False, 23: False}
+    dev = _setup(not_after="21:00")[1].covers[0]
+    assert dev.asleep(time(21), True) and dev.asleep(time(3), True), "until sunrise, not until midnight"
+    assert not dev.asleep(time(8), False) and not dev.asleep(time(18), True)
+    dev = _setup()[1].covers[0]
+    assert not dev.asleep(time(3), True)

@@ -221,7 +221,11 @@
               "away": "Nikogar doma",
               "presence": "Senzor prisotnosti",
               "vacant_after": "Soba prazna (min)",
-              "max_outdoor": "Brez ogrevanja od (zunaj)"
+              "max_outdoor": "Brez ogrevanja od (zunaj)",
+              "surplus": "Sončni presežek",
+              "min_surplus": "Hlajenje od (W)",
+              "surplus_for": "Presežek že (min)",
+              "min_forecast": "Napovedani maksimum od"
             },
             "data_description": {
               "min_outdoor": "Brez hlajenja, dokler je zunaj hladneje: raje odprite okna. Prazno: vedno.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Nastavitev hlajenja v načinu eko (zunaj urnika, nikogar doma, prazna soba): pragova vklopa in izklopa se premakneta z njo.",
               "away": "Ko nikogar ni doma. Prazno: kot običajno.",
               "vacant_after": "Eko, ko senzor prisotnosti toliko časa ne zazna nikogar. 0: nikoli.",
-              "max_outdoor": "Brez ogrevanja, dokler je zunaj vsaj tako toplo. Prazno: nikoli."
+              "max_outdoor": "Brez ogrevanja, dokler je zunaj vsaj tako toplo. Prazno: nikoli.",
+              "surplus": "Kar ostane od sončne proizvodnje (senzor moči) ali entiteta vklop/izklop: brez njega ni hlajenja. Začne se od spodnje moči in traja, dokler kaj ostaja. Prazno: ni uporabljeno.",
+              "surplus_for": "Kako dolgo mora presežek trajati pred začetkom hlajenja in manjkati pred ustavitvijo.",
+              "min_forecast": "Hlajenje se začne le v dneh, ko napovedani maksimum doseže to vrednost. Prazno: vsak dan."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Dodatno pod udobjem za",
               "fault_after": "Okvara po (min)",
               "hysteresis": "Histereza (pametna vtičnica)",
-              "power": "Senzor moči (pametna vtičnica)"
+              "power": "Senzor moči (pametna vtičnica)",
+              "away_after": "Odsotnost po (min)"
             },
             "data_description": {
               "schedule": "Pomočnik urnika ali entiteta vklop/izklop: vklop = udobje, izklop = eko. Prazno: udobje (zaščita pred zmrzaljo v pomožnem prostoru).",
@@ -350,7 +358,8 @@
               "backup": "Ostane na eko, dokler peč na pelete greje in v rdečih dneh Tempo, razen če prostor pade pod udobje za rezervo.",
               "fault_after": "Ogrevanje, ki toliko časa ne ogreje prostora, sproži opozorilo.",
               "hysteresis": "Grelec na pametni vtičnici: izklopi se pri nastavljeni vrednosti, znova vklopi, ko prostor pade toliko pod njo.",
-              "power": "Grelec na pametni vtičnici: senzor moči pokaže, ali res greje."
+              "power": "Grelec na pametni vtičnici: senzor moči pokaže, ali res greje.",
+              "away_after": "Ogrevanje po zadnjem odhodu toliko počaka, preden preide na temperaturo odsotnosti: kratek opravek ne spremeni ničesar. 0: takoj."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Sončna proizvodnja",
               "min_solar": "Sončno od (W)",
               "lock": "Vremenska zapora",
-              "lock_position": "Položaj zapore (%)"
+              "lock_position": "Položaj zapore (%)",
+              "not_before": "Ne premikaj pred",
+              "not_after": "Ne premikaj po"
             },
             "data_description": {
               "position": "0 % je spuščena. Prazno: spuščena, tenda razprta.",
@@ -410,7 +421,8 @@
               "solar": "Senzor sončne moči (W), ki kaže, ali sije sonce, namesto osvetljenosti ali skupaj z njo.",
               "min_solar": "Pod to sončno proizvodnjo ni dovolj sonca za zapiranje.",
               "lock": "Entitete vremenskih opozoril (vklopljene ali oranžna ali rdeča stopnja): senčilo gre v položaj zapore in tam ostane.",
-              "lock_position": "Kam gre med vremenskim opozorilom. Prazno: tenda uvlečena, roleta ostane, kjer je."
+              "lock_position": "Kam gre med vremenskim opozorilom. Prazno: tenda uvlečena, roleta ostane, kjer je.",
+              "not_before": "Zunaj teh ur senčilo ostane, kjer je, razen zaradi vetra in vremenskih opozoril. Prazno: kadar koli."
             }
           }
         }
