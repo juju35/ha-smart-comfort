@@ -11,7 +11,8 @@ export const clDragRow = (ev, row, done) => {
   if (!item || ev.button || ev.isPrimary === false) return false;
   ev.preventDefault();
   const list = item.parentElement;
-  const home = item.nextElementSibling;
+  const rows = [...list.children];
+  const rank = rows.indexOf(item);
   const grab = ev.clientY - item.getBoundingClientRect().top;
   const off = new AbortController();
   let y = ev.clientY;
@@ -23,12 +24,13 @@ export const clDragRow = (ev, row, done) => {
     item.style.transform = `translateY(${shift}px)`;
     return item.getBoundingClientRect();
   };
+  // The row held never moves in the page, or the pointer would lose it: its neighbours do.
   /** Under the pointer, past every row whose middle it crossed: true when it changed places. */
   const settle = () => {
     for (let moved = false; ; moved = true) {
       const box = follow();
       const [prev, next] = [item.previousElementSibling, item.nextElementSibling].map((el) => el && { el, box: el.getBoundingClientRect() });
-      if (prev && box.top < prev.box.top + prev.box.height / 2) list.insertBefore(item, prev.el);
+      if (prev && box.top < prev.box.top + prev.box.height / 2) list.insertBefore(prev.el, item.nextElementSibling);
       else if (next && box.bottom > next.box.top + next.box.height / 2) list.insertBefore(next.el, item);
       else return moved;
     }
@@ -41,7 +43,8 @@ export const clDragRow = (ev, row, done) => {
   };
   // Escape, or a gesture the browser takes over: back where it was
   const cancel = () => {
-    list.insertBefore(item, home);
+    for (const el of rows.slice(0, rank)) list.insertBefore(el, item);
+    for (const el of rows.slice(rank + 1)) list.insertBefore(el, null);
     end();
   };
   const on = (el, type, act, capture = false) => el.addEventListener(type, act, { capture, signal: off.signal });
