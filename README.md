@@ -6,6 +6,7 @@
 [![Validate](https://github.com/juju35/ha-smart-comfort/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-smart-comfort/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-smart-comfort/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-smart-comfort/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-smart-comfort)](https://github.com/juju35/ha-smart-comfort/releases/latest)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/vehicle-images/badge)](https://www.jsdelivr.com/package/gh/juju35/vehicle-images)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-smart-comfort/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
@@ -338,7 +339,7 @@ The **Climate** tab works out, for each room:
 - **insulation** — learnt from how fast the room cools with its heating off, its openings closed, the sun down and at least 5 °C of difference with outdoors: good up to 2 % of that difference lost an hour, average up to 4 %, poor above. A room without `openings` counts as closed
 - **sun** — the degrees it brought today, measured with the heating off while it is on the room's facade and the `forecast` weather entity, if any, doesn't report clouds or rain
 
-The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors, each drawn as what its name tells (in the panel's languages), else its area's icon, else its type; a living room when nothing does. `rooms[].illustration` picks another picture: `living`, `lounge`, `kitchen`, `dining`, `office`, `games`, `cinema`, `gym`, `bedroom`, `baby`, `kids`, `teen`, `guest`, `bathroom`, `toilet`, `laundry`, `hall`, `corridor`, `garage`, `workshop`, `cellar`, `attic`, `facade`, `garden`, `pool`, `terrace`, `balcony` or `veranda` (Settings → Rooms and illustrations). On a floor, the rooms are drawn from the left in the order of `rooms`. `rooms[].basement` puts a room in the basement (`true`), inside (`false`) or outside, under the house (`outside`); without it, a room of a floor under the ground is in the basement, and a cellar on no floor; one drawn as a garden, a pool, a terrace or a house front is outside. A place such a room can't have is ignored: a living room stays in the house, a garden outside, a garage goes anywhere. `rooms[].hidden: true` leaves a room out of the house: it is still in the list, watched and heated. A reversible air conditioner in heat mode counts as a heater. An attic is drawn under the roof in the juju35 house, the country house and the chalet, and as a room over every floor in the others, whatever its floor.
+The facade is `rooms[].facing` (`north`, `northeast`, `east`, `southeast`, `south`, `southwest`, `west`, `northwest`), else those of the room's covers. The rooms are placed on Home Assistant's floors, each drawn as what its name tells (in the panel's languages), else its area's icon, else its type; a living room when nothing does. `rooms[].illustration` picks another picture: `living`, `lounge`, `kitchen`, `dining`, `office`, `games`, `cinema`, `gym`, `bedroom`, `baby`, `kids`, `teen`, `guest`, `bathroom`, `toilet`, `laundry`, `hall`, `corridor`, `garage`, `workshop`, `cellar`, `attic`, `facade`, `garden`, `pool`, `terrace`, `balcony` or `veranda` (Settings → Rooms and illustrations). On a floor, the rooms are drawn from the left in the order of `rooms`. In a garage, `rooms[].model` and `rooms[].paint` draw your own car: an id of the [catalogue](https://juju35.github.io/vehicle-images/) (456 cars, loaded from [jsDelivr](https://www.jsdelivr.com) only when one is chosen) and a hex colour. `rooms[].basement` puts a room in the basement (`true`), inside (`false`) or outside, under the house (`outside`); without it, a room of a floor under the ground is in the basement, and a cellar on no floor; one drawn as a garden, a pool, a terrace or a house front is outside. A place such a room can't have is ignored: a living room stays in the house, a garden outside, a garage goes anywhere. `rooms[].hidden: true` leaves a room out of the house: it is still in the list, watched and heated. A reversible air conditioner in heat mode counts as a heater. An attic is drawn under the roof in the juju35 house, the country house and the chalet, and as a room over every floor in the others, whatever its floor.
 
 ```yaml
 water_heater: water_heater.tank
@@ -349,6 +350,9 @@ rooms:
     facing: south
   - name: Suite
     illustration: guest
+  - name: Garage
+    model: renault-espace   # your own car, from the catalogue
+    paint: "#335688"        # optional: the drawing's own paint by default
 ```
 
 </details>

@@ -3,6 +3,7 @@
 // the measure picked; the room clicked in a sheet with its temperature over 24 hours; every room in a table. On a phone,
 // a list of the rooms stands for the house and the table. Methods of SmartComfortPanel, copied onto its prototype at
 // registration.
+import { ccCarImage, ccCarOf } from "./catalogue.js";
 import { DOMAIN } from "./constants.js";
 import { asList } from "./configuration.js";
 import { intlLocale } from "./language.js";
@@ -176,7 +177,7 @@ export class SmartComfortPanelClimate {
     const conf = this._config.options.rooms || [];
     const at = (r) => conf.findIndex((c) => c.name === r.name);
     const placed = rooms
-      .map((room) => ({ ...room, kind: roomKind(this, room), known: roomKnown(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden }))
+      .map((room) => ({ ...room, kind: roomKind(this, room), known: roomKnown(this, room), area: conf[at(room)]?.area, basement: conf[at(room)]?.basement, hidden: conf[at(room)]?.hidden, car: this._garageCar(roomKind(this, room), conf[at(room)]) }))
       .sort((a, b) => at(a) - at(b));
     const { levels, outside } = this._clLevels(placed);
     const shown = (own) => own.filter((r) => !r.hidden);
@@ -267,7 +268,7 @@ export class SmartComfortPanelClimate {
     }
     const look = this._config.options.house || "juju35";
     const spec = {
-      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ type: r.kind, on: Boolean(r.water || this._clLit(r)), heat: !r.water && !!r.heating_now })) })),
+      floors: floors.map((f) => ({ under: f.under, rooms: f.rooms.map((r) => ({ type: r.kind, on: Boolean(r.water || this._clLit(r)), heat: !r.water && !!r.heating_now, car: r.car })) })),
       style: look,
       // Wide enough for four rooms; an apartment block has neighbours, no garden
       ...(look === "apartment" ? { x0: 70, x1: 970 } : { x0: 112, x1: 928 }),
@@ -294,6 +295,11 @@ export class SmartComfortPanelClimate {
     if (water && tank) box.append(this._clAt(this._clWater(water, "clim-water"), this._clTank(tank)));
   }
 
+  /** The car of a garage, already drawn in its place: undefined, the one of the drawing. `o`: its model and paint. */
+  _garageCar(kind, o) {
+    return kind === "garage" && o?.model ? ccCarImage({ ...ccCarOf(o), redraw: this._carDrawn }, 835, 279, 296) : undefined;
+  }
+
   _clLit(r) {
     return Object.keys(r.lights || {}).some((e) => this._hass.states?.[e]?.state === "on");
   }
@@ -313,7 +319,7 @@ export class SmartComfortPanelClimate {
 
   /** What is outside, on the grass under the house. */
   _clYard(box, rooms) {
-    const spec = { rooms: rooms.map((r) => ({ type: r.kind, on: this._clLit(r), heat: !!r.heating_now })), night: Boolean(this._hass.themes?.darkMode), u: "cy", label: this._t("il_out").replace(/[&<>"]/g, "") };
+    const spec = { rooms: rooms.map((r) => ({ type: r.kind, on: this._clLit(r), heat: !!r.heating_now, car: r.car })), night: Boolean(this._hass.themes?.darkMode), u: "cy", label: this._t("il_out").replace(/[&<>"]/g, "") };
     this._clYardArt = this._clPut(box, this._clYardArt, spec, this._clDrawYard);
     for (const [i, p] of this._clYardArt.places.entries()) box.append(this._clSpot(rooms[i], p));
   }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.17.0 - 2026-12-28
+
+### Features
+- **Climate tab**: the car in a garage can be yours, one of the 456 cars of the catalogue, in a factory paint or any other colour (**Settings** → **Rooms and illustrations**, under the garage). The drawing is loaded from jsDelivr only when a car is chosen; without a choice nothing changes.
+
 ## 4.16.1 - 2026-12-28
 
 ### Fixes
