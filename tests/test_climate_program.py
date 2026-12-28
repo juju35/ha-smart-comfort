@@ -234,3 +234,63 @@ def test_its_heating_is_learnt_like_the_heaters():
     heating = {AC: DeviceState(on=True, hvac_mode="heat", setpoint=21.0)}
     assert c.heater_setpoints(room, heating) == [21.0]
     assert c.heater_setpoints(room, OFF) == []
+
+
+SURPLUS = "sensor.surplus"
+
+
+def _at(c, room, minutes, watts, states=OFF, temp=27.0, **extra):
+    context = ctx(temp, states={SURPLUS: watts}, **extra)
+    return calls(c.evaluate(T0 + timedelta(minutes=minutes), NOON, room, context, states))
+
+
+def test_surplus_starts_cooling_and_what_it_draws_does_not_stop_it():
+    """#234: from min_surplus for surplus_for minutes; then until nothing has been left for as long."""
+    c, room = setup(surplus=SURPLUS)
+    assert _at(c, room, 0, "1400") == []
+    assert _at(c, room, 1, "1600") == []
+    assert _at(c, room, 10, "1600") == []
+    assert _at(c, room, 11, "1600")[0] == (AC, "climate.set_hvac_mode", {"hvac_mode": "cool"})
+    on = cooling_at(22.0)
+    assert _at(c, room, 12, "300", on) == [], "its own consumption"
+    assert _at(c, room, 60, "300", on) == []
+    assert _at(c, room, 61, "-200", on) == []
+    assert _at(c, room, 65, "50", on) == [], "a cloud"
+    assert _at(c, room, 66, "0", on) == []
+    assert _at(c, room, 75, "0", on) == []
+    assert _at(c, room, 76, "0", on) == [(AC, "climate.turn_off", {})]
+
+
+def test_surplus_is_followed_while_the_room_is_cool():
+    c, room = setup(surplus=SURPLUS)
+    _at(c, room, 0, "2000", temp=20.0)
+    _at(c, room, 5, "100", temp=20.0)
+    _at(c, room, 30, "2000", temp=20.0)
+    assert _at(c, room, 31, "2000") == [], "a drop meanwhile: it counts from the last return"
+    assert _at(c, room, 40, "2000")
+
+
+def test_surplus_on_off_entity_unknown_and_zero_threshold():
+    c, room = setup(surplus=SURPLUS, surplus_for=0)
+    assert _at(c, room, 0, None) == [] and _at(c, room, 1, "off") == []
+    assert _at(c, room, 2, "on")
+    assert _at(c, room, 3, None, cooling_at(22.0)) == [(AC, "climate.turn_off", {})]
+    c, room = setup(surplus=SURPLUS, surplus_for=0, min_surplus=0)
+    assert _at(c, room, 0, "0") == [], "nothing left: no start, else it would toggle"
+    assert _at(c, room, 1, "1")
+
+
+def test_surplus_leaves_cooling_by_hand_and_a_boost_alone():
+    c, room = setup(surplus=SURPLUS, surplus_for=0)
+    assert _at(c, room, 0, "0", cooling_at(22.0)) == []
+    dev = room.climate[0]
+    assert calls(c.boost(T0, dev, OFF, 30))[0] == (AC, "climate.set_hvac_mode", {"hvac_mode": "cool"})
+
+
+def test_forecast_high_holds_the_start_only():
+    c, room = setup(min_forecast=28)
+    assert calls(c.evaluate(T0, NOON, room, ctx(27.0, forecast_high=27.0), OFF)) == []
+    assert calls(c.evaluate(T0, NOON, room, ctx(27.0, forecast_high=28.0), OFF))
+    assert calls(c.evaluate(T0, NOON, room, ctx(27.0, forecast_high=26.0), cooling_at(22.0))) == []
+    c, room = setup(min_forecast=28)
+    assert calls(c.evaluate(T0, NOON, room, ctx(27.0), OFF)), "forecast unknown: as without it"

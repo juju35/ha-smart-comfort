@@ -221,7 +221,11 @@
               "away": "Niemand thuis",
               "presence": "Aanwezigheidssensor",
               "vacant_after": "Kamer leeg sinds (min)",
-              "max_outdoor": "Niet verwarmen vanaf (buiten)"
+              "max_outdoor": "Niet verwarmen vanaf (buiten)",
+              "surplus": "Zonneoverschot",
+              "min_surplus": "Koelen vanaf (W)",
+              "surplus_for": "Overschot gedurende (min)",
+              "min_forecast": "Verwacht maximum vanaf"
             },
             "data_description": {
               "min_outdoor": "Niet koelen zolang het buiten koeler is dan dit: open liever de ramen. Leeg: altijd.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Het koelinstelpunt bij eco (buiten het schema, niemand thuis, lege kamer): de start- en stopdrempels schuiven mee.",
               "away": "Zolang niemand thuis is. Leeg: zoals altijd.",
               "vacant_after": "Eco zodra de aanwezigheidssensor zo lang niemand heeft gezien. 0: nooit.",
-              "max_outdoor": "Niet verwarmen zolang het buiten minstens zo warm is. Leeg: nooit."
+              "max_outdoor": "Niet verwarmen zolang het buiten minstens zo warm is. Leeg: nooit.",
+              "surplus": "Wat overblijft van de zonneproductie (een vermogenssensor) of een aan/uit-entiteit: zonder wordt er niet gekoeld. Start vanaf het vermogen hieronder en gaat door tot er niets over is. Leeg: niet gebruikt.",
+              "surplus_for": "Hoe lang het overschot moet duren voordat het koelen start, en weg moet zijn voordat het stopt.",
+              "min_forecast": "Koelen start alleen op dagen waarvan het verwachte maximum deze waarde haalt. Leeg: elke dag."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Bijverwarming onder comfort met",
               "fault_after": "Storing na (min)",
               "hysteresis": "Hysterese (slimme stekker)",
-              "power": "Vermogenssensor (slimme stekker)"
+              "power": "Vermogenssensor (slimme stekker)",
+              "away_after": "Afwezig na (min)"
             },
             "data_description": {
               "schedule": "Schemahelper of aan/uit-entiteit: aan = comfort, uit = eco. Leeg: comfort (vorstbeveiliging in een bijgebouw).",
@@ -350,7 +358,8 @@
               "backup": "Blijft op eco zolang een pelletkachel verwarmt en op rode Tempo-dagen, tenzij de ruimte de marge onder comfort zakt.",
               "fault_after": "Een verwarming die de ruimte zo lang niet opwarmt, geeft een melding.",
               "hysteresis": "Kachel op een slimme stekker: uit bij het setpoint, weer aan zodra de ruimte zoveel eronder zakt.",
-              "power": "Kachel op een slimme stekker: de vermogenssensor geeft aan of hij echt verwarmt."
+              "power": "Kachel op een slimme stekker: de vermogenssensor geeft aan of hij echt verwarmt.",
+              "away_after": "De verwarming wacht zo lang na het laatste vertrek met de afwezigheidstemperatuur: een korte boodschap verandert niets. 0: meteen."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Zonne-opbrengst",
               "min_solar": "Zonnig vanaf (W)",
               "lock": "Weervergrendeling",
-              "lock_position": "Vergrendelstand (%)"
+              "lock_position": "Vergrendelstand (%)",
+              "not_before": "Niet bewegen voor",
+              "not_after": "Niet bewegen na"
             },
             "data_description": {
               "position": "0 % is dicht. Leeg: dicht, of uitgerold voor een zonnescherm.",
@@ -410,7 +421,8 @@
               "solar": "Een zonnevermogensensor (W) die aangeeft of de zon schijnt, in plaats van of naast de lichtsterkte.",
               "min_solar": "Onder deze zonne-opbrengst is het niet zonnig genoeg om te sluiten.",
               "lock": "Weerwaarschuwingsentiteiten (aan, of code oranje of rood): de zonwering gaat naar haar vergrendelstand en blijft daar.",
-              "lock_position": "Waar hij heen gaat bij een weerwaarschuwing. Leeg: een zonnescherm ingetrokken, een rolluik blijft waar het is."
+              "lock_position": "Waar hij heen gaat bij een weerwaarschuwing. Leeg: een zonnescherm ingetrokken, een rolluik blijft waar het is.",
+              "not_before": "Buiten deze uren blijft de zonwering waar die is, behalve bij wind en weerwaarschuwingen. Leeg: altijd."
             }
           }
         }

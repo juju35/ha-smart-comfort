@@ -221,7 +221,11 @@
               "away": "Ingen hjemme",
               "presence": "Tilstedeværelsessensor",
               "vacant_after": "Rummet tomt i (min)",
-              "max_outdoor": "Ingen varme fra (ude)"
+              "max_outdoor": "Ingen varme fra (ude)",
+              "surplus": "Soloverskud",
+              "min_surplus": "Køl fra (W)",
+              "surplus_for": "Overskud i (min)",
+              "min_forecast": "Forventet maksimum fra"
             },
             "data_description": {
               "min_outdoor": "Ingen køling, så længe det er køligere udenfor: åbn hellere vinduerne. Tom: altid.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Kølesetpunktet ved eco (uden for tidsplanen, ingen hjemme, tomt rum): start- og stoptærsklerne flytter med.",
               "away": "Mens ingen er hjemme. Tom: som normalt.",
               "vacant_after": "Eco når tilstedeværelsessensoren ikke har set nogen så længe. 0: aldrig.",
-              "max_outdoor": "Ingen varme, så længe det er mindst så varmt udenfor. Tom: aldrig."
+              "max_outdoor": "Ingen varme, så længe det er mindst så varmt udenfor. Tom: aldrig.",
+              "surplus": "Det, der er tilbage af solproduktionen (en effektsensor), eller en til/fra-entitet: uden det køles der ikke. Starter fra effekten nedenfor og fortsætter, til intet er tilbage. Tom: bruges ikke.",
+              "surplus_for": "Hvor længe overskuddet skal vare, før kølingen starter, og være væk, før den stopper.",
+              "min_forecast": "Kølingen starter kun på dage, hvor det forventede maksimum når denne værdi. Tom: hver dag."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Supplement under komfort med",
               "fault_after": "Fejl efter (min)",
               "hysteresis": "Hysterese (smart stik)",
-              "power": "Effektsensor (smart stik)"
+              "power": "Effektsensor (smart stik)",
+              "away_after": "Ude efter (min)"
             },
             "data_description": {
               "schedule": "Tidsplanhjælper eller tænd/sluk-entitet: tændt = komfort, slukket = øko. Tom: komfort (frostsikring i et udhus).",
@@ -350,7 +358,8 @@
               "backup": "Holdes på øko, mens en pillebrændeovn varmer og på røde Tempo-dage, medmindre rummet falder margenen under komfort.",
               "fault_after": "En opvarmning, der ikke varmer rummet op så længe, giver en advarsel.",
               "hysteresis": "Varmeapparat på et smart stik: slukkes ved setpunktet, tændes igen når rummet er så meget under.",
-              "power": "Varmeapparat på et smart stik: effektsensoren viser, om det faktisk varmer."
+              "power": "Varmeapparat på et smart stik: effektsensoren viser, om det faktisk varmer.",
+              "away_after": "Varmen venter så længe efter den sidste er gået, før den går til ude-temperaturen: et kort ærinde ændrer intet. 0: straks."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Solproduktion",
               "min_solar": "Solrigt fra (W)",
               "lock": "Vejrlås",
-              "lock_position": "Låseposition (%)"
+              "lock_position": "Låseposition (%)",
+              "not_before": "Flyt ikke før",
+              "not_after": "Flyt ikke efter"
             },
             "data_description": {
               "position": "0 % er lukket. Tom: lukket, eller rullet ud for en markise.",
@@ -410,7 +421,8 @@
               "solar": "En solcelleeffektsensor (W), der viser, om solen skinner, i stedet for eller sammen med lysstyrken.",
               "min_solar": "Under denne solproduktion er der ikke sol nok til at lukke.",
               "lock": "Vejrvarslingsenheder (tændt eller orange eller rødt niveau): solafskærmningen kører til sin låseposition og bliver der.",
-              "lock_position": "Hvor den kører hen under en vejrvarsling. Tom: en markise trukket ind, et rullegardin efterladt hvor det er."
+              "lock_position": "Hvor den kører hen under en vejrvarsling. Tom: en markise trukket ind, et rullegardin efterladt hvor det er.",
+              "not_before": "Uden for disse timer bliver afskærmningen, hvor den er, undtagen ved vind og vejrvarsler. Tom: når som helst."
             }
           }
         }

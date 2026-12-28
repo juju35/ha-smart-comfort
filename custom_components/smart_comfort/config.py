@@ -28,6 +28,7 @@ from .const import (
     CONF_AQI_THRESHOLD,
     CONF_AREA,
     CONF_AWAY,
+    CONF_AWAY_AFTER,
     CONF_AWAY_PRESET,
     CONF_AZIMUTH,
     CONF_BACKUP,
@@ -107,11 +108,13 @@ from .const import (
     CONF_MAX_RUNTIME,
     CONF_MAX_WIND,
     CONF_MIN_ELEVATION,
+    CONF_MIN_FORECAST,
     CONF_MIN_ILLUMINANCE,
     CONF_MIN_INDOOR,
     CONF_MIN_OUTDOOR,
     CONF_MIN_POSITION,
     CONF_MIN_SOLAR,
+    CONF_MIN_SURPLUS,
     CONF_MODE,
     CONF_MODE_SELECT,
     CONF_MORNING,
@@ -132,6 +135,8 @@ from .const import (
     CONF_NIGHT_PRESET,
     CONF_NIGHT_START,
     CONF_NOISE,
+    CONF_NOT_AFTER,
+    CONF_NOT_BEFORE,
     CONF_NOTIFY,
     CONF_OFF_BELOW,
     CONF_OFF_DELAY,
@@ -198,6 +203,8 @@ from .const import (
     CONF_STOVE,
     CONF_SUPPRESS_HANDLED,
     CONF_SURFACE_TEMPERATURE,
+    CONF_SURPLUS,
+    CONF_SURPLUS_FOR,
     CONF_TAG,
     CONF_TANK,
     CONF_TARGET_HUMIDITY,
@@ -399,11 +406,17 @@ class ClimateDevice:
     vacant_after: int = 30
     # No heating while it is at least this warm outdoors (None: never).
     max_outdoor: float | None = 16.0
+    # Cools on the solar surplus only (#234): from min_surplus (W; or an entity on) for surplus_for minutes, until
+    # nothing has been left for as long. Starts only on days whose forecast high reaches min_forecast.
+    surplus: str | None = None
+    min_surplus: float = 1500.0
+    surplus_for: int = 10
+    min_forecast: float | None = None
 
     @property
     def entities(self) -> tuple[str, ...]:
-        """The entities its program reads (schedule, presence sensor)."""
-        return tuple(e for e in (self.schedule, self.presence) if e)
+        """The entities its program reads (schedule, presence sensor, solar surplus)."""
+        return tuple(e for e in (self.schedule, self.presence, self.surplus) if e)
 
     def heat_setpoint(self, level: str) -> float:
         return self.heat_eco if level == AC_LEVEL_ECO else self.heat_comfort
@@ -547,6 +560,9 @@ class CoverDevice:
     frost_below: float = 0.0
     # Closed this many minutes before the sun reaches its facade on a hot day (0: off).
     preventive: int = 0
+    # It moves in these hours only (None: any time), but for the wind and a weather lock.
+    not_before: time | None = None
+    not_after: time | None = None
     # Sunshine from a solar production sensor (W): below min_solar it isn't sunny.
     solar: str | None = None
     min_solar: float = 1000.0
@@ -561,6 +577,15 @@ class CoverDevice:
         if self.max_position is not None:
             position = min(position, self.max_position)
         return position
+
+    def asleep(self, now: time, dark: bool) -> bool:
+        """Outside the hours it may move in. With an end only, the night goes on until sunrise."""
+        start, end = self.not_before, self.not_after
+        if start is not None and end is not None and end <= start:
+            return end <= now < start  # Its hours go past midnight.
+        if start is None:
+            return end is not None and (now >= end or (dark and now < time(12)))
+        return now < start or (end is not None and now >= end)
 
     @property
     def gap(self) -> float:
@@ -643,6 +668,8 @@ class HeatingDevice:
     backup: bool = False
     backup_margin: float = 1.0
     fault_after: int = 90
+    # The away setpoint this many minutes after the last departure (0: at once).
+    away_after: int = 0
     hysteresis: float = 0.5
     power: str | None = None
     display: str | None = None
@@ -1072,6 +1099,10 @@ def _room(
                 presence=c.get(CONF_PRESENCE) or None,
                 vacant_after=int(c[CONF_VACANT_AFTER] or 0),
                 max_outdoor=_float(c.get(CONF_MAX_OUTDOOR)),
+                surplus=c[CONF_SURPLUS] or None,
+                min_surplus=float(c[CONF_MIN_SURPLUS] or 0),
+                surplus_for=int(c[CONF_SURPLUS_FOR] or 0),
+                min_forecast=_float(c[CONF_MIN_FORECAST]),
                 **_shared(c, own, safety=True),
             )
         )
@@ -1184,6 +1215,7 @@ def _room(
                 backup=bool(h[CONF_BACKUP]),
                 backup_margin=float(h[CONF_BACKUP_MARGIN] or 0),
                 fault_after=int(h[CONF_FAULT_AFTER]),
+                away_after=int(h[CONF_AWAY_AFTER] or 0),
                 hysteresis=float(h[CONF_HYSTERESIS] or 0),
                 power=h[CONF_POWER] or None,
                 display=h[CONF_DISPLAY] or None,
@@ -1223,6 +1255,8 @@ def _room(
                 winter=str(v[CONF_WINTER] or WINTER_OFF),
                 frost_below=float(v[CONF_FROST_BELOW] if v[CONF_FROST_BELOW] is not None else 0.0),
                 preventive=int(v[CONF_PREVENTIVE] or 0),
+                not_before=parse_time(v[CONF_NOT_BEFORE]),
+                not_after=parse_time(v[CONF_NOT_AFTER]),
                 solar=v[CONF_SOLAR] or None,
                 min_solar=float(v[CONF_MIN_SOLAR] or 0),
                 lock=_ids(v[CONF_LOCK]),

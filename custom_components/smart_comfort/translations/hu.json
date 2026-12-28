@@ -221,7 +221,11 @@
               "away": "Senki sincs otthon",
               "presence": "Jelenlétérzékelő",
               "vacant_after": "Üres a szoba (perc)",
-              "max_outdoor": "Nincs fűtés ettől (kint)"
+              "max_outdoor": "Nincs fűtés ettől (kint)",
+              "surplus": "Napenergia-többlet",
+              "min_surplus": "Hűtés ettől (W)",
+              "surplus_for": "Többlet ennyi ideje (perc)",
+              "min_forecast": "Előrejelzett maximum ettől"
             },
             "data_description": {
               "min_outdoor": "Nincs hűtés, amíg kint hűvösebb ennél: inkább nyissa ki az ablakot. Üres: mindig.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "A hűtési alapjel eco módban (ütemezésen kívül, senki sincs otthon, üres szoba): az indítási és leállítási küszöbök vele együtt mozognak.",
               "away": "Amíg senki sincs otthon. Üres: a szokásos.",
               "vacant_after": "Eco, ha a jelenlétérzékelő ennyi ideje nem látott senkit. 0: soha.",
-              "max_outdoor": "Nincs fűtés, amíg kint legalább ilyen meleg van. Üres: soha."
+              "max_outdoor": "Nincs fűtés, amíg kint legalább ilyen meleg van. Üres: soha.",
+              "surplus": "Ami a napenergia-termelésből megmarad (teljesítményérzékelő), vagy egy be/ki entitás: nélküle nincs hűtés. Az alábbi teljesítménytől indul, és addig tart, amíg marad valami. Üres: nem használt.",
+              "surplus_for": "Meddig kell tartania a többletnek a hűtés indulása előtt, és hiányoznia a leállás előtt.",
+              "min_forecast": "A hűtés csak azokon a napokon indul, amikor az előrejelzett maximum eléri ezt. Üres: minden nap."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Kiegészítő a komfort alatt ennyivel",
               "fault_after": "Hiba ennyi után (min)",
               "hysteresis": "Hiszterézis (okoskonnektor)",
-              "power": "Teljesítményérzékelő (okoskonnektor)"
+              "power": "Teljesítményérzékelő (okoskonnektor)",
+              "away_after": "Távol ennyi után (perc)"
             },
             "data_description": {
               "schedule": "Ütemezés segéd vagy be/ki entitás: be = komfort, ki = eco. Üres: komfort (fagyvédelem melléképületben).",
@@ -350,7 +358,8 @@
               "backup": "Eco-n marad, amíg pelletkályha fűt és piros Tempo napokon, kivéve ha a helyiség a ráhagyással a komfort alá esik.",
               "fault_after": "Az a fűtés, amely ennyi ideig nem melegíti fel a helyiséget, riasztást ad.",
               "hysteresis": "Okoskonnektorra kötött fűtőtest: a célértéken kikapcsol, újra bekapcsol, ha a szoba ennyivel alá hűl.",
-              "power": "Okoskonnektorra kötött fűtőtest: a teljesítményérzékelő mutatja, hogy valóban fűt-e."
+              "power": "Okoskonnektorra kötött fűtőtest: a teljesítményérzékelő mutatja, hogy valóban fűt-e.",
+              "away_after": "A fűtés ennyit vár az utolsó távozás után, mielőtt a távolléti hőmérsékletre vált: egy rövid elintéznivaló nem változtat semmit. 0: azonnal."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Napenergia-termelés",
               "min_solar": "Napos ettől (W)",
               "lock": "Időjárási zár",
-              "lock_position": "Zárási helyzet (%)"
+              "lock_position": "Zárási helyzet (%)",
+              "not_before": "Ne mozogjon ez előtt",
+              "not_after": "Ne mozogjon ez után"
             },
             "data_description": {
               "position": "0 % a leengedett. Üres: leengedve, napellenzőnél kiengedve.",
@@ -410,7 +421,8 @@
               "solar": "Napelemes teljesítményérzékelő (W), amely jelzi, süt-e a nap, a megvilágítás helyett vagy mellett.",
               "min_solar": "E termelés alatt nincs elég nap a záráshoz.",
               "lock": "Időjárási figyelmeztetés entitások (bekapcsolva, vagy narancs vagy piros szint): a redőny a zárási helyzetébe megy és ott marad.",
-              "lock_position": "Hová megy időjárási figyelmeztetéskor. Üres: a napellenző behúzva, a redőny ott marad, ahol van."
+              "lock_position": "Hová megy időjárási figyelmeztetéskor. Üres: a napellenző behúzva, a redőny ott marad, ahol van.",
+              "not_before": "Ezeken az órákon kívül az árnyékoló a helyén marad, kivéve szél és időjárási riasztás esetén. Üres: bármikor."
             }
           }
         }

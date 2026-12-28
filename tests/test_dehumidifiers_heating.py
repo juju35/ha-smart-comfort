@@ -652,3 +652,22 @@ def test_central_heating_preheating_and_a_switch_used_by_a_room():
         }
     )
     assert shared.central is None
+
+
+def test_away_after_waits_after_the_last_departure():
+    """#233: a short errand doesn't cool the home."""
+    s = settings(heating=[{"entity_id": "climate.r", "schedule": "schedule.h", "away_after": 45}])
+    c, room = Controller(s), s.rooms[0]
+    comfort = {"climate.r": DeviceState(on=True, hvac_mode="heat", hvac_modes=("off", "heat"), setpoint=20.0)}
+    on = {"schedule.h": "on"}
+    assert c.evaluate(T0, NOON, room, ctx(states=on), comfort) == []
+
+    def gone(minutes, since=T0):
+        at = T0 + timedelta(minutes=minutes)
+        return calls(c.evaluate(at, NOON, room, ctx(away=True, away_since=since, states=on), comfort))
+
+    assert gone(0) == [] and gone(44) == []
+    assert gone(45) == [("climate.r", "climate.set_temperature", {"temperature": 16.0})]
+    c = Controller(s)
+    assert c.evaluate(T0, NOON, room, ctx(states=on), comfort) == []
+    assert gone(1, since=None), "vacation, or a mode set by hand: at once"

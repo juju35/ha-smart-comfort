@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Consignes",
   heat_schedule: "Planning et anticipation",
   ac_program: "Programme : planning, éco et présence",
+  ac_solar: "Surplus solaire et prévisions",
   heat_tempo: "EDF Tempo",
   heat_safety: "Sécurité",
   alerts_help: "Réglages par défaut de toutes les pièces ; chaque pièce peut personnaliser les siens.",

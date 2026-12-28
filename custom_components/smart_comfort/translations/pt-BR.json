@@ -221,7 +221,11 @@
               "away": "Ninguém em casa",
               "presence": "Sensor de presença",
               "vacant_after": "Cômodo vazio há (min)",
-              "max_outdoor": "Sem aquecimento a partir de (exterior)"
+              "max_outdoor": "Sem aquecimento a partir de (exterior)",
+              "surplus": "Excedente solar",
+              "min_surplus": "Resfriar a partir de (W)",
+              "surplus_for": "Excedente durante (min)",
+              "min_forecast": "Máxima prevista a partir de"
             },
             "data_description": {
               "min_outdoor": "Sem arrefecimento enquanto lá fora estiver mais fresco do que isto: abra as janelas. Vazio: sempre.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "A temperatura de frio em eco (fora do horário, ninguém em casa, cômodo vazio): os limiares de partida e parada acompanham ela.",
               "away": "Enquanto não está ninguém em casa. Vazio: como de costume.",
               "vacant_after": "Eco quando o sensor de presença não vê ninguém há este tempo. 0: nunca.",
-              "max_outdoor": "Sem aquecimento enquanto estiver pelo menos este calor do lado de fora. Vazio: nunca."
+              "max_outdoor": "Sem aquecimento enquanto estiver pelo menos este calor do lado de fora. Vazio: nunca.",
+              "surplus": "O que sobra da produção solar (um sensor de potência) ou uma entidade on/off: sem ele não resfria. Começa a partir da potência abaixo e continua até não sobrar nada. Vazio: não usado.",
+              "surplus_for": "Quanto tempo o excedente deve durar antes de começar a resfriar, e faltar antes de parar.",
+              "min_forecast": "Só começa a resfriar nos dias cuja máxima prevista atinge este valor. Vazio: todos os dias."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Apoio abaixo do conforto em",
               "fault_after": "Falha após (min)",
               "hysteresis": "Histerese (tomada inteligente)",
-              "power": "Sensor de potência (tomada inteligente)"
+              "power": "Sensor de potência (tomada inteligente)",
+              "away_after": "Ausência após (min)"
             },
             "data_description": {
               "schedule": "Auxiliar de agenda ou entidade liga/desliga: ligado = conforto, desligado = eco. Vazio: conforto (antecongelamento em um anexo).",
@@ -350,7 +358,8 @@
               "backup": "Mantido em eco enquanto um fogão a pellets aquece e nos dias vermelhos Tempo, a menos que o cômodo caia abaixo do conforto pela margem.",
               "fault_after": "Um aquecimento que não aquece o cômodo durante este tempo gera um alerta.",
               "hysteresis": "Aquecedor em uma tomada inteligente: desliga no ponto de ajuste e volta a ligar quando o cômodo cai essa diferença abaixo.",
-              "power": "Aquecedor em uma tomada inteligente: o sensor de potência indica se ele realmente aquece."
+              "power": "Aquecedor em uma tomada inteligente: o sensor de potência indica se ele realmente aquece.",
+              "away_after": "O aquecimento espera este tempo após a última saída antes de passar à temperatura de ausência: uma saída rápida não muda nada. 0: imediatamente."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Produção solar",
               "min_solar": "Ensolarado a partir de (W)",
               "lock": "Bloqueio climático",
-              "lock_position": "Posição de bloqueio (%)"
+              "lock_position": "Posição de bloqueio (%)",
+              "not_before": "Não mover antes das",
+              "not_after": "Não mover depois das"
             },
             "data_description": {
               "position": "0 % é fechada. Vazio: fechada, ou aberto para um toldo.",
@@ -410,7 +421,8 @@
               "solar": "Um sensor de potência solar (W) que indica se há sol, em vez da luminosidade ou junto com ela.",
               "min_solar": "Abaixo desta produção solar não há sol suficiente para fechar.",
               "lock": "Entidades de alerta climático (ligadas, ou nível laranja ou vermelho): a persiana vai para a posição de bloqueio e fica lá.",
-              "lock_position": "Para onde vai durante um alerta climático. Vazio: um toldo recolhido, uma persiana deixada onde está."
+              "lock_position": "Para onde vai durante um alerta climático. Vazio: um toldo recolhido, uma persiana deixada onde está.",
+              "not_before": "Fora destas horas a persiana fica onde está, exceto por vento e alertas meteorológicos. Vazio: a qualquer hora."
             }
           }
         }

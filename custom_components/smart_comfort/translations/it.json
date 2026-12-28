@@ -221,7 +221,11 @@
               "away": "Nessuno in casa",
               "presence": "Sensore di presenza",
               "vacant_after": "Stanza vuota da (min)",
-              "max_outdoor": "Niente riscaldamento da (esterno)"
+              "max_outdoor": "Niente riscaldamento da (esterno)",
+              "surplus": "Surplus solare",
+              "min_surplus": "Raffredda da (W)",
+              "surplus_for": "Surplus per (min)",
+              "min_forecast": "Massima prevista da"
             },
             "data_description": {
               "min_outdoor": "Nessun raffrescamento finché fuori fa più fresco di così: aprire le finestre. Vuoto: sempre.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Il setpoint di raffreddamento in eco (fuori orario, nessuno in casa, stanza vuota): le soglie di avvio e arresto si spostano con esso.",
               "away": "Quando nessuno è in casa. Vuoto: come al solito.",
               "vacant_after": "Eco quando il sensore di presenza non vede nessuno da questo tempo. 0: mai.",
-              "max_outdoor": "Niente riscaldamento finché fuori fa almeno così caldo. Vuoto: mai."
+              "max_outdoor": "Niente riscaldamento finché fuori fa almeno così caldo. Vuoto: mai.",
+              "surplus": "Ciò che resta della produzione solare (un sensore di potenza) o un'entità on/off: senza, niente raffrescamento. Parte dalla potenza qui sotto e continua finché resta qualcosa. Vuoto: non usato.",
+              "surplus_for": "Quanto deve durare il surplus prima di raffreddare, e mancare prima di fermarsi.",
+              "min_forecast": "Il raffrescamento parte solo nei giorni la cui massima prevista raggiunge questo valore. Vuoto: ogni giorno."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Appoggio sotto il comfort di",
               "fault_after": "Guasto dopo (min)",
               "hysteresis": "Isteresi (presa smart)",
-              "power": "Sensore di potenza (presa smart)"
+              "power": "Sensore di potenza (presa smart)",
+              "away_after": "Assenza dopo (min)"
             },
             "data_description": {
               "schedule": "Aiutante programma o entità acceso/spento: acceso = comfort, spento = eco. Vuoto: comfort (antigelo in un locale accessorio).",
@@ -350,7 +358,8 @@
               "backup": "Tenuto in eco mentre una stufa a pellet riscalda e nei giorni rossi Tempo, salvo se la stanza scende sotto il comfort del margine.",
               "fault_after": "Un riscaldamento che non scalda la stanza per questo tempo genera un avviso.",
               "hysteresis": "Stufetta su presa smart: spenta al setpoint, riaccesa quando la stanza scende di questo valore sotto.",
-              "power": "Stufetta su presa smart: il suo sensore di potenza indica se scalda davvero."
+              "power": "Stufetta su presa smart: il suo sensore di potenza indica se scalda davvero.",
+              "away_after": "Il riscaldamento aspetta questo tempo dopo l'ultima uscita prima del setpoint di assenza: una commissione veloce non cambia nulla. 0: subito."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Produzione solare",
               "min_solar": "Soleggiato da (W)",
               "lock": "Blocco meteo",
-              "lock_position": "Posizione di blocco (%)"
+              "lock_position": "Posizione di blocco (%)",
+              "not_before": "Non muovere prima delle",
+              "not_after": "Non muovere dopo le"
             },
             "data_description": {
               "position": "0 % è chiusa. Vuoto: chiusa, o aperta per una tenda da sole.",
@@ -410,7 +421,8 @@
               "solar": "Un sensore di potenza solare (W) che indica se c'è sole, al posto della luminosità o insieme.",
               "min_solar": "Sotto questa produzione solare non c'è abbastanza sole per chiudere.",
               "lock": "Entità di allerta meteo (accese, o livello arancione o rosso): la tapparella va nella posizione di blocco e ci resta.",
-              "lock_position": "Dove va durante un'allerta meteo. Vuoto: una tenda da sole ritirata, una tapparella lasciata dov'è."
+              "lock_position": "Dove va durante un'allerta meteo. Vuoto: una tenda da sole ritirata, una tapparella lasciata dov'è.",
+              "not_before": "Fuori da queste ore la copertura resta dov'è, salvo vento e allerte meteo. Vuoto: a qualsiasi ora."
             }
           }
         }

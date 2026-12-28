@@ -186,6 +186,14 @@ export class SmartComfortPanelSettings {
             { name: "max_outdoor", selector: num("°C") },
           ]),
         ]),
+        group("ac_solar", "mdi:solar-power-variant", [
+          { name: "surplus", selector: pick("surplus") },
+          grid([
+            { name: "min_surplus", selector: num("W", { step: 100, min: 0, max: 100000 }) },
+            { name: "surplus_for", selector: minutes() },
+          ]),
+          { name: "min_forecast", selector: num("°C") },
+        ]),
         grid([
           { name: "closed_for", selector: minutes() },
           { name: "off_on_open", selector: minutes() },
@@ -237,6 +245,7 @@ export class SmartComfortPanelSettings {
       sec("heating", "mdi:radiator", [
         group("heat_setpoints", "mdi:thermometer", [
           grid(["comfort", "eco", "frost", "away"].map((m) => ({ name: m, selector: num("°C", { step: 0.5, min: 0, max: 35 }) }))),
+          { name: "away_after", selector: minutes() },
         ]),
         group("heat_schedule", "mdi:calendar-clock", [
           { name: "schedule", selector: pick("schedule") },
@@ -298,6 +307,10 @@ export class SmartComfortPanelSettings {
           { name: "wind", selector: pick("wind") },
           // In the unit of the wind sensor set for every cover (km/h without one).
           { name: "max_wind", selector: num(this._unitOf(this._draft.control?.covers?.wind) || "km/h", { step: 1, min: 0, max: 300 }) },
+        ]),
+        grid([
+          { name: "not_before", selector: time },
+          { name: "not_after", selector: time },
         ]),
         grid([
           { name: "min_position", selector: percent },

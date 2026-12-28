@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Sollwerte",
   heat_schedule: "Zeitplan und Vorausheizen",
   ac_program: "Programm: Zeitplan, Eco und Anwesenheit",
+  ac_solar: "Solarüberschuss und Vorhersage",
   heat_tempo: "EDF Tempo",
   heat_safety: "Sicherheit",
   alerts_help: "Standard für alle Räume; jeder Raum kann eigene Werte setzen.",

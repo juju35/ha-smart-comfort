@@ -330,6 +330,8 @@ class RoomContext:
     full_tanks: frozenset[str] = frozenset()
     # Nobody home (the presence option), or none of the room's own persons; a stove of the home heating.
     away: bool = False
+    # Since when nobody has been home, for the heaters that wait (away_after); None: a mode chosen, away at once.
+    away_since: datetime | None = None
     stove_heating: bool = False
     # States of the heaters' schedules, Tempo and off-peak entities; when each schedule turns on next.
     states: Mapping[str, str | None] = field(default_factory=dict)
@@ -353,6 +355,8 @@ class RoomContext:
     # Winter for the covers in auto (the heating season, or a cold day), and a hot day forecast (preventive closing).
     winter: bool = False
     hot_day: bool = False
+    # Today's forecast high (None when unknown).
+    forecast_high: float | None = None
     # The additional data of the air conditioners' schedule slots now on (temperature, mode), by schedule; the season of
     # the calendar (heating_from to heating_to), for an air conditioner in both.
     slots: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
@@ -487,6 +491,8 @@ class Controller:
         self.faults: dict[str, float] = {}
         # Covers: (shade wanted or not, since when), the end of an awning's wind retraction.
         self.cover_want: dict[str, tuple[bool, datetime]] = {}
+        # Whether each air conditioner has the solar surplus it asks for, and since when.
+        self.surplus_mark: dict[str, tuple[bool, datetime]] = {}
         self.wind_until: dict[str, datetime] = {}
         # Heat demand: the rooms whose heaters heat (by the hysteresis of those without hvac_action), and since when
         # none does (the central heating switch goes off after its off_delay).
@@ -757,6 +763,8 @@ class Controller:
             # One that both cools and heats: heating in the heating season, as its program would.
             season = season_of(dt_util.as_local(now).date(), *self.settings.heating_dates) == SEASON_HEATING
             warm = max(dev.cool_above, dev.off_below + 0.1)
+            # Asked for: whatever the solar surplus and the forecast.
+            dev = replace(dev, surplus=None, min_forecast=None)
             return self._climate(dev, replace(calm, temperature=warm, heating_season=season), now)
         if isinstance(dev, FanDevice):
 
@@ -1355,6 +1363,8 @@ class Controller:
         if way == AC_MODE_HEAT:
             return self._climate_heat(dev, ctx, now, level, slot_setpoint, bool(room and room.heating))
         temp, current = ctx.temperature, self.targets.get(dev.entity_id)
+        # Followed at each evaluation, needed or not: how long it has lasted is known when the room gets warm.
+        surplus = self._surplus(dev, ctx, now, cooling(current))
         target = current
         open_for = now - ctx.open_since if ctx.open_since else None
         closed_for = now - ctx.closed_since if ctx.closed_since else None
@@ -1388,6 +1398,10 @@ class Controller:
         if cooling(target) and (heated or self._cool_outdoors(dev, ctx, was_cooling)):
             # Cool enough outdoors (autumn, winter…), or the room's heaters heat: no cooling. Smart Comfort's own
             # cooling stops, a device cooled by hand is left alone.
+            if not was_cooling:
+                return None
+            target = TARGET_OFF
+        if cooling(target) and not (surplus and (was_cooling or self._hot_enough(dev, ctx))):
             if not was_cooling:
                 return None
             target = TARGET_OFF
@@ -1439,6 +1453,26 @@ class Controller:
             return state.hvac_mode == "cool" and (not fan_mode or state.fan_mode is None or state.fan_mode == fan_mode)
 
         return target, commands, satisfied
+
+    @staticmethod
+    def _hot_enough(dev: ClimateDevice, ctx: RoomContext) -> bool:
+        """The day's forecast high reaches min_forecast (unknown: it does)."""
+        return dev.min_forecast is None or ctx.forecast_high is None or ctx.forecast_high >= dev.min_forecast
+
+    def _surplus(self, dev: ClimateDevice, ctx: RoomContext, now: datetime, was_cooling: bool) -> bool:
+        """The solar surplus lets it cool (#234). It starts from min_surplus and goes on while anything is left: what it
+        draws itself comes off the surplus. Both changes wait surplus_for minutes."""
+        if not dev.surplus:
+            return True
+        state = ctx.states.get(dev.surplus)
+        if (watts := _number(state)) is None:
+            enough = state == "on"  # An on/off signal; unknown: nothing left.
+        else:
+            enough = watts > 0 if was_cooling else watts > 0 and watts >= dev.min_surplus
+        mark = self.surplus_mark.get(dev.entity_id)
+        if mark is None or mark[0] != enough:
+            mark = self.surplus_mark[dev.entity_id] = (enough, now)
+        return enough if now - mark[1] >= timedelta(minutes=dev.surplus_for) else was_cooling
 
     def _climate_program(
         self, dev: ClimateDevice, ctx: RoomContext, now: datetime, room: Room | None = None
@@ -1909,7 +1943,8 @@ class Controller:
         if mode == MODE_COMFORT and colour == "red" and dev.tempo_red > 0 and dev.comfort_preset and dev.eco_preset:
             mode = MODE_ECO  # Presets can't be lowered by a few degrees: a red day is spent at eco.
         setpoint = self._setpoint(dev, mode, ctx)
-        if ctx.away and mode != MODE_FROST and dev.away < setpoint:
+        gone = ctx.away_since is None or now - ctx.away_since >= timedelta(minutes=dev.away_after)
+        if ctx.away and gone and mode != MODE_FROST and dev.away < setpoint:
             # Nobody home: the away setpoint, only when it is lower (never warmer than eco, nor than frost protection).
             mode, setpoint = MODE_AWAY, dev.away
         return mode, setpoint
@@ -2038,7 +2073,9 @@ class Controller:
                     return self._cover_decision(entity_id, TARGET_WIND, 0)
                 return self._cover_restore(dev, state) if shading else None
             del self.wind_until[entity_id]
-        # The quiet night, a nap, someone in the room: it doesn't move.
+        # The quiet night, a nap, someone in the room, outside its hours: it doesn't move.
+        if ctx.local is not None and dev.asleep(ctx.local.time(), (ctx.sun_elevation or 0) < 0):
+            return None
         if held or (dev.presence and ctx.values.get(dev.presence) in PRESENT_STATES):
             return None
         heat = self._wants_shade(dev, ctx, shading)

@@ -221,7 +221,11 @@
               "away": "Nikto doma",
               "presence": "Senzor prítomnosti",
               "vacant_after": "Izba prázdna (min)",
-              "max_outdoor": "Bez kúrenia od (vonku)"
+              "max_outdoor": "Bez kúrenia od (vonku)",
+              "surplus": "Solárny prebytok",
+              "min_surplus": "Chladiť od (W)",
+              "surplus_for": "Prebytok počas (min)",
+              "min_forecast": "Predpovedané maximum od"
             },
             "data_description": {
               "min_outdoor": "Bez chladenia, kým je vonku chladnejšie: radšej otvorte okná. Prázdne: vždy.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Teplota chladenia v režime eko (mimo rozvrhu, nikto doma, prázdna izba): prahy spustenia a zastavenia sa posúvajú s ňou.",
               "away": "Kým nikto nie je doma. Prázdne: ako obvykle.",
               "vacant_after": "Eko, keď senzor prítomnosti nikoho nevidel takto dlho. 0: nikdy.",
-              "max_outdoor": "Bez kúrenia, kým je vonku aspoň takto teplo. Prázdne: nikdy."
+              "max_outdoor": "Bez kúrenia, kým je vonku aspoň takto teplo. Prázdne: nikdy.",
+              "surplus": "Čo zostane zo solárnej výroby (snímač výkonu) alebo entita zap./vyp.: bez neho sa nechladí. Spustí sa od výkonu nižšie a pokračuje, kým niečo zostáva. Prázdne: nepoužíva sa.",
+              "surplus_for": "Ako dlho musí prebytok trvať pred spustením chladenia a chýbať pred zastavením.",
+              "min_forecast": "Chladenie sa spustí len v dňoch, keď predpovedané maximum dosiahne túto hodnotu. Prázdne: každý deň."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Doplnkové pod komfortom o",
               "fault_after": "Porucha po (min)",
               "hysteresis": "Hysterézia (smart zásuvka)",
-              "power": "Snímač výkonu (smart zásuvka)"
+              "power": "Snímač výkonu (smart zásuvka)",
+              "away_after": "Neprítomnosť po (min)"
             },
             "data_description": {
               "schedule": "Pomocník rozvrhu alebo entita zap./vyp.: zap. = komfort, vyp. = eko. Prázdne: komfort (ochrana pred mrazom v prístavbe).",
@@ -350,7 +358,8 @@
               "backup": "Zostáva na eko, kým kúri peletová pec a v červené dni Tempo, pokiaľ miestnosť neklesne pod komfort o rezervu.",
               "fault_after": "Kúrenie, ktoré tak dlho neohreje miestnosť, vyvolá upozornenie.",
               "hysteresis": "Ohrievač na smart zásuvke: vypne sa pri nastavenej hodnote, znova zapne, keď miestnosť klesne o toľko pod ňu.",
-              "power": "Ohrievač na smart zásuvke: snímač výkonu ukazuje, či naozaj kúri."
+              "power": "Ohrievač na smart zásuvke: snímač výkonu ukazuje, či naozaj kúri.",
+              "away_after": "Kúrenie po poslednom odchode čaká tak dlho, kým prejde na teplotu neprítomnosti: krátka pochôdzka nič nezmení. 0: hneď."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Solárna výroba",
               "min_solar": "Slnečno od (W)",
               "lock": "Poveternostný zámok",
-              "lock_position": "Poloha zámku (%)"
+              "lock_position": "Poloha zámku (%)",
+              "not_before": "Nehýbať pred",
+              "not_after": "Nehýbať po"
             },
             "data_description": {
               "position": "0 % je zatiahnutá. Prázdne: zatiahnutá, markíza vysunutá.",
@@ -410,7 +421,8 @@
               "solar": "Snímač solárneho výkonu (W), ktorý ukazuje, či svieti slnko, namiesto osvetlenia alebo spolu s ním.",
               "min_solar": "Pod touto solárnou výrobou nie je dosť slnka na zatvorenie.",
               "lock": "Entity výstrah počasia (zapnuté alebo oranžový či červený stupeň): roleta ide do polohy zámku a zostane tam.",
-              "lock_position": "Kam ide počas výstrahy počasia. Prázdne: markíza zatiahnutá, roleta ponechaná, kde je."
+              "lock_position": "Kam ide počas výstrahy počasia. Prázdne: markíza zatiahnutá, roleta ponechaná, kde je.",
+              "not_before": "Mimo týchto hodín tienenie zostáva, kde je, okrem vetra a výstrah počasia. Prázdne: kedykoľvek."
             }
           }
         }

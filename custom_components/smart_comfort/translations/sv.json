@@ -221,7 +221,11 @@
               "away": "Ingen hemma",
               "presence": "Närvarosensor",
               "vacant_after": "Rummet tomt i (min)",
-              "max_outdoor": "Ingen värme från (ute)"
+              "max_outdoor": "Ingen värme från (ute)",
+              "surplus": "Solöverskott",
+              "min_surplus": "Kyl från (W)",
+              "surplus_for": "Överskott i (min)",
+              "min_forecast": "Prognostiserat maximum från"
             },
             "data_description": {
               "min_outdoor": "Ingen kylning så länge det är svalare ute: öppna hellre fönstren. Tomt: alltid.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Kylbörvärdet vid eco (utanför schemat, ingen hemma, tomt rum): start- och stopptrösklarna flyttas med.",
               "away": "Medan ingen är hemma. Tomt: som vanligt.",
               "vacant_after": "Eco när närvarosensorn inte har sett någon så länge. 0: aldrig.",
-              "max_outdoor": "Ingen värme så länge det är minst så varmt ute. Tomt: aldrig."
+              "max_outdoor": "Ingen värme så länge det är minst så varmt ute. Tomt: aldrig.",
+              "surplus": "Det som blir över av solproduktionen (en effektgivare) eller en på/av-entitet: utan det ingen kyla. Startar från effekten nedan och fortsätter tills inget är kvar. Tomt: används inte.",
+              "surplus_for": "Hur länge överskottet ska vara innan kylningen startar, och vara borta innan den stannar.",
+              "min_forecast": "Kylningen startar bara dagar vars prognostiserade maximum når detta värde. Tomt: varje dag."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Tillskott under komfort med",
               "fault_after": "Fel efter (min)",
               "hysteresis": "Hysteres (smart uttag)",
-              "power": "Effektsensor (smart uttag)"
+              "power": "Effektsensor (smart uttag)",
+              "away_after": "Borta efter (min)"
             },
             "data_description": {
               "schedule": "Schemahjälpare eller på/av-entitet: på = komfort, av = eko. Tomt: komfort (frostskydd i ett biutrymme).",
@@ -350,7 +358,8 @@
               "backup": "Hålls på eko medan en pelletskamin värmer och på röda Tempo-dagar, om inte rummet sjunker marginalen under komfort.",
               "fault_after": "En uppvärmning som inte värmer rummet så länge ger en varning.",
               "hysteresis": "Element på ett smart uttag: stängs av vid börvärdet, slås på igen när rummet är så mycket under.",
-              "power": "Element på ett smart uttag: effektsensorn visar om det verkligen värmer."
+              "power": "Element på ett smart uttag: effektsensorn visar om det verkligen värmer.",
+              "away_after": "Värmen väntar så länge efter att den sista gått innan den går till borta-temperaturen: ett kort ärende ändrar inget. 0: genast."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Solproduktion",
               "min_solar": "Soligt från (W)",
               "lock": "Väderlås",
-              "lock_position": "Låsläge (%)"
+              "lock_position": "Låsläge (%)",
+              "not_before": "Rör inte före",
+              "not_after": "Rör inte efter"
             },
             "data_description": {
               "position": "0 % är stängd. Tom: stängd, eller utfälld för en markis.",
@@ -410,7 +421,8 @@
               "solar": "En solelsgivare (W) som visar om solen skiner, i stället för eller tillsammans med ljusstyrkan.",
               "min_solar": "Under denna solproduktion är det inte soligt nog för att stänga.",
               "lock": "Vädervarningsentiteter (på, eller orange eller röd nivå): solskyddet går till sitt låsläge och stannar där.",
-              "lock_position": "Vart det går under en vädervarning. Tomt: en markis indragen, en rullgardin lämnad där den är."
+              "lock_position": "Vart det går under en vädervarning. Tomt: en markis indragen, en rullgardin lämnad där den är.",
+              "not_before": "Utanför dessa timmar stannar solskyddet där det är, utom vid vind och vädervarningar. Tomt: när som helst."
             }
           }
         }

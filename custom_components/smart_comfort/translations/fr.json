@@ -221,7 +221,11 @@
               "away": "Personne à la maison",
               "presence": "Capteur de présence",
               "vacant_after": "Pièce vide depuis (min)",
-              "max_outdoor": "Pas de chauffage dès (dehors)"
+              "max_outdoor": "Pas de chauffage dès (dehors)",
+              "surplus": "Surplus solaire",
+              "min_surplus": "Climatiser à partir de (W)",
+              "surplus_for": "Surplus pendant (min)",
+              "min_forecast": "Maximale prévue à partir de"
             },
             "data_description": {
               "min_outdoor": "Pas de climatisation tant qu'il fait plus frais que cela dehors : ouvrez plutôt les fenêtres. Vide : toujours.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "La consigne de froid en éco (hors planning, personne à la maison, pièce vide) : les seuils de démarrage et d'arrêt suivent.",
               "away": "Quand personne n'est à la maison. Vide : comme d'habitude.",
               "vacant_after": "Éco dès que le capteur de présence n'a vu personne depuis ce temps. 0 : jamais.",
-              "max_outdoor": "Pas de chauffage tant qu'il fait au moins aussi chaud dehors. Vide : jamais."
+              "max_outdoor": "Pas de chauffage tant qu'il fait au moins aussi chaud dehors. Vide : jamais.",
+              "surplus": "Ce qui reste de la production solaire (un capteur de puissance) ou une entité on/off : pas de climatisation sans lui. Elle démarre à partir de la puissance ci-dessous et continue tant qu'il reste du surplus. Vide : non utilisé.",
+              "surplus_for": "Durée du surplus avant de démarrer la climatisation, et durée sans surplus avant de l'arrêter.",
+              "min_forecast": "La climatisation ne démarre que les jours où la maximale prévue atteint cette valeur. Vide : tous les jours."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Appoint sous le confort de",
               "fault_after": "Anomalie après (min)",
               "hysteresis": "Hystérésis (prise connectée)",
-              "power": "Capteur de puissance (prise connectée)"
+              "power": "Capteur de puissance (prise connectée)",
+              "away_after": "Absence après (min)"
             },
             "data_description": {
               "schedule": "Assistant planning ou entité marche/arrêt : marche = confort, arrêt = éco. Vide : confort (hors-gel dans une annexe).",
@@ -350,7 +358,8 @@
               "backup": "Maintenu en éco tant qu'un poêle à granulés chauffe et les jours rouges Tempo, sauf si la pièce descend sous le confort de la marge.",
               "fault_after": "Un chauffage qui ne réchauffe pas la pièce pendant ce délai déclenche une alerte.",
               "hysteresis": "Radiateur sur prise connectée : coupé à la consigne, rallumé quand la pièce descend de cet écart en dessous.",
-              "power": "Radiateur sur prise connectée : son capteur de puissance indique s'il chauffe vraiment."
+              "power": "Radiateur sur prise connectée : son capteur de puissance indique s'il chauffe vraiment.",
+              "away_after": "Le chauffage attend ce temps après le dernier départ avant de passer à la consigne d'absence : une course rapide ne change rien. 0 : tout de suite."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Production solaire",
               "min_solar": "Ensoleillé à partir de (W)",
               "lock": "Verrou météo",
-              "lock_position": "Position de verrouillage (%)"
+              "lock_position": "Position de verrouillage (%)",
+              "not_before": "Ne pas bouger avant",
+              "not_after": "Ne pas bouger après"
             },
             "data_description": {
               "position": "0 % = fermé. Vide : fermé, ou déployé pour un store banne.",
@@ -410,7 +421,8 @@
               "solar": "Un capteur de puissance solaire (W) qui dit s'il fait soleil, à la place ou en plus de la luminosité.",
               "min_solar": "Sous cette production solaire, pas assez de soleil pour fermer.",
               "lock": "Entités d'alerte météo (allumées, ou vigilance orange ou rouge) : le volet va à sa position de verrouillage et y reste.",
-              "lock_position": "Où il va pendant une alerte météo. Vide : un store banne rentré, un volet laissé où il est."
+              "lock_position": "Où il va pendant une alerte météo. Vide : un store banne rentré, un volet laissé où il est.",
+              "not_before": "En dehors de ces heures, le volet reste où il est, sauf pour le vent et les alertes météo. Vide : à toute heure."
             }
           }
         }

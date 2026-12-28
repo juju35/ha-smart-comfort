@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import time, timedelta
 
 from custom_components.smart_comfort.control import Controller
 from tests.test_covers import COVER, T0, closed, ctx, opened, run, settings
@@ -135,3 +135,32 @@ def test_weather_lock_moves_and_holds_the_cover():
     c2, room2 = _setup(lock=["sensor.vigilance"])
     assert run(c2, room2, ctx(values={"sensor.vigilance": "orange"}), opened()) == []
     assert run(c2, room2, ctx(values={"sensor.vigilance": "orange"}), opened(), at=LATER) == []
+
+
+def _local(hour, minute=0, **extra):
+    context = ctx(**extra)
+    context.local = T0.replace(hour=hour, minute=minute)
+    return context
+
+
+def test_not_before_and_not_after_keep_the_cover_where_it_is():
+    """#235: outside its hours it doesn't move; the wind and a weather lock still move it."""
+    c, room = _setup(not_before="09:00", not_after="20:00")
+    assert _shade_after_delay(c, room, _local(8, 59), opened()) == []
+    assert _shade_after_delay(c, room, _local(20), opened()) == []
+    assert _shade_after_delay(c, room, _local(9), opened()) == [(COVER, "cover.set_cover_position", {"position": 0})]
+    c, room = _setup(not_before="09:00", lock=["binary_sensor.storm"], lock_position=0)
+    storm = _local(7)
+    storm.values = {"binary_sensor.storm": "on"}
+    assert run(c, room, storm, opened()) == [(COVER, "cover.set_cover_position", {"position": 0})]
+
+
+def test_hours_past_midnight_and_an_end_alone():
+    dev = _setup(not_before="07:00", not_after="00:30")[1].covers[0]
+    asleep = {h: dev.asleep(time(h), False) for h in (0, 1, 6, 7, 23)}
+    assert asleep == {0: False, 1: True, 6: True, 7: False, 23: False}
+    dev = _setup(not_after="21:00")[1].covers[0]
+    assert dev.asleep(time(21), True) and dev.asleep(time(3), True), "until sunrise, not until midnight"
+    assert not dev.asleep(time(8), False) and not dev.asleep(time(18), True)
+    dev = _setup()[1].covers[0]
+    assert not dev.asleep(time(3), True)

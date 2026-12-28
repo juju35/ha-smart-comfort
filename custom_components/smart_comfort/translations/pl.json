@@ -221,7 +221,11 @@
               "away": "Nikogo w domu",
               "presence": "Czujnik obecności",
               "vacant_after": "Pokój pusty od (min)",
-              "max_outdoor": "Bez grzania od (na zewnątrz)"
+              "max_outdoor": "Bez grzania od (na zewnątrz)",
+              "surplus": "Nadwyżka solarna",
+              "min_surplus": "Chłodzenie od (W)",
+              "surplus_for": "Nadwyżka przez (min)",
+              "min_forecast": "Prognozowane maksimum od"
             },
             "data_description": {
               "min_outdoor": "Bez chłodzenia, dopóki na zewnątrz jest chłodniej: otwórz raczej okna. Puste: zawsze.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Nastawa chłodzenia w trybie eko (poza harmonogramem, nikogo w domu, pusty pokój): progi startu i zatrzymania przesuwają się razem z nią.",
               "away": "Gdy nikogo nie ma w domu. Puste: jak zwykle.",
               "vacant_after": "Eko, gdy czujnik obecności nikogo nie widzi od tego czasu. 0: nigdy.",
-              "max_outdoor": "Bez grzania, dopóki na zewnątrz jest co najmniej tak ciepło. Puste: nigdy."
+              "max_outdoor": "Bez grzania, dopóki na zewnątrz jest co najmniej tak ciepło. Puste: nigdy.",
+              "surplus": "To, co zostaje z produkcji solarnej (czujnik mocy) lub encja wł./wył.: bez niej nie ma chłodzenia. Rusza od mocy poniżej i trwa, dopóki coś zostaje. Puste: nieużywane.",
+              "surplus_for": "Jak długo nadwyżka musi trwać, zanim ruszy chłodzenie, i jak długo jej brakować, zanim się zatrzyma.",
+              "min_forecast": "Chłodzenie rusza tylko w dni, w których prognozowane maksimum osiąga tę wartość. Puste: codziennie."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Wspomaganie poniżej komfortu o",
               "fault_after": "Usterka po (min)",
               "hysteresis": "Histereza (gniazdko)",
-              "power": "Czujnik mocy (gniazdko)"
+              "power": "Czujnik mocy (gniazdko)",
+              "away_after": "Nieobecność po (min)"
             },
             "data_description": {
               "schedule": "Pomocnik harmonogramu lub encja wł./wył.: wł. = komfort, wył. = eko. Puste: komfort (ochrona przed mrozem w pomieszczeniu pomocniczym).",
@@ -350,7 +358,8 @@
               "backup": "Utrzymywane na eko, gdy grzeje piec na pellet i w czerwone dni Tempo, chyba że pomieszczenie spadnie poniżej komfortu o margines.",
               "fault_after": "Ogrzewanie, które tak długo nie nagrzewa pomieszczenia, wywołuje alert.",
               "hysteresis": "Grzejnik na inteligentnym gniazdku: wyłączany przy nastawie, włączany ponownie, gdy pomieszczenie spadnie o tyle poniżej.",
-              "power": "Grzejnik na inteligentnym gniazdku: czujnik mocy pokazuje, czy naprawdę grzeje."
+              "power": "Grzejnik na inteligentnym gniazdku: czujnik mocy pokazuje, czy naprawdę grzeje.",
+              "away_after": "Ogrzewanie czeka tyle po ostatnim wyjściu, zanim przejdzie na temperaturę nieobecności: krótkie wyjście niczego nie zmienia. 0: od razu."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Produkcja solarna",
               "min_solar": "Słonecznie od (W)",
               "lock": "Blokada pogodowa",
-              "lock_position": "Położenie blokady (%)"
+              "lock_position": "Położenie blokady (%)",
+              "not_before": "Nie ruszaj przed",
+              "not_after": "Nie ruszaj po"
             },
             "data_description": {
               "position": "0 % to zamknięta. Puste: zamknięta, a markiza rozwinięta.",
@@ -410,7 +421,8 @@
               "solar": "Czujnik mocy fotowoltaiki (W) mówiący, czy świeci słońce, zamiast lub obok natężenia światła.",
               "min_solar": "Poniżej tej produkcji solarnej nie ma dość słońca, by zamknąć.",
               "lock": "Encje ostrzeżeń pogodowych (włączone lub poziom pomarańczowy albo czerwony): roleta przechodzi do położenia blokady i tam zostaje.",
-              "lock_position": "Dokąd jedzie podczas ostrzeżenia pogodowego. Puste: markiza zwinięta, roleta zostaje, gdzie jest."
+              "lock_position": "Dokąd jedzie podczas ostrzeżenia pogodowego. Puste: markiza zwinięta, roleta zostaje, gdzie jest.",
+              "not_before": "Poza tymi godzinami osłona zostaje na miejscu, z wyjątkiem wiatru i ostrzeżeń pogodowych. Puste: o każdej porze."
             }
           }
         }

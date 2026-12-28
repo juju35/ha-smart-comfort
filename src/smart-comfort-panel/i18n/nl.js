@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Instelwaarden",
   heat_schedule: "Schema en vooruit verwarmen",
   ac_program: "Programma: schema, eco en aanwezigheid",
+  ac_solar: "Zonneoverschot en verwachting",
   heat_tempo: "EDF Tempo",
   heat_safety: "Veiligheid",
   alerts_help: "Standaardwaarden voor elke kamer; elke kamer kan ze zelf aanpassen.",

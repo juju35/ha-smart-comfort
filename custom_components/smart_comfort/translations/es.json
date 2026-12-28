@@ -221,7 +221,11 @@
               "away": "Nadie en casa",
               "presence": "Sensor de presencia",
               "vacant_after": "Habitación vacía desde (min)",
-              "max_outdoor": "Sin calefacción desde (exterior)"
+              "max_outdoor": "Sin calefacción desde (exterior)",
+              "surplus": "Excedente solar",
+              "min_surplus": "Enfriar desde (W)",
+              "surplus_for": "Excedente durante (min)",
+              "min_forecast": "Máxima prevista desde"
             },
             "data_description": {
               "min_outdoor": "Sin refrigeración mientras fuera haga más fresco que esto: abra las ventanas. Vacío: siempre.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "La consigna de frío en eco (fuera del horario, nadie en casa, habitación vacía): los umbrales de arranque y parada se mueven con ella.",
               "away": "Mientras no hay nadie en casa. Vacío: como siempre.",
               "vacant_after": "Eco cuando el sensor de presencia no ha visto a nadie durante este tiempo. 0: nunca.",
-              "max_outdoor": "Sin calefacción mientras fuera haga al menos este calor. Vacío: nunca."
+              "max_outdoor": "Sin calefacción mientras fuera haga al menos este calor. Vacío: nunca.",
+              "surplus": "Lo que queda de la producción solar (un sensor de potencia) o una entidad on/off: sin él no se enfría. Empieza desde la potencia de abajo y sigue hasta que no queda nada. Vacío: no se usa.",
+              "surplus_for": "Cuánto debe durar el excedente antes de empezar a enfriar, y faltar antes de parar.",
+              "min_forecast": "Solo empieza a enfriar los días cuya máxima prevista alcanza este valor. Vacío: todos los días."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Apoyo por debajo del confort en",
               "fault_after": "Avería tras (min)",
               "hysteresis": "Histéresis (enchufe)",
-              "power": "Sensor de potencia (enchufe)"
+              "power": "Sensor de potencia (enchufe)",
+              "away_after": "Ausencia tras (min)"
             },
             "data_description": {
               "schedule": "Ayudante de programación o entidad encendido/apagado: encendido = confort, apagado = eco. Vacío: confort (antiheladas en un anexo).",
@@ -350,7 +358,8 @@
               "backup": "Se mantiene en eco mientras una estufa de pellets calienta y los días rojos Tempo, salvo si la habitación baja del confort en el margen.",
               "fault_after": "Una calefacción que no calienta la habitación durante este tiempo genera una alerta.",
               "hysteresis": "Calefactor en un enchufe inteligente: se apaga en la consigna y vuelve a encenderse cuando la estancia baja esta diferencia por debajo.",
-              "power": "Calefactor en un enchufe inteligente: su sensor de potencia indica si calienta de verdad."
+              "power": "Calefactor en un enchufe inteligente: su sensor de potencia indica si calienta de verdad.",
+              "away_after": "La calefacción espera este tiempo tras la última salida antes de pasar a la consigna de ausencia: un recado corto no cambia nada. 0: enseguida."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Producción solar",
               "min_solar": "Soleado desde (W)",
               "lock": "Bloqueo meteorológico",
-              "lock_position": "Posición de bloqueo (%)"
+              "lock_position": "Posición de bloqueo (%)",
+              "not_before": "No mover antes de",
+              "not_after": "No mover después de"
             },
             "data_description": {
               "position": "0 % es cerrada. Vacío: cerrada, o desplegado para un toldo.",
@@ -410,7 +421,8 @@
               "solar": "Un sensor de potencia solar (W) que indica si hace sol, en lugar de la luminosidad o junto a ella.",
               "min_solar": "Por debajo de esta producción solar no hay sol suficiente para cerrar.",
               "lock": "Entidades de aviso meteorológico (encendidas, o nivel naranja o rojo): la persiana va a su posición de bloqueo y se queda allí.",
-              "lock_position": "Adónde va durante un aviso meteorológico. Vacío: un toldo recogido, una persiana donde está."
+              "lock_position": "Adónde va durante un aviso meteorológico. Vacío: un toldo recogido, una persiana donde está.",
+              "not_before": "Fuera de estas horas la persiana se queda donde está, salvo por el viento y los avisos meteorológicos. Vacío: a cualquier hora."
             }
           }
         }

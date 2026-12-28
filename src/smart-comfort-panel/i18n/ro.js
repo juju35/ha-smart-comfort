@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Temperaturi",
   heat_schedule: "Program și anticipare",
   ac_program: "Program: orar, eco și prezență",
+  ac_solar: "Surplus solar și prognoză",
   heat_tempo: "EDF Tempo",
   heat_safety: "Siguranță",
   alerts_help: "Valori implicite pentru toate camerele; fiecare cameră le poate personaliza pe ale sale.",

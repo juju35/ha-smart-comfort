@@ -221,7 +221,11 @@
               "away": "Nimeni acasă",
               "presence": "Senzor de prezență",
               "vacant_after": "Cameră goală de (min)",
-              "max_outdoor": "Fără încălzire de la (afară)"
+              "max_outdoor": "Fără încălzire de la (afară)",
+              "surplus": "Surplus solar",
+              "min_surplus": "Răcire de la (W)",
+              "surplus_for": "Surplus timp de (min)",
+              "min_forecast": "Maxima prognozată de la"
             },
             "data_description": {
               "min_outdoor": "Fără răcire cât timp afară e mai răcoare decât atât: deschideți ferestrele. Gol: mereu.",
@@ -234,7 +238,10 @@
               "eco_setpoint": "Consemnul de răcire în eco (în afara orarului, nimeni acasă, cameră goală): pragurile de pornire și oprire se mută odată cu el.",
               "away": "Cât timp nu e nimeni acasă. Gol: ca de obicei.",
               "vacant_after": "Eco după ce senzorul de prezență nu a văzut pe nimeni atât timp. 0: niciodată.",
-              "max_outdoor": "Fără încălzire cât timp afară este cel puțin atât de cald. Gol: niciodată."
+              "max_outdoor": "Fără încălzire cât timp afară este cel puțin atât de cald. Gol: niciodată.",
+              "surplus": "Ce rămâne din producția solară (un senzor de putere) sau o entitate on/off: fără el nu se răcește. Pornește de la puterea de mai jos și continuă cât mai rămâne ceva. Gol: nefolosit.",
+              "surplus_for": "Cât trebuie să dureze surplusul înainte de pornirea răcirii și să lipsească înainte de oprire.",
+              "min_forecast": "Răcirea pornește doar în zilele a căror maximă prognozată atinge această valoare. Gol: în fiecare zi."
             }
           },
           "fans": {
@@ -338,7 +345,8 @@
               "backup_margin": "Rezervă sub confort cu",
               "fault_after": "Defect după (min)",
               "hysteresis": "Histerezis (priză inteligentă)",
-              "power": "Senzor de putere (priză inteligentă)"
+              "power": "Senzor de putere (priză inteligentă)",
+              "away_after": "Absență după (min)"
             },
             "data_description": {
               "schedule": "Asistent de program sau entitate pornit/oprit: pornit = confort, oprit = eco. Gol: confort (antiîngheț într-o anexă).",
@@ -350,7 +358,8 @@
               "backup": "Ținut pe eco cât timp o sobă pe peleți încălzește și în zilele roșii Tempo, dacă temperatura camerei nu scade sub confort cu marja.",
               "fault_after": "O încălzire care nu încălzește camera atâta timp generează o alertă.",
               "hysteresis": "Radiator pe o priză inteligentă: oprit la valoarea setată, repornit când camera scade cu atât sub ea.",
-              "power": "Radiator pe o priză inteligentă: senzorul de putere arată dacă încălzește cu adevărat."
+              "power": "Radiator pe o priză inteligentă: senzorul de putere arată dacă încălzește cu adevărat.",
+              "away_after": "Încălzirea așteaptă atât după ultima plecare înainte de temperatura de absență: o ieșire scurtă nu schimbă nimic. 0: imediat."
             }
           },
           "central_heating": {
@@ -391,7 +400,9 @@
               "solar": "Producție solară",
               "min_solar": "Însorit de la (W)",
               "lock": "Blocare meteo",
-              "lock_position": "Poziție de blocare (%)"
+              "lock_position": "Poziție de blocare (%)",
+              "not_before": "Nu mișca înainte de",
+              "not_after": "Nu mișca după"
             },
             "data_description": {
               "position": "0 % înseamnă închis. Gol: închis, sau desfășurat pentru o copertină.",
@@ -410,7 +421,8 @@
               "solar": "Un senzor de putere solară (W) care arată dacă e soare, în loc de luminozitate sau împreună cu ea.",
               "min_solar": "Sub această producție solară nu e destul soare pentru a închide.",
               "lock": "Entități de avertizare meteo (pornite, sau cod portocaliu ori roșu): jaluzeaua merge în poziția de blocare și rămâne acolo.",
-              "lock_position": "Unde merge în timpul unei avertizări meteo. Gol: o copertină retrasă, o jaluzea lăsată unde este."
+              "lock_position": "Unde merge în timpul unei avertizări meteo. Gol: o copertină retrasă, o jaluzea lăsată unde este.",
+              "not_before": "În afara acestor ore, ruloul rămâne unde este, în afară de vânt și avertizări meteo. Gol: la orice oră."
             }
           }
         }

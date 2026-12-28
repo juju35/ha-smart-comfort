@@ -174,6 +174,7 @@ export default {
   heat_setpoints: "Teploty",
   heat_schedule: "Rozvrh a predhrievanie",
   ac_program: "Program: rozvrh, eko a prítomnosť",
+  ac_solar: "Solárny prebytok a predpoveď",
   heat_tempo: "EDF Tempo",
   heat_safety: "Bezpečnosť",
   alerts_help: "Predvolené hodnoty pre všetky miestnosti; každá miestnosť si môže prispôsobiť vlastné.",
