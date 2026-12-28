@@ -1032,3 +1032,17 @@ def test_household_alert_counts_reminders_of_its_reminded_rooms_only():
     )
     e.sent(Digest([item], "warning"), T0 + timedelta(minutes=30))
     assert (a.reminders, b.reminders) == (1, 0)
+
+
+def test_the_limits_of_a_room_are_those_of_its_alerts():
+    from custom_components.smart_comfort.status import room_limits
+
+    alerts = {"co2_high": {"threshold": 1500}, "noise_high": {"enabled": False}}
+    room = {"name": "Séjour", "alerts": {"co2_high": {"threshold": 1200}, "humidity_high": {"escalation": 0}}}
+    found = room_limits(build_settings({"alerts": alerts, "rooms": [room]}).rooms[0])
+    assert found["temperature"] == [17, 27]
+    assert found["co2"] == [1200, 1600]
+    assert found["pm25"] == [25, 50]
+    assert found["pm10"] == [50, 75]
+    assert found["humidity"] == [70, None]
+    assert found["noise"] == [None, None]

@@ -143,6 +143,7 @@ class RoomSensor(SmartComfortEntity, SensorEntity):
             "lighting_phase",
             "score_penalty",
             "dew_point",
+            "limits",
             "heat_rate",
             "shower",
         }

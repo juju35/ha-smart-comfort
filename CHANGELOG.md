@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.19.0 - 2026-12-29
+
+### Features
+- **Limits of each room** in the attributes of its comfort sensor (`limits`: temperature, CO₂, volatile compounds, particles, humidity, noise), as its alerts watch them: a card can show the room with the same limits as Smart Comfort. House Card 1.8.0 does.
+
 ## 4.18.0 - 2026-12-29
 
 ### Features
