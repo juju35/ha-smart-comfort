@@ -9,6 +9,7 @@ import "./configuration.js";
 import "./form.js";
 import "./folded-top-bar.js";
 import "./phone.js";
+import "./keep-drawn.js";
 import "./panel.js";
 import "./form-sections.js";
 import "./activity-tab.js";

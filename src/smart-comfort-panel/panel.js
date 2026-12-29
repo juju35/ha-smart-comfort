@@ -8,6 +8,7 @@ import { loadHaForm } from "./form.js";
 import { smartComfortPanelFold } from "./folded-top-bar.js";
 import { SMART_COMFORT_CLIMATE_CSS } from "./climate-styles.js";
 import { SCB_ICONS, scbBanner } from "./illustrated-header.js";
+import { scPatch, scPatchBanner, scRefocus, scRemember } from "./keep-drawn.js";
 import { STYLE } from "./styles.js";
 import { SMART_COMFORT_PHONE_CSS } from "./phone.js";
 import { STRINGS } from "./i18n/strings.js";
@@ -324,7 +325,8 @@ export class SmartComfortPanel extends HTMLElement {
             return;
           }
         }
-        if (["overview", "climate_tab"].includes(this._tab)) this._renderTab();
+        if (this._tab === "overview") this._refreshTab();
+        else if (this._tab === "climate_tab") this._renderTab();
         else {
           this._renderHead();
           // The schedule's line shows today's night cooling, briefing and expensive hours: redrawn with each status.
@@ -469,6 +471,16 @@ export class SmartComfortPanel extends HTMLElement {
       if (menu) root.querySelector(".tabmenu")?.append(menu);
     } else {
       const banner = scbBanner(this, "overview", { head: true });
+      // The buttons the bar shows, in words: with the same ones, the banner in place is kept
+      const acting = JSON.stringify([this._config?.file?.name, !!this._config?.yaml, !!this._reloadingYaml, !!this._status, this._hass?.language]);
+      const shown = this._headBanner;
+      if (shown?.isConnected && this._headActs === acting) {
+        scPatchBanner(shown, banner);
+        this._renderAlertsCount();
+        return;
+      }
+      this._headBanner = banner;
+      this._headActs = acting;
       const slot = banner.querySelector(".shhead");
       const hmenu = this._el("span", "hmenu");
       if (menu) hmenu.append(menu);
@@ -498,10 +510,18 @@ export class SmartComfortPanel extends HTMLElement {
       banner.append(acts);
       bar.replaceChildren(banner);
     }
-    // The active alerts on the Alerts tab, like the sidebar badge
+    this._renderAlertsCount();
+  }
+
+  /** The active alerts on the Alerts tab, like the sidebar badge. */
+  _renderAlertsCount() {
+    const root = this.shadowRoot;
     const points = this._status ? this._comfort(this._status).points : 0;
     const alertsTab = root.querySelector('.tab[data-tab="alerts"]');
-    if (alertsTab) alertsTab.innerHTML = `${this._t("alerts").replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}${points ? `<span class="cnt">${points}</span>` : ""}`;
+    const html = `${this._t("alerts").replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`)}${points ? `<span class="cnt">${points}</span>` : ""}`;
+    if (!alertsTab || alertsTab.dataset.html === html) return;
+    alertsTab.innerHTML = html;
+    alertsTab.dataset.html = html;
   }
 
   _renderToolbar() {
@@ -602,7 +622,34 @@ export class SmartComfortPanel extends HTMLElement {
     // What is redrawn keeps the keyboard's focus and its sideways scroll (the elements that name themselves in data-focus).
     const focused = this.shadowRoot.activeElement?.dataset?.focus;
     const aside = content.querySelector?.(".clim-scroll")?.scrollLeft;
+    // The same tab again: the page keeps its height while it is empty or half drawn (the house is measured then), or it
+    // would scroll up.
+    const tall = this._filledTab === this._tab && content.style && content.offsetHeight;
+    this._filledTab = this._tab;
+    if (tall) content.style.minHeight = `${tall}px`;
     content.innerHTML = "";
+    this._fillTab(content);
+    if (this._tab === "overview") scRemember(content);
+    if (focused) scRefocus(this.shadowRoot, [...content.querySelectorAll("[data-focus]")].find((el) => el.dataset.focus === focused));
+    if (aside) content.querySelector(".clim-scroll")?.scrollTo(aside, 0);
+    if (tall) content.style.minHeight = "";
+  }
+
+  /** The tab shown, drawn again for a new status: only the blocks that show something else are replaced. */
+  _refreshTab() {
+    const content = this.shadowRoot.querySelector(".content");
+    if (!content?.childElementCount || this._filledTab !== this._tab) {
+      this._renderTab();
+      return;
+    }
+    this._renderHead();
+    const next = this._el("div");
+    this._fillTab(next);
+    scPatch(this.shadowRoot, content, next);
+  }
+
+  /** The tab's blocks, appended to `content`. */
+  _fillTab(content) {
     this._forms = [];
     this._activityList = null;
     if (this._message) {
@@ -646,8 +693,6 @@ export class SmartComfortPanel extends HTMLElement {
     while (top.nextElementSibling?.matches(".banner.info, .summary, .section-help, .discover, .start")) body.append(top.nextElementSibling);
     if (body.childElementCount) top.append(body);
     if (!top.childElementCount) top.remove();
-    if (focused) [...content.querySelectorAll("[data-focus]")].find((el) => el.dataset.focus === focused)?.focus({ preventScroll: true });
-    if (aside) content.querySelector(".clim-scroll")?.scrollTo(aside, 0);
   }
 
   _format(value, digits = 1) {
