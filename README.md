@@ -129,7 +129,7 @@ Discover adds a room for every Home Assistant area with a comfort sensor, an air
 - air conditioner, heaters (thermostats, pilot wire presets, pellet stoves), dehumidifiers with their tank sensor, fans and purifiers with their presets, modes and night settings, covers (shutters, blinds, curtains, awnings — not garage doors or gates)
 - dimmable lights (night lights flagged, not device indicators nor camera floodlights), the quiet morning of the bedrooms, the indicator lights and displays of the devices
 - the room type: **annex** for a cellar, garage, workshop, attic…
-- outdoor areas (garden, terrace…) as outdoor places, and outdoor sensors in no area (a city air quality index, the weather entity)
+- outdoor areas (garden, terrace…) as outdoor places, and outdoor sensors in no area (a city air quality index — the overall one of today, not the level of each pollutant or pollen — and the weather entity)
 
 Names are recognised in English, French, German, Spanish, Italian, Dutch, Portuguese, Polish and Serbian. What is already set is kept: running it again only adds what is new.
 
