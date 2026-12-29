@@ -117,7 +117,7 @@ test("the page brought up to date is the one drawn whole", { skip }, async () =>
   const wrong = await inPage(async () => {
     let seed = 11;
     const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n;
-    let [main, side, cards] = [[], [], []];
+    const [main, side, cards] = [[], [], []];
     const card = (n) => `<ha-card class="c${n % 3}"><b>${n}</b></ha-card>`;
     const el = panelOf("overview", () => `<div class="ovb"><div class="ovb-main">${main.map(card).join("")}</div>${side.length ? `<div class="ovb-side">${side.map(card).join("")}</div>` : ""}</div>${cards.map(card).join("")}`);
     const shown = () => el.shadowRoot.querySelector(".content").innerHTML;
