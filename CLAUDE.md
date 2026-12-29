@@ -80,9 +80,10 @@ This is a **standalone integration** (its own integration, with its own card) �
   class (`SmartComfortPanelRooms` in `rooms-tab.js`…), copied onto `SmartComfortPanel.prototype` by `register.js`
   before the element is defined. A new tab method goes in its tab's class; a method used by several tabs stays in
   `panel.js` (or `form-sections.js` for the form building blocks).
-- A new status draws the Overview again with `_refreshTab()`, which replaces only the blocks that show something else
+- A new status draws the Overview and the Climate again with `_refreshTab()`, which replaces only the blocks that show something else
   (`keep-drawn.js`); `_renderTab()` writes the whole tab. A tab's content is made in `_fillTab(content)`, given a detached element
-  for the Overview: what it draws there measures nothing and holds no data in a listener that its look does not show.
+  for these two: what it draws there measures nothing (the house is measured once in the page, `_clSettle`) and holds no
+  data in a listener that its look does not show. A drawing says what it shows in `scLook`.
 - The activity card is loaded as an ES module and the mini card imports helpers from it: those keep their `export`,
   listed in its entry (`export { … } from "./card.js";`). Any other `export` only links the modules and is dropped.
 - The release adds a `.gz` next to each frontend file: Home Assistant serves it in the file's place. Replacing a file of

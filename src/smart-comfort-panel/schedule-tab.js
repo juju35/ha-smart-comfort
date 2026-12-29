@@ -3,6 +3,7 @@
 // onto its prototype at registration.
 import { isEmpty, merged } from "./configuration.js";
 import { grid, minutesOf, time } from "./form.js";
+import { scReplace } from "./keep-drawn.js";
 
 export class SmartComfortPanelSchedule {
 
@@ -206,7 +207,8 @@ export class SmartComfortPanelSchedule {
 
   /** The timeline follows the times being edited, without rebuilding the forms. */
   _renderSchedulePreview() {
-    this.shadowRoot.querySelector(".timeline")?.replaceWith(this._timeline(this._scheduleRows()));
+    const shown = this.shadowRoot.querySelector(".timeline");
+    if (shown) scReplace(shown, this._timeline(this._scheduleRows()));
   }
 
   _segment(from, to) {

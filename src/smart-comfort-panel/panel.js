@@ -325,8 +325,7 @@ export class SmartComfortPanel extends HTMLElement {
             return;
           }
         }
-        if (this._tab === "overview") this._refreshTab();
-        else if (this._tab === "climate_tab") this._renderTab();
+        if (["overview", "climate_tab"].includes(this._tab)) this._refreshTab();
         else {
           this._renderHead();
           // The schedule's line shows today's night cooling, briefing and expensive hours: redrawn with each status.
@@ -629,7 +628,7 @@ export class SmartComfortPanel extends HTMLElement {
     if (tall) content.style.minHeight = `${tall}px`;
     content.innerHTML = "";
     this._fillTab(content);
-    if (this._tab === "overview") scRemember(content);
+    if (["overview", "climate_tab"].includes(this._tab)) scRemember(content);
     if (focused) scRefocus(this.shadowRoot, [...content.querySelectorAll("[data-focus]")].find((el) => el.dataset.focus === focused));
     if (aside) content.querySelector(".clim-scroll")?.scrollTo(aside, 0);
     if (tall) content.style.minHeight = "";
@@ -646,6 +645,7 @@ export class SmartComfortPanel extends HTMLElement {
     const next = this._el("div");
     this._fillTab(next);
     scPatch(this.shadowRoot, content, next);
+    if (this._tab === "climate_tab") this._clSettle(content);
   }
 
   /** The tab's blocks, appended to `content`. */

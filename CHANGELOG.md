@@ -4,7 +4,7 @@
 
 ### Performance
 - The panel opens faster the first time after an update, away from home above all: Home Assistant now sends its files compressed, 300 KB instead of 1.1 MB. The cards too
-- A new status only writes again what changed in the panel: the picture of the banner no longer starts over with each reading
+- A new status only writes again what changed in the panel: the picture of the banner no longer starts over with each reading, and the house of **Climate** stays in place
 
 ### Fixes
 - **Climate**: the page no longer scrolls up by itself when it is refreshed

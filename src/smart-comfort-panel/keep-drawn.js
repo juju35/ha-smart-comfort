@@ -6,16 +6,25 @@
 const drawnAs = new WeakMap();
 const looksLike = (el) => `${el.outerHTML}${[...el.querySelectorAll("ha-icon")].map((i) => i.icon || "").join()}`;
 // The blocks that only hold others: compared child by child
-const HOLDERS = ".ovb, .ovb-main, .ovb-side";
+const HOLDERS =
+  ".ovb, .ovb-main, .ovb-side, .clim, .clim-house, .clim-cut, .clim-list, .clim-sheet, .clim-table, .clim-scroll, .clim-table table, .clim-table tbody";
+// A drawing says itself what it shows (`scLook`): thousands of nodes, not to be read again for each status.
+const lookOf = (el) => el.scLook ?? drawnAs.get(el);
 const remember = (parent) => {
   for (const el of parent.children) {
     if (el.matches(HOLDERS)) remember(el);
-    else drawnAs.set(el, looksLike(el));
+    else if (el.scLook === undefined) drawnAs.set(el, looksLike(el));
   }
 };
 
 /** The blocks just drawn in `content`, to compare the next drawing with. */
 export const scRemember = (content) => content.children && content.querySelectorAll && remember(content);
+
+/** `now` replaced by `next` when it shows something else. */
+export const scReplace = (now, next) => {
+  drawnAs.set(next, looksLike(next));
+  if (lookOf(now) !== lookOf(next)) now.replaceWith(next);
+};
 
 /** Brings `now` to what `next` shows, each block left alone when it shows the same. */
 const patch = (now, next) => {
@@ -24,8 +33,10 @@ const patch = (now, next) => {
   fresh.forEach((el, i) => {
     const was = old[i];
     if (!was) now.append(el);
-    else if (el.matches(HOLDERS) && was.className === el.className) patch(was, el);
-    else if (drawnAs.get(was) !== drawnAs.get(el)) was.replaceWith(el);
+    else if (el.matches(HOLDERS) && was.localName === el.localName && was.className === el.className) {
+      if (was.style.cssText !== el.style.cssText) was.style.cssText = el.style.cssText;
+      patch(was, el);
+    } else if (lookOf(was) !== lookOf(el)) was.replaceWith(el);
   });
   for (const el of old.slice(fresh.length)) el.remove();
 };

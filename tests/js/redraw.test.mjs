@@ -135,3 +135,46 @@ test("the page brought up to date is the one drawn whole", { skip }, async () =>
   });
   assert.deepEqual(wrong, []);
 });
+
+test("the drawing of the house stays in the page, and gives way to another one", { skip }, async () => {
+  const out = await inPage(async () => {
+    let [look, room] = ["country", "20°"];
+    const el = panelOf("climate_tab", () => "");
+    const draw = (spec) => ({ svg: `<svg data-look="${spec.look}"></svg>`, ratio: spec.look === "country" ? 2 : 3 });
+    el._fillTab = (content) => {
+      const box = el._el("div", "clim-cut");
+      el._clArt = el._clPut(box, el._clArt, { look }, draw);
+      box.append(el._el("button", "clim-room", room));
+      content.append(box);
+    };
+    el._renderTab();
+    const at = (sel) => el.shadowRoot.querySelector(sel);
+    const [svg, button] = [at("svg"), at(".clim-room")];
+    el._refreshTab();
+    const same = at("svg") === svg && at(".clim-room") === button;
+    room = "21°";
+    el._refreshTab();
+    const warmer = [at("svg") === svg, at(".clim-room").textContent];
+    look = "chalet";
+    el._refreshTab();
+    return { same, warmer, look: at("svg").dataset.look, ratio: at(".clim-cut").style.aspectRatio, held: !!at(".clim-held"), drawings: el.shadowRoot.querySelectorAll("svg").length };
+  });
+  assert.deepEqual(out, { same: true, warmer: [true, "21°"], look: "chalet", ratio: "3 / 1", held: false, drawings: 1 });
+});
+
+test("the timeline of the schedule is replaced only when it shows something else", { skip }, async () => {
+  const out = await inPage(() => {
+    let text = "22:00";
+    const el = panelOf("schedule", () => '<div class="timeline"></div>');
+    Object.assign(el, { _scheduleRows: () => [], _timeline: () => el._el("div", "timeline", text) });
+    el._renderSchedulePreview();
+    const shown = () => el.shadowRoot.querySelector(".timeline");
+    const first = shown();
+    el._renderSchedulePreview();
+    const same = shown() === first;
+    text = "23:00";
+    el._renderSchedulePreview();
+    return { same, text: shown().textContent };
+  });
+  assert.deepEqual(out, { same: true, text: "23:00" });
+});
