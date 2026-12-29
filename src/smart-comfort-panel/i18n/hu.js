@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Kint",
   il_living: "Nappali",
   il_lounge: "Társalgó",
+  il_open_plan: "Konyha, étkező és nappali",
   il_kitchen: "Konyha",
   il_dining: "Étkező",
   il_office: "Dolgozószoba",

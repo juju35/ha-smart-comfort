@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Utomhus",
   il_living: "Vardagsrum",
   il_lounge: "Sällskapsrum",
+  il_open_plan: "Kök, matplats och vardagsrum",
   il_kitchen: "Kök",
   il_dining: "Matsal",
   il_office: "Kontor",

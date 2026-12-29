@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Na zewnątrz",
   il_living: "Salon",
   il_lounge: "Pokój dzienny",
+  il_open_plan: "Kuchnia, jadalnia i salon",
   il_kitchen: "Kuchnia",
   il_dining: "Jadalnia",
   il_office: "Biuro",

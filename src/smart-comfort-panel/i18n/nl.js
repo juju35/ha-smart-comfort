@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Buiten",
   il_living: "Woonkamer",
   il_lounge: "Zitkamer",
+  il_open_plan: "Keuken, eet- en woonkamer",
   il_kitchen: "Keuken",
   il_dining: "Eetkamer",
   il_office: "Kantoor",

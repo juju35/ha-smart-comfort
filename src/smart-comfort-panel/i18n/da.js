@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Udenfor",
   il_living: "Stue",
   il_lounge: "Opholdsstue",
+  il_open_plan: "Køkken, spisestue og stue",
   il_kitchen: "Køkken",
   il_dining: "Spisestue",
   il_office: "Kontor",

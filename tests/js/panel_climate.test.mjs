@@ -304,6 +304,8 @@ test("the name of an illustration, in every language, tells that illustration", 
 test("what is done in a room before where it is, its name before its icon", () => {
   const told = { "Salle de bain combles": "bathroom", "Chambre rue": "bedroom", "Bureau combles": "office", "Salon de jardin": "garden", Soveværelse: "bedroom", "Bad/WC": "bathroom", Suite: null };
   for (const [name, kind] of Object.entries(told)) assert.equal(ctx.roomTold(name), kind, name);
+  for (const name of ["Pièce de vie", "Salon / cuisine", "Salon et cuisine", "Wohnküche", "Cozinha e sala de estar"]) assert.equal(ctx.roomTold(name), "open_plan", name);
+  assert.equal(ctx.roomTold("Cozinha / sala de jantar"), "kitchen");
   assert.equal(ctx.roomTold("Blue", "mdi:bed"), "bedroom");
   assert.equal(ctx.roomTold("Chambre", "mdi:teddy-bear"), "kids");
   assert.equal(ctx.roomTold("Office", "mdi:bed"), "office");
@@ -415,7 +417,7 @@ test("the toilet has its own picture, a bathroom with its toilet stays a bathroo
 
 // Where each kind of room can really be, on every floor and with every setting, against the table written out here
 const TABLE = {
-  "living lounge dining baby hall attic balcony veranda": ["inside"],
+  "living lounge open_plan dining baby hall attic balcony veranda": ["inside"],
   "bedroom kids teen games cinema bathroom laundry corridor cellar": ["inside", "basement"],
   kitchen: ["inside", "outside"],
   "office guest gym toilet garage workshop pool": ["inside", "basement", "outside"],
@@ -436,7 +438,7 @@ const everyPlace = (check) => {
             check({ levels, on, kind, said, at, can, told: can.find((to) => SAYS[to] === said) });
             n++;
           }
-  assert.equal(n, 1276);
+  assert.equal(n, 1320);
 };
 /** The places offered: those of the table and the one it goes to by itself, no choice with a single one. */
 const offered = (can, auto) => {
