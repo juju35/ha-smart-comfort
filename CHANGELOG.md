@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.19.1 - 2026-12-29
+
+### Fixes
+- **Discover**: only the overall index of Atmo France is added to the outdoor air quality. The levels of each pollutant and pollen, and tomorrow's, were added too: the worst of them counted as the air outside now. Those already added stay in your configuration: remove them from **Outdoor air quality**.
+
 ## 4.19.0 - 2026-12-29
 
 ### Features
