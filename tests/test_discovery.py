@@ -322,6 +322,15 @@ async def test_outdoor_places(hass: HomeAssistant) -> None:
     h.entity("sensor", "atmo_qualite_globale_rennes", "3", atmo, platform="atmofrance")
     h.entity("sensor", "atmo_qualite_globale_rennes_j_1", "2", atmo, platform="atmofrance")
     h.entity("sensor", "atmo_qualite_globale_pollen_rennes", "1", atmo, platform="atmofrance")
+    # The level of each pollutant and pollen, today's and tomorrow's: of the aqi class, not the overall index.
+    for sub in (
+        "ozone_rennes",
+        "ozone_rennes_j_1",
+        "pm25_rennes",
+        "niveau_bouleau_rennes",
+        "niveau_bouleau_rennes_j_1",
+    ):
+        h.entity("sensor", f"atmo_france_{sub}", "5", atmo, platform="atmofrance", device_class="aqi")
     h.entity("sensor", "air_quality", "0", platform="spook")
     h.entity("sensor", "nas_temperature", "50", device_class="temperature")
     # Machines in the living room: a NAS (its integration), a box (its name), a fridge.
@@ -370,6 +379,15 @@ async def test_outdoor_places(hass: HomeAssistant) -> None:
     assert report.outdoors_updated == ["Terrasse"]
     assert report.outdoor == ["sensor.balcon_temperature"]
     assert report.outdoor_air == ["sensor.atmo_qualite_globale_rennes"]
+
+
+async def test_outdoor_air_index(hass: HomeAssistant) -> None:
+    """The aqi class is enough for the other services, except for a forecast."""
+    h = House(hass)
+    h.entity("sensor", "city_index", "40", platform="waqi", device_class="aqi")
+    h.entity("sensor", "city_index_forecast", "90", platform="waqi", device_class="aqi")
+    h.entity("sensor", "other_index", "40", platform="test", device_class="aqi")
+    assert discover_rooms(hass).outdoor_air == ["sensor.city_index"]
 
 
 async def test_outdoor_weather(hass: HomeAssistant) -> None:

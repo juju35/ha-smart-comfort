@@ -108,7 +108,7 @@ At the top, **Outdoors now**: the temperature, humidity, dew point, air quality 
 
  Beside **Forecast and day type** (the next five days from the weather entity, each with its type: cold, cool, mild, hot, very hot), **Weather warnings** lists the warning entities your covers follow (*Weather lock*) and whether one is on.
 
-Then the places: garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index.
+Then the places: garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index. The worst air quality sensor counts, so list only today's overall index, not forecasts, pollen or single pollutants.
 
 Outdoor values decide the window advice: open when it's cooler outside, close when it's hotter, noisier or polluted.
 
