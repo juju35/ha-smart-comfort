@@ -61,6 +61,13 @@ export class SmartComfortPanelClimate {
     this._clFit();
   }
 
+  /** Drawn aside and brought to the page (keep-drawn.js): the house measured there, its drawing in its place. */
+  _clSettle(content) {
+    for (const held of content.querySelectorAll(".clim-held")) held.replaceWith(held.scNode);
+    this._clBoxes = [content.querySelector(".clim-cut:not(.clim-yard)"), content.querySelector(".clim-yard")];
+    this._clFit?.();
+  }
+
   /** The room shown first: the one with the most to say, else the first. */
   _clFirst(rooms) {
     const weight = (r) => CL_MEASURES.reduce((n, key) => n + clUrgency(this._clOf(r, key)), 0);
@@ -321,10 +328,16 @@ export class SmartComfortPanelClimate {
   _clPut(box, last, spec, draw) {
     const key = JSON.stringify(spec);
     const art = last?.key === key ? last : { key, ...draw(spec) };
-    if (art.node) box.append(art.node);
+    if (art.node?.isConnected) {
+      // In the page already: it stays there, this one only says so
+      const held = this._el("i", "clim-held");
+      Object.assign(held, { scLook: key, scNode: art.node });
+      box.append(held);
+    } else if (art.node) box.append(art.node);
     else {
       box.innerHTML = art.svg;
       art.node = box.firstElementChild;
+      if (art.node) art.node.scLook = key;
     }
     box.style.aspectRatio = String(art.ratio);
     return art;
@@ -380,6 +393,7 @@ export class SmartComfortPanelClimate {
     const b = this._el("button", cls);
     b.type = "button";
     b.dataset.focus = cls;
+    b.dataset.entity = water.entity_id;
     const tag = this._el("span", "clim-tag");
     tag.append(this._clName(this._t("cl_water"), typeof water.temperature === "number" ? this._clDegrees(water.temperature, 0) : ""));
     const below = typeof water.target === "number" && typeof water.temperature === "number" && water.temperature < water.target - 5;
@@ -454,6 +468,7 @@ export class SmartComfortPanelClimate {
     card.append(this._el("div", "clim-tip", this._clTip(r, rooms)));
     const link = this._el("button", "link", this._t("ov_settings"));
     link.dataset.focus = "sheet";
+    link.dataset.room = r.name;
     link.addEventListener("click", () => this._openRoom(r.name));
     card.append(link);
     return card;
@@ -467,6 +482,7 @@ export class SmartComfortPanelClimate {
   async _clChart(box, entity) {
     this._clHistory ??= new Map();
     let kept = this._clHistory.get(entity);
+    const last = kept?.svg;
     if (!kept || Date.now() - kept.at > CL_HISTORY_MS) {
       const entry = { at: Date.now() };
       // Not had (the recorder isn't up yet, the connection dropped): asked again a minute later, not ten.
@@ -477,6 +493,9 @@ export class SmartComfortPanelClimate {
       kept = entry;
       this._clHistory.set(entity, kept);
     }
+    // The curve of another reading: another chart (keep-drawn.js), showing the last one until it is there
+    box.scLook = `${entity} ${kept.at}`;
+    if (last) box.innerHTML = last;
     const points = (await kept.points).map(([t, v]) => [t, this._inShownUnit(v)]);
     if (points.length < 2) {
       box.textContent = this._t("cl_no_history");
@@ -490,7 +509,7 @@ export class SmartComfortPanelClimate {
     const path = points.map(([t, v], i) => `${i ? "L" : "M"}${x(Math.max(t, start))} ${y(v)}`).join("");
     const hour = (t) => new Date(t).toLocaleTimeString(intlLocale(this._hass), { hour: "2-digit", minute: "2-digit" });
     const mid = (low + high) / 2;
-    box.innerHTML = `<svg viewBox="0 0 ${W + 34} ${H}" role="img" aria-label="${this._t("cl_24h").replace(/[&<>"]/g, "")}"><g class="clim-grid">${[low, mid, high].map((v) => `<path d="M0 ${y(v)}H${W}"/><text x="${W + 5}" y="${Number(y(v)) + 4}">${this._format(v)}°</text>`).join("")}<text x="0" y="${H - 3}">${hour(start)}</text><text x="${W / 2}" y="${H - 3}" text-anchor="middle">${hour(start + 43200000)}</text><text x="${W}" y="${H - 3}" text-anchor="end">${hour(end)}</text></g><path class="clim-curve" d="${path}L${W} ${y(values.at(-1))}"/></svg>`;
+    box.innerHTML = kept.svg = `<svg viewBox="0 0 ${W + 34} ${H}" role="img" aria-label="${this._t("cl_24h").replace(/[&<>"]/g, "")}"><g class="clim-grid">${[low, mid, high].map((v) => `<path d="M0 ${y(v)}H${W}"/><text x="${W + 5}" y="${Number(y(v)) + 4}">${this._format(v)}°</text>`).join("")}<text x="0" y="${H - 3}">${hour(start)}</text><text x="${W / 2}" y="${H - 3}" text-anchor="middle">${hour(start + 43200000)}</text><text x="${W}" y="${H - 3}" text-anchor="end">${hour(end)}</text></g><path class="clim-curve" d="${path}L${W} ${y(values.at(-1))}"/></svg>`;
   }
 
   async _clFetch(entity) {

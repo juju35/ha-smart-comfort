@@ -160,6 +160,15 @@ export function smartComfortPanelFold(host, o) {
   };
   const isActive = (b) => b.classList.contains("active") || b.getAttribute("aria-selected") === "true";
 
+  // Written only when it changes: a refresh of the panel leaves the folded bar, its focus and its icons alone
+  const written = new Map();
+  let actsLook = "";
+  let actsOf = [];
+  const once = (sel, value, write) => {
+    if (written.get(sel) === value) return;
+    written.set(sel, value);
+    write(el(sel));
+  };
   const sync = () => {
     queued = false;
     if (!folded) return;
@@ -167,23 +176,26 @@ export function smartComfortPanelFold(host, o) {
     const icon = iconBox?.querySelector("svg, ha-icon, ha-svg-icon, img");
     const iconCopy = icon?.cloneNode(true);
     if (iconCopy) copyIcons(icon, iconCopy);
-    el(".pf-ic").replaceChildren(...(iconCopy ? [iconCopy] : []));
+    once(".pf-ic", iconCopy ? `${iconCopy.outerHTML}${iconCopy.icon || ""}` : "", (box) => box.replaceChildren(...(iconCopy ? [iconCopy] : [])));
     // The icon keeps the colour of its state, as in the top bar
     el(".pf-ic").style.color = iconBox && !o.iconAccent ? getComputedStyle(iconBox).color : "";
-    el(".pf-t").textContent = (q(o.name)?.textContent || "").trim();
-    el(".pf-s").textContent = (q(o.sub)?.textContent || "").trim();
+    const write = (sel, value) => once(sel, value, (box) => (box.textContent = value));
+    write(".pf-t", (q(o.name)?.textContent || "").trim());
+    write(".pf-s", (q(o.sub)?.textContent || "").trim());
     const st = q(o.status);
     const stat = el(".pf-stat");
     const text = (st?.textContent || "").trim();
     stat.hidden = !text;
     if (text) {
       stat.style.setProperty("--pf-c", getComputedStyle(st).color || "var(--pf-accent)");
-      stat.setAttribute("aria-label", text);
-      stat.innerHTML = `<i></i><span>${esc(text)}</span>`;
+      once(".pf-stat", text, () => {
+        stat.setAttribute("aria-label", text);
+        stat.innerHTML = `<i></i><span>${esc(text)}</span>`;
+      });
     }
     const focused = root.activeElement?.closest?.(".pf-pill")?.dataset.i;
     const shown = tabs.hidden ? [] : tabButtons();
-    el(".pf-pills").innerHTML = (shown.length > 1 ? shown : [])
+    const pills = (shown.length > 1 ? shown : [])
       .map((b, i) => {
         const id = o.key(b);
         const label = tabLabel(b);
@@ -211,7 +223,8 @@ export function smartComfortPanelFold(host, o) {
         return `<button class="pf-pill" role="tab" data-i="${i}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${esc(label)}" aria-label="${esc(count ? `${label} (${count})` : label)}">${glyph}${count ? `<b aria-hidden="true"${tone}>${esc(count)}</b>` : ""}</button>`;
       })
       .join("");
-    if (focused !== undefined) el(`.pf-pill[data-i="${focused}"]`)?.focus({ preventScroll: true });
+    once(".pf-pills", pills, (box) => (box.innerHTML = pills));
+    if (focused !== undefined && root.activeElement?.dataset?.i !== focused) el(`.pf-pill[data-i="${focused}"]`)?.focus({ preventScroll: true });
     // The active pill in sight in a scrolling row, without scrolling the page
     const row = el(".pf-pills");
     const act = el(".pf-pill[aria-selected=true]");
@@ -221,8 +234,8 @@ export function smartComfortPanelFold(host, o) {
     // The sub-tabs of the tab shown (in the page, under the top bar), mirrored in a row under the folded bar
     const subs = o.subtab ? [...root.querySelectorAll(o.subtab)].filter((b) => !fold.contains(b)) : [];
     const subRow = el(".pf-subs");
-    subRow.hidden = subs.length < 2;
-    subRow.innerHTML = subs.length < 2 ? "" : subs
+    if (subRow.hidden !== subs.length < 2) subRow.hidden = subs.length < 2;
+    const subPills = subs.length < 2 ? "" : subs
       .map((b, i) => {
         const on = isActive(b);
         const hi = b.querySelector("ha-icon");
@@ -230,14 +243,20 @@ export function smartComfortPanelFold(host, o) {
         return `<button class="pf-sub" role="tab" data-s="${i}" aria-selected="${on}" tabindex="${on ? 0 : -1}">${ic ? `<ha-icon icon="${esc(ic)}" aria-hidden="true"></ha-icon>` : ""}${esc(tabLabel(b))}</button>`;
       })
       .join("");
+    once(".pf-subs", subPills, () => (subRow.innerHTML = subPills));
     subRow.onclick = (ev) => {
       const sb = ev.target.closest?.(".pf-sub");
       if (sb) subs[Number(sb.dataset.s)]?.click();
     };
     const acts = el(".pf-acts");
-    acts.textContent = "";
-    for (const a of o.acts ? root.querySelectorAll(o.acts) : []) {
-      if (a.offsetParent === null && !top.contains(a)) continue;
+    const originals = [...(o.acts ? root.querySelectorAll(o.acts) : [])].filter((a) => a.offsetParent !== null || top.contains(a));
+    // The copies click their originals: made again for new ones, or when one shows something else
+    const looks = originals.map((a) => `${a.outerHTML}${[...a.querySelectorAll("ha-icon")].map((i) => i.icon || "").join()}`).join("");
+    const same = looks === actsLook && originals.length === actsOf.length && originals.every((a, i) => a === actsOf[i]);
+    if (!same) acts.textContent = "";
+    actsLook = looks;
+    actsOf = originals;
+    for (const a of same ? [] : originals) {
       const c = a.cloneNode(true);
       copyIcons(a, c);
       c.removeAttribute("id");
@@ -261,7 +280,7 @@ export function smartComfortPanelFold(host, o) {
       acts.appendChild(c);
     }
     const m = o.menu?.();
-    el(".pf-menu").hidden = !m?.show;
+    if (el(".pf-menu").hidden !== !m?.show) el(".pf-menu").hidden = !m?.show;
     if (m) {
       menuBtn.hass = m.hass;
       menuBtn.narrow = m.narrow;

@@ -117,7 +117,7 @@ export class SmartComfortPanelOverview {
     const running = this._ovHolds(s).length > 0;
     if (running && !this._ovTimer && typeof setInterval === "function") {
       this._ovTimer = setInterval(() => {
-        if (this._tab === "overview") this._renderTab();
+        if (this._tab === "overview") this._refreshTab();
       }, 60000);
       this._ovTimer?.unref?.();
     } else if (!running && this._ovTimer) {
@@ -268,6 +268,8 @@ export class SmartComfortPanelOverview {
       )
     );
     b.setAttribute("aria-pressed", String(boosted.length > 0));
+    // What a click acts on, in the markup: a block that shows the same is kept as it is (keep-drawn.js)
+    b.dataset.on = JSON.stringify([boosted.map((h) => h.entity_id), a.room, families]);
     b.addEventListener("click", () =>
       boosted.length
         ? this._service("resume_control", { devices: boosted.map((h) => h.entity_id) })
