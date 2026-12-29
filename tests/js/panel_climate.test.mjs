@@ -304,6 +304,8 @@ test("the name of an illustration, in every language, tells that illustration", 
 test("what is done in a room before where it is, its name before its icon", () => {
   const told = { "Salle de bain combles": "bathroom", "Chambre rue": "bedroom", "Bureau combles": "office", "Salon de jardin": "garden", Soveværelse: "bedroom", "Bad/WC": "bathroom", Suite: null };
   for (const [name, kind] of Object.entries(told)) assert.equal(ctx.roomTold(name), kind, name);
+  for (const name of ["Pièce de vie", "Salon / cuisine", "Salon et cuisine", "Wohnküche", "Cozinha e sala de estar"]) assert.equal(ctx.roomTold(name), "open_plan", name);
+  assert.equal(ctx.roomTold("Cozinha / sala de jantar"), "kitchen");
   assert.equal(ctx.roomTold("Blue", "mdi:bed"), "bedroom");
   assert.equal(ctx.roomTold("Chambre", "mdi:teddy-bear"), "kids");
   assert.equal(ctx.roomTold("Office", "mdi:bed"), "office");
