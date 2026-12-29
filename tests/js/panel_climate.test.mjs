@@ -619,6 +619,29 @@ test("a short building has the same rooms, without the floors of the neighbours"
   const room = (d) => d.places.map((p) => [p.left, p.width, (p.height * 1040) / d.ratio].map((v) => v.toFixed(1)));
   const [full, short] = [draw("apartment", false), draw("apartment", true)];
   assert.ok(1040 / full.ratio - 1040 / short.ratio > 200);
+  assert.ok(Math.abs(full.spare - (1 / full.ratio - 1 / short.ratio)) < 1e-9, "what it saves, for house-fit.js");
   assert.deepEqual(room(short), room(full));
   assert.equal(draw("chalet", true).svg, draw("chalet", false).svg, "the other houses have none");
+});
+
+test("the building goes without its neighbours' floors when the whole of it does not fit on the screen", () => {
+  const tooTall = vm.runInContext("clTooTall", context);
+  const kept = [context.innerWidth, context.innerHeight];
+  // 800 px wide, 160 px more when whole; the garden under it ends 100 px lower
+  const box = (bottom) => ({ getBoundingClientRect: () => ({ width: 800, bottom }) });
+  const at = (width, height, short, spare = 0.2) => {
+    Object.assign(context, { innerWidth: width, innerHeight: height });
+    const bottom = short ? 740 : 900;
+    return tooTall(box(bottom), box(bottom + 100), { short, spare });
+  };
+  try {
+    assert.equal(at(1440, 1000, false), false, "it fits");
+    assert.equal(at(1440, 999, false), true, "the garden would be out");
+    assert.equal(at(1440, 1010, true), true, "not back for a scrollbar");
+    assert.equal(at(1440, 1024, true), false);
+    assert.equal(at(390, 700, false), false, "a phone keeps it whole");
+    assert.equal(at(1440, 700, false, 0), false, "the other houses have nothing to lose");
+  } finally {
+    Object.assign(context, { innerWidth: kept[0], innerHeight: kept[1] });
+  }
 });

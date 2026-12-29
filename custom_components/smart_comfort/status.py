@@ -12,9 +12,14 @@ from .config import Room
 from .const import (
     BOOST_FAMILIES,
     FLOOD_SUMMARY_AFTER,
+    KIND_CO2,
     KIND_CONDENSATION,
     KIND_HUMIDITY,
+    KIND_NOISE,
+    KIND_POLLUTED,
     KIND_TOO_COLD,
+    KIND_TOO_HOT,
+    KIND_TVOC,
     LOCK_STATES,
     SEVERITY_INFO,
 )
@@ -86,6 +91,33 @@ def comfort_gap(
     return penalty
 
 
+# What each limit of a room is read from: its measure, its alert, the field of the alert.
+_LIMITS: Final = (
+    ("co2", KIND_CO2, "threshold"),
+    ("tvoc", KIND_TVOC, "threshold"),
+    ("pm25", KIND_POLLUTED, "threshold"),
+    ("pm10", KIND_POLLUTED, "pm10_threshold"),
+    ("humidity", KIND_HUMIDITY, "threshold"),
+    ("noise", KIND_NOISE, "threshold"),
+)
+
+
+def room_limits(room: Room) -> dict[str, list[float | None]]:
+    """The limits its alerts watch, for the cards that show the room: `[warning, serious]`, the second one step worse
+    (`escalation`), and `[too cold, too hot]` for the temperature (°C). None: that alert is off."""
+
+    def limit(kind: str, name: str = "threshold") -> float | None:
+        settings = room.alerts.get(kind)
+        return getattr(settings, name) if settings is not None and settings.enabled else None
+
+    found: dict[str, list[float | None]] = {"temperature": [limit(KIND_TOO_COLD), limit(KIND_TOO_HOT)]}
+    for measure, kind, name in _LIMITS:
+        low = limit(kind, name)
+        step = room.alerts[kind].escalation if low is not None else 0
+        found[measure] = [low, low + step if low is not None and step else None]
+    return found
+
+
 def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any]:
     reading, states = manager.current(room)
     controller = manager.controller
@@ -118,6 +150,7 @@ def room_info(manager: SmartComfort, room: Room, now: datetime) -> dict[str, Any
         "surface_measured": reading.surface_measured,
         # The margin its condensation alert watches.
         "dew_risk": room.alerts[KIND_CONDENSATION].threshold,
+        "limits": room_limits(room),
         # The Climate tab: its heaters' setpoint and whether one heats now (a reversible air conditioner too), its
         # insulation (learnt with a device that tells when it rests) and the sun's part (`sun_sure`: by the weather).
         "heated": bool(room.heating) or ac["heats"],
