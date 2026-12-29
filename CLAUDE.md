@@ -82,6 +82,8 @@ This is a **standalone integration** (its own integration, with its own card) �
   `panel.js` (or `form-sections.js` for the form building blocks).
 - The activity card is loaded as an ES module and the mini card imports helpers from it: those keep their `export`,
   listed in its entry (`export { … } from "./card.js";`). Any other `export` only links the modules and is dropped.
+- The release adds a `.gz` next to each frontend file: Home Assistant serves it in the file's place. Replacing a file of
+  an installed release by hand means removing its `.gz` too.
 - Modules share one scope once assembled, so keep top-level names unique across modules; a new module must be listed
   in its `index.js`.
 - Translations: one file per language in `src/<stem>/i18n/<lang>.js` (`export default { … };`), gathered by
