@@ -21,8 +21,8 @@ const CL_HISTORY_MS = 10 * 60000;
 const CL_RETRY_MS = 60000;
 // Drawn upstairs, under the ground, else on the ground floor, when Home Assistant doesn't say.
 const CL_LEVELS = { bedroom: 1, baby: 1, kids: 1, teen: 1, guest: 1, bathroom: 1, toilet: 1, cellar: -1 };
-// On a computer, a building is drawn without the floors of its neighbours when they would push the rooms out of the screen
-const clShort = (style, rows) => style === "apartment" && globalThis.innerWidth >= 700 && globalThis.innerHeight < 620 + rows * 160;
+// On a computer, a building is drawn without the floors of its neighbours: they would push the rooms out of the screen
+const clShort = (style) => style === "apartment" && globalThis.innerWidth >= 700;
 // The shape of a room under the roof.
 const CL_ROOF = '<svg class="roof" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L100 100H0Z"/></svg>';
 const HM_ROOMS_A_LEVEL = 4;
@@ -274,7 +274,7 @@ export class SmartComfortPanelClimate {
       style: look,
       // Wide enough for four rooms; an apartment block has neighbours, no garden
       ...(look === "apartment" ? { x0: 70, x1: 970 } : { x0: 112, x1: 928 }),
-      short: clShort(look, floors.length),
+      short: clShort(look),
       rh: 156,
       night: Boolean(this._hass.themes?.darkMode),
       u: "cl",
