@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Exterior",
   il_living: "Living",
   il_lounge: "Cameră de zi",
+  il_open_plan: "Bucătărie, sufragerie și living",
   il_kitchen: "Bucătărie",
   il_dining: "Sufragerie",
   il_office: "Birou",

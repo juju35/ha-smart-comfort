@@ -9,7 +9,7 @@ import { CL_PLACES, clChoices } from "./room-places.js";
 
 // The families of the window and their pictures: ILLUSTRATIONS of const.py, a test keeps them the same.
 const IL_GROUPS = {
-  living: ["living", "lounge", "kitchen", "dining", "office", "games", "cinema", "gym"],
+  living: ["living", "lounge", "open_plan", "kitchen", "dining", "office", "games", "cinema", "gym"],
   bedrooms: ["bedroom", "baby", "kids", "teen", "guest"],
   water: ["bathroom", "toilet", "laundry"],
   passages: ["hall", "corridor", "garage", "workshop", "cellar", "attic"],

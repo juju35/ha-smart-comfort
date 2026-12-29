@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Снаружи",
   il_living: "Гостиная",
   il_lounge: "Общая комната",
+  il_open_plan: "Кухня, столовая и гостиная",
   il_kitchen: "Кухня",
   il_dining: "Столовая",
   il_office: "Кабинет",

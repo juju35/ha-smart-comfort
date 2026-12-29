@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Napolju",
   il_living: "Dnevna soba",
   il_lounge: "Salon",
+  il_open_plan: "Kuhinja, trpezarija i dnevna soba",
   il_kitchen: "Kuhinja",
   il_dining: "Trpezarija",
   il_office: "Radna soba",

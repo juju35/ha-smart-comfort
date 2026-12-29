@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.20.0 - 2026-12-29
+
+### Features
+- **Climate tab**: a new picture for a room that is a kitchen, a dining room and a living room in one, with its fridge, its oven and its hob, a table and a sofa. A room named *Open space*, *Pièce de vie*, *Wohnküche* or *Kitchen and living* gets it by itself; for the others, it is in the choice of illustrations.
+
 ## 4.19.0 - 2026-12-29
 
 ### Features

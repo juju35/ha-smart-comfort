@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Vonku",
   il_living: "Obývačka",
   il_lounge: "Spoločenská miestnosť",
+  il_open_plan: "Kuchyňa, jedáleň a obývačka",
   il_kitchen: "Kuchyňa",
   il_dining: "Jedáleň",
   il_office: "Pracovňa",

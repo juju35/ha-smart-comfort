@@ -564,6 +564,7 @@ export default {
   il_group_outside: "Έξω",
   il_living: "Σαλόνι",
   il_lounge: "Καθιστικό",
+  il_open_plan: "Κουζίνα, τραπεζαρία και σαλόνι",
   il_kitchen: "Κουζίνα",
   il_dining: "Τραπεζαρία",
   il_office: "Γραφείο",

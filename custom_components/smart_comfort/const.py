@@ -445,6 +445,7 @@ HOUSES: Final = ("juju35", "country", "chalet", "coastal", "modern", "apartment"
 ILLUSTRATIONS: Final = (
     "living",
     "lounge",
+    "open_plan",
     "kitchen",
     "dining",
     "office",
