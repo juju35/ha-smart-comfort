@@ -130,6 +130,9 @@ export class SmartComfortPanel extends HTMLElement {
       }
     };
     this.shadowRoot?.addEventListener?.("click", this._closePopovers, true);
+    // The house of the Climate tab goes by the height of the window
+    this._onHeight ??= () => this._tab === "climate_tab" && this._clFit?.();
+    globalThis.addEventListener?.("resize", this._onHeight);
   }
 
   // Home Assistant creates the panel as soon as its file has run and sets narrow, route and hass right away. In the
@@ -149,6 +152,7 @@ export class SmartComfortPanel extends HTMLElement {
     if (this._ovTimer) clearInterval(this._ovTimer);
     this._ovTimer = null;
     this.shadowRoot?.removeEventListener?.("click", this._closePopovers, true);
+    globalThis.removeEventListener?.("resize", this._onHeight);
     this._controlOpen = false;
     this._watchConnection(false);
     this._fold?.detach();

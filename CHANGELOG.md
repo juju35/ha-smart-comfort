@@ -6,7 +6,7 @@
 - **Limits of each room** in the attributes of its comfort sensor (`limits`: temperature, CO₂, volatile compounds, particles, humidity, noise), as its alerts watch them: a card can show the room with the same limits as Smart Comfort. House Card 1.8.0 does.
 
 ### Fixes
-- **Climate**: on a computer, the apartment building is drawn without the floors of its neighbours whatever the height of the window. It only was in a low one, so nothing changed on a larger screen.
+- **Climate**: the apartment building loses the floors of its neighbours as soon as the bottom of the house would be out of the screen, measured on the page and again when the window changes. It went by a fixed height of window, so it stayed whole on screens where it did not fit.
 
 ## 4.18.0 - 2026-12-29
 
