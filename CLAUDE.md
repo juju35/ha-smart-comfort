@@ -92,6 +92,7 @@ This is a **standalone integration** (its own integration, with its own card) �
   in its `index.js`.
 - Translations: one file per language in `src/<stem>/i18n/<lang>.js` (`export default { … };`), gathered by
   `i18n/strings.js` next to them and rebuilt into a single object literal at build for `scripts/i18n-split.mjs`.
+- The release minifies the frontend with `scripts/minify.mjs` (esbuild) before the zip; sources, tests and screenshots keep the readable files.
 
 ## User manual — keep it up to date in every PR
 - `docs/content/*.md` (front matter: `title`, `order`, `icon`, `subtitle`) is the user manual, built with Astro
