@@ -82,6 +82,11 @@ export class SmartComfortPanel extends HTMLElement {
     else if (dark !== Boolean(hass?.themes?.darkMode)) this._followTheme();
   }
 
+  /** Drawn in English until its language file is in (scripts/i18n-split.mjs), then again in that language. */
+  languageLoaded() {
+    if (this._config !== null || this._error) this._render();
+  }
+
   /** Switched between light and dark: the scenes follow. The tabs with a form keep it as it is, only their headers change. */
   _followTheme() {
     if (!this._config) return;
