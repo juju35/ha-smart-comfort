@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.21.3 - 2026-12-30
+
+### Fixes
+- The panel and the cards no longer stay in English on a page that has loaded many files: they find their language file from their own address, instead of looking for it in a list the browser stops filling at 250.
+
 ## 4.21.2 - 2026-12-30
 
 ### Performance
