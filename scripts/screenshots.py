@@ -1266,7 +1266,7 @@ SHOTS = [
         "options": SAVED,
         "status": STATUS,
         "tab": "rooms",
-        "clicks": [(".room-pick", "Living Room"), (".room-subtab", "Devices")],
+        "clicks": [(".room-pick", "Living Room"), (".room-subtab", "Devices"), (".dev-head", "Living room AC")],
         "height": 1300,
     },
     {

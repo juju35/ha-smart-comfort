@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.21.0 - 2026-12-30
+
+### Features
+- **Activity, Rooms, Outdoors, Alerts and Schedule** open with a header that says something, instead of a card with the name of the tab alone: today's figures, how many rooms to watch, the outdoor readings, the alerts under way with the household mode, the quiet window under way
+- **Rooms**: the list shows each reading at the right and its alerts under the name. The sheet of a room starts with its alerts, its actions and its readings, the one an alert is about in its colour. Its name, type, area, persons and main facade moved to a sub-tab of their own, **Details**
+- **Rooms**: a line per device and per shutter, with what it does now and why; a click unfolds its settings
+
+### Fixes
+- **Activity**: the lines of the devices are aligned with the others
+- **Rooms, Outdoors and Alerts**: opened directly by their address, they no longer stay without the readings and the alerts, and their header follows each new status
+
 ## 4.20.2 - 2026-12-29
 
 ### Performance

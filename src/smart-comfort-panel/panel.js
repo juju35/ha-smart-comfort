@@ -7,8 +7,8 @@ import { clone, prune } from "./configuration.js";
 import { loadHaForm } from "./form.js";
 import { smartComfortPanelFold } from "./folded-top-bar.js";
 import { SMART_COMFORT_CLIMATE_CSS } from "./climate-styles.js";
-import { SCB_ICONS, scbBanner } from "./illustrated-header.js";
-import { scPatch, scPatchBanner, scRefocus, scRemember } from "./keep-drawn.js";
+import { SCB_ICONS, SCB_TONES, scbBanner } from "./illustrated-header.js";
+import { scPatch, scPatchBanner, scRefocus, scRemember, scReplace } from "./keep-drawn.js";
 import { STYLE } from "./styles.js";
 import { SMART_COMFORT_PHONE_CSS } from "./phone.js";
 import { STRINGS } from "./i18n/strings.js";
@@ -310,6 +310,7 @@ export class SmartComfortPanel extends HTMLElement {
     if (this._unsub || !this._hass) return;
     this._unsub = this._hass.connection.subscribeMessage(
       (msg) => {
+        const first = !this._status;
         this._status = msg.status;
         // The options changed elsewhere (the file, the YAML, another window): load them, unless edits are pending.
         if (msg.revision && this._config && msg.revision !== this._config.revision && !this._dirty && !this._saving) {
@@ -328,6 +329,9 @@ export class SmartComfortPanel extends HTMLElement {
         if (["overview", "climate_tab"].includes(this._tab)) this._refreshTab();
         else {
           this._renderHead();
+          // Opened before the first status: drawn without it. Later on, its header alone (the forms are left alone).
+          if (first && this._filledTab === this._tab && !["settings", "yaml_tab"].includes(this._tab)) this._renderTab();
+          else this._refreshTabHeader();
           // The schedule's line shows today's night cooling, briefing and expensive hours: redrawn with each status.
           if (this._tab === "schedule") this._renderSchedulePreview();
         }
@@ -469,7 +473,7 @@ export class SmartComfortPanel extends HTMLElement {
       bar.replaceChildren();
       if (menu) root.querySelector(".tabmenu")?.append(menu);
     } else {
-      const banner = scbBanner(this, "overview", { head: true });
+      const banner = scbBanner(this);
       // The buttons the bar shows, in words: with the same ones, the banner in place is kept
       const acting = JSON.stringify([this._config?.file?.name, !!this._config?.yaml, !!this._reloadingYaml, !!this._status, this._hass?.language]);
       const shown = this._headBanner;
@@ -573,10 +577,30 @@ export class SmartComfortPanel extends HTMLElement {
     for (const [key, value, unit, digits] of items) {
       if (typeof value !== "number") continue;
       const k = this._el("div", "act-kpi");
+      k.dataset.key = key;
       k.append(this._el("b", "", unit === " °C" ? this._degrees(value, digits) : `${this._format(value, digits)}${unit}`), this._el("small", "", this._t(key)));
       kpis.append(k);
     }
     return kpis;
+  }
+
+  /** The header card of a tab: its icon, its name and state (`pill`, in its `tone`) and what it is for (`help`, a text or
+   *  an element); its controls or figures at the right, under them on a narrow screen; then `below`, at full width. */
+  _tabHeader(tab, { tone = "idle", pill = "", help = "", actions = [], below = [] } = {}) {
+    const card = this._el("div", `card tabhead${this._hass?.themes?.darkMode ? " night" : ""}`);
+    card.style?.setProperty?.("--tone", SCB_TONES[tone] || SCB_TONES.idle);
+    const row = this._el("div", "th-row");
+    const badge = this._el("span", "shbadge");
+    badge.append(this._iconOf(SCB_ICONS[tab]));
+    const main = this._el("div", "th-main");
+    const title = this._el("div", "shtrow");
+    title.append(this._el("span", "shtitle", this._t(tab)));
+    if (pill) title.append(this._el("span", "shpill", pill));
+    main.append(title);
+    if (help) main.append(typeof help === "string" ? this._el("div", "th-help", help) : help);
+    row.append(badge, main, ...actions);
+    card.append(row, ...below);
+    return card;
   }
 
   _card(title, icon) {
@@ -648,6 +672,13 @@ export class SmartComfortPanel extends HTMLElement {
     if (this._tab === "climate_tab") this._clSettle(content);
   }
 
+  /** The header of the tab shown, brought up to date with a new status. */
+  _refreshTabHeader() {
+    const now = this.shadowRoot.querySelector(".content > .tabhead");
+    const next = { rooms: () => this._roomsHeader(), outdoors: () => this._outdoorsHeader(), alerts: () => this._alertsHeader(), schedule: () => this._scheduleHeader() }[this._tab];
+    if (now && next && this._config) scReplace(now, next());
+  }
+
   /** The tab's blocks, appended to `content`. */
   _fillTab(content) {
     this._forms = [];
@@ -677,11 +708,9 @@ export class SmartComfortPanel extends HTMLElement {
       yaml_tab: () => this._renderYaml(content),
       activity: () => this._renderActivity(content),
     }[this._tab];
-    // The tab's header card: a compact header (the picture is the panel's top bar), then the blocks that open the tab
-    // (summary tiles, help, discover); the overview and the climate have no header of their own, the top bar is their header.
-    // Settings and YAML have none (as in House Rules): their cards and their file bar open them.
+    // The card of the blocks that open the tab (summary tiles, discover), left out without any. Activity, Rooms, Outdoors,
+    // Alerts and Schedule open with a header of their own (_tabHeader); the top bar is the header of the other tabs.
     const top = this._el("div", "card shtop");
-    if (!["overview", "climate_tab", "settings", "yaml_tab"].includes(this._tab)) top.append(scbBanner(this, this._tab, { compact: true }));
     content.append(top);
     if (this._conflict) content.append(this._conflictCard());
     // Settings shows the file in its Source card.
@@ -690,7 +719,7 @@ export class SmartComfortPanel extends HTMLElement {
     if (banner) content.append(this._yamlBanner());
     render();
     const body = this._el("div", "shbody");
-    while (top.nextElementSibling?.matches(".banner.info, .summary, .section-help, .discover, .start")) body.append(top.nextElementSibling);
+    while (top.nextElementSibling?.matches(".banner.info, .summary, .discover, .start")) body.append(top.nextElementSibling);
     if (body.childElementCount) top.append(body);
     if (!top.childElementCount) top.remove();
   }

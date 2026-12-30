@@ -37,7 +37,7 @@ test("panel, mobile: a room's summary goes on its own line under its name and ac
 test("panel, rooms tab: the list is sticky beside the sheet, not above it on one column", async () => {
   const css = await source("smart-comfort-panel.js");
   const list = css.search(/\.room-list \{[^}]*position:\s*sticky/);
-  const narrow = css.search(/@media \(max-width: 900px\) \{ \.roomb \{ grid-template-columns: minmax\(0, 1fr\); \} \.room-list \{ position: static; \} \}/);
+  const narrow = css.search(/@media \(max-width: 900px\) \{ \.roomb \{ grid-template-columns: minmax\(0, 1fr\); \} \.card\.room-list \{ position: static; \} \}/);
   assert.ok(list >= 0);
   assert.ok(narrow > list, "the one-column rule comes after the sticky one, or it would not apply");
 });

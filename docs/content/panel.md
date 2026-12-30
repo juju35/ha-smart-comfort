@@ -80,11 +80,11 @@ What Smart Comfort did, and why: "Cooling", "Window boost", "Off: a window stays
 
 ![The Activity tab](shot:panel-activity|700)
 
-This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, shutters, lights, notifications, changes by hand or simulated lines, and by room. Each day shows how many actions and notifications it had. On the right, **Today** counts the actions, the notifications, the changes by hand and the simulated lines, and **Most active today** lists the devices Smart Comfort moved the most. Click a line to open its entity.
+This is the first place to look when you wonder "why did my fan just turn on?". Filter by devices, shutters, lights, notifications, changes by hand or simulated lines, and by room. Each day shows how many actions and notifications it had. At the top, today's figures: the actions, the notifications, the changes by hand and the simulated lines. On the right, **Most active today** lists the devices Smart Comfort moved the most. Click a line to open its entity.
 
 ## Rooms
 
-Where each room is set up. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right (on a phone or a tablet in portrait, the sheet is under the list): its name, type, **Persons** (whose room it is, see [Someone is away](devices.md#someone-is-away-not-everybody)), **Main facade** (the side its windows face, for the [sun it gets](climate.md#sun)) and Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, its readings (temperature, humidity, CO₂, PM2.5) and its **airing advice** (open, keep open, close, keep closed), the buttons to move it up or down or delete it, then one sub-tab at a time (with how many items each holds):
+Where each room is set up. The header tells how many rooms are to watch and how many are fine, and holds **Discover**. The rooms are listed on the left by type, with their reading and their alerts; click one to open its sheet on the right (on a phone or a tablet in portrait, the sheet is under the list): its alerts, **Pause 1 h** (or **Take back** while paused) and **Boost 1 h** for all its devices, the buttons to move it up or down or delete it, its readings (temperature, humidity, CO₂, PM2.5; in colour when an alert is about it) and its **airing advice** (open, keep open, close, keep closed), then one sub-tab at a time (with how many items each holds):
 
 | Sub-tab | What you set |
 |---|---|
@@ -94,27 +94,28 @@ Where each room is set up. The rooms are listed on the left by type, with their 
 | **Shutters** | Shutters, blinds, curtains, awnings |
 | **Lighting** | Dimmable lights, quiet morning, naps |
 | **Alerts** | Alerts customised for this room only |
+| **Details** | Its name, type, Home Assistant **area** (its icon, and **Discover** keeps the room matched to it), **Persons** (whose room it is, see [Someone is away](devices.md#someone-is-away-not-everybody)) and **Main facade** (the side its windows face, for the [sun it gets](climate.md#sun)) |
 
-**Devices** and **Shutters** open with what each one does now and why (*Cooling: the room is too warm*, *Closed for the sun*). Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
+**Devices** and **Shutters** have a line for each one, with what it does now and why (*Cooling: the room is too warm*, *Closed for the sun*); click it to unfold its settings. Only what the room has is shown; the **+** buttons add the rest. Each device shows its essential settings, the others are under **Advanced**. An empty field shows, greyed, the default it falls back to.
 
 ![A room](shot:panel-room|591)
 
 ## Outdoors
 
-At the top, **Outdoors now**: the temperature, humidity, dew point, air quality and noise, and the light, solar production and wind sensors your covers use. Under them, what it means: whether airing helps in some rooms now, and each of those sensors against its cover threshold (*sunny*, *not sunny*, *windy, awnings retracted*, *calm*).
+At the top, whether airing helps in some rooms now, then the outdoor readings: the temperature, humidity, dew point, air quality and noise, and the light, solar production and wind sensors your covers use. Under them, each of those sensors against its cover threshold (*sunny*, *not sunny*, *windy, awnings retracted*, *calm*).
 
 > [!EXAMPLE]
 > *Living room light: sunny (from 20,000)* and *Garden wind: calm (up to 40)*: the shutters close for the sun, the awning stays out.
 
  Beside **Forecast and day type** (the next five days from the weather entity, each with its type: cold, cool, mild, hot, very hot), **Weather warnings** lists the warning entities your covers follow (*Weather lock*) and whether one is on.
 
-Then the places: garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index. The worst air quality sensor counts, so list only today's overall index, not forecasts, pollen or single pollutants.
+Then the places (**Add an outdoor place**, at the top, adds one): garden, terrace, balcony, with their temperature, humidity, air quality and noise sensors. Below, **other outdoor sensors** that belong to no area — a weather entity, a city air quality index. The worst air quality sensor counts, so list only today's overall index, not forecasts, pollen or single pollutants.
 
 Outdoor values decide the window advice: open when it's cooler outside, close when it's hotter, noisier or polluted.
 
 ## Alerts
 
-At the top, the **alerts under way** and the **household mode**, one button per mode.
+At the top, the **active alerts** and the **household mode**, one button per mode.
 
 **Kinds of alert** is a table: each alert with its threshold, its priority (its severity), its delay, its reminders (the critical ones until you acknowledge them) and whether it is on. **Living spaces** and **Annexes** switch between the defaults of the living spaces and those of the cellars, garages and the like. Open a line to change it; hysteresis and escalation are under **Advanced**. The **Seasonal targets (ADEME)** card (off by default) makes too cold and too hot follow the season and the room type, with a table you can edit (see [Alerts](alerts.md)).
 
@@ -124,7 +125,7 @@ See [Alerts and notifications](alerts.md) for what each setting does.
 
 ## Schedule
 
-All the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **energy** (with a `tariff` entity: today's expensive hours, read back from its history so a restart loses none, and hatched the likely rest of the day — yesterday's tariff changes a day later, told with today's Tempo colour: yesterday's peak hours on a blue day are expensive today if today is red; after the day's colour change (06:00 for Tempo), with **Tomorrow's tariff**), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
+At the top, the quiet window under way with its times, and the choice between **Today** and **Week**. Then all the time windows on one 24-hour line, with the time now, grouped: **quiet** (quiet hours, quiet night, quiet morning), **energy** (with a `tariff` entity: today's expensive hours, read back from its history so a restart loses none, and hatched the likely rest of the day — yesterday's tariff changes a day later, told with today's Tempo colour: yesterday's peak hours on a blue day are expensive today if today is red; after the day's colour change (06:00 for Tempo), with **Tomorrow's tariff**), **air and shutters** (window boost, and tonight's night cooling from the forecast) and **notifications** (the morning briefing, the displays off):
 
 | Window | Effect |
 |---|---|

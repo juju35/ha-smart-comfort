@@ -8,9 +8,10 @@ export class SmartComfortPanelActivity {
 
   /** Everything Smart Comfort did and why, live, by day, with filters: drawn by the panel, not by a card. */
   _renderActivity(content) {
-    const card = this._card(this._t("activity"), "mdi:history");
-    card.classList.add("activity");
-    card.append(this._el("div", "help", this._t("activity_help")));
+    const figures = this._el("div", "act-kpis");
+    content.append(this._tabHeader("activity", { tone: "info", help: this._t("activity_help"), actions: [figures] }));
+    this._activityFigures = figures;
+    const card = this._el("div", "card activity");
     const tools = this._el("div", "act-tools");
     const chips = this._el("div", "seg");
     chips.setAttribute("role", "radiogroup");
@@ -54,7 +55,7 @@ export class SmartComfortPanelActivity {
       this._moreInfo(row.dataset.entity);
     });
     card.append(tools, list);
-    // The list, and beside it today's figures and the devices that acted the most (one column on a narrow screen).
+    // The list, and beside it the devices that acted the most today (one column on a narrow screen, or without any).
     const grid = this._el("div", "actb");
     const side = this._el("div", "actb-side");
     grid.append(card, side);
@@ -192,7 +193,7 @@ export class SmartComfortPanelActivity {
         list.append(block);
       }
       const { icon, text, detail } = this._activityText(entry);
-      const row = this._el("div", `act-row ${entry.kind}${entry.severity ? ` ${entry.severity}` : ""}`);
+      const row = this._el("div", `act-row k-${entry.kind}${entry.severity ? ` ${entry.severity}` : ""}`);
       const badge = this._el("span", "act-icon");
       const i = document.createElement("ha-icon");
       i.icon = icon;
@@ -213,15 +214,16 @@ export class SmartComfortPanelActivity {
     }
   }
 
-  /** Today's figures (actions, notifications, changes by hand, simulated) and the devices that acted the most today. */
+  /** Today's figures in the header (actions, notifications, changes by hand, simulated), and the devices that acted the
+   *  most today beside the list. */
   _drawActivityFigures() {
     const side = this._activitySide;
-    if (!side) return;
+    const kpis = this._activityFigures;
+    if (!side || !kpis) return;
     side.innerHTML = "";
+    kpis.innerHTML = "";
     const today = new Date().toDateString();
     const mine = (this._activityEntries || []).filter((e) => new Date(e.at).toDateString() === today);
-    const figures = this._card(this._t("a_today"), "mdi:chart-box-outline");
-    const kpis = this._el("div", "act-kpis");
     for (const [key, n] of [
       ["a_fig_actions", mine.filter((e) => !["notified", "cleared", "manual"].includes(e.kind)).length],
       ["a_fig_notifications", mine.filter((e) => e.kind === "notified").length],
@@ -232,8 +234,7 @@ export class SmartComfortPanelActivity {
       k.append(this._el("b", "", String(n)), this._el("small", "", this._t(key)));
       kpis.append(k);
     }
-    figures.append(kpis);
-    side.append(figures);
+    kpis.title = this._t("a_today");
     const counts = new Map();
     for (const e of mine) if (e.entity_id && ["device", "lighting", "display"].includes(e.kind)) counts.set(e.entity_id, (counts.get(e.entity_id) || 0) + 1);
     if (!counts.size) return;

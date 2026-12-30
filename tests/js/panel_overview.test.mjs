@@ -267,8 +267,7 @@ test("devices in action: each device at work with its reason, the switches under
 test("outdoors: sunshine, solar and wind against the covers' thresholds, and whether airing helps", () => {
   const p = Object.create(SmartComfortPanel.prototype);
   p._hass = { language: "en", states: { "sensor.lux": { attributes: { friendly_name: "Light" } } } };
-  const content = new El("div");
-  p._outdoorNow(content, {
+  const status = {
     outdoor_temperature: 31.2,
     rooms: [{ airing: { advice: "keep_closed" } }, { airing: { advice: "close" } }],
     outdoor_sensors: {
@@ -276,10 +275,15 @@ test("outdoors: sunshine, solar and wind against the covers' thresholds, and whe
       solar: [],
       wind: [{ entity_id: "sensor.wind", value: 12, threshold: 40 }],
     },
-  });
-  const lines = content.all((e) => e.className.startsWith("od-line")).map((e) => e.textContent);
-  assert.deepEqual(lines, ["Airing doesn't help now", "Light: sunny (from 20,000)", "sensor.wind: calm (up to 40)"]);
+  };
+  const content = new El("div");
+  content.append(...p._outdoorReadings(status));
+  const lines = content.all((e) => e.className.startsWith("od-line ")).map((e) => e.textContent);
+  assert.deepEqual(lines, ["Light: sunny (from 20,000)", "sensor.wind: calm (up to 40)"]);
   assert.ok(content.all((e) => e.className === "act-kpi").some((k) => k.textContent === "12 km/hwind"));
+  assert.equal(p._outdoorAiring(status).pill, "Airing doesn't help now");
+  assert.equal(p._outdoorAiring({ rooms: [{ airing: { advice: "open" } }], outdoor_air: 5 }).tone, "warn", "polluted outside");
+  assert.equal(p._outdoorAiring({ rooms: [] }).pill, "", "no advice: no pill");
 });
 
 test("schedule: the week from the forecast with today's mode, the expensive hours as spans", () => {
@@ -298,12 +302,65 @@ test("schedule: the week from the forecast with today's mode, the expensive hour
   assert.ok(line.all((e) => e.className === "tl-group")[0].textContent === "Energy");
 });
 
-test("room sheet: what each device does now and why", () => {
+test("tab header: its name, state and help, its controls, then what goes under them", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  const figures = new El("div");
+  figures.textContent = "22";
+  const below = new El("div");
+  const card = p._tabHeader("schedule", { pill: "Quiet night", help: "When", actions: [figures], below: [below] });
+  assert.equal(card.className, "card tabhead");
+  assert.equal(card.textContent, "ScheduleQuiet nightWhen22");
+  assert.equal(card.children[1], below);
+  assert.equal(p._tabHeader("activity").all((e) => e.className === "shpill").length, 0, "no state: no pill");
+});
+
+test("rooms header: how many rooms to watch and how many are fine, the annexes apart", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  const state = (...rooms) => {
+    p._status = { rooms };
+    return p._roomsState();
+  };
+  assert.equal(state({ alerts: [] }, { alerts: ["co2_high"] }, { alerts: ["too_cold"], is_annex: true }).pill, "1 to watch · 1 rooms OK");
+  assert.equal(state({ alerts: ["co2_high"] }).pill, "1 to watch");
+  assert.deepEqual({ ...state({ alerts: [] }, { alerts: [] }) }, { tone: "good", pill: "2 rooms OK" });
+  assert.equal(state().pill, undefined);
+});
+
+test("schedule header: the quiet window under way, over midnight too, the night first", () => {
+  const p = Object.create(SmartComfortPanel.prototype);
+  p._hass = { language: "en" };
+  const at = (minutes) => {
+    const t = (((new Date().getHours() * 60 + new Date().getMinutes() + minutes) % 1440) + 1440) % 1440;
+    return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}:00`;
+  };
+  const [start, end] = [at(-120), at(120)];
+  const row = (key, from, to) => ({ key, start: from, end: to });
+  assert.equal(p._scheduleNow([row("quiet", start, end), row("night", start, end)]).pill, `Quiet night · ${start.slice(0, 5)}–${end.slice(0, 5)}`);
+  assert.deepEqual({ ...p._scheduleNow([row("quiet", at(60), at(120)), row("night", null, null)]) }, {});
+});
+
+test("room devices: a line each with what it does now and why, its settings once unfolded", () => {
   const p = Object.create(SmartComfortPanel.prototype);
   p._hass = { language: "en", states: { "climate.ac": { attributes: { friendly_name: "AC" } } } };
-  const body = new El("div");
-  p._roomNow(body, { devices: { "climate.ac": { reason: "Cooling: the room is too warm" }, "fan.x": {}, "cover.y": { reason: "Closed for the sun" } } });
-  assert.deepEqual(body.all((e) => e.className === "active-row").map((e) => e.textContent), ["ACCooling: the room is too warm"]);
+  p._config = { defaults: { control: {} } };
+  p._draft = {};
+  p._openSections = new Set();
+  p._renderTab = () => {};
+  p._effectiveControl = () => ({});
+  p._climateSchema = () => [];
+  p._deviceForm = () => new El("ha-form");
+  const list = () => {
+    const body = new El("div");
+    p._deviceList(body, { climate: ["climate.ac", { entity_id: "" }] }, "climate", 0, { devices: { "climate.ac": { reason: "Cooling: the room is too warm" } } });
+    return body;
+  };
+  const body = list();
+  assert.deepEqual(body.all((e) => e.className === "dev-head").map((e) => e.textContent), ["ACCooling: the room is too warm", "Air conditioner"]);
+  assert.equal(body.all((e) => e.tagName === "HA-FORM").length, 1, "only the new device is unfolded");
+  body.all((e) => e.className === "dev-head")[0].listeners.click();
+  assert.equal(list().all((e) => e.tagName === "HA-FORM").length, 2);
 });
 
 test("settings rows: a row per field, grids unfolded, a section's values under its name", () => {

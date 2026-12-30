@@ -52,7 +52,7 @@ Smart Comfort measures it by itself: at night, with the heating off and the wind
 
 ## Sun
 
-Tell Smart Comfort which way the room's main windows face: **Rooms** → the room → **Main facade**. If its shutters already have a **Facing**, you have nothing to do.
+Tell Smart Comfort which way the room's main windows face: **Rooms** → the room → **Details** → **Main facade**. If its shutters already have a **Facing**, you have nothing to do.
 
 *In the sun now* means the sun is on that facade, and that your weather entity (**Forecast**, in **Settings**) doesn't report clouds or rain. Without a weather entity, only the position of the sun counts. The degrees are what the sun added today, measured while the heating is off and the windows closed. *Not measured* means those conditions weren't met.
 

@@ -199,7 +199,7 @@ A *Heating fault* alert means that a heater was on, the windows closed and the r
 
 ### Someone is away, not everybody
 
-Give a room its own **Persons** (Rooms → the room, under its name): its heating goes to the away setpoint as soon as none of them is home, while the other rooms carry on. The room's air conditioner follows too, when its program has an **Away** level. A person whose location is unknown counts as home.
+Give a room its own **Persons** (Rooms → the room → **Details**): its heating goes to the away setpoint as soon as none of them is home, while the other rooms carry on. The room's air conditioner follows too, when its program has an **Away** level. A person whose location is unknown counts as home.
 
 > [!EXAMPLE]
 > Paul is travelling for the week. His room has *Paul* as its person: it stays at 16 °C, the rest of the home follows its schedule. When he is back, his room does too.
