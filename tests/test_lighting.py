@@ -199,6 +199,14 @@ async def test_lighting_in_home_assistant(hass: HomeAssistant, freezer) -> None:
     hass.states.async_set("light.salon", "on", {**DIMMABLE, "brightness": 30}, context=Context())
     await hass.async_block_till_done()
     assert "light.salon" in manager.lights.overrides
+    # Again and again during the pause (a light that follows a screen): one line, with the new end of the pause.
+    for brightness in (40, 90, 20):
+        freezer.tick(timedelta(minutes=1))
+        hass.states.async_set("light.salon", "on", {**DIMMABLE, "brightness": brightness}, context=Context())
+        await hass.async_block_till_done()
+    lines = [e for e in manager.activity.as_list() if e["kind"] == "manual"]
+    assert len(lines) == 1
+    assert lines[0]["until"] == manager.lights.overrides["light.salon"].isoformat()
     freezer.move_to("2026-10-31 22:30:00+00:00")  # Night.
     await manager.async_evaluate()
     await hass.async_block_till_done()
