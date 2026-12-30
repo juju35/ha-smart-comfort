@@ -15,6 +15,15 @@ export const FACING_CHOICES = ["north", "northeast", "east", "southeast", "south
 const AZIMUTH_FROM = "azimuth_from";
 const AZIMUTH_TO = "azimuth_to";
 const angle = num("°", { step: 1, min: 0, max: 360 });
+// Each kind of device: its icon, and its name while it has no entity
+const DEVICE_KINDS = {
+  climate: ["mdi:air-conditioner", "climate"],
+  fans: ["mdi:fan", "fan"],
+  purifiers: ["mdi:air-purifier", "purifier"],
+  dehumidifiers: ["mdi:air-humidifier", "dehumidifier"],
+  heating: ["mdi:radiator", "heater"],
+  covers: ["mdi:window-shutter", "cover"],
+};
 
 export class SmartComfortPanelRoomDevices {
 
@@ -39,15 +48,15 @@ export class SmartComfortPanelRoomDevices {
     return { select: { mode: "dropdown", custom_value: true, options } };
   }
 
-  /** Air conditioners, fans, purifiers, dehumidifiers, heaters and covers of a room, each with its settings. */
-  /** The devices of a room; `covers`: only its covers (true), all but them (false), or everything (null). */
-  _roomDevices(body, room, index, covers = null) {
+  /** The devices of a room; `covers`: only its covers (true), all but them (false), or everything (null). `s`: the
+   *  room's status, for what each device does now. */
+  _roomDevices(body, room, index, covers = null, s = null) {
     if (covers === true) {
-      this._deviceList(body, room, "covers");
+      this._deviceList(body, room, "covers", index, s);
       this._addChips(body, [[this._t("cover"), () => this._addItem(room, "covers")]]);
       return;
     }
-    for (const key of ["climate", "fans", "purifiers", "dehumidifiers", "heating", ...(covers === false ? [] : ["covers"])]) this._deviceList(body, room, key);
+    for (const key of ["climate", "fans", "purifiers", "dehumidifiers", "heating", ...(covers === false ? [] : ["covers"])]) this._deviceList(body, room, key, index, s);
     this._addChips(body, [
       [this._t("climate"), () => this._addItem(room, "climate")],
       [this._t("fan"), () => this._addItem(room, "fans")],
@@ -65,7 +74,9 @@ export class SmartComfortPanelRoomDevices {
   }
 
   /** The air conditioners, fans, purifiers, dehumidifiers, heaters, covers or lights of a room: one block each. */
-  _deviceList(body, room, key) {
+  /** A line per device: its name, what it does now and why; a click unfolds its settings (a device without an entity yet
+   *  is unfolded). The lights have no line of their own: their settings only. */
+  _deviceList(body, room, key, index = 0, s = null) {
     const items = Array.isArray(room[key]) ? room[key] : room[key] ? [room[key]] : [];
     const defaults =
       key === "lights"
@@ -82,12 +93,41 @@ export class SmartComfortPanelRoomDevices {
       })[key]?.() ?? this._purifierSchema(item);
     items.forEach((raw, i) => {
       const line = this._el("div", "device-item slot");
+      const entityId = this._item(raw).entity_id;
+      const kind = DEVICE_KINDS[key];
+      const name = this._el("span", "dev-name", this._hass.states?.[entityId]?.attributes?.friendly_name || entityId || (kind ? this._t(kind[1]) : ""));
+      if (kind) {
+        const unfolded = `${index}:device:${key}:${entityId}`;
+        const open = !entityId || this._openSections.has(unfolded);
+        const reason = s?.devices?.[entityId]?.reason;
+        const head = this._el("button", "dev-head");
+        head.type = "button";
+        head.setAttribute("aria-expanded", String(open));
+        const badge = this._el("span", "act-icon");
+        badge.append(this._iconOf(kind[0]));
+        head.append(badge, name, ...(reason ? [this._el("span", "why", reason)] : []), this._iconOf(open ? "mdi:chevron-up" : "mdi:chevron-down"));
+        head.addEventListener("click", () => {
+          if (open) this._openSections.delete(unfolded);
+          else this._openSections.add(unfolded);
+          this._renderTab();
+        });
+        const wrap = this._el("div", "dev");
+        wrap.append(head);
+        body.append(wrap);
+        if (!open) return;
+        wrap.append(line);
+      } else body.append(line);
       const form = this._deviceForm(
         key,
         this._item(raw),
         defaults,
         (value) => {
           items[i] = this._store(value);
+          // The entity just picked: its name, and its line stays unfolded
+          if (value.entity_id) {
+            name.textContent = this._hass.states?.[value.entity_id]?.attributes?.friendly_name || value.entity_id;
+            this._openSections.add(`${index}:device:${key}:${value.entity_id}`);
+          }
           this._storeItems(room, key, items.filter((x) => x && (typeof x === "string" || x.entity_id)));
         },
         schemaFor
@@ -101,7 +141,6 @@ export class SmartComfortPanelRoomDevices {
           this._renderTab();
         })
       );
-      body.append(line);
     });
   }
 

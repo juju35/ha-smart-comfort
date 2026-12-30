@@ -3,8 +3,17 @@
 // SmartComfortPanel, copied onto its prototype at registration.
 import { FACING_CHOICES } from "./room-devices.js";
 import { KIND_ICONS } from "./constants.js";
+import { scbRoomTone } from "./illustrated-header.js";
 import { SENSOR_KEYS, asList, isEmpty, prune, shifted } from "./configuration.js";
 import { WEEKDAYS, bool, grid, pick, text, time } from "./form.js";
+
+// The alerts each reading of a room's sheet is about
+const READING_ALERTS = {
+  rm_temperature: ["too_hot", "too_cold"],
+  rm_humidity: ["humidity_high", "air_to_dry", "condensation_risk"],
+  rm_co2: ["co2_high"],
+  rm_pm25: ["polluted_air"],
+};
 
 export class SmartComfortPanelRooms {
 
@@ -26,9 +35,9 @@ export class SmartComfortPanelRooms {
     return keys.length === 1 && keys[0] === "entity_id" ? p.entity_id : p;
   }
 
-  _renderRooms(content) {
-    const intro = this._el("div", "card discover");
-    const text = this._el("div", "discover-text");
+  /** The header: how many rooms to watch, and Discover. */
+  _roomsHeader() {
+    const text = this._el("div", "th-help");
     text.append(this._el("span", "", this._t("discover_short")));
     const more = this._el("button", "link", this._t(this._discoverHelp ? "less" : "how"));
     more.addEventListener("click", () => {
@@ -41,8 +50,11 @@ export class SmartComfortPanelRooms {
       this._discover()
     );
     button.disabled = Boolean(this._discovering);
-    intro.append(text, button);
-    content.append(intro);
+    return this._tabHeader("rooms", { ...this._roomsState(), help: text, actions: [button] });
+  }
+
+  _renderRooms(content) {
+    content.append(this._roomsHeader());
     const rooms = (this._draft.rooms = this._draft.rooms || []);
     const add = this._button(this._t("add_room"), () => {
       let name = this._t("new_room");
@@ -50,7 +62,7 @@ export class SmartComfortPanelRooms {
       while (rooms.some((r) => r.name === name)) name = `${this._t("new_room")} ${n++}`;
       rooms.push({ name });
       this._roomSel = rooms.length - 1;
-      this._roomTab = "sensors";
+      this._roomTab = "identity";
       this._changed();
       this._renderTab();
     });
@@ -68,7 +80,7 @@ export class SmartComfortPanelRooms {
     this._roomSel = index;
     // The rooms by type on the left (their reading and score), the room's sheet on the right.
     const grid = this._el("div", "roomb");
-    const list = this._el("div", "room-list");
+    const list = this._el("div", "card room-list");
     const statusOf = (room) => (this._status?.rooms || []).find((r) => r.name === room.name);
     for (const type of ["living_space", "bedroom", "bathroom", "annex"]) {
       const mine = rooms.map((room, i) => [room, i]).filter(([room]) => (room.type || "living_space") === type);
@@ -81,12 +93,9 @@ export class SmartComfortPanelRooms {
         b.setAttribute("aria-pressed", String(i === index));
         const txt = this._el("span", "rtxt");
         txt.append(this._el("span", "rname", room.name || "—"));
-        const values = [
-          typeof s?.temperature === "number" ? this._degrees(s.temperature) : typeof s?.humidity === "number" ? `${this._format(s.humidity, 0)} %` : "",
-          (s?.alerts || []).length ? s.alerts.map((k) => this._kindName(k)).join(", ") : "",
-        ].filter(Boolean);
-        if (values.length) txt.append(this._el("span", "rdet", values.join(" · ")));
-        b.append(this._iconOf(this._roomIcon(room)), txt);
+        if (s?.alerts?.length) txt.append(this._el("span", "rdet", s.alerts.map((k) => this._kindName(k)).join(", ")));
+        const reading = typeof s?.temperature === "number" ? this._degrees(s.temperature) : typeof s?.humidity === "number" ? `${this._format(s.humidity, 0)} %` : "";
+        b.append(this._iconOf(this._roomIcon(room)), txt, this._el("span", "rval", reading));
         b.addEventListener("click", () => {
           this._roomSel = i;
           this._renderTab();
@@ -99,17 +108,15 @@ export class SmartComfortPanelRooms {
     content.append(grid);
   }
 
-  /** What the room's devices (or its covers) do now and why (the panel's status), above their settings. */
-  _roomNow(body, s, covers = false) {
-    const rows = Object.entries(s?.devices || {}).filter(([id, d]) => d?.reason && id.startsWith("cover.") === covers);
-    if (!rows.length) return;
-    const list = this._el("div", "active-list room-now");
-    for (const [entityId, d] of rows) {
-      const line = this._el("div", "active-row");
-      line.append(this._el("b", "", this._hass.states?.[entityId]?.attributes?.friendly_name || entityId), this._el("span", "why", d.reason));
-      list.append(line);
-    }
-    body.append(list);
+  /** How many rooms have an alert and how many have none, as the state of the header (the annexes apart). */
+  _roomsState() {
+    const rooms = (this._status?.rooms || []).filter((r) => !r.is_annex);
+    if (!rooms.length) return {};
+    const tones = rooms.map(scbRoomTone);
+    const ok = tones.filter((t) => t === "good").length;
+    const fine = this._t("n_rooms_ok", { n: ok });
+    if (ok === rooms.length) return { tone: "good", pill: fine };
+    return { tone: tones.includes("bad") ? "bad" : "warn", pill: `${rooms.length - ok} ${this._t("ov_watch")}${ok ? ` · ${fine}` : ""}` };
   }
 
   /** Two rooms trade places in the list, with what is open or shown of each. */
@@ -128,14 +135,20 @@ export class SmartComfortPanelRooms {
     this._shown = new Set([...this._shown].map(swap));
   }
 
-  /** A room's sheet: its name, type and actions, its readings (and the airing advice), then one sub-tab at a time. */
+  /** A room's sheet: its name, alerts and actions, its readings (and the airing advice), then one sub-tab at a time. */
   _roomSheet(room, index, rooms, s) {
-    const sheet = this._el("div", "room-sheet");
-    const card = this._el("div", "card room");
+    const card = this._el("div", "card room room-sheet");
     const header = this._el("div", "card-header room-header");
     const title = this._el("span", "room-title");
     title.append(this._iconOf(this._roomIcon(room)), this._el("span", "", room.name || "—"));
-    header.append(title, this._roomSummary(room));
+    header.append(title);
+    const alerts = (this._status?.alerts || []).filter((a) => s && a.room === s.room_id);
+    const tones = { critical: "bad", warning: "warn" };
+    for (const a of alerts) header.append(this._el("span", `kpi ${tones[a.severity] || "info"} al-pill`, this._kindName(a.kind)));
+    const found = this._discovered;
+    if (found?.added.has(room.name)) header.append(this._el("span", "badge new", this._t("discovered_new")));
+    else if (found?.updated.has(room.name)) header.append(this._el("span", "badge new", this._t("discovered_updated")));
+    header.append(this._el("span", "grow"));
     const tools = this._el("div", "row-actions");
     const move = (to) => {
       this._swapRooms(rooms, index, to);
@@ -161,8 +174,6 @@ export class SmartComfortPanelRooms {
         this._renderTab();
       })
     );
-    header.append(tools);
-    card.append(header);
     // Pause or boost the room's devices for an hour (smart_comfort.pause_control / boost), or take them back.
     if (s && Object.keys(s.devices || {}).length && room.name) {
       const held = (this._status?.holds || []).some((h) => h.room_name === room.name);
@@ -179,10 +190,83 @@ export class SmartComfortPanelRooms {
           : this._button(this._t("rm_pause"), () => call("pause_control")),
         this._button(this._t("rm_boost"), () => call("boost"), "primary")
       );
-      card.append(acts);
+      header.append(acts);
     }
+    header.append(tools);
+    card.append(header);
+    const kpis = this._kpis([
+      ["rm_temperature", s?.temperature, " °C", 1],
+      ["rm_humidity", s?.humidity, " %", 0],
+      ["rm_co2", s?.co2, " ppm", 0],
+      ["rm_pm25", s?.pm25, " µg/m³", 0],
+    ]);
+    // A reading an alert is about, in the tone of the alert
+    for (const k of kpis.children) {
+      const alert = alerts.find((a) => READING_ALERTS[k.dataset.key]?.includes(a.kind));
+      if (alert) k.classList.add(tones[alert.severity] || "info");
+    }
+    if (s?.airing?.advice) {
+      const k = this._el("div", `act-kpi airing ${s.airing.advice}`);
+      k.append(this._el("b", "", this._t(`rm_advice_${s.airing.advice}`)), this._el("small", "", this._t("rm_airing")));
+      kpis.append(k);
+    }
+    if (kpis.children.length) card.append(kpis);
+    // The sub-tabs: sensors, openings, devices, shutters, lighting and naps, alerts, with their count when they have some;
+    // the room itself (name, type, area…) last.
+    const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+    const devices = ["climate", "fans", "purifiers", "dehumidifiers", "heating"].reduce((n, k) => n + list(room[k]).length, 0);
+    const tabs = [
+      ["sensors", SENSOR_KEYS.filter((k) => !isEmpty(room[k])).length],
+      ["openings", list(room.openings).length],
+      ["devices", devices],
+      ["covers", list(room.covers).length],
+      ["lighting", list(room.lights).length + list(room.naps).length],
+      ["alerts", Object.keys(room.alerts || {}).length],
+      ["identity", 0],
+    ];
+    const current = tabs.some(([k]) => k === this._roomTab) ? this._roomTab : "sensors";
+    const bar = this._el("div", "room-subtabs");
+    bar.setAttribute("role", "tablist");
+    for (const [key, n] of tabs) {
+      const b = this._el("button", `room-subtab${key === current ? " on" : ""}`, n ? `${this._t(`section_${key}`)} · ${n}` : this._t(`section_${key}`));
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(key === current));
+      b.addEventListener("click", () => {
+        this._roomTab = key;
+        this._renderTab();
+      });
+      bar.append(b);
+    }
+    card.append(bar);
+    const body = this._el("div", "room-tab section-body");
+    if (current === "sensors") this._roomSensors(body, room, index);
+    else if (current === "openings")
+      body.append(
+        this._form(
+          [{ name: "openings", selector: pick("openings", { multiple: true }) }],
+          { openings: room.openings || [] },
+          (value) => {
+            if (isEmpty(value.openings)) delete room.openings;
+            else room.openings = value.openings;
+          },
+          (f) => this._label("room", f.name),
+          () => this._t("openings_help")
+        )
+      );
+    else if (current === "devices") this._roomDevices(body, room, index, false, s);
+    else if (current === "covers") this._roomDevices(body, room, index, true, s);
+    else if (current === "identity") this._roomIdentity(body, room, title);
+    else if (current === "lighting") this._roomLighting(body, room, index);
+    else this._roomAlerts(body, room, index);
+    card.append(body);
+    return card;
+  }
+
+  /** The room itself: its name (written in `title` as it is typed), type, area, persons and main facade. */
+  _roomIdentity(body, room, title) {
     const typeOptions = this._options("room_type", this._config.room_types || ["living_space", "bedroom", "bathroom", "annex"]);
-    card.append(
+    body.append(
       this._form(
         [
           {
@@ -213,72 +297,6 @@ export class SmartComfortPanelRooms {
         (f) => this._helper("room", f.name)
       )
     );
-    const kpis = this._kpis([
-      ["rm_temperature", s?.temperature, " °C", 1],
-      ["rm_humidity", s?.humidity, " %", 0],
-      ["rm_co2", s?.co2, " ppm", 0],
-      ["rm_pm25", s?.pm25, " µg/m³", 0],
-    ]);
-    if (s?.airing?.advice) {
-      const k = this._el("div", `act-kpi airing ${s.airing.advice}`);
-      k.append(this._el("b", "", this._t(`rm_advice_${s.airing.advice}`)), this._el("small", "", this._t("rm_airing")));
-      kpis.append(k);
-    }
-    if (kpis.children.length) card.append(kpis);
-    sheet.append(card);
-    // The sub-tabs: sensors, openings, devices, shutters, lighting and naps, alerts; their count when they have some.
-    const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-    const devices = ["climate", "fans", "purifiers", "dehumidifiers", "heating"].reduce((n, k) => n + list(room[k]).length, 0);
-    const tabs = [
-      ["sensors", SENSOR_KEYS.filter((k) => !isEmpty(room[k])).length],
-      ["openings", list(room.openings).length],
-      ["devices", devices],
-      ["covers", list(room.covers).length],
-      ["lighting", list(room.lights).length + list(room.naps).length],
-      ["alerts", Object.keys(room.alerts || {}).length],
-    ];
-    const current = tabs.some(([k]) => k === this._roomTab) ? this._roomTab : "sensors";
-    const bar = this._el("div", "room-subtabs");
-    bar.setAttribute("role", "tablist");
-    for (const [key, n] of tabs) {
-      const b = this._el("button", `room-subtab${key === current ? " on" : ""}`, n ? `${this._t(`section_${key}`)} · ${n}` : this._t(`section_${key}`));
-      b.type = "button";
-      b.setAttribute("role", "tab");
-      b.setAttribute("aria-selected", String(key === current));
-      b.addEventListener("click", () => {
-        this._roomTab = key;
-        this._renderTab();
-      });
-      bar.append(b);
-    }
-    sheet.append(bar);
-    const body = this._el("div", "card room-tab section-body");
-    if (current === "sensors") this._roomSensors(body, room, index);
-    else if (current === "openings")
-      body.append(
-        this._form(
-          [{ name: "openings", selector: pick("openings", { multiple: true }) }],
-          { openings: room.openings || [] },
-          (value) => {
-            if (isEmpty(value.openings)) delete room.openings;
-            else room.openings = value.openings;
-          },
-          (f) => this._label("room", f.name),
-          () => this._t("openings_help")
-        )
-      );
-    else if (current === "devices") {
-      this._roomNow(body, s, false);
-      this._roomDevices(body, room, index, false);
-    }
-    else if (current === "covers") {
-      this._roomNow(body, s, true);
-      this._roomDevices(body, room, index, true);
-    }
-    else if (current === "lighting") this._roomLighting(body, room, index);
-    else this._roomAlerts(body, room, index);
-    sheet.append(body);
-    return sheet;
   }
 
   _count(value) {
@@ -544,26 +562,4 @@ export class SmartComfortPanelRooms {
   }
 
   /** Icons of what the room has (sensors, openings, devices), and a badge after a discovery. */
-  _roomSummary(room) {
-    const found = this._discovered;
-    return this._summary(
-      [
-        ["mdi:thermometer", room.temperature],
-        ["mdi:molecule-co2", room.co2],
-        ["mdi:blur", [...asList(room.pm25), ...asList(room.pm10), ...asList(room.air_quality)]],
-        ["mdi:water-percent", room.humidity],
-        ["mdi:volume-medium", room.noise],
-        ["mdi:window-closed-variant", room.openings],
-        ["mdi:air-conditioner", room.climate],
-        ["mdi:fan", room.fans],
-        ["mdi:air-purifier", room.purifiers],
-        ["mdi:air-humidifier", room.dehumidifiers],
-        ["mdi:radiator", room.heating],
-        ["mdi:window-shutter", room.covers],
-        ["mdi:lightbulb-outline", room.lights],
-      ],
-      found?.added.has(room.name),
-      found?.updated.has(room.name)
-    );
-  }
 }

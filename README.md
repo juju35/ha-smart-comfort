@@ -109,8 +109,8 @@ The **Smart Comfort** page in the sidebar (administrators only) holds the whole 
 |---|---|
 | **Overview** | The comfort score with the counts by severity; the alerts to handle first, by the points they'd win back, with **Snooze** / **Got it** and a boost button; the rooms by type with their score; the notifications / device control / lighting switches (device control also per family) |
 | **Climate** | The home cut open, its rooms tinted by the measure picked (heating, airing, condensation, insulation, sun); a room's details with its temperature over 24 hours and what to do; every room in a table; the water heater, read only |
-| **Activity** | What Smart Comfort did and why, live and by day, with filters |
-| **Rooms** | **Discover**, then each room: type, sensors, windows and doors, devices, lighting, alerts. Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
+| **Activity** | Today's figures, then what Smart Comfort did and why, live and by day, with filters |
+| **Rooms** | **Discover**, then each room: its alerts and readings, sensors, windows and doors, devices (what each does now and why), lighting, alerts, details (name, type, area). Only what a room has is shown; **+** adds the rest, **Advanced** holds the less common settings |
 | **Outdoors** | Outdoor places and other outdoor sensors (weather entity, city air quality index) |
 | **Alerts** | Threshold and severity of each alert, the **Seasonal targets (ADEME)** and the **Annex defaults** |
 | **Schedule** | Quiet hours, quiet night, quiet morning, expensive hours and window boost on one 24-hour line; the week from the forecast |

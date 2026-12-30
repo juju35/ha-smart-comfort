@@ -43,9 +43,23 @@ export class SmartComfortPanelSchedule {
     ];
   }
 
-  _renderSchedule(content) {
-    const rows = this._scheduleRows();
-    const day = this._card(this._t("sched_title"), "mdi:clock-outline");
+  /** The quiet window under way (the night first), with its times, as the state of the header. */
+  _scheduleNow(rows) {
+    const date = new Date();
+    const now = date.getHours() * 60 + date.getMinutes();
+    for (const key of ["night", "morning", "quiet"]) {
+      const row = rows.find((r) => r.key === key);
+      const [from, to] = [minutesOf(row?.start), minutesOf(row?.end)];
+      if (from === null || to === null || from === to) continue;
+      if (from < to ? now >= from && now < to : now >= from || now < to) {
+        return { tone: "info", pill: `${this._t(`sched_${key}`)} · ${row.start.slice(0, 5)}–${row.end.slice(0, 5)}` };
+      }
+    }
+    return {};
+  }
+
+  /** The header: the quiet window under way, and the choice between today and the week. */
+  _scheduleHeader(rows = this._scheduleRows()) {
     // Today (the 24-hour line) or the week (the forecast's next days, their type and the household mode).
     const week = this._schedView === "week";
     const seg = this._el("div", "seg");
@@ -58,10 +72,15 @@ export class SmartComfortPanelSchedule {
       });
       seg.append(b);
     }
-    day.children[0]?.append(this._el("span", "grow"), seg);
-    if (week) day.append(this._el("div", "help", this._t("sched_week_help")), this._scheduleWeek());
-    else day.append(this._el("div", "help", this._t("sched_help")), this._timeline(rows));
-    content.append(day);
+    return this._tabHeader("schedule", { ...this._scheduleNow(rows), help: this._t(week ? "sched_week_help" : "sched_help"), actions: [seg] });
+  }
+
+  _renderSchedule(content) {
+    const rows = this._scheduleRows();
+    const day = this._el("div", "card");
+    const week = this._schedView === "week";
+    day.append(week ? this._scheduleWeek() : this._timeline(rows));
+    content.append(this._scheduleHeader(rows), day);
     this._renderScheduleForms(content, rows);
   }
 

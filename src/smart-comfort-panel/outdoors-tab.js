@@ -6,15 +6,10 @@ import { pick, text } from "./form.js";
 
 export class SmartComfortPanelOutdoors {
 
-  /** Outdoor places and the outdoor sensors in no place, together. */
-  _renderOutdoors(content) {
-    content.append(this._el("div", "help section-help", this._t("outdoors_help")));
-    if (this._status) this._outdoorNow(content, this._status);
+  /** The header: whether airing helps and the readings outside, and the button to add a place. */
+  _outdoorsHeader() {
+    const s = this._status;
     const places = (this._draft.outdoors = this._draft.outdoors || []);
-    if (!places.length) content.append(this._el("div", "empty card", this._t("no_outdoors")));
-    places.forEach((place, index) => {
-      content.append(this._outdoorCard(place, index, places));
-    });
     const add = this._button(this._t("add_outdoor"), () => {
       let name = this._t("new_outdoor");
       let n = 2;
@@ -23,9 +18,22 @@ export class SmartComfortPanelOutdoors {
       this._expandedOutdoors.add(places.length - 1);
       this._changed();
       this._renderTab();
+      // The new place is under the others, the button above them all.
+      [...this.shadowRoot.querySelectorAll(".content > .card.room")].pop()?.scrollIntoView({ block: "center" });
     });
-    add.classList.add("add");
-    content.append(add);
+    return this._tabHeader("outdoors", { ...(s ? this._outdoorAiring(s) : {}), help: this._t("outdoors_help"), actions: [add], below: s ? this._outdoorReadings(s) : [] });
+  }
+
+  /** Outdoor places and the outdoor sensors in no place, together. */
+  _renderOutdoors(content) {
+    const s = this._status;
+    const places = (this._draft.outdoors = this._draft.outdoors || []);
+    content.append(this._outdoorsHeader());
+    if (s) this._outdoorForecast(content, s);
+    if (!places.length) content.append(this._el("div", "empty card", this._t("no_outdoors")));
+    places.forEach((place, index) => {
+      content.append(this._outdoorCard(place, index, places));
+    });
     const other = this._card(this._t("other_outdoor"), "mdi:weather-partly-cloudy");
     other.append(this._el("div", "help", this._t("other_outdoor_help")));
     other.append(
@@ -99,11 +107,18 @@ export class SmartComfortPanelOutdoors {
     return card;
   }
 
-  /** Outdoors now (temperature, humidity, dew point, air quality, noise), the next days with their type, and the
-   * weather warnings the covers follow. */
-  _outdoorNow(content, s) {
+  /** Whether airing helps now (the rooms' airing advice), as the state of the header. */
+  _outdoorAiring(s) {
+    const airing = (s.rooms || []).map((r) => r.airing?.advice).filter(Boolean);
+    const open = airing.filter((a) => a === "open" || a === "keep_open").length;
+    const tone = typeof s.outdoor_air === "number" && s.outdoor_air >= 4 ? "warn" : open ? "good" : "idle";
+    return { tone, pill: !airing.length ? "" : open ? this._t("od_air_yes", { n: open }) : this._t("od_air_no") };
+  }
+
+  /** Outdoors now: temperature, humidity, dew point, air quality, noise…, then the sunshine and the wind as the covers
+   *  see them. */
+  _outdoorReadings(s) {
     const sensors = s.outdoor_sensors || {};
-    const now = this._card(this._t("od_now"), "mdi:weather-partly-cloudy");
     const kpis = this._kpis([
       ["od_temperature", s.outdoor_temperature, " °C", 1],
       ["od_humidity", s.outdoor_humidity, " %", 0],
@@ -114,13 +129,7 @@ export class SmartComfortPanelOutdoors {
       ["od_solar", sensors.solar?.[0]?.value, " W", 0],
       ["od_wind", sensors.wind?.[0]?.value, " km/h", 0],
     ]);
-    now.append(kpis.children.length ? kpis : this._el("div", "empty", this._t("od_nothing")));
-    // What it means: whether airing helps (the rooms' airing advice), the sunshine and the wind as the covers see them.
-    const airing = (s.rooms || []).map((r) => r.airing?.advice).filter(Boolean);
-    if (airing.length) {
-      const open = airing.filter((a) => a === "open" || a === "keep_open").length;
-      now.append(this._outdoorLine(open ? "good" : "info", "mdi:window-open-variant", open ? this._t("od_air_yes", { n: open }) : this._t("od_air_no")));
-    }
+    const lines = this._el("div", "od-lines");
     for (const [key, icon, sunny] of [
       ["illuminance", "mdi:white-balance-sunny", (v, t) => v >= t],
       ["solar", "mdi:solar-power-variant", (v, t) => v >= t],
@@ -131,10 +140,14 @@ export class SmartComfortPanelOutdoors {
         const over = sunny(item.value, item.threshold);
         const name = this._hass?.states?.[item.entity_id]?.attributes?.friendly_name || item.entity_id;
         const text = this._t(`od_${key}_${over ? "over" : "under"}`, { name, threshold: this._format(item.threshold, 0) });
-        now.append(this._outdoorLine(key === "wind" && over ? "bad" : over ? "warn" : "good", icon, text));
+        lines.append(this._outdoorLine(key === "wind" && over ? "bad" : over ? "warn" : "good", icon, text));
       }
     }
-    content.append(now);
+    return [kpis.children.length ? kpis : this._el("div", "empty", this._t("od_nothing")), ...(lines.children.length ? [lines] : [])];
+  }
+
+  /** The next days with their type, and the weather warnings the covers follow. */
+  _outdoorForecast(content, s) {
     const row = this._el("div", "alb-top");
     const days = this._card(this._t("od_forecast"), "mdi:calendar-week");
     const list = this._el("div", "od-days");

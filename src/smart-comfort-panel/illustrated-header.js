@@ -1,7 +1,7 @@
 // ── Illustrated header ─────────────────────────────────────────────────────────────────────────────────────────────
 // The panel's top bar: Smart Comfort's icon in a frosted badge, its title and status pill on a wall, the living room at
-// the right (header-scenes.js) with the open tab's own piece in front, and a 10 px floor. The tabs keep a compact header
-// (icon, title, pill) in their first card. Night with Home Assistant's dark theme, no motion with prefers-reduced-motion.
+// the right (header-scenes.js) with the open tab's own piece in front, and a 10 px floor. The tabs' own header is a
+// card of the page (_tabHeader). Night with Home Assistant's dark theme, no motion with prefers-reduced-motion.
 import { HS_WALLS, hsScene } from "./header-scenes.js";
 import { roomKind } from "./room-kinds.js";
 import { intlLocale } from "./language.js";
@@ -92,64 +92,35 @@ export function scbView(panel, s, tone, extra) {
   return out;
 }
 
-/** The tab's header: its banner (title, pill, subtitle, scene), in a card the tab's first blocks are moved into. */
-export function scbBanner(panel, tab = panel._tab, opts = {}) {
+/** The top bar: Smart Comfort, the points to watch as its pill, the comfort score first on the line under it. */
+export function scbBanner(panel) {
   const s = panel._status || null;
   const night = Boolean(panel._hass?.themes?.darkMode);
   let tone = "idle";
-  let title = panel._t(tab);
   let pill = "";
   let sub = "";
   let extra = {};
-  if (s && tab === "overview" && (panel._config?.options?.rooms?.length || panel._config?.options?.outdoors?.length)) {
+  if (s && (panel._config?.options?.rooms?.length || panel._config?.options?.outdoors?.length)) {
     const c = panel._comfort(s);
     const label = panel._t("sc_score");
     tone = c.tone;
-    title = c.points ? panel._t(c.points === 1 ? "sc_point" : "sc_points", { n: c.points }) : panel._t("sc_all_good");
-    pill = `${label.charAt(0).toUpperCase()}${label.slice(1)} ${c.score} / 100`;
-    sub = [`${panel._t("outdoor")} ${panel._degrees(s.outdoor_temperature)}`, ...(s.night ? [panel._t("quiet_night")] : [])].join(" · ");
+    pill = c.points ? panel._t(c.points === 1 ? "sc_point" : "sc_points", { n: c.points }) : panel._t("sc_all_good");
+    sub = [`${label.charAt(0).toUpperCase()}${label.slice(1)} ${c.score} / 100`, `${panel._t("outdoor")} ${panel._degrees(s.outdoor_temperature)}`, ...(s.night ? [panel._t("quiet_night")] : [])].join(" · ");
     const tones = (s.rooms || []).filter((r) => !r.is_annex).map(scbRoomTone);
     const worst = (list) => (list.includes("bad") ? "bad" : list.includes("warn") ? "warn" : "good");
     extra = { score: c.score, lines: [worst(tones.slice(0, 2)), worst(tones.slice(2, 4)), worst(tones.slice(4))], mood: scbMood(s.alerts || [], s.rooms || []) };
-    // The panel's top bar: Smart Comfort, the points to watch as its pill, the comfort score first on the line under it
-    if (opts.head) {
-      sub = `${pill} · ${sub}`;
-      pill = title;
-      title = "Smart Comfort";
-    }
-  } else if (opts.head) {
-    title = "Smart Comfort";
-  } else if (s && tab === "alerts") {
-    const c = panel._comfort(s);
-    tone = c.tone;
-    pill = `${panel._t("active_alerts")} · ${(s.alerts || []).length}`;
-  } else if (tab === "rooms") {
-    const rooms = (s?.rooms || []).filter((r) => !r.is_annex);
-    const tones = rooms.map(scbRoomTone);
-    tone = tones.includes("bad") ? "bad" : tones.includes("warn") ? "warn" : "good";
-    if (rooms.length) pill = panel._t("n_rooms_ok", { n: tones.filter((t) => t === "good").length });
-  } else if (tab === "outdoors") {
-    const air = typeof s?.outdoor_air === "number" ? s.outdoor_air : null;
-    const noise = typeof s?.outdoor_noise === "number" ? s.outdoor_noise : null;
-    tone = air !== null && air >= 4 ? "warn" : "good";
-    pill = [air !== null ? `${panel._t("outdoor_air")} ${panel._format(air, 0)}/6` : "", noise !== null ? `${panel._format(noise, 0)} dB` : ""].filter(Boolean).join(" · ");
-  } else if (tab === "activity") {
-    tone = "info";
-  } else if (tab === "schedule") {
-    tone = s?.night ? "info" : "idle";
-    if (s?.night) pill = panel._t("quiet_night");
   }
-  const view = opts.head ? scbView(panel, s, tone, extra) : null;
-  const wall = view ? HS_WALLS[view.scene].slice(night ? 2 : 0, night ? 4 : 2) : null;
+  const view = scbView(panel, s, tone, extra);
+  const wall = HS_WALLS[view.scene].slice(night ? 2 : 0, night ? 4 : 2);
   const el = document.createElement("div");
-  el.className = `shbanner ${tone}${night ? " night" : ""}${opts.compact ? " compact" : ""}${opts.head ? " head" : ""}`;
-  if (wall) el.style.setProperty("--sh-wall", `linear-gradient(${wall})`);
+  el.className = `shbanner ${tone}${night ? " night" : ""} head`;
+  el.style.setProperty("--sh-wall", `linear-gradient(${wall})`);
   // The state's colour, for the round badge and the status pill
   el.style.setProperty("--tone", SCB_TONES[tone] || SCB_TONES.idle);
   const esc = (v) => String(v).replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
-  const scene = view ? `${hsScene(panel._tab, view, night)}<div class="shground"></div>` : "";
-  el.innerHTML = `${scene}<div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${SCB_ICONS[tab] || SCB_ICONS.overview}"></ha-icon></span>
-      <div class="shtitles"><div class="shtrow"><span class="shtitle">${esc(title)}</span>${pill ? `<span class="shpill">${esc(pill)}</span>` : ""}</div>
+  const scene = `${hsScene(panel._tab, view, night)}<div class="shground"></div>`;
+  el.innerHTML = `${scene}<div class="shhead"><span class="shbadge" aria-hidden="true"><ha-icon icon="${SCB_ICONS.overview}"></ha-icon></span>
+      <div class="shtitles"><div class="shtrow"><span class="shtitle">Smart Comfort</span>${pill ? `<span class="shpill">${esc(pill)}</span>` : ""}</div>
         ${sub ? `<span class="shsub" title="${esc(sub)}">${esc(sub)}</span>` : ""}</div></div>`;
   return el;
 }

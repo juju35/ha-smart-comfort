@@ -77,22 +77,26 @@ export class SmartComfortPanelAlerts {
     return row;
   }
 
-  _renderAlerts(content) {
-    const general = merged(this._config.defaults.general, this._draft);
+  /** The header: the alerts under way, and the household mode. */
+  _alertsHeader() {
     const s = this._status;
-    // The alerts under way and the household mode, side by side.
-    const top = this._el("div", "alb-top");
-    const active = this._card(`${this._t("al_active")} · ${(s?.alerts || []).length}`, "mdi:bell-ring-outline");
     const pills = this._el("div", "filters");
     for (const a of s?.alerts || []) {
       const tone = a.severity === "critical" ? "bad" : a.severity === "warning" ? "warn" : "info";
       pills.append(this._el("span", `kpi ${tone} al-pill`, `${a.room_name} — ${this._kindName(a.kind)}${a.snoozed ? ` · ${this._t("snoozed")}` : ""}`));
     }
     if (!pills.children.length) pills.append(this._el("div", "empty", this._t("no_alerts")));
-    active.append(pills);
-    top.append(active);
-    if (s) top.append(this._alertModes(s));
-    content.append(top);
+    return this._tabHeader("alerts", {
+      tone: s ? this._comfort(s).tone : "idle",
+      pill: s ? `${this._t("active_alerts")} · ${(s.alerts || []).length}` : "",
+      actions: s ? [this._alertModes(s)] : [],
+      below: s ? [pills] : [],
+    });
+  }
+
+  _renderAlerts(content) {
+    const general = merged(this._config.defaults.general, this._draft);
+    content.append(this._alertsHeader());
     // The kinds of alert as a table, for the living spaces or the annexes; a line opens its settings.
     const annex = !!this._alertsAnnex;
     const card = this._card(this._t("al_types"), "mdi:bell-alert-outline");
@@ -146,8 +150,10 @@ export class SmartComfortPanelAlerts {
 
   /** The household mode: one pill per mode (the chosen one on), the mode in force when automatic. */
   _alertModes(s) {
-    const card = this._card(this._t("mode_title"), "mdi:home-account");
+    const box = this._el("div", "th-modes");
     const row = this._el("div", "filters");
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", this._t("mode_title"));
     const chosen = s.household_mode || "auto";
     for (const mode of ["auto", "home", "away", "vacation", "guests"]) {
       const label = mode === "auto" ? this._t("mode_auto", { mode: this._t(`mode_${s.mode || "home"}`) }) : this._t(`mode_${mode}`);
@@ -161,8 +167,8 @@ export class SmartComfortPanelAlerts {
       });
       row.append(b);
     }
-    card.append(row);
-    return card;
+    box.append(this._el("span", "th-help", this._t("mode_title")), row);
+    return box;
   }
 
   /** What each household mode sends: every severity at home and with guests, the critical ones only when away. */
