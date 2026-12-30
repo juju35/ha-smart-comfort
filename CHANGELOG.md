@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.21.1 - 2026-12-30
+
+### Fixes
+- **Activity**: a device or a light changed by hand has one line per pause, not one per change. A light that follows a screen (Ambilight) moves without end: it filled the list and the **by hand** figure
+
 ## 4.21.0 - 2026-12-30
 
 ### Features

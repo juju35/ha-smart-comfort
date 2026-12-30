@@ -874,8 +874,10 @@ class SmartComfort:
         changed = old.state != new.state or any(old.attributes.get(k) != new.attributes.get(k) for k in MANUAL_KEYS)
         if changed and entity_id in self.controller.targets:
             _LOGGER.debug("Manual change of %s, control paused", entity_id)
+            before = self.controller.overrides.get(entity_id)
             self.controller.manual_change(entity_id, now)
-            self._log(now, MANUAL, entity_id, until=_iso(self.controller.overrides.get(entity_id)))
+            if not self._log_manual(now, entity_id, self.controller.overrides.get(entity_id), before):
+                return
             # For the learned suggestions: the last two weeks.
             since = (now - timedelta(days=SUGGEST_DAYS)).isoformat()
             self.manual_log[entity_id] = [t for t in self.manual_log.get(entity_id, []) if t >= since] + [
@@ -902,8 +904,9 @@ class SmartComfort:
         keys = ("brightness", "color_temp_kelvin")
         if any(old.attributes.get(k) != new.attributes.get(k) for k in keys):
             _LOGGER.debug("Manual change of %s, lighting paused", entity_id)
+            before = self.lights.overrides.get(entity_id)
             self.lights.manual_change(entity_id, now)
-            self._log(now, MANUAL, entity_id, until=_iso(self.lights.overrides.get(entity_id)))
+            self._log_manual(now, entity_id, self.lights.overrides.get(entity_id), before)
         return False
 
     def _live(self, entity_id: str | None, now: datetime | None = None) -> State | None:
@@ -1792,6 +1795,15 @@ class SmartComfort:
     def _log(self, now: datetime, kind: str, entity_id: str | None = None, **extra: Any) -> None:
         """One activity entry, sent to the panel and the activity cards."""
         async_dispatcher_send(self.hass, SIGNAL_ACTIVITY, [self.activity.add(now, kind, entity_id, **extra)])
+
+    @callback
+    def _log_manual(self, now: datetime, entity_id: str, until: datetime | None, before: datetime | None) -> bool:
+        """A change by hand: one line per pause. True when it starts one; changed again during it (`before`: its end so
+        far; a light that follows a screen moves without end), the line only gets the new end of the pause."""
+        if before is not None and before > now and self.activity.extend(MANUAL, entity_id, _iso(until)):
+            return False
+        self._log(now, MANUAL, entity_id, until=_iso(until))
+        return True
 
     # Notifications.
 

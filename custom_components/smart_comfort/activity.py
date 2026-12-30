@@ -72,6 +72,15 @@ class Activity:
         self.entries.append(entry)
         return entry
 
+    def extend(self, kind: str, entity_id: str, until: str | None) -> bool:
+        """The last entry of this kind for the entity ends at `until`. False when there is none left."""
+        for entry in reversed(self.entries):
+            if entry["kind"] == kind and entry.get("entity_id") == entity_id:
+                if until:
+                    entry["until"] = until
+                return True
+        return False
+
     def commands(
         self, now: datetime, sent: Iterable[tuple[Command, bool]], simulated: bool = False
     ) -> list[dict[str, Any]]:
