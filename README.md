@@ -13,6 +13,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/juju35/ha-smart-comfort/main/custom_components/smart_comfort/brand/icon.png" alt="Smart Comfort" width="120"></p>
 
+<p align="center">💛 <b>Free and open source.</b> Support my work with a coffee or a <a href="https://github.com/juju35/ha-smart-comfort">star on GitHub ⭐</a><br>
+<a href="https://buymeacoffee.com/julienstep9"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="36"></a></p>
+
 <p align="center"><a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/"><img src="https://img.shields.io/badge/%F0%9F%93%96%20User%20manual-start%20here-2E7D32?style=for-the-badge" alt="User manual — start here" height="36"></a></p>
 
 <p align="center"><b>New to Smart Comfort?</b> The <a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/">user manual</a> walks you through it: <a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/getting-started/">getting started</a> · <a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/panel/">the panel</a> · <a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/alerts/">alerts</a> · <a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/devices/">devices</a> · <a href="https://juju35.github.io/homeassistant-projects/projects/ha-smart-comfort/manual/troubleshooting/">troubleshooting</a></p>
