@@ -64,6 +64,7 @@ export default {
   k_reset: "Powrót do normy",
   k_failed: "Nieudane polecenia",
   h_room: "Nazwa pomieszczenia Smart Comfort, jak w panelu (puste: wszystkie pomieszczenia)",
+  f_animations: "Animacje",
   f_illustration: "Ilustracja",
   f_illustration_theme: "Motyw ilustracji",
   theme_auto: "Automatycznie (według motywu)",

@@ -64,6 +64,7 @@ export default {
   k_reset: "Nazaj na običajno",
   k_failed: "Neuspeli ukazi",
   h_room: "Ime prostora Smart Comfort, kot je prikazano na plošči (prazno: vsi prostori)",
+  f_animations: "Animacije",
   f_illustration: "Ilustracija",
   f_illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",

@@ -64,6 +64,7 @@ export default {
   k_reset: "Atpakaļ uz normālu",
   k_failed: "Neizdevušās komandas",
   h_room: "Smart Comfort telpas nosaukums, kā tas redzams panelī (tukšs: visas telpas)",
+  f_animations: "Animācijas",
   f_illustration: "Ilustrācija",
   f_illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski (pēc tēmas)",

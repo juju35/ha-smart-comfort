@@ -768,6 +768,7 @@ title: Smart Comfort        # optional
 show_title: false           # optional: no title (shown by default)
 show_subtitle: false        # optional: no subtitle (shown by default)
 illustration: false         # optional: classic header, no illustration (shown by default)
+animations: false           # optional: nothing moves in this card, as with the reduced motion setting of the system (true by default)
 illustration_theme: night   # optional: auto (default, follows the theme), day or night
 rooms: [Living room]        # optional: only these rooms
 activity: 5                 # activity entries (5 by default, 0 for none)
@@ -846,6 +847,7 @@ type: custom:smart-comfort-activity-card
 title: Smart Comfort        # optional ("" for no header)
 show_title: false           # optional: no title (shown by default)
 illustration: false         # optional: classic header (default: true)
+animations: false           # optional: nothing moves in this card (default: true)
 illustration_theme: night   # optional: auto (default), day or night
 limit: 10                   # entries shown (10 by default)
 kinds: [device, lighting]   # optional: device, lighting, presence (before 2.0), display, notified, manual, reset, failed

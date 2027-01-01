@@ -55,6 +55,7 @@ export default {
   h_activity: "0: keine Aktivität",
   f_zoom: "Schaltfläche für die vollständige Karte",
   h_zoom: "Wechselt zur vollständigen Karte und zurück",
+  f_animations: "Animationen",
   f_illustration: "Illustration",
   f_illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch (folgt dem Design)",

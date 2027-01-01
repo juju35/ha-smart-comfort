@@ -57,6 +57,7 @@ export default {
   h_activity: "0: bez aktivity",
   f_zoom: "Tlačidlo celej karty",
   h_zoom: "Prepne na celú kartu a späť",
+  f_animations: "Animácie",
   f_illustration: "Ilustrácia",
   f_illustration_theme: "Téma ilustrácie",
   theme_auto: "Automaticky (podľa témy)",

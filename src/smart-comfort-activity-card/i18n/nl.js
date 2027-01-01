@@ -64,6 +64,7 @@ export default {
   k_reset: "Terug naar normaal",
   k_failed: "Mislukte opdrachten",
   h_room: "Naam van een Smart Comfort-kamer, zoals in het paneel (leeg: alle kamers)",
+  f_animations: "Animaties",
   f_illustration: "Illustratie",
   f_illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",

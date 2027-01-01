@@ -57,6 +57,7 @@ export default {
   h_activity: "0: brez dejavnosti",
   f_zoom: "Gumb za polno kartico",
   h_zoom: "Preklopi na polno kartico in nazaj",
+  f_animations: "Animacije",
   f_illustration: "Ilustracija",
   f_illustration_theme: "Tema ilustracije",
   theme_auto: "Samodejno (sledi temi)",

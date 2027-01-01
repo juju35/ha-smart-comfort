@@ -56,6 +56,7 @@ export default {
   h_activity: "0: bez aktivitātes",
   f_zoom: "Pilnās kartītes poga",
   h_zoom: "Pārslēdz uz pilno kartīti un atpakaļ",
+  f_animations: "Animācijas",
   f_illustration: "Ilustrācija",
   f_illustration_theme: "Ilustrācijas tēma",
   theme_auto: "Automātiski (pēc tēmas)",

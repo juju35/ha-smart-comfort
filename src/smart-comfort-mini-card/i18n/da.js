@@ -55,6 +55,7 @@ export default {
   h_activity: "0: ingen aktivitet",
   f_zoom: "Knap til fuldt kort",
   h_zoom: "Skifter til det fulde kort og tilbage",
+  f_animations: "Animationer",
   f_illustration: "Illustration",
   f_illustration_theme: "Illustrationstema",
   theme_auto: "Automatisk (følger temaet)",

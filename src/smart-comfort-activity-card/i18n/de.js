@@ -64,6 +64,7 @@ export default {
   k_reset: "Zurück zum Normalzustand",
   k_failed: "Fehlgeschlagene Befehle",
   h_room: "Name eines Smart-Comfort-Raums, wie im Panel angezeigt (leer: alle Räume)",
+  f_animations: "Animationen",
   f_illustration: "Illustration",
   f_illustration_theme: "Thema der Illustration",
   theme_auto: "Automatisch (folgt dem Design)",

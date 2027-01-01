@@ -64,6 +64,7 @@ export default {
   k_reset: "Povratak na normalno",
   k_failed: "Neuspela slanja",
   h_room: "Naziv sobe u Smart Comfort-u, kao u panelu (prazno: sve sobe)",
+  f_animations: "Animacije",
   f_illustration: "Ilustracija",
   f_illustration_theme: "Tema ilustracije",
   theme_auto: "Automatski (prati temu)",

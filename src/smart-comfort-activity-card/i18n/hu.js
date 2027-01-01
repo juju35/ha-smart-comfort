@@ -64,6 +64,7 @@ export default {
   k_reset: "Vissza a normálra",
   k_failed: "Sikertelen parancsok",
   h_room: "Egy Smart Comfort helyiség neve, ahogy a panelen látszik (üres: minden helyiség)",
+  f_animations: "Animációk",
   f_illustration: "Illusztráció",
   f_illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",
