@@ -64,6 +64,7 @@ export default {
   k_reset: "Vuelta a lo normal",
   k_failed: "Envíos fallidos",
   h_room: "Nombre de una habitación de Smart Comfort, tal como aparece en el panel (vacío: todas)",
+  f_animations: "Animaciones",
   f_illustration: "Ilustración",
   f_illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático (sigue el tema)",

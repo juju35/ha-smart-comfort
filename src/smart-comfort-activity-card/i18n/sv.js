@@ -64,6 +64,7 @@ export default {
   k_reset: "Tillbaka till normalt",
   k_failed: "Misslyckade kommandon",
   h_room: "Namnet på ett Smart Comfort-rum, som det visas i panelen (tomt: alla rum)",
+  f_animations: "Animationer",
   f_illustration: "Illustration",
   f_illustration_theme: "Illustrationstema",
   theme_auto: "Automatiskt (följer temat)",

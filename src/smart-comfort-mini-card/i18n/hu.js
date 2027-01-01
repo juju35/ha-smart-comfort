@@ -55,6 +55,7 @@ export default {
   h_activity: "0: nincs tevékenység",
   f_zoom: "Teljes kártya gomb",
   h_zoom: "Átvált a teljes kártyára és vissza",
+  f_animations: "Animációk",
   f_illustration: "Illusztráció",
   f_illustration_theme: "Az illusztráció témája",
   theme_auto: "Automatikus (a témát követi)",

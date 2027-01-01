@@ -37,6 +37,7 @@ export class SmartComfortMiniCard extends HTMLElement {
         { name: "show_title", default: true, selector: { boolean: {} } },
         { name: "show_subtitle", default: true, selector: { boolean: {} } },
         { name: "illustration", default: true, selector: { boolean: {} } },
+        { name: "animations", default: true, selector: { boolean: {} } },
         {
           name: "illustration_theme",
           default: "auto",
@@ -257,7 +258,7 @@ export class SmartComfortMiniCard extends HTMLElement {
   }
 
   _activityConfig() {
-    return { title: "", limit: this._config.activity, ...(this._config.rooms?.length === 1 ? { room: this._config.rooms[0] } : {}) };
+    return { title: "", limit: this._config.activity, ...(this._config.animations === false ? { animations: false } : {}), ...(this._config.rooms?.length === 1 ? { room: this._config.rooms[0] } : {}) };
   }
 
   _render() {

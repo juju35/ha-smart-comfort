@@ -55,6 +55,7 @@ export default {
   h_activity: "0: sin actividad",
   f_zoom: "Botón de tarjeta completa",
   h_zoom: "Cambia a la tarjeta completa y vuelve",
+  f_animations: "Animaciones",
   f_illustration: "Ilustración",
   f_illustration_theme: "Tema de la ilustración",
   theme_auto: "Automático (sigue el tema)",

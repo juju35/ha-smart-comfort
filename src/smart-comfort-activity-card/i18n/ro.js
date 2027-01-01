@@ -64,6 +64,7 @@ export default {
   k_reset: "Revenire la normal",
   k_failed: "Comenzi eșuate",
   h_room: "Numele unei camere Smart Comfort, așa cum apare în panou (gol: toate camerele)",
+  f_animations: "Animații",
   f_illustration: "Ilustrație",
   f_illustration_theme: "Tema ilustrației",
   theme_auto: "Automat (urmează tema)",

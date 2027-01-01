@@ -32,6 +32,7 @@ export class SmartComfortActivityCard extends HTMLElement {
           name: "illustration_theme",
           selector: { select: { mode: "dropdown", options: ["auto", "day", "night"].map((value) => ({ value, label: t(`theme_${value}`) })) } },
         },
+        { name: "animations", default: true, selector: { boolean: {} } },
         { name: "limit", selector: { number: { min: 1, max: 100, mode: "box" } } },
         {
           name: "kinds",

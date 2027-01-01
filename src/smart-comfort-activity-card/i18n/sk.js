@@ -64,6 +64,7 @@ export default {
   k_reset: "Návrat do normálu",
   k_failed: "Neúspešné príkazy",
   h_room: "Názov miestnosti Smart Comfort, ako sa zobrazuje na paneli (prázdne: všetky miestnosti)",
+  f_animations: "Animácie",
   f_illustration: "Ilustrácia",
   f_illustration_theme: "Téma ilustrácie",
   theme_auto: "Automaticky (podľa témy)",

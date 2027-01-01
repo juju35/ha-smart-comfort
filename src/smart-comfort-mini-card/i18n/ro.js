@@ -56,6 +56,7 @@ export default {
   h_activity: "0: fără activitate",
   f_zoom: "Buton card complet",
   h_zoom: "Comută la cardul complet și înapoi",
+  f_animations: "Animații",
   f_illustration: "Ilustrație",
   f_illustration_theme: "Tema ilustrației",
   theme_auto: "Automat (urmează tema)",

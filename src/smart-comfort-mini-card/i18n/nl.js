@@ -55,6 +55,7 @@ export default {
   h_activity: "0: geen activiteit",
   f_zoom: "Knop volledige kaart",
   h_zoom: "Schakelt naar de volledige kaart en terug",
+  f_animations: "Animaties",
   f_illustration: "Illustratie",
   f_illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",

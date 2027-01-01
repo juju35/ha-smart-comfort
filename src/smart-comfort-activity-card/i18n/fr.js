@@ -64,6 +64,7 @@ export default {
   k_reset: "Retour à la normale",
   k_failed: "Échecs d'envoi",
   h_room: "Nom d'une pièce Smart Comfort, tel qu'affiché dans le panneau (vide : toutes les pièces)",
+  f_animations: "Animations",
   f_illustration: "Illustration",
   f_illustration_theme: "Thème de l'illustration",
   theme_auto: "Automatique (suit le thème)",

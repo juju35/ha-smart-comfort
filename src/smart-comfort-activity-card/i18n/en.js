@@ -64,6 +64,7 @@ export default {
   k_reset: "Back to normal",
   k_failed: "Failed commands",
   h_room: "Name of a Smart Comfort room, as shown in the panel (empty: all rooms)",
+  f_animations: "Animations",
   f_illustration: "Illustration",
   f_illustration_theme: "Illustration theme",
   theme_auto: "Automatic (follows the theme)",

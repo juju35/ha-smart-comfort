@@ -57,6 +57,7 @@ export default {
   h_activity: "0: без активності",
   f_zoom: "Кнопка повної картки",
   h_zoom: "Перемикає на повну картку й назад",
+  f_animations: "Анімації",
   f_illustration: "Ілюстрація",
   f_illustration_theme: "Тема ілюстрації",
   theme_auto: "Автоматично (за темою)",

@@ -64,6 +64,7 @@ export default {
   k_reset: "Возврат к обычному",
   k_failed: "Неудачные команды",
   h_room: "Название комнаты Smart Comfort, как на панели (пусто: все комнаты)",
+  f_animations: "Анимации",
   f_illustration: "Иллюстрация",
   f_illustration_theme: "Тема иллюстрации",
   theme_auto: "Автоматически (следует теме)",

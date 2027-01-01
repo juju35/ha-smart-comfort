@@ -329,8 +329,8 @@ test("smart-comfort-card: the mini card's full view, standalone, never folded", 
   assert.equal(card.getCardSize(), 8);
   // Editor: the mini card's options but the compact view's.
   assert.deepEqual(Full.getStubConfig(), {});
-  assert.deepEqual(Full.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "illustration_theme", "rooms", "activity", "hold_duration"]);
-  assert.deepEqual(Mini.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "illustration_theme", "rooms", "alerts", "activity", "zoom", "hold_duration"]);
+  assert.deepEqual(Full.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "animations", "illustration_theme", "rooms", "activity", "hold_duration"]);
+  assert.deepEqual(Mini.getConfigForm().schema.map((f) => f.name), ["title", "show_title", "show_subtitle", "illustration", "animations", "illustration_theme", "rooms", "alerts", "activity", "zoom", "hold_duration"]);
   card.disconnectedCallback();
   mini.disconnectedCallback();
 });

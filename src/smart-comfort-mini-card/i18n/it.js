@@ -55,6 +55,7 @@ export default {
   h_activity: "0: nessuna attività",
   f_zoom: "Pulsante scheda completa",
   h_zoom: "Passa alla scheda completa e ritorno",
+  f_animations: "Animazioni",
   f_illustration: "Illustrazione",
   f_illustration_theme: "Tema dell'illustrazione",
   theme_auto: "Automatico (segue il tema)",
