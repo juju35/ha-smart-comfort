@@ -452,7 +452,7 @@ def changes(old: Any, new: Any, path: str = "") -> list[dict[str, Any]]:
     """What a document changes, path by path ({path, old, new}): maps key by key, the rooms and places by name."""
     if isinstance(old, dict) and isinstance(new, dict):
         out = []
-        for key in [*old, *(k for k in new if k not in old)]:
+        for key in [*old, *(added for added in new if added not in old)]:
             out += changes(old.get(key, MISSING), new.get(key, MISSING), f"{path}.{key}" if path else str(key))
         return out
     named = (
